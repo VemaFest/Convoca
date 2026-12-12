@@ -171,6 +171,15 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 
 **Listados: clase base.** Los `IndexXRequest` extienden `App\Http\Requests\IndexRequest`, que lleva `POR_PAGINA`, `porPagina()` y el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cada hijo declara solo su `authorize()`, sus `rules()` y sus `filtros()`. Se extrajo al tercer caso (`organizaciones`), no antes.
 
+### 3.8 Policies: el conjunto de métodos
+
+**Toda policy declara los mismos siete métodos, en este orden, aunque la entidad no use alguno:** `viewAny`, `view`, `create`, `update`, `delete`, `viewTrash`, `restore`. Se agregan después los verbos propios del dominio (`cambiarEstado`, `entrar`, `restablecerPassword`…), nunca en lugar de los siete.
+
+- **`viewAny`** autoriza el listado y los `IndexXRequest`. **`view`** autoriza el detalle (`show`, web y API). **`viewTrash`** autoriza la papelera: cada acción `papelera` llama `Gate::authorize('viewTrash', Modelo::class)`, además de pasar por su `IndexXRequest` (que autoriza `viewAny`). Una acción no pide prestado el método de otra (la papelera con `viewAny`, el detalle con `update`): si el permiso es el mismo, la policy lo dice delegando (`return $this->viewAny($user)`), y así el día que difieran se cambia un solo lugar.
+- **Una entidad sin papelera o sin borrado** (hoy solo `users`, §3.4) declara igual `delete`, `viewTrash` y `restore` y devuelve `false` explícito, con el comentario que lo explica. Ojo: `Gate::before` concede todo al Superadministrador, así que ese `false` vale para el resto de roles; lo que impide eliminar de verdad es que no exista la ruta.
+- `viewTrash` recibe solo al usuario (no hay modelo concreto); los demás métodos de instancia reciben usuario y modelo.
+- `tests/Feature/Base/PoliticasTest.php` recorre `app/Policies` y exige los siete en la propia clase: una policy nueva que no los lleve falla ahí. Cada policy nueva queda cubierta sin tocar la prueba.
+
 ---
 
 ## 4. Decisiones de negocio ya tomadas

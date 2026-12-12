@@ -39,6 +39,8 @@ class PlanTarifaController extends Controller
 
     public function papelera(IndexPlanTarifaRequest $request, Plan $plan, PlanTarifaQuery $consulta): View
     {
+        Gate::authorize('viewTrash', PlanTarifa::class);
+
         $tarifas = $consulta->paginarPapelera($plan, $request->filtros(), $request->porPagina());
 
         if ($request->ajax()) {

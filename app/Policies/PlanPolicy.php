@@ -36,6 +36,14 @@ class PlanPolicy
         return $user->esSuperadministrador();
     }
 
+    /**
+     * Ver la papelera de este recurso (listado de lo eliminado).
+     */
+    public function viewTrash(User $user): bool
+    {
+        return $user->esSuperadministrador();
+    }
+
     public function restore(User $user, Plan $plan): bool
     {
         return $user->esSuperadministrador();

@@ -55,6 +55,8 @@ class OrganizacionController extends Controller
 
     public function papelera(IndexOrganizacionRequest $request, OrganizacionQuery $consulta): View
     {
+        Gate::authorize('viewTrash', Organizacion::class);
+
         $organizaciones = $consulta->paginarPapelera($request->filtros(), $request->porPagina());
 
         if ($request->ajax()) {

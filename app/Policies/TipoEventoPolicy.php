@@ -22,6 +22,11 @@ class TipoEventoPolicy
         return $user->hasAnyRole([Rol::AdministradorOrganizacion->value, Rol::Organizador->value]);
     }
 
+    public function view(User $user, TipoEvento $tipo): bool
+    {
+        return $this->viewAny($user);
+    }
+
     public function create(User $user): bool
     {
         return $this->viewAny($user);

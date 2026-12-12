@@ -33,6 +33,27 @@ class UserPolicy
     }
 
     /**
+     * `users` no tiene borrado suave ni papelera (CLAUDE.md §3.4): a un usuario se le da de baja quitándole
+     * el rol. Estos tres métodos existen para completar el conjunto de toda policy y dicen que no a todos.
+     * Ojo: `Gate::before` concede todo al Superadministrador, así que el «no» vale para el resto de roles;
+     * lo que impide eliminar de verdad es que no existe ninguna ruta de eliminar ni de papelera.
+     */
+    public function delete(User $user, User $objetivo): bool
+    {
+        return false;
+    }
+
+    public function viewTrash(User $user): bool
+    {
+        return false;
+    }
+
+    public function restore(User $user, User $objetivo): bool
+    {
+        return false;
+    }
+
+    /**
      * Restablecer la contraseña de otro usuario (RF-MT-14).
      */
     public function restablecerPassword(User $user, User $objetivo): bool

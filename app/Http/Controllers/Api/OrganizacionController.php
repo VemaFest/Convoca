@@ -32,6 +32,8 @@ class OrganizacionController extends Controller
 
     public function papelera(IndexOrganizacionRequest $request, OrganizacionQuery $consulta): AnonymousResourceCollection
     {
+        Gate::authorize('viewTrash', Organizacion::class);
+
         return OrganizacionResource::collection($consulta->paginarPapelera($request->filtros(), $request->porPagina()));
     }
 

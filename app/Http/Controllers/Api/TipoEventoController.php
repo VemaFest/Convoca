@@ -36,7 +36,7 @@ class TipoEventoController extends Controller
 
     public function show(TipoEvento $tipo_evento): TipoEventoResource
     {
-        Gate::authorize('viewAny', TipoEvento::class);
+        Gate::authorize('view', $tipo_evento);
 
         return new TipoEventoResource($tipo_evento);
     }

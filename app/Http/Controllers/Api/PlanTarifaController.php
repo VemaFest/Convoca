@@ -29,6 +29,8 @@ class PlanTarifaController extends Controller
 
     public function papelera(IndexPlanTarifaRequest $request, Plan $plan, PlanTarifaQuery $consulta): AnonymousResourceCollection
     {
+        Gate::authorize('viewTrash', PlanTarifa::class);
+
         return PlanTarifaResource::collection($consulta->paginarPapelera($plan, $request->filtros(), $request->porPagina()));
     }
 
