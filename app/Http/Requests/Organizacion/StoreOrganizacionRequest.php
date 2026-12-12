@@ -33,6 +33,31 @@ class StoreOrganizacionRequest extends FormRequest
             'slug' => Str::lower(trim((string) $this->input('slug'))),
             'activa' => $this->boolean('activa'),
         ]);
+
+        $this->separarPar();
+    }
+
+    /**
+     * El formulario envía el par plan–modalidad en un solo campo, `plan_tarifa`
+     * («{id_plan}-{id_modalidad}»), para que solo se pueda elegir una tarifa que
+     * existe. Acá se parte en `id_plan` e `id_modalidad`, que son las columnas y
+     * lo que validan las reglas: ni las reglas, ni las columnas, ni la llave
+     * foránea compuesta cambian. La API sigue enviando los dos campos sueltos. Si
+     * viene `plan_tarifa`, manda sobre ellos; si viene mal formado, deja los dos
+     * vacíos para que falte el plan y no se cuele un valor viejo.
+     */
+    protected function separarPar(): void
+    {
+        if (! $this->has('plan_tarifa')) {
+            return;
+        }
+
+        $encaja = preg_match('/^(\d+)-(\d+)$/', (string) $this->input('plan_tarifa'), $partes) === 1;
+
+        $this->merge([
+            'id_plan' => $encaja ? (int) $partes[1] : null,
+            'id_modalidad' => $encaja ? (int) $partes[2] : null,
+        ]);
     }
 
     /**
@@ -48,7 +73,8 @@ class StoreOrganizacionRequest extends FormRequest
             'logo' => ['nullable', 'file', 'mimes:'.implode(',', self::LOGO_TIPOS), 'max:'.self::LOGO_MAX_KB],
             'id_plan' => ['required', 'integer', Rule::exists('planes', 'id_plan')->whereNull('deleted_at')],
             'id_modalidad' => [
-                'required',
+                // Si falta el plan, el error es uno solo («elegí una tarifa»), no dos.
+                'required_with:id_plan',
                 'integer',
                 Rule::exists('catalogo_modalidades_cobro', 'id_modalidad')->whereNull('deleted_at'),
                 $this->tarifaExistente(...),
@@ -110,6 +136,8 @@ class StoreOrganizacionRequest extends FormRequest
             'slug.regex' => 'El slug solo puede llevar minúsculas, números y guiones, sin guiones al principio, al final ni repetidos.',
             'logo.mimes' => 'El logo debe ser una imagen PNG, JPG o WebP.',
             'logo.max' => 'El logo no puede pesar más de 2 MB.',
+            'id_plan.required' => 'Elegí el plan y su modalidad de cobro.',
+            'id_modalidad.required_with' => 'Elegí el plan y su modalidad de cobro.',
             'logo.uploaded' => 'No se pudo subir el logo; probá con una imagen más liviana.',
         ];
     }

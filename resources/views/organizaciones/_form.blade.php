@@ -55,27 +55,27 @@
         </div>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
-        <x-ui.field name="id_plan" label="Plan" required>
-            <select id="id_plan" name="id_plan" class="select" required
-                    @error('id_plan') aria-invalid="true" aria-describedby="id_plan-error" @enderror>
-                <option value="">Elegí un plan</option>
-                @foreach ($planes as $plan)
-                    <option value="{{ $plan->id_plan }}" @selected((string) old('id_plan', $organizacion->id_plan) === (string) $plan->id_plan)>{{ $plan->nombre_plan }}</option>
-                @endforeach
-            </select>
-        </x-ui.field>
-
-        <x-ui.field name="id_modalidad" label="Modalidad de cobro" required help="Tiene que ser una modalidad en la que el plan tenga tarifa.">
-            <select id="id_modalidad" name="id_modalidad" class="select" required
-                    aria-describedby="id_modalidad-ayuda @error('id_modalidad') id_modalidad-error @enderror"
-                    @error('id_modalidad') aria-invalid="true" @enderror>
-                <option value="">Elegí una modalidad</option>
-                @foreach ($modalidades as $modalidad)
-                    <option value="{{ $modalidad->id_modalidad }}" @selected((string) old('id_modalidad', $organizacion->id_modalidad) === (string) $modalidad->id_modalidad)>{{ $modalidad->nombre_modalidad }}</option>
-                @endforeach
-            </select>
-        </x-ui.field>
+    {{-- Un solo selector con el par plan–modalidad: solo se puede elegir una tarifa que existe. El valor es «id_plan-id_modalidad». --}}
+    @php
+        $errorDelPar = $errors->first('id_modalidad') ?: $errors->first('id_plan');
+        $parElegido = old('plan_tarifa', $organizacion->exists ? $organizacion->id_plan.'-'.$organizacion->id_modalidad : '');
+    @endphp
+    <div>
+        {{-- Anclas para el resumen de errores, que enlaza al campo que falló (id_plan o id_modalidad). --}}
+        <span id="id_modalidad"></span>
+        <label for="id_plan" class="label">Plan y modalidad de cobro <span class="text-danger-fg" aria-hidden="true">*</span></label>
+        <select id="id_plan" name="plan_tarifa" class="select" required
+                aria-describedby="id_plan-ayuda @if ($errorDelPar) id_plan-error @endif"
+                @if ($errorDelPar) aria-invalid="true" @endif>
+            <option value="">Elegí una tarifa</option>
+            @foreach ($tarifas as $tarifa)
+                <option value="{{ $tarifa['valor'] }}" @selected($parElegido === $tarifa['valor'])>{{ $tarifa['etiqueta'] }}</option>
+            @endforeach
+        </select>
+        <p id="id_plan-ayuda" class="help">Solo aparecen los planes con tarifa en esa modalidad; el precio sale de la tarifa. Las tarifas se administran en cada plan.</p>
+        @if ($errorDelPar)
+            <p id="id_plan-error" class="field-error">{{ $errorDelPar }}</p>
+        @endif
     </div>
 
     <x-ui.field name="fecha_vencimiento" label="Fecha de vencimiento" help="Vacío = no vence.">

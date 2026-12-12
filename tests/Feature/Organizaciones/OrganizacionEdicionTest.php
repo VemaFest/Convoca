@@ -51,8 +51,7 @@ describe('el formulario', function () {
         expect($html)->toContain('value="Iglesia Central"')
             ->toContain('value="a@b.test"')
             ->toContain('value="2027-06-30"')
-            ->toMatch('#<option value="'.$this->tarifa->id_plan.'" selected#')
-            ->toMatch('#<option value="2" selected#');
+            ->toMatch('#<option value="'.$this->tarifa->id_plan.'-2" selected#');
     });
 
     test('muestra el slug como dato fijo, no como campo', function () {

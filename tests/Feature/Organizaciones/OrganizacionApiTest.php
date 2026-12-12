@@ -137,7 +137,7 @@ describe('autenticado', function () {
             ->assertUnprocessable()->assertJsonPath('errors.slug.0', 'Ese slug ya lo usa otra organización.');
         $this->postJson('/api/organizaciones', cuerpoDeOrganizacion($this->tarifa, ['slug' => 'mal slug']))->assertJsonValidationErrors('slug');
         $this->postJson('/api/organizaciones', cuerpoDeOrganizacion($this->tarifa, ['id_modalidad' => 3]))->assertJsonValidationErrors('id_modalidad');
-        $this->postJson('/api/organizaciones', [])->assertJsonValidationErrors(['nombre_organizacion', 'slug', 'id_plan', 'id_modalidad']);
+        $this->postJson('/api/organizaciones', [])->assertJsonValidationErrors(['nombre_organizacion', 'slug', 'id_plan'])->assertJsonMissingValidationErrors('id_modalidad');
 
         expect(Organizacion::count())->toBe(1);
     });

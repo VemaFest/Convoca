@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Organizacion;
 
+use App\Models\Organizacion;
+
 /**
  * Edición de una organización. Las mismas reglas que la creación, con tres
  * diferencias que son de negocio:
@@ -25,6 +27,17 @@ class UpdateOrganizacionRequest extends StoreOrganizacionRequest
     protected function prepareForValidation(): void
     {
         $this->merge(['quitar_logo' => $this->boolean('quitar_logo')]);
+
+        $this->separarPar();
+    }
+
+    private function esElParActual(): bool
+    {
+        $organizacion = $this->route('organizacion');
+
+        return $organizacion instanceof Organizacion
+            && (int) $this->input('id_plan') === $organizacion->id_plan
+            && (int) $this->input('id_modalidad') === $organizacion->id_modalidad;
     }
 
     /**
@@ -34,6 +47,14 @@ class UpdateOrganizacionRequest extends StoreOrganizacionRequest
     {
         $reglas = parent::rules();
         unset($reglas['slug'], $reglas['activa']);
+
+        // El par que la organización ya tiene no se vuelve a exigir como tarifa vigente: si esa tarifa
+        // (o su plan) se mandó a la papelera después, cambiarle el nombre a la organización no puede fallar.
+        // Es el mismo valor que ya está guardado, así que la llave foránea compuesta lo acepta.
+        if ($this->esElParActual()) {
+            $reglas['id_plan'] = ['required', 'integer'];
+            $reglas['id_modalidad'] = ['required', 'integer'];
+        }
 
         return $reglas + ['quitar_logo' => ['boolean']];
     }

@@ -7,9 +7,9 @@ use App\Http\Requests\Organizacion\CambiarEstadoOrganizacionRequest;
 use App\Http\Requests\Organizacion\IndexOrganizacionRequest;
 use App\Http\Requests\Organizacion\StoreOrganizacionRequest;
 use App\Http\Requests\Organizacion\UpdateOrganizacionRequest;
-use App\Models\ModalidadCobro;
 use App\Models\Organizacion;
 use App\Models\Plan;
+use App\Models\PlanTarifa;
 use App\Queries\OrganizacionQuery;
 use App\Services\OrganizacionService;
 use Illuminate\Http\RedirectResponse;
@@ -34,14 +34,14 @@ class OrganizacionController extends Controller
     {
         Gate::authorize('create', Organizacion::class);
 
-        return view('organizaciones.create', $this->opciones() + ['organizacion' => new Organizacion(['activa' => true])]);
+        return view('organizaciones.create', $this->opciones(null) + ['organizacion' => new Organizacion(['activa' => true])]);
     }
 
     public function edit(Organizacion $organizacion): View
     {
         Gate::authorize('update', $organizacion);
 
-        return view('organizaciones.edit', $this->opciones() + ['organizacion' => $organizacion]);
+        return view('organizaciones.edit', $this->opciones($organizacion) + ['organizacion' => $organizacion]);
     }
 
     public function update(UpdateOrganizacionRequest $request, Organizacion $organizacion, OrganizacionService $organizaciones): RedirectResponse
@@ -129,15 +129,26 @@ class OrganizacionController extends Controller
     }
 
     /**
-     * Los planes y modalidades que ofrece el formulario.
+     * Las tarifas que ofrece el formulario, en un solo selector: solo existen los pares que se pueden elegir.
+     * Al editar se agrega el par actual aunque su tarifa (o su plan) se haya mandado a la papelera después,
+     * marcado como retirado: si no, cambiarle el nombre a la organización dejaría el selector sin su valor.
      *
-     * @return array<string, mixed>
+     * @return array{tarifas: array<int, array{valor: string, etiqueta: string}>}
      */
-    private function opciones(): array
+    private function opciones(?Organizacion $organizacion): array
     {
-        return [
-            'planes' => Plan::orderBy('nombre_plan')->get(),
-            'modalidades' => ModalidadCobro::orderBy('id_modalidad')->get(),
-        ];
+        $tarifas = PlanTarifa::with(['plan', 'modalidad'])->whereHas('plan')->whereHas('modalidad')
+            ->orderBy('id_plan')->orderBy('id_modalidad')->get();
+
+        $opciones = $tarifas->map(fn (PlanTarifa $tarifa) => ['valor' => $tarifa->valorDelPar(), 'etiqueta' => $tarifa->etiqueta()])->all();
+
+        $actual = $organizacion?->tarifa();
+
+        if ($actual !== null && ! $tarifas->contains(fn (PlanTarifa $tarifa) => $tarifa->valorDelPar() === $actual->valorDelPar())) {
+            $actual->setRelation('plan', $organizacion->plan)->setRelation('modalidad', $organizacion->modalidad);
+            array_unshift($opciones, ['valor' => $actual->valorDelPar(), 'etiqueta' => $actual->etiqueta().' (retirada)']);
+        }
+
+        return ['tarifas' => $opciones];
     }
 }

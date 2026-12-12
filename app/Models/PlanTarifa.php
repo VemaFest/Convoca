@@ -31,6 +31,33 @@ class PlanTarifa extends ModelBase
     }
 
     /**
+     * El valor con que el formulario de organizaciones codifica el par:
+     * «{id_plan}-{id_modalidad}». Una sola cadena para un solo selector.
+     */
+    public function valorDelPar(): string
+    {
+        return $this->id_plan.'-'.$this->id_modalidad;
+    }
+
+    /**
+     * Cómo se lee en el selector: «Estándar · Mensual — L 500.00», o «por definir»
+     * cuando el precio es nulo. Cuando el plan y la modalidad se llaman igual
+     * («Gratuito · Gratuito») se lee el nombre a secas, y sin precio si es cero.
+     * Necesita `plan` y `modalidad` cargados. Solo da formato: no hace aritmética.
+     */
+    public function etiqueta(): string
+    {
+        $mismoNombre = $this->plan->nombre_plan === $this->modalidad->nombre_modalidad;
+        $nombre = $mismoNombre ? $this->plan->nombre_plan : $this->plan->nombre_plan.' · '.$this->modalidad->nombre_modalidad;
+
+        if ($this->precio === null) {
+            return $nombre.' — por definir';
+        }
+
+        return $this->precio === '0.00' ? $nombre : $nombre.' — '.$this->precioParaMostrar();
+    }
+
+    /**
      * Organizaciones que están usando esta tarifa: las que tienen su mismo par
      * (id_plan, id_modalidad). Eloquent no tiene relaciones de llave compuesta,
      * así que es una consulta y no una relación: no se puede cargar con with().
