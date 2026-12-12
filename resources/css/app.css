@@ -1,0 +1,261 @@
+/* =============================================================================
+   Convoca — tokens y componentes base (v0.3)
+   Fuente de verdad del diseño: docs/diseno.md
+   Para calibrar con las referencias solo se tocan los valores de :root.
+   Los nombres de los tokens y de las clases no cambian.
+   ============================================================================= */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* --- Neutros (slate, de la referencia). Canales RGB para que funcione /<alpha-value> --- */
+    --c-canvas: 248 250 252;          /* #F8FAFC fondo de página */
+    --c-surface: 255 255 255;         /* #FFFFFF tarjetas, tabla, formulario */
+    --c-surface-muted: 248 250 252;   /* #F8FAFC encabezado y pie de tabla, fila hover */
+    --c-surface-sunken: 241 245 249;  /* #F1F5F9 nav activa, prefijos de input. Sin texto ink-subtle encima */
+    --c-border: 226 232 240;          /* #E2E8F0 bordes decorativos (tarjetas, filas) */
+    --c-border-control: 125 136 154;  /* #7D889A borde de input/select: ≥3:1 sobre blanco y canvas */
+    --c-ink: 15 23 42;                /* #0F172A texto principal («tinta») */
+    --c-ink-muted: 71 85 105;         /* #475569 texto secundario, etiquetas: 7.6:1 */
+    --c-ink-subtle: 100 116 139;      /* #64748B metadatos, placeholder: 4.76:1, solo sobre blanco o canvas */
+
+    /* --- Acción --- */
+    --c-primary: 15 23 42;            /* #0F172A botón primario: tinta, no un color de marca */
+    --c-primary-hover: 51 65 85;      /* #334155 */
+    --c-on-primary: 255 255 255;
+    --c-accent: 79 70 229;            /* #4F46E5 índigo Convoca: enlaces, foco, selección: 6.3:1 */
+    --c-accent-soft: 224 231 255;     /* #E0E7FF fondo del ítem activo del menú */
+    --c-accent-strong: 67 56 202;     /* #4338CA texto sobre accent-soft: 6.4:1 */
+    --c-focus: 79 70 229;             /* #4F46E5 anillo de foco: 6.0:1 sobre canvas */
+
+    /* --- Semánticos: fondo / texto / borde --- */
+    --c-success-bg: 220 252 231;  --c-success-fg: 22 101 52;   --c-success-border: 187 247 208;
+    --c-warning-bg: 254 243 199;  --c-warning-fg: 146 64 14;   --c-warning-border: 253 230 138;
+    --c-danger-bg: 254 226 226;   --c-danger-fg: 153 27 27;    --c-danger-border: 254 202 202;
+    --c-info-bg: 219 234 254;     --c-info-fg: 30 64 175;      --c-info-border: 191 219 254;
+    --c-neutral-bg: 241 245 249;  --c-neutral-fg: 51 65 85;    --c-neutral-border: 226 232 240;
+    --c-danger-solid: 185 28 28;  /* #B91C1C botón destructivo, borde de error */
+
+    /* --- Tipografía --- */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* --- Forma y densidad --- */
+    --radius-control: 0.5rem;   /* 8px botones, inputs, paginación */
+    --radius-card: 1rem;        /* 16px tarjetas, región de tabla, formulario, riel */
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.14);
+    --control-h: 2.75rem;       /* 44px alto mínimo de control (objetivo táctil) */
+    --row-py: 0.75rem;          /* 12px relleno vertical de celda */
+    --cell-px: 1rem;            /* 16px relleno horizontal de celda */
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-canvas text-sm text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-focus));
+    outline-offset: 2px;
+  }
+
+  a {
+    @apply text-accent underline-offset-2 hover:underline;
+  }
+
+  h1, h2, h3 {
+    @apply text-ink;
+  }
+
+  /* Montos, cupos, fechas: alineados en columnas */
+  .num, td.num, th.num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;   /* "L 209,000.00" y "418 / 500" nunca se parten */
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- Botones */
+  .btn {
+    @apply inline-flex min-h-control items-center justify-center gap-2 whitespace-nowrap rounded-control
+           border border-transparent px-4 text-sm font-medium no-underline transition-colors
+           hover:no-underline disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary   { @apply bg-primary text-on-primary hover:bg-primary-hover; }
+  .btn-secondary { @apply border-border-control bg-surface text-ink hover:bg-surface-muted; }
+  .btn-ghost     { @apply text-ink-muted hover:bg-surface-sunken hover:text-ink; }
+  .btn-danger    { @apply bg-danger-solid text-on-primary hover:opacity-90; }
+  .btn-sm        { @apply min-h-9 px-3 text-meta; }
+  /* Acción de fila: texto, no botón lleno. Sigue teniendo área táctil vía padding */
+  .btn-link      { @apply inline-flex min-h-9 items-center rounded-control px-2 text-sm font-medium text-accent hover:bg-surface-sunken hover:no-underline; }
+
+  /* ---------------------------------------------------------------- Campos */
+  .label    { @apply mb-1.5 block text-meta font-semibold text-ink-muted; }
+  .help     { @apply mt-1.5 text-xs text-ink-muted; }
+  .field-error { @apply mt-1.5 text-xs font-medium text-danger-fg; }
+
+  /* Primero la normalización del plugin de formularios; las reglas propias van después y la sobrescriben */
+  .input    { @apply form-input; }
+  .select   { @apply form-select; }
+  .textarea { @apply form-textarea; }
+
+  .input, .select, .textarea {
+    @apply block w-full rounded-control border-border-control bg-surface px-3 text-sm text-ink
+           placeholder:text-ink-subtle focus:border-focus focus:ring-1 focus:ring-focus
+           disabled:bg-surface-sunken disabled:text-ink-muted;
+  }
+  .input, .select { @apply min-h-control; }
+  .select         { @apply pr-10; }
+  .textarea       { @apply py-2.5; }
+  .input[aria-invalid='true'],
+  .select[aria-invalid='true'],
+  .textarea[aria-invalid='true'] {
+    @apply border-danger-solid bg-danger-bg/40 focus:border-danger-solid focus:ring-danger-solid;
+  }
+  .checkbox { @apply form-checkbox rounded; }
+  .radio    { @apply form-radio; }
+  .checkbox, .radio {
+    @apply h-4 w-4 border-border-control text-primary focus:ring-focus;
+  }
+
+  /* Prefijo de moneda u otra unidad: L 500.00 */
+  .input-group           { @apply flex items-stretch; }
+  .input-group .addon    { @apply flex items-center rounded-l-control border border-r-0 border-border-control bg-surface-sunken px-3 text-sm text-ink-muted; }
+  .input-group .input    { @apply rounded-l-none; }
+
+  /* ---------------------------------------------------------------- Superficies */
+  /* Sombra suave en lugar de borde. El borde transparente conserva el tamaño y aparece en modo de alto contraste */
+  .card         { @apply rounded-card border border-transparent bg-surface; box-shadow: var(--shadow-card); }
+  .card-body    { @apply p-6; }
+  .section-title {
+    @apply mb-5 border-b border-border pb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted;
+  }
+
+  /* ---------------------------------------------------------------- Formulario de filtros [data-list-form] */
+  .list-filters       { @apply mb-5 flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-4; }
+  .filter-search      { @apply min-w-0 flex-[1_1_15rem]; }  /* Buscar: el más ancho */
+  .filter-item        { @apply min-w-0 flex-[0_1_11rem]; }  /* select de catálogo, fecha */
+  .filter-item-sm     { @apply min-w-0 flex-[0_1_7rem]; }   /* Por página */
+
+  /* ---------------------------------------------------------------- Tabla (dentro de _tabla.blade.php) */
+  /* relative: sin esto, el .sr-only de la columna Acciones escapa del scroll y ensancha la página en móvil */
+  .table-wrap { @apply relative overflow-x-auto; }
+  .table      { @apply w-full border-collapse text-left text-sm; }
+  .table th {
+    @apply whitespace-nowrap border-b border-border bg-surface-muted text-xs font-semibold uppercase
+           tracking-wide text-ink-muted;
+    padding: calc(var(--row-py) * 0.75) var(--cell-px);
+  }
+  .table td {
+    @apply border-b border-border align-middle;
+    padding: var(--row-py) var(--cell-px);
+  }
+  .table tbody tr:hover    { @apply bg-surface-muted; }
+  .table tbody tr:last-child td { @apply border-b-0; }
+  .table .cell-title       { @apply font-semibold text-ink; }
+  .table .cell-sub         { @apply text-meta text-ink-muted; }
+  .table .cell-empty       { @apply text-ink-subtle; }   /* "Sede por definir", "Sin límite" */
+  .table .cell-actions     { @apply whitespace-nowrap text-right; }
+
+  .list-footer {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-muted px-4 py-3;
+  }
+
+  /* Mientras el JS de la lista pide la página nueva */
+  [data-list-region][aria-busy='true'] { @apply pointer-events-none opacity-60 transition-opacity; }
+
+  /* ---------------------------------------------------------------- Paginación */
+  .pagination        { @apply flex flex-wrap items-center gap-1.5; }
+  .pagination > *    { @apply inline-flex min-h-9 min-w-9 items-center justify-center rounded-control border px-3 text-meta no-underline; }
+  .pagination a      { @apply border-border-control bg-surface text-ink hover:bg-surface-sunken hover:no-underline; }
+  .pagination [aria-current='page'] { @apply border-primary bg-primary font-semibold text-on-primary; }
+  .pagination [aria-disabled='true'] { @apply border-border bg-surface text-ink-subtle; }
+
+  /* ---------------------------------------------------------------- Badges */
+  .badge         { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .badge-neutral { @apply bg-neutral-bg text-neutral-fg; }
+  .badge-success { @apply bg-success-bg text-success-fg; }
+  .badge-warning { @apply bg-warning-bg text-warning-fg; }
+  .badge-danger  { @apply bg-danger-bg text-danger-fg; }
+  .badge-info    { @apply bg-info-bg text-info-fg; }
+
+  /* ---------------------------------------------------------------- Avisos */
+  .alert         { @apply flex gap-3 rounded-card border p-4 text-sm; }
+  .alert-success { @apply border-success-border bg-success-bg/50 text-success-fg; }
+  .alert-warning { @apply border-warning-border bg-warning-bg/50 text-warning-fg; }
+  .alert-danger  { @apply border-danger-border bg-danger-bg/50 text-danger-fg; }
+  .alert-info    { @apply border-info-border bg-info-bg/50 text-info-fg; }
+
+  /* ---------------------------------------------------------------- Logo de organización */
+  /* Caja neutra y clara: cualquier logo subido se ve, sea oscuro, claro o transparente */
+  .org-logo {
+    @apply inline-flex shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-surface p-1;
+  }
+  .org-logo img      { @apply h-full w-full object-contain; }
+  .org-logo-fallback { @apply bg-surface-sunken text-meta font-semibold text-ink-muted; }
+
+  /* ---------------------------------------------------------------- Navegación lateral */
+  .nav-group  { @apply px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-ink-subtle; }
+  .nav-link   { @apply flex min-h-10 items-center gap-3 rounded-control px-3 text-sm text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink hover:no-underline; }
+  .nav-link[aria-current='page'] { @apply bg-accent-soft font-semibold text-accent-strong; }
+
+  /* ================================================================ v0.3: panel y navegación */
+
+  /* KPI destacado: uno por pantalla, en tinta */
+  .card-featured { @apply bg-primary text-on-primary; }
+  .card-featured .kpi-label, .card-featured .kpi-sub { color: rgb(255 255 255 / 0.75); }
+
+  /* Riel de navegación oscuro (tinta). Dos estados:
+     expandido = ícono + nombre; contraído = solo ícono con tooltip.
+     El estado lo decide el servidor (data-collapsed en <nav>), así funciona sin JS. */
+  .rail { @apply sticky top-4 z-20 flex flex-col gap-1 rounded-card bg-primary px-3 py-4; width: 15rem; height: calc(100vh - 2rem); transition: width .2s; }
+  .rail[data-collapsed='true'] { width: 5.5rem; @apply items-center; }
+  .rail-link {
+    @apply relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-sm no-underline;
+    color: rgb(255 255 255 / 0.72);
+  }
+  .rail-link:hover { @apply no-underline; background: rgb(255 255 255 / 0.08); color: #fff; }
+  .rail-link[aria-current='page'] { @apply bg-accent text-white; }
+  .rail-link svg { @apply h-5 w-5 shrink-0; }
+  .rail-label { @apply truncate; }
+  .rail-head  { @apply mb-3 flex items-center gap-3 px-1; }
+  .rail-org   { @apply line-clamp-2 text-sm font-semibold leading-tight text-white; }
+
+  .rail[data-collapsed='true'] .rail-link { @apply justify-center px-0; }
+  .rail[data-collapsed='true'] .rail-label,
+  .rail[data-collapsed='true'] .rail-org { @apply sr-only; }
+  .rail[data-collapsed='true'] .rail-head { @apply justify-center px-0; }
+  /* Tooltip del estado contraído: con mouse y con teclado */
+  .rail[data-collapsed='true'] .rail-link::after {
+    content: attr(data-tip);
+    @apply pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-y-1/2 whitespace-nowrap rounded-control bg-primary px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-overlay;
+  }
+  .rail[data-collapsed='true'] .rail-link:hover::after,
+  .rail[data-collapsed='true'] .rail-link:focus-visible::after { @apply opacity-100; }
+  .rail[data-collapsed='true'] .rail-toggle svg { transform: rotate(180deg); }
+
+  /* Barra de progreso */
+  .progress      { @apply h-2 overflow-hidden rounded-full bg-surface-sunken; }
+  .progress > span { @apply block h-full rounded-full bg-accent; }
+  .card-featured .progress { background: rgb(255 255 255 / 0.2); }
+  .card-featured .progress > span { @apply bg-white; }
+
+  /* Chip de fecha (agenda) */
+  .date-chip { @apply flex min-h-14 w-12 shrink-0 flex-col items-center justify-center rounded-control border border-border bg-surface text-ink no-underline; }
+  .date-chip:hover { @apply no-underline bg-surface-muted; }
+  .date-chip[aria-current='date'] { @apply border-accent bg-accent text-white; }
+
+  /* Bloque de agenda */
+  .slot { @apply flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta no-underline text-ink; }
+  .slot:hover { @apply no-underline bg-surface-muted; }
+  .slot-past { @apply bg-surface-muted text-ink-subtle line-through; }
+  .slot-now  { @apply border-accent ring-1 ring-accent; }
+}

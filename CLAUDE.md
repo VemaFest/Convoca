@@ -1,0 +1,183 @@
+# Convoca — instrucciones del repositorio
+
+Sistema web de gestión de eventos **multi-organización** (multi-tenant): una sola instalación y una sola base de datos, varias organizaciones con sus propios eventos, participantes e inscripciones. Laravel con Blade SSR + API Sanctum. Proyecto de la asignatura **Programación Web ISC305 — UNAH**.
+
+Leé este archivo completo antes de tocar código, en cada sesión.
+
+---
+
+## 1. Precedencia de fuentes
+
+Cuando dos fuentes se contradigan, gana la de arriba:
+
+1. **Instrucciones explícitas del usuario en el chat.**
+2. **`docs/convoca_db_v2.sql`** — el esquema: tablas, campos, tipos, llaves foráneas, restricciones, vistas y catálogos. **Es la fuente del esquema, no el ERS.**
+3. **`docs/ers_convoca.md`** — alcance, reglas de negocio, endpoints y criterios de aceptación. 105 requerimientos numerados por módulo.
+4. **`.claude/skills/isc305/`** — arquitectura, estructura de archivos, contrato de listados y estilo del curso.
+5. **`docs/diseno.md`** — tokens visuales y componentes.
+
+Si la skill y el ERS se contradicen en algo que no esté resuelto en la sección 3, **preguntá antes de decidir**.
+
+### Cómo leer el ERS
+
+Son casi 10 000 palabras. **Nunca lo leas completo.** Leé la sección del módulo en que estás trabajando (3.0 a 3.9), más la sección 5 (reglas de negocio) y la 6 (mapa técnico) del módulo correspondiente.
+
+---
+
+## 2. Orden de trabajo
+
+Por módulo, en este orden. Dentro de cada módulo, por funcionalidad. Dentro de cada funcionalidad, los 7 commits de `docs/plan-commits.md`.
+
+```
+Fase 0 Base → M0 Plataforma → M1 Eventos → M2 Participantes → M3 Inscripciones y pagos
+  → M4 Asistencia · M5 Comités · M6 Portal público · M7 Gafetes → M8 Informes
+```
+
+No adelantes un módulo sin su predecesor: las llaves foráneas lo impiden.
+
+### Orden de migraciones
+
+```
+catálogos (sexo, modalidades_cobro, estados_evento, estados_inscripcion,
+           metodos_pago, roles_comite, estados_tarea)
+  → planes → plan_tarifas → organizaciones
+  → catalogo_tipos_evento → sedes → eventos → actividades_evento
+  → participantes → contactos_emergencia
+  → users (alterar: agregar id_organizacion e id_participante)
+  → inscripciones → pagos → asistencias_evento
+  → comites_evento → comite_miembros → tareas_comite
+```
+
+---
+
+## 3. Puntos de alineación — decididos, no reabrir
+
+Cinco cosas en que la skill del curso, por omisión, haría lo contrario de lo que este sistema necesita.
+
+### 3.1 El aislamiento entre organizaciones es obligatorio
+
+La skill dice que «si no hay reglas de roles, todos los autenticados comparten acceso». **Acá no.** Es el requisito más crítico del sistema (RNF-08, RN-01, RN-02).
+
+- Global Scope por `id_organizacion` en los modelos que la tienen propia: `Sede`, `TipoEvento`, `Evento`, `Participante`.
+- En los modelos hijos (`Inscripcion`, `Pago`, `AsistenciaEvento`, `ComiteEvento`, `ComiteMiembro`, `TareaComite`, `ContactoEmergencia`) el filtro va con `whereHas` sobre la relación que llega al evento o al participante.
+- `spatie/laravel-permission` con la opción **teams** ligada a `id_organizacion`.
+- `users.id_organizacion = NULL` es el Superadministrador: para él el scope se omite.
+- Roles: Superadministrador, Administrador de organización, Organizador, Registro de entrada, Participante.
+- Cada entidad nueva lleva su prueba de aislamiento. Ningún usuario puede ver datos de otra organización ni por URL ni por API.
+
+### 3.2 Los datos derivados no se recalculan
+
+El esquema trae tres vistas y son la fuente:
+
+| Vista | Entrega |
+|---|---|
+| `vista_inscripciones_saldo` | monto, total pagado, saldo y estado de pago (Sin costo / Pagado / Parcial / Pendiente) |
+| `vista_eventos_resumen` | cupo, inscritos confirmados, cupos disponibles, total pagado |
+| `vista_asistencia_evento` | presente o ausente por inscripción confirmada |
+
+Las clases de consulta (`app/Queries/`) **leen las vistas**. No reimplementes el cálculo en Eloquent ni guardes el estado de pago en una columna.
+
+### 3.3 Llaves foráneas compuestas
+
+El esquema las usa para impedir que un evento tome una sede o un tipo de otra organización:
+
+```php
+$table->foreign(['id_organizacion', 'id_sede'])
+      ->references(['id_organizacion', 'id_sede'])->on('sedes');
+```
+
+El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la FK en la hija. Mismo caso en `tareas_comite` con `(id_comite, id_miembro)`, que es lo que obliga a que el responsable de una tarea sea miembro de ese comité.
+
+### 3.4 Papelera por entidad
+
+La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
+
+### 3.5 Versión de Laravel
+
+El ERS dice Laravel 11; las referencias de la skill citan la 13.x. **Manda la versión real del proyecto.** Inspeccionala en `composer.lock` y no la cambies. Si difiere del ERS, corregí el ERS, no el proyecto.
+
+---
+
+## 4. Decisiones de negocio ya tomadas
+
+- **`inscripciones.monto` es el precio acordado al inscribirse**, copiado del costo del evento. No es derivado: el costo del evento puede cambiar después sin alterar lo ya cobrado.
+- **Solo las inscripciones Confirmadas ocupan cupo.** Al llenarse el cupo se ofrece Lista de espera.
+- **La inscripción del portal público nace Pendiente**, nunca Confirmada. La confirma el organizador.
+- **El portal público reutiliza al participante** si la identidad o el correo ya existen en esa organización, y actualiza los datos faltantes. No crea duplicados.
+- **El token QR se genera aleatorio** (`Str::random(64)`, verificado único), nunca derivado del id. Se puede **regenerar** si el gafete se pierde o se filtra, dejando registro en auditoría.
+- **Una sola asistencia por inscripción.** Un reescaneo muestra la hora original; si la asistencia fue anulada, el reescaneo **restaura** el registro en lugar de crear otro.
+- **Solo se registra asistencia de inscripciones Confirmadas.**
+- **Los pagos se registran manualmente** con comprobante. Varios abonos por inscripción; la suma nunca puede superar el monto.
+- **Login por `username`**, no por correo. Token Sanctum de dos horas; login limitado a 6/min; `me` y `logout` bajo `auth:sanctum` con `throttle:60,1`.
+- **Gafetes e informes** solo se habilitan si el plan de la organización los incluye (`planes.incluye_gafetes`, `planes.incluye_informes`).
+- **Límites del plan**: `max_eventos` y `max_participantes` se validan antes de crear. `NULL` significa sin límite.
+
+---
+
+## 5. Commits y autorización
+
+Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
+
+- Conventional Commits **en español**: `feat(eventos): agregar búsqueda, filtro y paginación`.
+- Siete commits por entidad: migración y modelo · relaciones · crear · listar y buscar · actualizar · borrar y papelera · API y Postman.
+- Una rama por módulo (`modulo/01-eventos`). `main` solo recibe lo revisado.
+- **Antes de cada commit: mostrá el mensaje propuesto y el diff, y esperá autorización.** No lo hagas por tu cuenta.
+- **Nunca `git push`.** Lo hace el estudiante.
+- La primera entidad (`sedes`) se revisa commit por commit; de ahí en adelante, por entidad.
+
+---
+
+## 6. Prohibido
+
+- `migrate:fresh`, `migrate:reset`, `migrate:rollback` o cualquier borrado de datos **sin autorización expresa en el chat**. Mostrá el comando y su impacto; no lo ejecutes.
+- `git push`, o un commit sin haber mostrado el diff.
+- Crear tablas de negocio sin el esquema: viene de `docs/convoca_db_v2.sql` o de datos que dé el usuario. **No inventes campos ni relaciones.**
+- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla).
+- SPA, React, Angular o Vue. Blade SSR con mejora progresiva; todo tiene que funcionar sin JS.
+- Pasarela de pago en línea. Los pagos son manuales, por decisión de alcance.
+- Aceptar `created_by`, `updated_by`, `deleted_by` o `usuario_id` desde el cliente para atribuir acciones. El actor sale de `Auth::id()` después del middleware.
+- `.env`, credenciales, tokens reales o datos de prueba con contraseñas en el repositorio.
+- Declarar que algo funciona sin haberlo ejecutado. Distinguí validación estática, pruebas de aplicación y prueba real de interfaz.
+
+---
+
+## 7. Diseño
+
+La fuente de verdad es **`docs/diseno.md` v0.3**, con `tailwind.config.js` en la raíz y `resources/css/app.css`. Manda sobre el mockup del canvas; su sección 9 explica cada diferencia. No lo resumas acá ni inventes un sistema paralelo.
+
+Lo que no se negocia al escribir una vista:
+
+- **Elegí un molde de la sección 5** de ese documento: L1 listado, L2 listado anidado, L3 solo lectura, F1 formulario, F2 formulario de catálogo, D1 detalle, P1 panel. No inventes uno.
+- **Sin estilos en línea y sin valores arbitrarios** (`text-[15px]`, `p-[13px]`, `#hex`). Si falta un token, se agrega a `:root` en `app.css`; nunca se escribe el valor en la vista.
+- **Las clases de badge se escriben completas** (`badge-success`), nunca armadas (`badge-{$tono}`): Tailwind purga lo que no encuentra escrito. El tono sale de PHP, no de la vista.
+- **El contrato de listado de `isc305` es estructura, no estilo.** El diseño solo agrega clases: no renombrar, mover ni envolver `[data-list-form]`, `[data-list-region]` ni `_tabla.blade.php`.
+- **Primario = tinta `#0F172A`.** El índigo `#4F46E5` señala (enlaces, foco, ítem activo, cifra de KPI), no decora: máximo 10 % de la pantalla y un solo KPI destacado por pantalla.
+- **`--control-h` no baja de 44 px**, aunque una referencia sea más compacta: el registro de entrada se usa en teléfono.
+- **Todo funciona sin JS**: filtrar, paginar, guardar, borrar, contraer el riel y registrar entrada escribiendo el código.
+- Antes de dar por terminada una pantalla, pasá la lista de revisión de la **sección 10** de `docs/diseno.md`.
+
+### Puntos abiertos del diseño
+
+Tres cosas que el documento deja marcadas para resolver contra la skill, no por cuenta propia:
+
+1. **~~El contador `[data-list-status]`~~ — RESUELTO contra el código de la skill.** `docs/diseno.md` §4.1 y §9 proponen meterlo dentro del pie de `_tabla.blade.php`; **eso rompe la mejora progresiva y no se hace.** `listado-dinamico.js` guarda la referencia al elemento en el arranque y después hace `region.innerHTML = html`, así que si el elemento vive dentro de la región queda huérfano y los avisos se escriben en un nodo desconectado. Además la skill le sobreescribe el texto («Esperando búsqueda…», «Resultados actualizados.», el error), así que ahí no puede vivir el conteo. Van **dos elementos distintos**:
+   - `[data-list-status]` con `aria-live="polite"`, **fuera** de `[data-list-region]` y dentro de `form.parentElement` (la skill lo busca con `querySelector` desde ahí). Es el canal de avisos de la skill: no se le escribe contenido propio. Si falta, el JS hace `return` y el listado se queda sin mejora progresiva, en silencio.
+   - El conteo «Mostrando 1–15 de 42» en **otro** elemento, dentro del pie de `_tabla`, sin `data-list-status`: el servidor lo vuelve a dibujar en cada reemplazo de la región.
+2. **Dos listas en una misma página** chocarían en `q` y `page`. La regla es una lista por pestaña. Si algún caso necesita dos, se resuelve en `isc305`.
+3. **Íconos del riel.** El diseño pide trazo de 1.8 px y 20 px, pero no dice de dónde salen. Decidilo antes del layout: SVG en línea dentro de un componente Blade propio, o un paquete. `isc305` pide no instalar paquetes innecesarios, así que por omisión van en línea.
+
+Confirmado del mismo archivo, sin cambios necesarios: `data-region` tiene que ser igual al `id` de la región; la skill pone y quita `aria-busy` ella misma; cambiar cualquier filtro recarga de inmediato y vuelve a la página 1 (descarta el parámetro `page` y los valores vacíos); el debounce es de 300 ms y usa `AbortController` con contador de secuencia.
+
+---
+
+## 8. Dónde está cada cosa
+
+| Ruta | Qué es |
+|---|---|
+| `docs/convoca_db_v2.sql` | Esquema de referencia. **No se ejecuta**: se traduce a migraciones |
+| `docs/ers_convoca.md` | ERS completa, por módulo. Leé solo la sección que estés trabajando |
+| `docs/plan-commits.md` | 132 commits y el protocolo de revisión |
+| `docs/diseno.md` | Tokens y componentes (pendiente) |
+| `docs/postman/coleccion.json` | Colección Postman v2.1. Obligatoria para el curso |
+| `.claude/skills/isc305/` | Skill del curso: arquitectura y contrato de listados |
+| `README.md` | Sección «Base ISC305»: versión, configuración y pruebas |

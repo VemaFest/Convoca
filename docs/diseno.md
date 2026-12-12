@@ -1,0 +1,686 @@
+# Convoca — Sistema de diseño
+
+| Campo | Valor |
+|---|---|
+| Versión | 0.3 (calibrada con dos referencias; aprobada el 11 de diciembre de 2026) |
+| Fecha | 11 de diciembre de 2026 |
+| Stack | Laravel 11 · Blade SSR · Tailwind 3.4 · `@tailwindcss/forms` |
+| Archivos | `resources/css/app.css` (tokens + componentes) · `tailwind.config.js` |
+| Mockup base | Canvas «Convoca» — artboards *Listado de eventos* y *Formulario de evento* |
+| Vista previa | Artifact «Convoca: panel estilo referencia» (panel con riel, armado solo con `app.css` v0.3) |
+
+Este documento manda sobre el mockup. Donde difieren, la sección 9 explica por qué.
+
+---
+
+## 1. Principios
+
+1. **Se diseña la pantalla número 25, no la primera.** Toda decisión se toma pensando en 25 listados y 25 formularios iguales. Si un detalle obliga a pensar cada vez («¿aquí va con sombra?»), sobra.
+2. **El color lo pone la organización con su logo.** La interfaz es tinta sobre blanco. El índigo de Convoca ocupa entre el 5 y el 10 % de la pantalla: señala (enlaces, foco, selección, el dato destacado), no decora.
+3. **El contrato de `isc305` es estructura, no estilo.** `[data-list-form]`, `[data-list-region]`, `_tabla.blade.php` y los atributos `data-*` no se mueven, no se renombran y no se envuelven para lograr un efecto visual. El diseño solo agrega clases.
+4. **Sin JS, todo funciona.** Cada filtro tiene botón de envío, cada paginación es un enlace, cada borrado tiene una página de confirmación. El JS acelera; no habilita.
+5. **El color nunca es la única señal.** Todo badge lleva texto y todo error lleva mensaje. Contraste mínimo de 4.5:1 en texto y 3:1 en bordes de control (sección 2.1).
+
+---
+
+## 2. Tokens
+
+Todos los tokens son variables CSS en `:root` (`resources/css/app.css`). `tailwind.config.js` solo los traduce a clases. **Calibrar = editar valores en `:root`.** Los nombres de las variables y de las clases no cambian (sección 8). La v0.3 ya incorpora la calibración con las referencias.
+
+### 2.1 Paleta
+
+Base: escala `slate` de Tailwind, tomada de la referencia de paleta (regla 60-30-10, ajustada; sección 8). Color de Convoca: índigo `#4F46E5`. Botón primario: **tinta**.
+
+**Neutros**
+
+| Token (clase) | Valor | Uso | Contraste |
+|---|---|---|---|
+| `canvas` | `#F8FAFC` | Fondo de página | — |
+| `surface` | `#FFFFFF` | Tarjetas, región de tabla, formulario | — |
+| `surface-muted` | `#F8FAFC` | Encabezado y pie de tabla, fila en hover, bloque de agenda pasado | — |
+| `surface-sunken` | `#F1F5F9` | Prefijo de input, fondo de input deshabilitado, pista de la barra de progreso | — |
+| `border` | `#E2E8F0` | Bordes decorativos: filas, separadores, chips | decorativo |
+| `border-control` | `#7D889A` | Borde de input, select y botón secundario | **3.58:1** blanco · 3.42:1 canvas |
+| `ink` | `#0F172A` | Texto principal, títulos. Es la «tinta» | 17.85:1 · 17.06:1 canvas |
+| `ink-muted` | `#475569` | Etiquetas, texto secundario, subtítulo de celda | 7.58:1 |
+| `ink-subtle` | `#64748B` | Metadatos, placeholder, valores vacíos («Sin límite»), actividad pasada | 4.76:1 blanco · 4.55:1 canvas |
+
+> `ink-subtle` **no va sobre `surface-sunken`** (4.34:1, falla). Por eso la fila en hover y el bloque pasado usan `surface-muted`.
+
+**Acción y marca**
+
+| Token | Valor | Uso | Contraste |
+|---|---|---|---|
+| `primary` | `#0F172A` (tinta) | Botón primario, página actual de la paginación, **riel de navegación**, KPI destacado | 17.85:1 con blanco |
+| `primary-hover` | `#334155` | Hover del primario | 10.35:1 |
+| `on-primary` | `#FFFFFF` | Texto sobre primario y destructivo | — |
+| `accent` | `#4F46E5` (índigo) | Enlaces, ítem activo del riel, cifra de KPI, línea del gráfico, día actual, barra de progreso | 6.29:1 (texto sobre blanco y blanco sobre índigo) |
+| `accent-soft` | `#E0E7FF` | Fondo del ítem activo en el menú claro (móvil), avatar | — |
+| `accent-strong` | `#4338CA` | Texto sobre `accent-soft` | 6.41:1 |
+| `focus` | `#4F46E5` | Anillo de foco (2 px, separación de 2 px) | 6.01:1 sobre canvas |
+
+Sobre el riel (tinta): texto de enlace en blanco al 72 % → **9.60:1**; subtítulos del KPI destacado en blanco al 75 % → 10.34:1.
+
+**Semánticos** (badge = texto 800 sobre fondo 100)
+
+| Tono | Fondo | Texto | Borde | Contraste del badge |
+|---|---|---|---|---|
+| `neutral` | `#F1F5F9` | `#334155` | `#E2E8F0` | 9.45:1 |
+| `success` | `#DCFCE7` | `#166534` | `#BBF7D0` | 6.49:1 |
+| `warning` | `#FEF3C7` | `#92400E` | `#FDE68A` | 6.37:1 |
+| `danger` | `#FEE2E2` | `#991B1B` | `#FECACA` | 6.80:1 |
+| `info` | `#DBEAFE` | `#1E40AF` | `#BFDBFE` | 7.15:1 |
+| `danger-solid` | `#B91C1C` | — | — | 6.47:1 con blanco (botón «Eliminar», borde de error) |
+
+Los contrastes se calcularon con la fórmula de WCAG 2.1. Si se cambia un valor, se recalcula antes de aceptarlo.
+
+### 2.2 Reglas de color
+
+- **Botón primario = tinta, no índigo.** Se comparó en vivo con logos rojo y verde: el índigo en los botones compite con el color de la organización; la tinta no.
+- **El índigo señala, no decora.** Va en enlaces, foco, ítem activo del riel, cifras de KPI, la serie de un gráfico, el día actual y las barras de progreso. No va en fondos de sección, encabezados ni ilustraciones. Presupuesto: 5–10 % de la pantalla.
+- **Un único KPI destacado por pantalla**, en tinta (`card-featured`).
+- **Un tono semántico significa lo mismo en toda la app** (tabla de la sección 4.3), también en gráficos: las barras de estado de inscripción usan los mismos verde, ámbar y azul que los badges.
+- **Estados nunca en pastilla sólida con texto blanco.** La referencia los traía así y no pasa contraste (verde 2.5:1, ámbar 2.2:1, rojo 3.8:1).
+- **No se agrega una columna de color por organización.** El esquema solo guarda `logo_path`. Si en el futuro se agrega, el punto de entrada es `--c-accent`, sobrescrito en el `<html>` del layout; ningún componente cambia.
+
+### 2.3 Tipografía
+
+**Familia:** Inter (400, 500, 600, 700), autohospedada con `@fontsource/inter` o servida por `fonts.bunny.net` (lo que Laravel trae por defecto). Respaldo: `system-ui`. Se escogió Inter por legibilidad a 13–14 px y por sus números tabulares.
+
+**Escala cerrada.** `tailwind.config.js` reemplaza la escala de Tailwind: `text-4xl` o `text-[15px]` no existen a propósito.
+
+| Clase | Tamaño / interlineado | Uso |
+|---|---|---|
+| `text-xs` | 12 / 16 | Badges, ayudas, mensajes de error, encabezados de tabla (mayúsculas) |
+| `text-meta` | 13 / 18 | Etiquetas de campo, subtítulo de celda, paginación, migas |
+| `text-sm` | 14 / 20 | **Cuerpo de la app**: celdas, inputs, botones, párrafos |
+| `text-base` | 16 / 24 | Título de tarjeta, cuerpo del portal público |
+| `text-lg` | 18 / 28 | Título de sección dentro de una página de detalle |
+| `text-xl` | 22 / 28 | Cifra de KPI en el panel |
+| `text-2xl` | 28 / 34 | `h1` de toda pantalla interna |
+| `text-3xl` | 36 / 40 | Solo la portada del portal público |
+
+**Pesos:** 400 texto · 500 botones y navegación · 600 etiquetas, título de celda, badges · 700 solo `h1`.
+
+**Reglas**
+- Montos, cupos, fechas y cantidades llevan la clase `num` (números tabulares, alineados a la derecha).
+- Moneda: `L 209,000.00`. Fecha: `dd/mm/aaaa`. Hora: 12 h (`8:00 a. m.`), según RNF-15 de la ERS.
+- Mayúsculas solo en encabezados de tabla, títulos de grupo de la navegación y `section-title`. Siempre con `tracking-wide` o `tracking-wider`.
+
+### 2.4 Espaciado
+
+Escala de 4 px de Tailwind, pero **solo estos pasos**: `1` `1.5` `2` `3` `4` `5` `6` `8` `12` (4, 6, 8, 12, 16, 20, 24, 32, 48 px).
+
+| Ritmo fijo | Valor | Clase |
+|---|---|---|
+| Relleno del área de contenido | 32 px (16 px en móvil) | `p-4 md:p-8` |
+| Separación `h1` → filtros / formulario | 24 px | `mb-6` |
+| Formulario de filtros → región de tabla | 20 px | `mb-5` |
+| Relleno de tarjeta y formulario | 24 px | `card-body` (`p-6`) |
+| Relleno del formulario de filtros | 16 px | `p-4` |
+| Separación entre controles de filtro | 12 px | `gap-3` |
+| Separación vertical entre campos | 20 px | `space-y-5` |
+| Separación entre campos en la misma fila | 16 px | `gap-4` |
+| Entre botones de una barra de acciones | 12 px | `gap-3` |
+
+### 2.5 Radios
+
+| Token | Valor | Uso |
+|---|---|---|
+| `rounded-control` | 8 px | Botones, inputs, selects, paginación, caja del logo, enlaces del riel, chips de fecha, bloques de agenda |
+| `rounded-card` | 16 px | Tarjetas, región de tabla, formulario de filtros, avisos, riel |
+| `rounded-full` | — | Badges, avatar, barras de progreso |
+
+Ningún otro radio. Un elemento anidado nunca tiene un radio mayor que su contenedor.
+
+### 2.6 Densidad
+
+| Variable | Valor | Efecto |
+|---|---|---|
+| `--control-h` | 44 px | Alto mínimo de input, select y botón (objetivo táctil) |
+| `--row-py` | 12 px | Relleno vertical de celda. Fila de una línea ≈ 45 px; con subtítulo ≈ 62 px |
+| `--cell-px` | 16 px | Relleno horizontal de celda |
+
+La densidad de la tabla se ajusta con `--row-py`. `--control-h` **no baja de 44 px**, aunque la referencia sea más compacta: el registro de entrada se usa en teléfono.
+
+### 2.7 Elevación
+
+- Las tarjetas se separan del fondo con **sombra suave** (`--shadow-card`), no con borde: `0 1px 2px` al 4 % más `0 8px 24px -12px` al 14 %, ambas en tinta. Llevan además un borde transparente, que conserva el tamaño y se vuelve visible en el modo de alto contraste del sistema.
+- Dentro de una tarjeta, las divisiones siguen siendo borde (`border`): filas de tabla, separadores, bloques de agenda.
+- `shadow-overlay` solo en lo que flota: tooltips del riel contraído, menú de usuario y `<dialog>` de confirmación.
+- Sin degradados, salvo el relleno bajo la línea de un gráfico (índigo del 12 % al 0 %). Sin bordes de color a la izquierda en tarjetas.
+
+### 2.8 Foco
+
+`:focus-visible` global: contorno de 2 px en `focus` con separación de 2 px. No se quita en ningún componente. En inputs se suma `ring-1` del mismo color.
+
+---
+
+## 3. Estructura de la aplicación
+
+Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segunda referencia (sección 8).
+
+```
+┌──────────────┐ ┌─────────────────────────────────────────────┐
+│ [logo] Org   │ │ h1                            [Acción primaria] │
+│              │ │ ┌ data-list-form ──────────────────────────┐ │
+│ ⌂ Panel   ●  │ │ └──────────────────────────────────────────┘ │
+│ ▦ Eventos    │ │ ┌ data-list-region ────────────────────────┐ │
+│ ☺ Particip.  │ │ │ _tabla.blade.php                          │ │
+│ …            │ │ └──────────────────────────────────────────┘ │
+│              │ │                                               │
+│ 🔔 Notific.  │ │                                               │
+│ VM Usuario   │ │                                               │
+│ «  Contraer  │ │                                               │
+└──────────────┘ └─────────────────────────────────────────────┘
+  240 px expandido · 88 px contraído        contenido hasta max-w-page (1152 px)
+  (tinta, sticky, rounded-card)             app completa hasta max-w-shell (1440 px)
+```
+
+**Riel (`.rail`)**
+- Fondo tinta, `rounded-card`, fijo con `sticky` y alto de pantalla menos 2 rem. Arriba, el logo de la organización en un `org-logo` de 44 px **con fondo blanco**: así cualquier logo se ve sobre el riel oscuro, sea oscuro, claro o transparente. Esto resuelve el motivo por el que la v0.1 había descartado la barra oscura.
+- Enlaces `.rail-link` con ícono (trazo de 1.8 px, 20 px) y nombre (`.rail-label`). Activo: `aria-current="page"`, fondo índigo y texto blanco.
+- Abajo: notificaciones, usuario y el botón «Contraer menú».
+- **Dos estados**, que decide el servidor con `data-collapsed="true|false"` en el `<nav>`:
+  - *Expandido* (240 px, valor por defecto): ícono y nombre.
+  - *Contraído* (88 px): solo íconos. El nombre queda en `.sr-only` (los lectores de pantalla lo siguen leyendo) y aparece como tooltip (`data-tip`) al pasar el mouse o al llegar con el teclado.
+- **El botón de contraer es un formulario** `POST` a una ruta de preferencias (p. ej. `preferencias/menu`) que invierte el valor guardado en sesión o en `users` y redirige a la misma página. Con JS, el cambio es instantáneo y se guarda igual. Funciona sin JS.
+- Por debajo de `lg`, el riel se oculta y aparece una tarjeta superior con logo y nombre que despliega el menú (`<details>` / `<summary>`, enlaces `.nav-link` en grilla de 2 columnas, activo en `accent-soft`). Funciona sin JS.
+- No hay barra superior aparte: las migas van encima del `h1` en formularios y detalle.
+- Contenido: `max-w-page` en listados, `max-w-form` en la columna del formulario, y la aplicación completa centrada hasta `max-w-shell`.
+
+## 4. Inventario de componentes
+
+**Regla de implementación.** Dos capas, sin una tercera:
+- **Clases CSS** (`@layer components` en `app.css`) para todo lo atómico que aparece en markup generado: botones, inputs, tabla, badges y paginación. `_tabla.blade.php` las usa directamente.
+- **Componentes Blade anónimos** (`resources/views/components/ui/`) solo donde se repite cableado y no solo estilo: campo de formulario (etiqueta + error + ayuda + `aria-*`), logo con respaldo, aviso flash y resumen de errores.
+
+| # | Componente | Implementación | Variantes / estados | Dónde |
+|---|---|---|---|---|
+| 1 | Botón | `.btn` + `.btn-primary` `.btn-secondary` `.btn-ghost` `.btn-danger`; tamaño `.btn-sm` | hover, foco, `disabled` | Todas |
+| 2 | Acción de fila | `.btn-link` | hover, foco | Columna de acciones de `_tabla` |
+| 3 | Input / select / textarea | `.input` `.select` `.textarea` | normal, foco, `aria-invalid="true"`, `disabled` | Filtros y formularios |
+| 4 | Input con prefijo | `.input-group` + `.addon` | igual que input | Montos (`L`), cupo |
+| 5 | Checkbox / radio | `.checkbox` `.radio` | marcado, foco, deshabilitado | Formularios |
+| 6 | Campo de formulario | `<x-ui.field>` | con ayuda, con error, obligatorio | Los ~25 formularios |
+| 7 | Formulario de filtros | `form[data-list-form].list-filters`; hijos `.filter-search`, `.filter-item`, `.filter-item-sm` | — | Los ~25 listados |
+| 8 | Región de lista | `[data-list-region]` + `.card overflow-hidden` | `aria-busy="true"` → opacidad 60 % | Los ~25 listados |
+| 9 | Tabla | `.table-wrap` > `.table` | fila en hover, celda vacía, numérica | Dentro de `_tabla` |
+| 10 | Estado vacío | bloque dentro de `_tabla` | «sin resultados» vs «aún no hay registros» | Dentro de `_tabla` |
+| 11 | Pie de lista + paginación | `.list-footer` + `.pagination` | actual, deshabilitada | Dentro de `_tabla` |
+| 12 | Badge | `.badge` + tono | 5 tonos (sección 4.3) | Estados de catálogo |
+| 13 | Tarjeta | `.card` `.card-body` `.section-title` | — | Formularios, detalle, panel |
+| 14 | Aviso | `.alert` + tono; `<x-ui.flash>` | 4 tonos | Mensajes de sesión, límite del plan |
+| 15 | Resumen de errores | `<x-ui.error-summary>` | — | Arriba de todo formulario |
+| 16 | Logo de organización | `<x-ui.org-logo>` (`.org-logo`) | con imagen, sin imagen (iniciales); 32 / 40 / 64 / 96 px | Barra lateral, portal, evento, gafete |
+| 17 | Riel de navegación | `.rail` `.rail-head` `.rail-org` `.rail-link` `.rail-label` `.rail-toggle` | expandido, contraído (tooltip), actual, hover | Layout (≥ `lg`) |
+| 17b | Menú móvil | `<details>` + `.nav-link` | actual (`accent-soft`) | Layout (< `lg`) |
+| 18 | Migas | `nav[aria-label="Migas"]`, `text-meta` | — | Encima del `h1` en formularios y detalle |
+| 19 | Encabezado de página | `h1.text-2xl.font-bold` + estado + acción primaria | con o sin acción | Todas |
+| 20 | Pestañas de detalle | enlaces con `aria-current="page"` | actual | Detalle de evento, participante y comité |
+| 21 | Lista de definición | `<dl>` en grilla de 2 columnas | — | Páginas de detalle |
+| 22 | KPI | `.card` (o `.card-featured`, uno por pantalla) + cifra `text-2xl` + `.progress` | normal, destacado | Panel |
+| 24 | Barra de progreso | `.progress > span` (ancho en %) | sobre tarjeta, sobre KPI destacado | KPI, cupos, asistencia |
+| 25 | Chip de fecha | `.date-chip` | actual (`aria-current="date"`) | Días del evento en la agenda |
+| 26 | Bloque de agenda / tarea | `.slot` + `.slot-past` / `.slot-now` | pasado (tachado), en curso (borde índigo), normal | Columna derecha del panel |
+| 27 | Gráfico de línea | SVG generado en el servidor | punto pico marcado, `<title>` por punto | Panel |
+| 23 | Confirmación de borrado | página GET o `<dialog>` + `.btn-danger` | — | Eliminar, cancelar inscripción |
+
+### 4.1 Listado: anatomía con el contrato de `isc305`
+
+El orden y los atributos `data-*` son los de la skill. Solo se agregan clases.
+
+```blade
+{{-- index.blade.php --}}
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold">Eventos</h1>
+  </div>
+  @can('create', App\Models\Evento::class)
+    <a href="{{ route('eventos.create') }}" class="btn btn-primary">Nuevo evento</a>
+  @endcan
+</div>
+
+<form data-list-form data-region="lista-eventos" method="get" class="list-filters">
+  <div class="filter-search">
+    <label for="q" class="label">Buscar</label>
+    <input id="q" type="search" name="q" value="{{ request('q') }}" class="input"
+           placeholder="Nombre del evento">
+  </div>
+  <div class="filter-item">
+    <label for="id_estado_evento" class="label">Estado</label>
+    <select id="id_estado_evento" name="id_estado_evento" class="select">…</select>
+  </div>
+  <div class="filter-item-sm">
+    <label for="per_page" class="label">Por página</label>
+    <select id="per_page" name="per_page" class="select">…</select>
+  </div>
+  <button type="submit" class="btn btn-primary">Aplicar</button>
+  <a href="{{ route('eventos.index') }}" class="btn btn-secondary">Limpiar</a>
+</form>
+
+<div data-list-region id="lista-eventos" class="card overflow-hidden">
+  @include('eventos._tabla')
+</div>
+```
+
+**Reglas del formulario de filtros**
+- Orden de controles: **Buscar** (siempre primero y el más ancho), filtros de catálogo, rango de fechas si aplica, **Por página**, **Aplicar**, **Limpiar**.
+- «Aplicar» se queda visible aunque haya JS: es lo que usa quien no tiene JS y quien navega con teclado.
+- «Limpiar» es un **enlace** a la ruta sin parámetros, no un `type="reset"`: `reset` solo vacía los campos y no vuelve a pedir la lista (el mockup usa `reset`; se corrige).
+- Más de 4 filtros: los extras van en un `<details>` con `<summary>Más filtros</summary>` dentro del mismo formulario.
+
+**`_tabla.blade.php`**
+
+```blade
+@if ($eventos->isEmpty())
+  <div class="px-6 py-12 text-center">
+    @if (request()->hasAny(['q', 'id_estado_evento', 'id_tipo_evento']))
+      <p class="text-base font-semibold">Ningún evento coincide con la búsqueda</p>
+      <p class="mt-1 text-ink-muted">Probá con otro texto o quitá los filtros.</p>
+      <a href="{{ route('eventos.index') }}" class="btn btn-secondary mt-4">Limpiar filtros</a>
+    @else
+      <p class="text-base font-semibold">Todavía no hay eventos</p>
+      <p class="mt-1 text-ink-muted">Creá el primero para abrir inscripciones.</p>
+      <a href="{{ route('eventos.create') }}" class="btn btn-primary mt-4">Nuevo evento</a>
+    @endif
+  </div>
+@else
+  <div class="table-wrap">
+    <table class="table">
+      <caption class="sr-only">Eventos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Evento</th>
+          <th scope="col" class="hidden md:table-cell">Sede</th>
+          <th scope="col">Fechas</th>
+          <th scope="col" class="num hidden lg:table-cell">Cupo</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="num">Recaudado</th>
+          <th scope="col"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($eventos as $evento)
+          <tr>
+            <td>
+              <div class="cell-title">{{ $evento->nombre_evento }}</div>
+              <div class="cell-sub">{{ $evento->tipo->nombre_tipo_evento }}</div>
+            </td>
+            <td class="hidden md:table-cell {{ $evento->sede ? '' : 'cell-empty' }}">
+              {{ $evento->sede?->nombre_sede ?? 'Sede por definir' }}
+            </td>
+            …
+            <td><x-ui.badge :estado="$evento->estado" /></td>
+            <td class="num">…</td>
+            <td class="cell-actions">
+              <a href="{{ route('eventos.show', $evento) }}" class="btn-link">Ver</a>
+              <a href="{{ route('eventos.edit', $evento) }}" class="btn-link">Editar</a>
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+  <div class="list-footer">
+    <p data-list-status aria-live="polite" class="text-meta text-ink-muted">
+      Mostrando {{ $eventos->firstItem() }}–{{ $eventos->lastItem() }} de {{ $eventos->total() }}
+    </p>
+    {{ $eventos->withQueryString()->links() }}
+  </div>
+@endif
+```
+
+> **A verificar con la skill.** En el mockup, el contador «Mostrando 1–5 de 42» está **fuera** de la región, debajo del `h1`. Si el JS de `isc305` solo reemplaza `[data-list-region]`, ese contador deja de actualizarse. Aquí va dentro del pie de la parcial. Si la skill ya actualiza `[data-list-status]` por su cuenta, se deja donde la skill lo ponga.
+
+### 4.2 Tabla
+
+- **Prioridad de columnas.** Cada columna tiene prioridad 1, 2 o 3. Las de prioridad 1 (identificador, estado, acciones) se ven siempre; las de prioridad 2 llevan `hidden md:table-cell` y las de prioridad 3, `hidden lg:table-cell`. Más allá de eso, scroll horizontal dentro de `.table-wrap`, nunca de la página.
+- **Columna identificadora:** `cell-title` y, debajo, `cell-sub` con un dato de contexto (tipo, correo, evento). Es la única celda con dos líneas.
+- **Valores ausentes:** texto en `cell-empty` («Sin límite», «Sede por definir», «—»). Nunca una celda vacía.
+- **Numéricas:** `num` en `th` y `td` (incluye `white-space: nowrap`: «L 209,000.00» nunca se parte). Monto en cero: «Gratuito» o «Sin costo» en `cell-empty`.
+- **Acciones de fila:** como máximo dos visibles (`Ver`, `Editar`). «Eliminar» no va en la fila; está en la página de detalle o de edición, para que nadie borre por error haciendo clic en la fila de al lado.
+- **Fila borrada (papelera):** acción «Restaurar» en lugar de «Editar».
+- Máximo **7 columnas** contando acciones. Si una entidad necesita más, sobra información para un listado.
+
+### 4.3 Badges: tono por estado
+
+**La clase se escribe completa** (`'badge-success'`), nunca armada (`"badge-$tono"`): Tailwind solo genera las clases que encuentra escritas en `content`, y una clase armada sale sin color. Se comprobó en la vista previa. El tono sale de un único lugar en PHP (por ejemplo, `config/convoca.php` o un método `tono()` en cada catálogo), **nunca escrito a mano en la vista**. `<x-ui.badge>` recibe el estado y pinta `badge badge-{tono}`.
+
+| Catálogo | neutral | success | warning | info | danger |
+|---|---|---|---|---|---|
+| Estado de evento | Borrador | Abierto | Cerrado | Finalizado | Cancelado |
+| Estado de inscripción | — | Confirmada | Pendiente | Lista de espera | Cancelada |
+| Estado de pago (vista) | Sin costo | Pagado | Parcial | — | Pendiente |
+| Estado de tarea | Pendiente | Completada | — | En proceso | Cancelada |
+| Organización / usuario | Inactiva | Activa | Plan por vencer | — | Vencida |
+| Asistencia | — | Presente | — | — | — |
+
+### 4.4 Paginación
+
+Vista propia en `resources/views/vendor/pagination/convoca.blade.php`, registrada con `Paginator::defaultView('vendor.pagination.convoca')` en `AppServiceProvider`. Marcado:
+
+```blade
+<nav class="pagination" aria-label="Paginación">
+  {{-- Anterior deshabilitado --}}
+  <span aria-disabled="true">Anterior</span>
+  <span aria-current="page">1</span>
+  <a href="{{ $url }}">2</a>
+  …
+  <a href="{{ $paginator->nextPageUrl() }}" rel="next">Siguiente</a>
+</nav>
+```
+
+- Siempre `withQueryString()`: cambiar de página conserva búsqueda y filtros.
+- En móvil (`< sm`) solo «Anterior · Página X de Y · Siguiente».
+- La página actual es tinta (`primary`), no azul.
+
+### 4.5 Formularios
+
+**Anatomía de página**
+
+```
+Migas: Eventos / Nuevo evento
+h1  Nuevo evento
+┌ x-ui.error-summary (solo si hay errores) ────────────────┐
+┌ form.card (max-w-form) ───────────────┐  ┌ aside (opcional) ┐
+│ SECCIÓN                               │  │ Estado           │
+│ campo ancho completo                  │  │ Límite del plan  │
+│ campo | campo        (sm:grid-cols-2) │  └──────────────────┘
+│ …                                     │
+│ ─────────────────────────────────────  │
+│            Cancelar  [Secundario] [Primario] │
+└───────────────────────────────────────┘
+```
+
+**Reglas**
+- **Una columna** por defecto. Dos campos comparten fila (`grid gap-4 sm:grid-cols-2`) solo si son pareja natural: inicio/fin, cupo/costo, nombres/apellidos.
+- Secciones con `section-title` cuando el formulario pasa de 6 campos.
+- **Barra de acciones** al final, alineada a la derecha, separada con `border-t border-border pt-5`: `Cancelar` (enlace `btn-ghost`) · secundario · **primario a la derecha**. Un solo primario por formulario.
+- Las acciones destructivas no van en esta barra.
+- Obligatorio: asterisco visible `*` en `text-danger-fg` con `aria-hidden="true"`, más el atributo `required`. Debajo del título va la leyenda «Los campos con * son obligatorios».
+- Ayuda (`help`) debajo del control, en una sola línea («Vacío = sin límite de cupo»).
+- `aside` solo para contexto que cambia la decisión: estado actual, límite del plan, ayuda del flujo. En formularios de catálogo (tipo de evento, método de pago) no hay `aside` y la tarjeta usa `max-w-xl`.
+
+**`<x-ui.field>`**: cablea etiqueta, ayuda, error y atributos ARIA:
+
+```blade
+@props(['name', 'label', 'help' => null, 'required' => false])
+@php
+  $id = $attributes->get('id', $name);
+  $error = $errors->first($name);
+  $describedBy = collect([$help ? "$id-ayuda" : null, $error ? "$id-error" : null])->filter()->join(' ');
+@endphp
+<div>
+  <label for="{{ $id }}" class="label">
+    {{ $label }} @if($required)<span class="text-danger-fg" aria-hidden="true">*</span>@endif
+  </label>
+  {{ $slot }}
+  {{-- el control del slot lleva id, name, required, aria-invalid y aria-describedby (ver uso) --}}
+  @if ($help)  <p id="{{ $id }}-ayuda" class="help">{{ $help }}</p> @endif
+  @if ($error) <p id="{{ $id }}-error" class="field-error">{{ $error }}</p> @endif
+</div>
+```
+
+Uso:
+
+```blade
+<x-ui.field name="cupo" label="Cupo" help="Vacío = sin límite de cupo.">
+  <input id="cupo" name="cupo" type="number" min="1" value="{{ old('cupo', $evento->cupo) }}"
+         class="input" @error('cupo') aria-invalid="true" aria-describedby="cupo-error" @enderror>
+</x-ui.field>
+```
+
+**Errores de validación (sin JS = recarga completa)**
+1. `<x-ui.error-summary>` arriba del formulario: `alert alert-danger` con `role="alert"`, título «Revisá N campos» y una lista de enlaces `#id-del-campo`.
+2. Cada campo con error: `aria-invalid="true"`, borde `danger-solid` y mensaje `field-error`.
+3. Todo campo conserva su valor con `old()`, incluidos los selects.
+4. Archivo (logo, comprobante): si falla otra validación, el archivo se pierde. Lo dice la ayuda del campo («Si hay errores, volvé a seleccionar el archivo»).
+
+**Logo y comprobante:** `input type="file"` con clase `input` (el plugin lo normaliza). En edición, se muestra la imagen actual en un `org-logo` de 64 px a la izquierda del control, con un checkbox «Quitar logo».
+
+### 4.6 Confirmación de borrado
+
+Borrar es suave (papelera), pero igual se confirma.
+
+- **Sin JS:** el botón «Eliminar» del detalle o la edición es un enlace a `GET /eventos/{evento}/eliminar`. Esa página es una tarjeta `max-w-md`: «¿Eliminar *Taller de Intercesión*? Pasa a la papelera y podés restaurarlo.», `Cancelar` (enlace) y un formulario `POST` con `@method('DELETE')` y `btn-danger`.
+- **Con JS:** el mismo enlace abre un `<dialog>` con la misma tarjeta (`shadow-overlay`).
+- Si `isc305` ya trae un patrón de borrado, se usa el de la skill. De aquí solo se toma el aspecto de la tarjeta.
+
+### 4.7 Mensajes flash
+
+`<x-ui.flash>` lee `session('ok')`, `session('error')` y `session('aviso')` y pinta un `alert` del tono correspondiente arriba del `h1`, con `role="status"` (ok y aviso) o `role="alert"` (error). Sin cierre automático por tiempo: se va con la siguiente navegación.
+
+### 4.8 Logo de organización
+
+```blade
+@props(['path' => null, 'nombre', 'size' => 40])
+<span class="org-logo {{ $path ? '' : 'org-logo-fallback' }}"
+      style="width: {{ $size }}px; height: {{ $size }}px">
+  @if ($path)
+    <img src="{{ Storage::url($path) }}" alt="Logo de {{ $nombre }}">
+  @else
+    <span aria-hidden="true">{{ Str::of($nombre)->explode(' ')->take(2)->map(fn ($p) => Str::substr($p, 0, 1))->join('') }}</span>
+    <span class="sr-only">{{ $nombre }}</span>
+  @endif
+</span>
+```
+
+- Caja siempre clara con borde y `object-contain`: un logo horizontal, cuadrado, oscuro o transparente se ve completo y sin recortes.
+- Tamaños: 32 (tablas, menú móvil), 44 (riel, siempre con su fondo blanco), 64 (formularios, detalle), 96 (portal público, gafete).
+- El logo nunca se usa para teñir la interfaz.
+
+### 4.9 Detalle con pestañas
+
+Evento, participante y comité tienen página de detalle con pestañas que son **enlaces a rutas** (`/eventos/5/inscripciones`, `/eventos/5/agenda`), no pestañas con JS. Cada pestaña que tiene lista usa el mismo contrato `data-list-form` / `data-list-region`, con su propio `data-region` e `id`.
+
+> **A verificar con la skill.** Si una página tiene dos listas, sus parámetros (`q`, `page`) chocan. Lo normal es una lista por pestaña. Si algún caso necesita dos, se resuelve en `isc305`, no en el diseño.
+
+### 4.10 Panel (dashboard)
+
+Molde **P1**, tomado de la segunda referencia y adaptado a Convoca. Todo sale de tablas y vistas que ya existen en `convoca_db` v2.
+
+```
+┌ riel ┐ ┌ centro ───────────────────────────────┐ ┌ columna derecha (w-aside) ┐
+│      │ │ Buenos días, Victor        [Nuevo evento]│ │ @if ($eventoEnCurso)      │
+│      │ │ subtítulo condicional                    │ │   Agenda del evento       │
+│      │ │ [KPI destacado] [KPI] [KPI]              │ │ @else                     │
+│      │ │ [Gráfico: inscripciones diarias, 30 días]│ │   Tareas de comités       │
+│      │ │ [Estado de las inscripciones]            │ │ @endif                    │
+└──────┘ └──────────────────────────────────────────┘ └───────────────────────────┘
+```
+
+Debajo de `xl`, la columna derecha baja debajo del centro; debajo de `lg`, todo va en una sola columna.
+
+**Evento en curso.** `$eventoEnCurso` = evento de la organización con estado Abierto o Cerrado y con la fecha de hoy entre `fecha_inicio` y `fecha_fin`. Si hay dos, se muestra el que empezó primero, con un selector para cambiar (decisión pendiente de implementación).
+
+| Bloque | Con evento en curso | Sin evento en curso | Fuente |
+|---|---|---|---|
+| Subtítulo del saludo | «Evento en curso: *nombre* · fechas» | «Próximo evento: *nombre* · fecha» | `eventos` |
+| KPI destacado (tinta) | **Entradas registradas**: 71 / 96 confirmados | **Próximo evento · en N días**: inscritos / cupo | `vista_asistencia_evento` · `vista_eventos_resumen` |
+| KPI 2 | Inscritos del mes / suma de cupos | igual | `inscripciones.fecha_inscripcion`, `eventos.cupo` |
+| KPI 3 | Pagos al día (% Pagado o Sin costo) y cuántos con saldo | igual | `vista_inscripciones_saldo` |
+| Gráfico | Inscripciones diarias, últimos 30 días, promedio arriba a la derecha | igual | `inscripciones.fecha_inscripcion` |
+| Estado de las inscripciones | Barra segmentada Confirmadas / Pendientes / Lista de espera con cantidades en la leyenda | igual | `inscripciones` + catálogo de estados |
+| Columna derecha | **Agenda**: chips por día del evento, bloques por actividad; pasadas tachadas, la actual con «Ahora» | **Tareas de comités** abiertas (sin Completada ni Cancelada), agrupadas en *Vencidas* (rojo), *Esta semana* y *Más adelante*; responsable o «Sin asignar» | `actividades_evento` · `tareas_comite` |
+
+**Reglas del panel**
+- **Nunca «entradas de hoy».** `asistencias_evento` tiene `UNIQUE (id_inscripcion)`: una entrada por inscripción y por evento, no por día.
+- **No existen «pagos por revisar».** Los pagos los registra el personal y quedan aplicados; lo que se muestra es saldo pendiente.
+- **Gráfico de línea:** una sola serie en `accent`, puntos en tinta, el valor máximo marcado con una etiqueta en tinta, y cuadrícula punteada en `border`. El SVG lo calcula PHP (coordenadas a partir de los 30 valores) y llega dibujado: sin JS. Cada punto lleva `<title>` con su valor (tooltip nativo) y el `<svg>` lleva `role="img"` con un `aria-label` que resume mínimo, máximo y promedio.
+- Todo KPI y todo bloque de agenda o tarea es un enlace a su listado o detalle.
+
+### 4.11 Pantallas fuera del molde
+
+| Pantalla | Diferencia |
+|---|---|
+| **Registro de entrada (QR)** | Pensada para teléfono. Sin riel. Resultado de la lectura en un bloque grande `alert` de ancho completo (`success` «Entrada registrada», `warning` «Ya registró entrada a las 8:12 a. m.», `danger` «Código no válido»), nombre en `text-2xl`. Siempre existe la entrada manual del código como formulario normal: la cámara es la mejora progresiva. |
+| **Portal público** | Sin riel. Encabezado blanco con `org-logo` de 96 px y nombre de la organización. Cuerpo en `text-base`, `max-w-3xl`. Mismos componentes de formulario. |
+| **Gafete PDF** | DomPDF no ejecuta Tailwind. Plantilla propia con CSS en línea que **copia los valores** de los tokens (tinta `#0F172A`, índigo `#4F46E5`, borde `#E2E8F0`, Inter o DejaVu Sans). Si cambia un token, se actualiza aquí a mano. |
+| **Inicio de sesión** | Tarjeta `max-w-sm` centrada sobre `canvas`, con el logo de Convoca, no el de una organización. |
+| **Auditoría** | Listado estándar de solo lectura: sin acción primaria ni acciones de fila, con el filtro de rango de fechas obligatorio. |
+
+---
+
+## 5. Plantillas de pantalla
+
+Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no inventa uno.
+
+| Molde | Contenido | Ejemplos |
+|---|---|---|
+| **L1 · Listado estándar** | encabezado + filtros + región | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
+| **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
+| **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición | Auditoría, papelera, asistencias |
+| **F1 · Formulario estándar** | tarjeta `max-w-form` + `aside` opcional | Evento, participante, inscripción, pago, comité |
+| **F2 · Formulario de catálogo** | tarjeta `max-w-xl`, 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
+| **D1 · Detalle** | encabezado con estado + `dl` + pestañas | Evento, participante, comité, organización |
+| **P1 · Panel** | saludo + 3 KPI + gráfico + estado + columna condicional (sección 4.10) | Panel de la organización |
+
+---
+
+## 6. Mejora progresiva
+
+| Interacción | Sin JS | Con JS |
+|---|---|---|
+| Búsqueda | Se escribe y se pulsa «Aplicar» (o Enter) | Debounce de `isc305`; reemplaza `[data-list-region]` |
+| Filtros | «Aplicar» | Cambio inmediato al soltar el select (`isc305`) |
+| Paginación | Enlaces con `?page=` | `isc305` intercepta y reemplaza la región |
+| Carga en curso | — | `aria-busy="true"` en la región → opacidad 60 % (requiere que el JS ponga y quite el atributo) |
+| Navegación móvil | `<details>` / `<summary>` | igual |
+| Contraer el riel | Formulario `POST` que guarda la preferencia y recarga | Cambio instantáneo y se guarda igual |
+| Tooltip del riel contraído | CSS (`:hover` y `:focus-visible`) | igual |
+| Gráfico del panel | SVG calculado en el servidor, `<title>` por punto | igual |
+| Borrar | Página de confirmación | `<dialog>` con la misma tarjeta |
+| Registro QR | Código escrito a mano | Lectura con cámara |
+| «Más filtros» | `<details>` | igual |
+
+El JS de diseño no agrega más que esto. El de listas es de `isc305` y no se duplica.
+
+---
+
+## 7. Accesibilidad (mínimos verificables)
+
+- Todo control tiene `<label for>`. El placeholder no reemplaza la etiqueta.
+- Encabezados de tabla con `scope="col"` y `<caption class="sr-only">`.
+- Acciones de solo ícono: nombre accesible siempre. En el riel contraído, el nombre queda en `.sr-only` dentro del enlace y se repite como tooltip visible con mouse y con teclado.
+- Contraste según la sección 2.1; bordes de control ≥ 3:1.
+- Objetivos táctiles: 44 px en controles; 36 px (`min-h-9`) en acciones de fila y paginación, que van separadas por al menos 6 px.
+- `lang="es"` en `<html>`; `aria-current="page"` en navegación, pestañas y paginación.
+- Orden de tabulación = orden visual. No se usa `tabindex` positivo.
+
+---
+
+## 8. Calibración con las referencias
+
+Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referencia se toma lo que cae en variables y componentes; lo que contradice una restricción dura se adapta o se descarta.
+
+**Referencia 1: paleta «60-30-10» para SaaS de eventos**
+
+| Se tomó | Cómo quedó |
+|---|---|
+| Neutros slate (`#F8FAFC`, `#FFFFFF`, `#0F172A`) | Tokens neutros de la sección 2.1 |
+| Índigo `#4F46E5` como color de marca | `accent`, limitado al 5–10 % (la referencia proponía 30 %) |
+| `#E0E7FF` como índigo suave | `accent-soft` |
+| Familias de color de los estados | Badges con fondo 100 y texto 800 |
+
+| Se descartó | Motivo |
+|---|---|
+| Índigo al 30 % de la pantalla | Compite con el logo de cada organización |
+| Coral `#F97316` como color de llamada a la acción | Texto blanco a 2.8:1; segundo color de acción; se confunde con el ámbar de «Pendiente» |
+| Estados en pastilla sólida con texto blanco | 2.2 a 3.8:1, no pasan |
+
+**Referencia 2: dashboard «doc track»**
+
+| Se tomó | Cómo quedó |
+|---|---|
+| Riel oscuro contraíble | `.rail`, en tinta, con logo en recuadro blanco (sección 3) |
+| Tarjetas con sombra suave y radio grande | `--shadow-card`, `--radius-card` 16 px |
+| KPI destacado en color sólido | `card-featured` en **tinta**, no en índigo |
+| KPI con barra de progreso | `.progress` |
+| Gráfico de línea con pico marcado | SVG del servidor (sección 4.10) |
+| Columna derecha con agenda | Agenda condicional / tareas de comités (sección 4.10) |
+| Barras segmentadas por fase | Estado de las inscripciones, con colores semánticos |
+
+| Se adaptó | Motivo |
+|---|---|
+| El riel abre **expandido** (con nombres) y se puede contraer | Convoca tiene unos 10 módulos y quien entra por primera vez no conoce los íconos |
+| Agenda solo con evento en curso | El resto del año la columna quedaría vacía |
+
+**Tipografía y densidad:** ambas referencias usan una sans geométrica tipo Inter y tablas compactas; se mantienen Inter y la densidad de la sección 2.6.
+
+**Para calibrar de nuevo:** se editan los valores de `:root`, se recalculan los contrastes de la sección 2.1, se compila y se revisa con una pantalla L1, una F1 y la P1.
+
+## 9. Cambios respecto al mockup
+
+| Mockup | Ahora (v0.3) | Motivo |
+|---|---|---|
+| Barra lateral azul marino `#0F172A` con logo directo sobre el fondo | Riel tinta `#0F172A` contraíble, logo en recuadro blanco | El recuadro blanco hace visible cualquier logo; el riel se toma de la referencia 2 |
+| Barra superior blanca con migas y usuario | Sin barra superior: usuario y notificaciones en el riel, migas encima del `h1` | Más alto útil; se toma de la referencia 2 |
+| Botón primario azul `#1D4ED8` | Tinta `#0F172A` | Neutro frente a cualquier logo (comparado en vivo) |
+| Enlaces y selección en azul | Índigo `#4F46E5` | Color de Convoca (referencia 1) |
+| Tarjetas con borde y radio de 12 px | Sombra suave y radio de 16 px | Referencia 2 |
+| Borde de input `#CBD5E1` (1.5:1) | `#7D889A` (3.58:1) | WCAG 1.4.11: el borde que identifica un control necesita 3:1 |
+| Texto deshabilitado `#94A3B8` | `ink-subtle` `#64748B` o `aria-disabled` | `#94A3B8` sobre blanco da 2.6:1 |
+| Badges con texto 700 (verde 4.6:1) | Texto 800 (≥ 6.4:1) | Margen de contraste |
+| «Limpiar» como `type="reset"` | Enlace a la ruta sin parámetros | `reset` no vuelve a pedir la lista |
+| Contador «Mostrando…» fuera de la región | Dentro del pie de `_tabla` | Se actualiza con la región (a verificar con la skill) |
+| Estado vacío mostrado fuera de la región | Dentro de `_tabla`, con dos variantes | Es la misma parcial |
+| — | `.num` con `white-space: nowrap` | «L 209,000.00» se partía en dos líneas (hallado en la vista previa) |
+| — | `.table-wrap` con `position: relative` | El `sr-only` de «Acciones» escapaba del scroll y ensanchaba la página en móvil (hallado en la vista previa) |
+| «Restaurar» en la fila de un evento cancelado | Solo en la papelera | Cancelado es un estado; borrado es otra cosa |
+| Estilos en línea | Clases `@layer components` | Lo que se repite 50 veces se define una vez |
+
+## 10. Archivos y verificación
+
+**Instalación**
+
+```bash
+npm i -D tailwindcss@3.4 @tailwindcss/forms@0.5
+npm i @fontsource/inter        # si se autohospeda la fuente
+```
+
+En `resources/js/app.js`: `import '@fontsource/inter/400.css'` (más 500, 600 y 700) si se usa fontsource.
+
+**`content` de Tailwind:** además de las vistas, incluye `app/**/*.php` y `config/convoca.php`, porque las clases de badge (`badge-success`, …) se arman en PHP. Si el tono vive en otro lugar, esa ruta se agrega a `content`; si no, Tailwind purga la clase y el badge sale sin color.
+
+**Verificado en esta versión**
+- `app.css` + `tailwind.config.js` compilan con Tailwind 3.4.x y `@tailwindcss/forms` 0.5 sobre una vista de prueba con el contrato de lista completo.
+- Las reglas propias de `.input`, `.select` y `.textarea` quedan después de la normalización del plugin y la sobrescriben (borde, radio, relleno).
+- Contrastes de la sección 2.1 calculados con la fórmula de WCAG 2.1.
+- El panel P1 completo (riel en ambos estados, KPI, gráfico, columna condicional) se armó **solo con `app.css` v0.3 y este `tailwind.config.js`**, sin valores arbitrarios, y se revisó a 1440, 1100 y 390 px sin desbordes ni errores de consola.
+- `content` cubre las clases armadas en PHP; en la vista previa, una clase de badge armada (`badge-${tono}`) salió sin color, y por eso existe la regla de la sección 4.3.
+
+**Revisión al crear cada pantalla**
+- [ ] Usa un molde de la sección 5.
+- [ ] El contrato `data-list-form` / `data-list-region` / `_tabla` está intacto.
+- [ ] Funciona con JS desactivado: filtrar, paginar, guardar y borrar.
+- [ ] Sin estilos en línea ni valores arbitrarios (`text-[15px]`, `p-[13px]`, `#hex`).
+- [ ] Badges con tono desde PHP, no escrito en la vista.
+- [ ] Probado a 375 px de ancho.
+- [ ] El índigo no pasa del 10 % de la pantalla y hay como mucho un KPI destacado.
+
+---
+
+## Anexo A. Si el proyecto trae Tailwind 4
+
+Laravel 12 instala Tailwind 4, que se configura en CSS y no usa `tailwind.config.js`. Las variables de `:root` son las mismas (salvo `--font-sans`, que en v4 se declara directo dentro de `@theme`); el puente cambia a `@theme` (fragmento):
+
+```css
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms' { strategy: class; }
+@source '../../app/**/*.php';
+
+@theme inline {
+  --color-canvas: rgb(var(--c-canvas));
+  --color-surface: rgb(var(--c-surface));
+  --color-ink: rgb(var(--c-ink));
+  --color-ink-muted: rgb(var(--c-ink-muted));
+  /* … un --color-* por token de la sección 2.1 … */
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+}
+```
+
+En v4, `@layer components` con `@apply` sigue funcionando, pero las clases propias se declaran con `@utility` si deben aceptar variantes (`hover:`, `md:`). Esta versión del documento asume Tailwind 3.4 (Laravel 11, RD-01 de la ERS).

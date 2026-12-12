@@ -1,0 +1,385 @@
+# Plan de commits — Convoca
+
+Proyecto: Convoca (gestión de eventos multi-organización)
+Asignatura: Programación Web ISC305 — UNAH
+Convención: Conventional Commits en español
+Patrón: desarrollo por módulo, cada módulo por funcionalidad, cada funcionalidad en su propio commit
+Autorización: cada commit lo revisa y autoriza el estudiante (ver sección 6)
+
+---
+
+## 1. Convención de mensajes
+
+```
+<tipo>(<alcance>): <descripción en infinitivo o imperativo, minúscula inicial>
+```
+
+**Tipos permitidos**
+
+| Tipo | Cuándo se usa |
+|---|---|
+| `feat` | Funcionalidad nueva visible para el usuario o la API |
+| `fix` | Corrección de un defecto |
+| `refactor` | Cambio interno sin alterar el comportamiento |
+| `test` | Pruebas nuevas o modificadas |
+| `docs` | README, colección Postman, documentación |
+| `chore` | Dependencias, configuración, `.env.example`, scripts |
+| `style` | Formato, Tailwind, ajustes visuales sin lógica |
+
+**Alcances** (uno por entidad o área, siempre en plural y en español)
+
+`base`, `auth`, `planes`, `tarifas`, `organizaciones`, `tipos-evento`, `usuarios`, `sedes`, `eventos`, `actividades`, `participantes`, `contactos`, `inscripciones`, `pagos`, `asistencias`, `comites`, `miembros`, `tareas`, `portal`, `gafetes`, `informes`
+
+**Reglas**
+
+1. Descripción en una línea, máximo 72 caracteres, sin punto final.
+2. Un commit = una funcionalidad. Nunca agrupar el CRUD completo en un solo commit.
+3. Cada commit debe dejar el proyecto ejecutable; si algo queda pendiente, va en el cuerpo del mensaje.
+4. Cuerpo opcional, separado por una línea en blanco, para explicar el *por qué* o listar comandos pendientes.
+5. `BREAKING CHANGE:` en el cuerpo cuando se cambie el contrato de un endpoint ya consumido.
+6. **Nunca `git push` sin autorización expresa.** El agente prepara los commits; el push lo hace el estudiante.
+7. Nunca incluir `.env`, credenciales ni tokens reales en un commit.
+
+**Ejemplos**
+
+```
+feat(eventos): agregar búsqueda, filtro por estado y paginación
+fix(inscripciones): impedir que la suma de pagos supere el monto
+test(asistencias): verificar que el reescaneo no duplica la entrada
+docs(pagos): documentar endpoints de pagos en la colección Postman
+refactor(eventos): extraer la consulta de listado a EventoQuery
+```
+
+**Ramas (opcional pero recomendado)**
+
+Una rama por módulo, fusionada a `main` al cerrar el módulo:
+`modulo/00-base`, `modulo/01-eventos`, `modulo/02-participantes`, …
+
+---
+
+## 2. Patrón de 7 commits por entidad
+
+Es el orden que pide la skill `isc305`. Se repite igual en cada entidad, lo que hace el historial predecible y fácil de revisar.
+
+| # | Commit | Contenido |
+|---|---|---|
+| 1 | `feat(<alcance>): crear migración y modelo con auditoría` | Migración `create` original con campos, FK, `created_by`/`updated_by`/`deleted_by`, timestamps y `softDeletes`. Modelo heredando `ModelBase` |
+| 2 | `feat(<alcance>): definir relaciones y cardinalidades` | `belongsTo`, `hasMany`, `belongsToMany`, llaves compuestas, `with()` para evitar N+1 |
+| 3 | `feat(<alcance>): agregar creación con validación` | `StoreXRequest`, `XService::crear()`, vista `create`, `_form`, ruta `store` |
+| 4 | `feat(<alcance>): agregar listado con búsqueda, filtro y paginación` | `IndexXRequest`, `XQuery`, vistas `index`, `_tabla`, `show`, estado vacío, `listado-dinamico.js` |
+| 5 | `feat(<alcance>): agregar edición` | `UpdateXRequest`, `XService::actualizar()`, vista `edit`, ruta `update` |
+| 6 | `feat(<alcance>): agregar borrado suave y papelera` | `destroy`, `restore`, vista de papelera con su propia búsqueda, filtro y paginación |
+| 7 | `feat(<alcance>): exponer API protegida y documentar en Postman` | Controlador API, `XResource`, rutas bajo `auth:sanctum`, carpeta en la colección Postman |
+
+Entidades de apoyo (catálogos, sub-entidades como contactos de emergencia o tarifas) usan una versión reducida: commits 1, 3+4 juntos y 7.
+
+---
+
+## 3. Orden de desarrollo
+
+El orden respeta las dependencias de llaves foráneas. No se puede adelantar un módulo sin su predecesor.
+
+```
+Fase 0 — Base
+   └─ Módulo 0 — Plataforma (planes → tarifas → organizaciones → tipos de evento → usuarios)
+         ├─ Módulo 1 — Eventos (sedes → eventos → actividades)
+         └─ Módulo 2 — Participantes (participantes → contactos)
+               └─ Módulo 3 — Inscripciones y pagos
+                     ├─ Módulo 4 — Asistencia
+                     ├─ Módulo 5 — Comités y tareas
+                     ├─ Módulo 6 — Portal público
+                     └─ Módulo 7 — Gafetes
+                           └─ Módulo 8 — Dashboards e informes
+```
+
+---
+
+## 4. Commits por módulo
+
+### Fase 0 — Código base (8 commits)
+
+```
+chore(base): configurar proyecto, .env.example y dependencias
+feat(base): agregar ModelBase con SoftDeletes y auditoría automática
+feat(auth): habilitar Sanctum y registrar rutas de API
+feat(auth): agregar login API con token de dos horas y límite de intentos
+feat(auth): agregar login y logout web con sesión y CSRF
+test(auth): cubrir login válido, inválido, límite, me y logout
+feat(base): sembrar los catálogos del sistema con actor autenticado
+docs(base): documentar la sección Base ISC305 en el README
+```
+
+> Los catálogos se siembran acá y no al final del módulo 0: `eventos.id_estado_evento` e `inscripciones.id_estado_inscripcion` tienen valor por omisión 1, así que ninguna tabla de negocio puede existir antes que su catálogo.
+
+### Fase 0.5 — Capa de interfaz (8 commits)
+
+Tiene que estar **antes de la primera vista**, porque el módulo 0 ya genera pantallas. Sale de `docs/diseno.md` v0.3.
+
+```
+chore(ui): instalar Tailwind 3.4, @tailwindcss/forms e Inter
+feat(ui): agregar tokens y componentes base en app.css y tailwind.config.js
+feat(ui): agregar layout con riel de navegación contraíble y menú móvil
+feat(ui): agregar componentes Blade de campo, badge, logo, flash y resumen de errores
+feat(ui): agregar vista de paginación propia y registrarla en AppServiceProvider
+feat(ui): definir en PHP el tono semántico de cada estado de catálogo
+feat(ui): agregar las plantillas base de los moldes L1 y F1
+test(ui): verificar los moldes sin JS, con teclado y a 375 px
+```
+
+> La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
+
+### Módulo 0 — Administración de la plataforma (29 commits)
+
+```
+feat(planes): crear migración y modelo con auditoría
+feat(planes): definir relaciones y cardinalidades
+feat(planes): agregar creación con validación
+feat(planes): agregar listado con búsqueda, filtro y paginación
+feat(planes): agregar edición
+feat(planes): agregar borrado suave y papelera
+feat(planes): exponer API protegida y documentar en Postman
+
+feat(tarifas): crear migración y modelo con auditoría
+feat(tarifas): definir relación con planes y modalidades de cobro
+feat(tarifas): agregar gestión de tarifas por plan y modalidad
+feat(tarifas): validar unicidad de la combinación plan y modalidad
+feat(tarifas): exponer API protegida y documentar en Postman
+
+feat(organizaciones): crear migración y modelo con auditoría
+feat(organizaciones): definir relaciones y llave foránea compuesta a tarifas
+feat(organizaciones): agregar creación con slug único y validación de plan
+feat(organizaciones): agregar listado con búsqueda, filtro y paginación
+feat(organizaciones): agregar edición
+feat(organizaciones): agregar activación y suspensión
+feat(organizaciones): agregar borrado suave y papelera
+feat(organizaciones): exponer API protegida y documentar en Postman
+
+feat(base): agregar global scope de organización y contexto de inquilino
+test(base): verificar aislamiento de datos entre organizaciones
+feat(usuarios): instalar Spatie con teams y definir los cinco roles
+feat(usuarios): agregar gestión de usuarios y asignación de roles
+feat(usuarios): vincular usuario con participante
+feat(usuarios): exponer API protegida y documentar en Postman
+
+feat(tipos-evento): crear migración y modelo con llave compuesta
+feat(tipos-evento): agregar gestión con búsqueda y paginación
+feat(tipos-evento): exponer API protegida y documentar en Postman
+```
+
+### Módulo 1 — Eventos (21 commits)
+
+```
+feat(sedes): crear migración y modelo con auditoría
+feat(sedes): definir relación con organizaciones y llave compuesta
+feat(sedes): agregar creación con validación de coordenadas
+feat(sedes): agregar listado con búsqueda, filtro y paginación
+feat(sedes): agregar edición
+feat(sedes): agregar borrado suave y papelera
+feat(sedes): exponer API protegida y documentar en Postman
+
+feat(eventos): crear migración y modelo con auditoría
+feat(eventos): definir relaciones con sede, tipo y estado
+feat(eventos): agregar creación con validación de fechas, cupo y costo
+feat(eventos): agregar listado con búsqueda, filtro por estado y paginación
+feat(eventos): agregar edición
+feat(eventos): agregar máquina de estados del evento
+feat(eventos): agregar borrado suave y papelera
+feat(eventos): validar límite de eventos del plan
+feat(eventos): exponer API protegida y documentar en Postman
+
+feat(actividades): crear migración y modelo con auditoría
+feat(actividades): agregar agenda del evento con validación de horarios
+feat(actividades): agregar listado cronológico con búsqueda y paginación
+feat(actividades): agregar edición y borrado suave
+feat(actividades): exponer API protegida y documentar en Postman
+```
+
+### Módulo 2 — Participantes (12 commits)
+
+```
+feat(participantes): crear migración y modelo con auditoría
+feat(participantes): definir relaciones con organización y sexo
+feat(participantes): agregar creación con unicidad por organización
+feat(participantes): agregar listado con búsqueda, filtro y paginación
+feat(participantes): agregar edición
+feat(participantes): agregar borrado suave y papelera
+feat(participantes): agregar historial de eventos del participante
+feat(participantes): validar límite de participantes del plan
+feat(participantes): exponer API protegida y documentar en Postman
+
+feat(contactos): crear migración y modelo con auditoría
+feat(contactos): agregar gestión de contactos de emergencia
+feat(contactos): exponer API protegida y documentar en Postman
+```
+
+### Módulo 3 — Inscripciones y pagos (17 commits)
+
+```
+feat(inscripciones): crear migración y modelo con auditoría
+feat(inscripciones): definir relaciones con evento, participante y estado
+feat(inscripciones): generar token QR único al inscribir
+feat(inscripciones): agregar inscripción con copia del costo del evento
+feat(inscripciones): validar cupo y derivar a lista de espera
+feat(inscripciones): agregar listado con filtros de estado, pago y asistencia
+feat(inscripciones): agregar cambio de estado y promoción desde lista de espera
+feat(inscripciones): agregar exoneración de monto con observación
+feat(inscripciones): agregar borrado suave y papelera
+feat(inscripciones): exponer API protegida y documentar en Postman
+
+feat(pagos): crear migración y modelo con auditoría
+feat(pagos): definir relaciones con inscripción y método de pago
+feat(pagos): agregar registro de pago con comprobante
+feat(pagos): validar que la suma de pagos no supere el monto
+feat(pagos): agregar vista de saldo desde vista_inscripciones_saldo
+feat(pagos): agregar anulación de pago y recibo imprimible
+feat(pagos): exponer API protegida y documentar en Postman
+```
+
+### Módulo 4 — Asistencia (7 commits)
+
+```
+feat(asistencias): crear migración y modelo con auditoría
+feat(asistencias): definir relación con inscripción y registrador
+feat(asistencias): agregar pantalla de registro de entrada con escaneo QR
+feat(asistencias): registrar entrada única y restaurar en reescaneo
+feat(asistencias): validar inscripción confirmada y organización del código
+feat(asistencias): agregar listado de presentes y ausentes con filtros
+feat(asistencias): exponer API de escaneo protegida y documentar en Postman
+```
+
+### Módulo 5 — Comités y tareas (18 commits)
+
+```
+feat(comites): crear migración y modelo con auditoría
+feat(comites): definir relación con evento y nombre único
+feat(comites): agregar gestión de comités con búsqueda y paginación
+feat(comites): agregar edición y borrado suave
+feat(comites): agregar avance por comité
+feat(comites): exponer API protegida y documentar en Postman
+
+feat(miembros): crear migración y modelo con llave compuesta
+feat(miembros): validar participante de la misma organización
+feat(miembros): agregar gestión de miembros y roles de comité
+feat(miembros): agregar borrado suave y papelera
+feat(miembros): exponer API protegida y documentar en Postman
+
+feat(tareas): crear migración y modelo con auditoría
+feat(tareas): definir llave compuesta que obliga responsable del comité
+feat(tareas): agregar creación de tareas con fecha límite
+feat(tareas): agregar tablero por estado y marcado de vencidas
+feat(tareas): agregar cambio de estado por el responsable
+feat(tareas): agregar borrado suave y papelera
+feat(tareas): exponer API protegida y documentar en Postman
+```
+
+### Módulo 6 — Portal público (7 commits)
+
+```
+feat(portal): agregar cartelera pública por slug de organización
+feat(portal): agregar detalle público del evento con agenda y mapa
+feat(portal): agregar formulario público de inscripción
+feat(portal): reutilizar o crear participante al recibir el formulario
+feat(portal): agregar límite por IP y campo trampa contra envíos automáticos
+feat(portal): agregar página de confirmación y consulta por código
+feat(portal): exponer API pública limitada y documentar en Postman
+```
+
+### Módulo 7 — Gafetes (6 commits)
+
+```
+feat(gafetes): agregar generación del código QR de la inscripción
+feat(gafetes): agregar gafete individual en PDF
+feat(gafetes): agregar generación masiva por evento con filtros
+feat(gafetes): restringir la función al plan que la incluye
+feat(gafetes): agregar regeneración del token QR con registro en auditoría
+feat(gafetes): exponer API de gafetes y documentar en Postman
+```
+
+### Módulo 8 — Dashboards e informes (9 commits)
+
+> El panel usa el molde **P1** de `docs/diseno.md` §4.10 y §5. El gráfico de línea es un SVG calculado en PHP, sin librería: llega dibujado y funciona sin JS.
+
+```
+feat(informes): agregar dashboard de la organización
+feat(informes): agregar dashboard por evento con cupo, pagos y asistencia
+feat(informes): agregar gráficas como mejora progresiva sobre Blade
+feat(informes): agregar informe de inscripciones exportable
+feat(informes): agregar informe de asistencia exportable
+feat(informes): agregar informe de pagos por método y rango de fechas
+feat(informes): agregar informe de tareas por comité
+feat(informes): restringir informes al plan que los incluye
+docs(informes): documentar endpoints de informes en Postman
+```
+
+---
+
+## 5. Cierre
+
+```
+test(base): cubrir reglas críticas de cupo, pagos, asistencia y plan
+docs(base): actualizar README con módulos, endpoints y comandos
+chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
+```
+
+**Total aproximado: 145 commits** repartidos en 11 fases.
+
+---
+
+## 6. Protocolo de revisión y autorización
+
+El estudiante revisa y autoriza. El agente prepara, muestra y espera.
+
+### Principio: la revisión vale más al principio
+
+La arquitectura se repite 25 veces. Un error de patrón detectado en la primera entidad se ahorra 24 veces; el mismo error detectado en el módulo 5 ya está replicado en 80 commits. Por eso la revisión es intensa al inicio y se relaja después, no al revés.
+
+### Dos niveles
+
+**Fase A — primera entidad (`sedes`): revisión commit por commit.**
+Siete commits, siete revisiones. No es burocracia: es validar el patrón que se va a repetir. Aquí se decide si el `XQuery`, el `_tabla.blade.php`, los nombres y la estructura son los que querés vivir 25 veces.
+
+**Fase B — resto del proyecto: revisión por entidad.**
+Los siete commits se preparan uno por uno, pero la revisión a fondo es del conjunto: el diff completo de la entidad y la secuencia de mensajes, antes de fusionar la rama del módulo.
+
+### Reglas de autorización
+
+1. **El agente nunca hace `git push`.** Lo hace el estudiante, después de revisar.
+2. Antes de cada commit, el agente muestra el **mensaje propuesto y el diff**, y espera autorización expresa.
+3. **No activar aprobación automática para comandos `git`.** Claude Code pide permiso por cada comando de consola; para `git` conviene dejarlo así todo el proyecto.
+4. **Toda migración se revisa, sin excepción y en cualquier fase.** Es donde un error cuesta datos: la skill edita la migración `create` original, y aplicar ese cambio obliga a reconstruir la base.
+5. Ningún commit se autoriza sin haber leído al menos el `--stat`, más el diff completo de las migraciones, los Form Requests y las Policies.
+6. Si un commit mezcla dos funcionalidades, se devuelve y se divide. El historial es parte de la entrega.
+
+### Cómo revisar en la práctica
+
+```bash
+git log --oneline -7                        # la secuencia coincide con el plan
+git show --stat <hash>                      # qué archivos tocó
+git show <hash> -- database/migrations      # lo crítico
+git diff main..modulo/01-eventos --stat     # el módulo completo antes de fusionar
+php artisan route:list --path=api -v        # ninguna ruta pública duplicada
+```
+
+### Qué pedirle al agente
+
+> Mostrame el diff y el mensaje propuesto antes de cada commit, y no lo hagas hasta que te lo apruebe. Un commit por funcionalidad.
+
+### Ramas como red de seguridad
+
+Una rama por módulo. `main` solo recibe lo que ya fue revisado y fusionado. Si un módulo sale mal, se descarta la rama sin tocar lo bueno.
+
+---
+
+## 7. Checklist antes de cada commit
+
+- [ ] La entidad hereda `ModelBase` y su migración lleva los tres campos de auditoría más `softDeletes`
+- [ ] Ningún campo de auditoría es `fillable` ni entra por la petición del cliente
+- [ ] El listado tiene paginación de servidor, búsqueda y al menos un filtro útil
+- [ ] Cambiar búsqueda o filtro regresa a la página 1 y los parámetros se conservan al paginar
+- [ ] La ruta web está bajo `auth` y la de API bajo `auth:sanctum` con `throttle`
+- [ ] El global scope de organización está aplicado y probado
+- [ ] La colección Postman está actualizada y sin tokens reales
+- [ ] `php artisan route:list --path=api -v` no muestra rutas públicas duplicadas
+- [ ] La pantalla usa un molde de `docs/diseno.md` §5 y pasó su lista de revisión de la §10
+- [ ] Sin estilos en línea ni valores arbitrarios; badges con la clase escrita completa
+- [ ] No hay `.env` ni credenciales en el commit
