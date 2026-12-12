@@ -13,9 +13,8 @@ Route::redirect('/', '/inicio');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:6,1')
-        ->name('login.store');
+    // El límite de intentos fallidos por usuario y por IP vive en LoginRequest (RF-MT-03).
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
 
 Route::middleware(['auth', 'organizacion.activa'])->group(function (): void {

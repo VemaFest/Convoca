@@ -22,11 +22,17 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): RedirectResponse
     {
+        $request->asegurarSinLimite();
+
         if (! Auth::attempt($request->validated())) {
+            $request->registrarFallo();
+
             return back()
                 ->withErrors(['username' => 'Credenciales inválidas.'])
                 ->onlyInput('username');
         }
+
+        $request->limpiarIntentos();
 
         // RF-MT-06: una organización suspendida o vencida no deja entrar, y se dice por qué.
         if (($motivo = Auth::user()->motivoDeNegacionPorOrganizacion()) !== null) {

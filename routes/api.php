@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+// El límite de intentos fallidos por usuario y por IP vive en LoginRequest (RF-MT-03).
+Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware(['auth:sanctum', 'organizacion.activa', 'throttle:60,1'])->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);

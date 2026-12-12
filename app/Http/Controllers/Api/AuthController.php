@@ -22,6 +22,8 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
+        $request->asegurarSinLimite();
+
         $user = User::where('username', $request->validated('username'))->first();
 
         $passwordIsValid = Hash::check(
@@ -30,8 +32,12 @@ class AuthController extends Controller
         );
 
         if ($user === null || ! $passwordIsValid) {
+            $request->registrarFallo();
+
             return response()->json(['message' => 'Credenciales inválidas.'], 401);
         }
+
+        $request->limpiarIntentos();
 
         // RF-MT-06: sin token para una organización suspendida o vencida. 403, no 401: las credenciales son válidas.
         if (($motivo = $user->motivoDeNegacionPorOrganizacion()) !== null) {

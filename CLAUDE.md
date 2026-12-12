@@ -184,7 +184,7 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 - **Una sola asistencia por inscripción.** Un reescaneo muestra la hora original; si la asistencia fue anulada, el reescaneo **restaura** el registro en lugar de crear otro.
 - **Solo se registra asistencia de inscripciones Confirmadas.**
 - **Los pagos se registran manualmente** con comprobante. Varios abonos por inscripción; la suma nunca puede superar el monto.
-- **Login por `username`**, no por correo. Token Sanctum de dos horas; login limitado a 6/min; `me` y `logout` bajo `auth:sanctum` con `throttle:60,1`.
+- **Login por `username`**, no por correo. Token Sanctum de dos horas; login limitado a 6 fallos por minuto **por usuario** (sin importar la IP) y 20 **por IP** (RF-MT-03; el de IP es más alto a propósito, para que un usuario agotado no bloquee a los demás de su red); `me` y `logout` bajo `auth:sanctum` con `throttle:60,1`.
 - **Gafetes e informes** solo se habilitan si el plan de la organización los incluye (`planes.incluye_gafetes`, `planes.incluye_informes`).
 - **Límites del plan**: `max_eventos` y `max_participantes` se validan antes de crear. `NULL` significa sin límite.
 

@@ -46,7 +46,7 @@ La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` s
 ### Qué incluye
 
 - `ModelBase`: borrado suave y auditoría automática (`created_by`, `updated_by`, `deleted_by`). El actor sale de `Auth::id()`, nunca de la petición. `User` no hereda de ella.
-- Login web con sesión y CSRF (`/login`, `/logout`), límite de 6 intentos por minuto. El área privada está bajo `auth`.
+- Login web con sesión y CSRF (`/login`, `/logout`), límite de 6 intentos fallidos por minuto por usuario y 20 por IP. El área privada está bajo `auth`.
 - API con Sanctum, bajo el prefijo `/api`:
 
 | Método | Ruta | Protección |
