@@ -81,10 +81,10 @@
                 </nav>
             </aside>
 
-            {{-- Columna de contenido, centrada en el espacio que queda tras el riel (`lg:mx-auto` + `max-w-shell`; el centrado
-                 va AQUÍ y nunca en el armazón, o el riel se correría al centro). Por debajo de `lg` es una columna normal. El aviso de «actuando como» vive en el
+            {{-- Columna de contenido: todo el ancho que deja el riel, sin tope ni centrado. Los listados se estiran; los
+                 formularios se acotan solos con `max-w-form`. El aviso de «actuando como» vive en el
                  layout, anclado al tope de ESTA columna (no sobre el riel), y aparece en todas las pantallas. --}}
-            <div class="flex min-w-0 max-w-shell flex-1 flex-col gap-4 lg:mx-auto">
+            <div class="flex min-w-0 flex-1 flex-col gap-4">
                 @include('partials.actuando-como')
 
                 {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}

@@ -116,7 +116,7 @@ describe('el armazón del layout', function () {
         $html = $this->get(route('inicio'))->getContent();
         $riel = strpos($html, '<aside');
         $finDelRiel = strpos($html, '</aside>');
-        $columna = strpos($html, 'max-w-shell');
+        $columna = strpos($html, 'flex min-w-0 flex-1 flex-col gap-4');
         $aviso = strpos($html, 'data-actuando-como');
         $contenido = strpos($html, '<main id="contenido"');
 
@@ -133,19 +133,20 @@ describe('el armazón del layout', function () {
         expect($this->get(route('inicio'))->getContent())->toMatch('#class="alert alert-warning alert-pegado[^"]*"[^>]*data-actuando-como#');
     });
 
-    it('el centrado va en la columna de contenido y solo desde lg, nunca en el armazón ni en móvil', function () {
+    it('la columna de contenido ocupa todo el ancho que deja el riel: sin tope y sin centrado', function () {
         $html = $this->get(route('inicio'))->getContent();
 
-        // `mx-auto` a secas en una columna flex vertical la encogería al ancho del contenido en teléfono.
-        expect($html)->toMatch('#<div class="flex min-w-0 max-w-shell flex-1 flex-col gap-4 lg:mx-auto">#')
-            ->and(substr_count($html, 'mx-auto'))->toBe(1);
+        expect($html)->toContain('<div class="flex min-w-0 flex-1 flex-col gap-4">')
+            ->and($html)->not->toContain('max-w-shell')
+            ->and($html)->not->toContain('max-w-page')
+            ->and($html)->not->toContain('mx-auto');
     });
 
-    it('el armazón ocupa todo el ancho: ya no está centrado con ancho máximo y el tope vive en la columna', function () {
+    it('el armazón ocupa todo el ancho: ya no está centrado con ancho máximo', function () {
         $html = $this->get(route('inicio'))->getContent();
 
         expect($html)->not->toContain('mx-auto flex max-w-shell')
-            ->and($html)->toContain('flex min-w-0 max-w-shell flex-1 flex-col gap-4 lg:mx-auto');
+            ->and($html)->toContain('<div class="flex flex-col gap-4 p-4 lg:flex-row">');
     });
 });
 
