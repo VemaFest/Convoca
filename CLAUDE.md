@@ -137,6 +137,8 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 - **Comodines del `LIKE`:** se escapan `\`, `%` y `_`; el texto del usuario se toma literal.
 - **Orden:** un `orderBy` por id. Se comprueba inspeccionando el SQL, porque MySQL devuelve las filas en orden de llave primaria y una prueba sobre el resultado pasa igual sin él.
 
+**Mensajes de validación.** `lang/es/validation.php` trae todos los mensajes por omisión en español (RNF-14) y los nombres de los campos en `attributes`: cada entidad agrega los suyos ahí. Desde `tarifas`, `messages()` de un Form Request lleva **solo los mensajes con redacción propia**, los que dicen qué hacer («restauralo en vez de renombrar este»), y no una línea por cada regla. Los de `planes` quedan como están.
+
 **Deuda conocida.** Cada `IndexXRequest` repite el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cuando aparezca el tercer `IndexXRequest` se extrae una clase base con `POR_PAGINA`, `porPagina()` y ese override. No antes: dos casos no son un patrón.
 
 ---
