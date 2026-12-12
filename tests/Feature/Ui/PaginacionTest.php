@@ -53,3 +53,7 @@ test('con una sola página no pinta la paginación', function () {
 
     expect(trim((string) $unica->render()))->toBe('');
 });
+
+test('el nav lleva role navigation, que es lo que intercepta el JS del listado', function () {
+    expect((string) paginadorDe(2)->render())->toContain('<nav class="pagination" role="navigation"');
+});

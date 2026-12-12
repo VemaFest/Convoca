@@ -3,7 +3,13 @@
     $paginator->withQueryString();
 @endphp
 @if ($paginator->hasPages())
-    <nav class="pagination" aria-label="Paginación">
+    {{--
+        NO QUITAR role="navigation". Es redundante con el rol implícito de <nav>, pero
+        listado-dinamico.js intercepta los enlaces con el selector `nav[role="navigation"] a`,
+        y un selector de atributo no ve el rol implícito. Sin este atributo la paginación
+        recarga la página completa, sin ningún aviso. Lo cubre PaginacionTest.
+    --}}
+    <nav class="pagination" role="navigation" aria-label="Paginación">
         @if ($paginator->onFirstPage())
             <span aria-disabled="true">Anterior</span>
         @else
