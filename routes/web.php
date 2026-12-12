@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +55,18 @@ Route::middleware(['auth', 'organizacion.activa'])->group(function (): void {
             ->whereNumber('usuario')->name('usuarios.restablecer');
         Route::resource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario'])
             ->only(['index', 'create', 'store', 'edit', 'update'])->whereNumber('usuario');
+    });
+
+    // Tipos de evento de la organización en la que se actúa (RF-M0-09). Con borrado suave y papelera propia.
+    // «papelera» va antes del resource para no caer en tipos-evento/{tipo_evento}.
+    Route::middleware('inquilino')->prefix('configuracion')->group(function (): void {
+        Route::get('tipos-evento/papelera', [TipoEventoController::class, 'papelera'])->name('tipos-evento.papelera');
+        Route::get('tipos-evento/{tipo_evento}/eliminar', [TipoEventoController::class, 'eliminar'])
+            ->whereNumber('tipo_evento')->name('tipos-evento.eliminar');
+        Route::post('tipos-evento/{tipo_evento}/restaurar', [TipoEventoController::class, 'restaurar'])
+            ->whereNumber('tipo_evento')->withTrashed()->name('tipos-evento.restaurar');
+        Route::resource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->whereNumber('tipo_evento');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

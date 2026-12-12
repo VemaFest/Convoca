@@ -21,6 +21,9 @@
         // Cada módulo agrega acá sus secciones.
         $navegacion[] = ['nombre' => 'Usuarios', 'icono' => 'users', 'ruta' => 'usuarios.index', 'activa' => 'usuarios.*'];
     }
+    if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\TipoEvento::class)) {
+        $navegacion[] = ['nombre' => 'Tipos de evento', 'icono' => 'tags', 'ruta' => 'tipos-evento.index', 'activa' => 'tipos-evento.*'];
+    }
     $nombreDelContexto = $actuandoComo?->nombre_organizacion ?? config('app.name');
     $contraido = (bool) session('menu_contraido', false);
 @endphp
