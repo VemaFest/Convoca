@@ -30,6 +30,8 @@ Autorización: cada commit lo revisa y autoriza el estudiante (ver sección 6)
 
 `base`, `auth`, `planes`, `tarifas`, `organizaciones`, `tipos-evento`, `usuarios`, `sedes`, `eventos`, `actividades`, `participantes`, `contactos`, `inscripciones`, `pagos`, `asistencias`, `comites`, `miembros`, `tareas`, `portal`, `gafetes`, `informes`
 
+La forma es siempre `tipo(alcance)`: el tipo va fuera del paréntesis y el alcance dentro. `fix` es un **tipo**, no un alcance: `fix(inscripciones): …` es correcto y `docs(fix): …` no lo es. En el historial quedaron dos commits malformados con `docs(fix)` (`f090aa3` y `b75593f`); no se reescriben, pero no se repiten.
+
 **Reglas**
 
 1. Descripción en una línea, máximo 72 caracteres, sin punto final.
@@ -131,11 +133,11 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (30 commits)
+### Módulo 0 — Administración de la plataforma (31 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
-feat(planes): definir relaciones y cardinalidades
+feat(planes): sembrar los planes del esquema
 feat(planes): agregar creación con validación
 feat(planes): agregar listado con búsqueda, filtro y paginación
 feat(planes): agregar edición
@@ -145,6 +147,7 @@ feat(planes): exponer API protegida y documentar en Postman
 chore(ui): quitar el andamio de los moldes, ya cubierto por el listado de planes
 
 feat(tarifas): crear migración y modelo con auditoría
+feat(tarifas): sembrar las tarifas del esquema
 feat(tarifas): definir relación con planes y modalidades de cobro
 feat(tarifas): agregar gestión de tarifas por plan y modalidad
 feat(tarifas): validar unicidad de la combinación plan y modalidad
@@ -171,6 +174,15 @@ feat(tipos-evento): crear migración y modelo con llave compuesta
 feat(tipos-evento): agregar gestión con búsqueda y paginación
 feat(tipos-evento): exponer API protegida y documentar en Postman
 ```
+
+> **Notas de alcance del módulo 0**
+>
+> - **Sin commit de relaciones en `planes`.** Sus relaciones (`hasMany` a tarifas y a organizaciones) se declaran en los bloques de `tarifas` y `organizaciones`, cuando existen los modelos destino. El patrón de siete commits es una guía, no una cuota.
+> - **Siembra.** Los tres planes y las cuatro tarifas son los de la fase 7 de `docs/convoca_db_v2.sql`, con sus ids, límites y banderas. Solo la tarifa del plan Gratuito lleva precio (0); las otras tres quedan en `NULL` porque los precios se fijan según el costo del hosting (decisión de negocio pendiente). Sin estas filas no se puede crear una organización: la llave foránea compuesta a `plan_tarifas` lo impide.
+> - **Prueba de denegación pendiente.** En `feat(usuarios): agregar id_organizacion a users con su llave foránea` entra la prueba de denegación que cubre `planes`, `plan_tarifas` y `organizaciones` con usuarios de ambos tipos (Superadministrador y de organización). Antes de este commit, cualquier usuario creado por `UserFactory` cuenta como Superadministrador, porque ninguno tiene `id_organizacion`. En el entorno real eso no es problema, porque el único usuario sembrado es el Superadministrador. En pruebas significa que no hay forma de construir un sujeto a quien denegar, y por eso la prueba de denegación se difiere hasta acá. Se rompe a propósito (policy permisiva) y se confirma que falla.
+> - **`UserFactory` en ese mismo commit.** Tiene que fijar `id_organizacion` por omisión, apuntando a una organización real, con un estado explícito `->superadministrador()` para el caso `NULL`. Si no, al agregar la columna todos los usuarios de prueba siguen siendo Superadministradores y las pruebas de autorización y de aislamiento de las 25 entidades pasan sin probar nada: el mismo peligro del `NULL` por omisión, pero del lado de las pruebas, que es donde no se ve.
+> - **Peligro de `NULL` = Superadministrador.** Es un valor por omisión peligroso: quien cree un usuario sin fijar `id_organizacion` queda como Superadministrador en silencio. En `StoreUsuarioRequest`, `id_organizacion` es obligatorio salvo que se declare de forma explícita que se crea un Superadministrador. Nullable en la base, nunca opcional en la validación. Se prueba y se rompe a propósito.
+> - **Baja de un plan con organizaciones asignadas.** No hay regla en el ERS. Se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
 
 ### Módulo 1 — Eventos (21 commits)
 
@@ -329,7 +341,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 147 commits** repartidos en 11 fases.
+**Total aproximado: 148 commits** repartidos en 11 fases.
 
 ---
 

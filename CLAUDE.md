@@ -89,6 +89,12 @@ $table->foreign(['id_organizacion', 'id_sede'])
 
 El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la FK en la hija. Mismo caso en `tareas_comite` con `(id_comite, id_miembro)`, que es lo que obliga a que el responsable de una tarea sea miembro de ese comité.
 
+**Tipo de las llaves.** El `.sql` usa `INT` a secas (con signo); las migraciones usan `INT UNSIGNED`. La diferencia es deliberada y vale para las 25 tablas, porque mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
+
+- Toda llave primaria de negocio es `increments('id_x')` (`INT UNSIGNED`), como ya son los siete catálogos.
+- Toda columna que sea llave foránea es `unsignedInteger('id_x')`. **Nunca `foreignId()`**, que crea `BIGINT UNSIGNED` y no coincide. Incluye `users.id_organizacion` e `users.id_participante`, aunque `users.id` sea `BIGINT` por ser de Laravel: ninguna tabla de negocio apunta a `users.id`.
+- `created_by`, `updated_by` y `deleted_by` son `integer` sin llave foránea, como en los catálogos.
+
 ### 3.4 Papelera por entidad
 
 La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
