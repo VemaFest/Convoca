@@ -13,4 +13,12 @@ class EstadoTarea extends ModelBase
     protected $table = 'catalogo_estados_tarea';
 
     protected $primaryKey = 'id_estado_tarea';
+
+    /**
+     * Tono del badge de este estado, definido en config/convoca.php.
+     */
+    public function tono(): string
+    {
+        return config('convoca.tonos.estado_tarea.'.$this->getKey(), 'neutral');
+    }
 }

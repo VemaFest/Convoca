@@ -13,4 +13,12 @@ class EstadoInscripcion extends ModelBase
     protected $table = 'catalogo_estados_inscripcion';
 
     protected $primaryKey = 'id_estado_inscripcion';
+
+    /**
+     * Tono del badge de este estado, definido en config/convoca.php.
+     */
+    public function tono(): string
+    {
+        return config('convoca.tonos.estado_inscripcion.'.$this->getKey(), 'neutral');
+    }
 }
