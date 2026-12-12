@@ -20,7 +20,10 @@ return new class extends Migration
      * - `id_organizacion` NULL es el Superadministrador (RN-11). Es `unsignedInteger`,
      *   nunca `foreignId()`, para coincidir con `organizaciones.id_organizacion`.
      * - `id_participante` NO está todavía: llega con el módulo 2, editando este
-     *   mismo archivo (CLAUDE.md §2).
+     *   mismo archivo para agregar la COLUMNA (UNIQUE). Su LLAVE FORÁNEA a
+     *   `participantes` NO va acá: se declara dentro del `create` de
+     *   `participantes`, donde ambas tablas ya existen (CLAUDE.md §2). Quien lea este
+     *   archivo y no vea la restricción, que la busque allá.
      * - `username` es único en toda la plataforma, no por organización (decisión
      *   conocida, CLAUDE.md §4).
      */

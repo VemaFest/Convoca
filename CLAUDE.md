@@ -44,10 +44,12 @@ catálogos (sexo, modalidades_cobro, estados_evento, estados_inscripcion,
   → users (create propia; id_organizacion con su FK adentro)
   → catalogo_tipos_evento → sedes → eventos → actividades_evento
   → participantes → contactos_emergencia
-  → users (se edita su create: agregar id_participante, UNIQUE; la FK la declara la migración de participantes)
+  → users (se edita su create: agregar la columna id_participante, UNIQUE; la FK se declara DENTRO del create de participantes)
   → inscripciones → pagos → asistencias_evento
   → comites_evento → comite_miembros → tareas_comite
 ```
+
+La regla de §6 prohíbe un `add_*` que parche una tabla creada antes; no prohíbe declarar una llave foránea donde ambas tablas ya existen. `users` no se mueve (es la tabla de autenticación y renumerarla otra vez no vale la pena). El costo es que quien lea `create_users_table` no ve la restricción: por eso **los dos archivos llevan un comentario que apunta al otro**.
 
 ---
 

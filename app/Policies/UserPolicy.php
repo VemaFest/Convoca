@@ -22,6 +22,11 @@ class UserPolicy
         return $user->hasRole(Rol::AdministradorOrganizacion->value);
     }
 
+    public function view(User $user, User $objetivo): bool
+    {
+        return $this->gestiona($user, $objetivo);
+    }
+
     public function update(User $user, User $objetivo): bool
     {
         return $this->gestiona($user, $objetivo);
