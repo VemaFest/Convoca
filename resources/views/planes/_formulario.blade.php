@@ -1,0 +1,15 @@
+{{-- El formulario del plan, UNA vez: lo dibujan igual la página (dentro de su tarjeta) y el diálogo (App\Support\Dialogo).
+     Recibe $plan, $accion, $metodo ('POST' o 'PUT'), $cancelar (URL) y $boton (texto del botón principal). --}}
+<form method="POST" action="{{ $accion }}" novalidate>
+    @csrf
+    @if ($metodo !== 'POST')
+        @method($metodo)
+    @endif
+
+    @include('planes._form')
+
+    <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
+        <a href="{{ $cancelar }}" class="btn btn-ghost" data-dialogo-cerrar>Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ $boton }}</button>
+    </div>
+</form>

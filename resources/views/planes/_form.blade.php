@@ -20,7 +20,7 @@
                @error('max_participantes') aria-invalid="true" @enderror>
     </x-ui.field>
 
-    <fieldset class="field-row grid gap-3">
+    <fieldset class="field-row grid">
         <legend class="label">Incluye</legend>
 
         <div class="flex min-h-control items-center gap-3">

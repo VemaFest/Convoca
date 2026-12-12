@@ -2,11 +2,14 @@
 
 use App\Http\Middleware\OrganizacionActiva;
 use App\Http\Middleware\RequiereInquilino;
+use App\Http\Middleware\ResponderEnDialogo;
+use App\Support\Dialogo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,11 +21,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['inquilino' => RequiereInquilino::class, 'organizacion.activa' => OrganizacionActiva::class]);
 
+        // Servidor del diálogo: `Vary`, y el éxito de un envío del diálogo como 204 (ver App\Support\Dialogo).
+        $middleware->web(append: [ResponderEnDialogo::class]);
+
         // Antes del binding de modelos: con el scope, un registro sin inquilino daría un 404
         // engañoso en lugar de la invitación a entrar a una organización.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: RequiereInquilino::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Un envío del diálogo con errores vuelve como 422 con el fragmento ya dibujado, no como redirección.
+        $exceptions->render(fn (ValidationException $e, Request $request) => $request->expectsJson() ? null : Dialogo::responderValidacion($e, $request));
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

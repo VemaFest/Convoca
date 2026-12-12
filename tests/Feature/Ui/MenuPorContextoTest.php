@@ -183,7 +183,7 @@ describe('la tarjeta del formulario y del detalle', function () {
         }
         $html = $this->get(route($ruta, $parametros))->assertOk()->getContent();
 
-        expect($html)->toMatch('#<form[^>]*class="card card-body w-full max-w-form"#')
+        expect($html)->toContain('class="card card-body w-full max-w-form"')
             ->and($html)->toContain('class="field-grid"');
     })->with([
         'plan nuevo' => ['planes.create', []],
