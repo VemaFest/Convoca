@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\OrganizacionActiva;
 use App\Http\Middleware\RequiereInquilino;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['inquilino' => RequiereInquilino::class]);
+        $middleware->alias(['inquilino' => RequiereInquilino::class, 'organizacion.activa' => OrganizacionActiva::class]);
 
         // Antes del binding de modelos: con el scope, un registro sin inquilino daría un 404
         // engañoso en lugar de la invitación a entrar a una organización.

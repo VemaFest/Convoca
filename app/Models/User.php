@@ -31,6 +31,15 @@ class User extends Authenticatable
     }
 
     /**
+     * Por qué se le niega el acceso a este usuario por el estado de su organización
+     * (RF-MT-06), o null si puede entrar. El Superadministrador no pertenece a ninguna.
+     */
+    public function motivoDeNegacionPorOrganizacion(): ?string
+    {
+        return $this->organizacion?->motivoDeNegacion();
+    }
+
+    /**
      * @return BelongsTo<Organizacion, $this>
      */
     public function organizacion(): BelongsTo

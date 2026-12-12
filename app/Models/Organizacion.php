@@ -75,6 +75,32 @@ class Organizacion extends ModelBase
         return $umbral !== null && $dias <= $umbral ? 'Plan por vencer' : 'Activa';
     }
 
+    /**
+     * RF-MT-06: Inactiva y Vencida niegan el acceso a los usuarios de la organización; Activa y
+     * Plan por vencer lo permiten. Es la misma `estado()` que muestra el badge del listado: una
+     * sola implementación, para que el badge no diga «Plan por vencer» mientras la puerta ya está cerrada.
+     */
+    public function permiteAcceso(): bool
+    {
+        return in_array($this->estado(), ['Activa', 'Plan por vencer'], true);
+    }
+
+    /**
+     * Por qué se niega el acceso, o null si se permite.
+     */
+    public function motivoDeNegacion(): ?string
+    {
+        if ($this->trashed()) {
+            return 'Tu organización ya no está disponible. Consultá con el administrador de la plataforma.';
+        }
+
+        return match ($this->estado()) {
+            'Inactiva' => 'Tu organización está suspendida. Pedile al administrador de la plataforma que la active.',
+            'Vencida' => 'El plan de tu organización venció el '.$this->fecha_vencimiento->format('d/m/Y').'. Pedí que lo renueven.',
+            default => null,
+        };
+    }
+
     /** Tono del badge del estado, de config/convoca.php. */
     public function tonoEstado(): string
     {

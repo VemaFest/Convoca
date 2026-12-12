@@ -28,6 +28,13 @@ class AuthController extends Controller
                 ->onlyInput('username');
         }
 
+        // RF-MT-06: una organización suspendida o vencida no deja entrar, y se dice por qué.
+        if (($motivo = Auth::user()->motivoDeNegacionPorOrganizacion()) !== null) {
+            Auth::guard('web')->logout();
+
+            return back()->withErrors(['username' => $motivo])->onlyInput('username');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('inicio'));

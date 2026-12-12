@@ -33,6 +33,11 @@ class AuthController extends Controller
             return response()->json(['message' => 'Credenciales inválidas.'], 401);
         }
 
+        // RF-MT-06: sin token para una organización suspendida o vencida. 403, no 401: las credenciales son válidas.
+        if (($motivo = $user->motivoDeNegacionPorOrganizacion()) !== null) {
+            return response()->json(['message' => $motivo], 403);
+        }
+
         $expiresAt = now()->addHours(self::TOKEN_HOURS);
         $token = $user->createToken('api', ['*'], $expiresAt);
 
