@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+/**
+ * Precio de un plan en una modalidad de cobro. Catálogo global: no pertenece a
+ * ninguna organización y solo lo administra el Superadministrador. Un precio
+ * nulo significa «por definir», no gratis: gratis es 0.
+ */
+#[Fillable(['id_plan', 'id_modalidad', 'precio'])]
+class PlanTarifa extends ModelBase
+{
+    use HasFactory;
+
+    protected $table = 'plan_tarifas';
+
+    protected $primaryKey = 'id_tarifa';
+
+    /**
+     * `decimal:2` devuelve un string ("0.00"), no un float: es lo correcto para dinero.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'precio' => 'decimal:2',
+        ];
+    }
+}
