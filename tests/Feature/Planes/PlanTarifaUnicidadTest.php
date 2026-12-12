@@ -10,7 +10,7 @@ use Illuminate\Database\QueryException;
  * borradas, así que la validación también las cuenta y dice qué hacer.
  */
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superadministrador()->create());
     $this->plan = Plan::factory()->create();
 
     foreach ([1, 2, 3, 4] as $modalidad) {

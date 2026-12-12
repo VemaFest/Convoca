@@ -10,10 +10,10 @@ use App\Models\User;
  * Scope. Quién ve cuál lo decide esta policy (CLAUDE.md §3.1): el
  * Superadministrador todas; el Administrador de organización solo la suya.
  *
- * Mientras users no tenga id_organizacion ni roles, el único sujeto que existe
- * es el Superadministrador; la rama de «solo la suya» (ver y editar sus datos,
- * RF-M0-10) entra con el commit que agrega esa columna, junto con su prueba de
- * denegación. Crear, activar, borrar y restaurar son siempre del Superadministrador.
+ * Hoy un usuario de organización no puede nada de esto: la rama de «solo la
+ * suya» (ver y editar sus datos, RF-M0-10) entra con los roles. Crear, activar,
+ * borrar y restaurar son siempre del Superadministrador. La denegación se prueba
+ * en Base/AutorizacionPlataformaTest.
  */
 class OrganizacionPolicy
 {

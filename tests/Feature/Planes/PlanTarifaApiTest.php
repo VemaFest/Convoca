@@ -10,7 +10,7 @@ use Laravel\Sanctum\Sanctum;
 /**
  * API de tarifas, anidada en el plan. Con Sanctum::actingAs se prueba la
  * autorización y el formato; la cadena real del token se prueba aparte.
- * La denegación a un usuario de organización queda para el ALTER de users.
+ * La denegación a un usuario de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 
 /**
@@ -22,7 +22,7 @@ use Laravel\Sanctum\Sanctum;
  */
 function planConTarifaSinSesion(): array
 {
-    Auth::setUser(User::factory()->create());
+    Auth::setUser(User::factory()->superadministrador()->create());
     $plan = Plan::factory()->create(['nombre_plan' => 'Estándar']);
     $tarifa = PlanTarifa::factory()->modalidad(2)->create(['id_plan' => $plan->id_plan, 'precio' => '49.90']);
     Auth::forgetGuards();
@@ -32,7 +32,7 @@ function planConTarifaSinSesion(): array
 
 describe('con el token real', function () {
     test('el token de POST /api/login abre GET /api/planes/{plan}/tarifas', function () {
-        User::factory()->create(['username' => 'ana', 'password' => Hash::make('secreto-123')]);
+        User::factory()->superadministrador()->create(['username' => 'ana', 'password' => Hash::make('secreto-123')]);
         [$plan] = planConTarifaSinSesion();
 
         $token = $this->postJson('/api/login', ['username' => 'ana', 'password' => 'secreto-123'])->assertOk()->json('token');
@@ -63,7 +63,7 @@ describe('con el token real', function () {
 
 describe('autenticado', function () {
     beforeEach(function () {
-        Sanctum::actingAs($this->superadmin = User::factory()->create());
+        Sanctum::actingAs($this->superadmin = User::factory()->superadministrador()->create());
         $this->plan = Plan::factory()->create(['nombre_plan' => 'Estándar']);
 
         foreach ([1, 2, 3, 4] as $modalidad) {

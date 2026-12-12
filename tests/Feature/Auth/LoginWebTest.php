@@ -4,7 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
-    $this->user = User::factory()->create([
+    $this->user = User::factory()->superadministrador()->create([
         'username' => 'ana',
         'password' => Hash::make('secreto-123'),
     ]);

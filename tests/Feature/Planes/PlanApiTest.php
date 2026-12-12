@@ -9,7 +9,7 @@ use Laravel\Sanctum\Sanctum;
 /**
  * API de planes. Con Sanctum::actingAs se prueba la autorización y el formato;
  * la cadena real del token se prueba aparte, de extremo a extremo.
- * La denegación a un usuario de organización queda para el ALTER de users.
+ * La denegación a un usuario de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 function datosApi(array $cambios = []): array
 {
@@ -29,7 +29,7 @@ function datosApi(array $cambios = []): array
  */
 function planSinSesion(array $atributos = []): Plan
 {
-    Auth::setUser(User::factory()->create());
+    Auth::setUser(User::factory()->superadministrador()->create());
     $plan = Plan::factory()->create($atributos);
     Auth::forgetGuards();
 
@@ -39,7 +39,7 @@ function planSinSesion(array $atributos = []): Plan
 describe('con el token real', function () {
     test('el token de POST /api/login abre GET /api/planes', function () {
         // Sanctum::actingAs saltea el guardia: esta es la prueba de que la cadena real funciona.
-        User::factory()->create(['username' => 'ana', 'password' => Hash::make('secreto-123')]);
+        User::factory()->superadministrador()->create(['username' => 'ana', 'password' => Hash::make('secreto-123')]);
         planSinSesion(['nombre_plan' => 'Estándar']);
 
         $token = $this->postJson('/api/login', ['username' => 'ana', 'password' => 'secreto-123'])
@@ -69,7 +69,7 @@ describe('con el token real', function () {
     test('un token inválido o revocado da 401', function () {
         $this->withToken('999|inventado')->getJson('/api/planes')->assertUnauthorized();
 
-        $usuario = User::factory()->create();
+        $usuario = User::factory()->superadministrador()->create();
         $token = $usuario->createToken('api')->plainTextToken;
         $usuario->tokens()->delete();
 
@@ -79,7 +79,7 @@ describe('con el token real', function () {
 
 describe('autenticado', function () {
     beforeEach(function () {
-        Sanctum::actingAs($this->superadmin = User::factory()->create());
+        Sanctum::actingAs($this->superadmin = User::factory()->superadministrador()->create());
     });
 
     test('el listado pagina y trae solo los campos previstos', function () {

@@ -5,12 +5,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Listado de planes: contrato de isc305 (q, filtros, per_page, página 1 al
- * filtrar, parcial para AJAX). La denegación a usuarios de organización no se
- * prueba acá: ver las notas del módulo 0 en docs/plan-commits.md.
+ * Listado de planes: contrato de isc305 (q, filtros, per_page, página 1 al filtrar, parcial para
+ * AJAX). La denegación a un usuario de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
 });
 

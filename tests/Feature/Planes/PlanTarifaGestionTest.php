@@ -6,10 +6,10 @@ use App\Models\User;
 
 /**
  * Gestión de tarifas desde el detalle del plan (D1 con pestañas, L2 anidado).
- * La denegación a un usuario de organización queda para el ALTER de users.
+ * La denegación a un usuario de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->plan = Plan::factory()->create(['nombre_plan' => 'Estándar']);
 
@@ -236,7 +236,7 @@ describe('editar', function () {
 
     test('cambia el precio y registra al actor, sin tocar plan ni modalidad', function () {
         $tarifa = tarifaDe($this->plan, 3, null);
-        $otro = User::factory()->create();
+        $otro = User::factory()->superadministrador()->create();
 
         $this->actingAs($otro)
             ->put(route('planes.tarifas.update', [$this->plan, $tarifa]), ['precio' => '75', 'id_modalidad' => 1, 'id_plan' => 999])

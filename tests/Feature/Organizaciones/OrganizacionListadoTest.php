@@ -8,12 +8,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Listado de organizaciones: contrato de isc305 (q, filtros, per_page, página 1
- * al filtrar, parcial para AJAX). La denegación a usuarios de organización no
- * se prueba acá: ver las notas del módulo 0 en docs/plan-commits.md.
+ * Listado de organizaciones: contrato de isc305 (q, filtros, per_page, página 1 al filtrar, parcial
+ * para AJAX). La denegación a un usuario de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
 });

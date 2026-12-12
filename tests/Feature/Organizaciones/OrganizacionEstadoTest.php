@@ -5,13 +5,12 @@ use App\Models\PlanTarifa;
 use App\Models\User;
 
 /**
- * Activar y suspender organizaciones (RF-M0-05). La denegación a un usuario de
- * organización no se prueba acá: ver las notas del módulo 0 en docs/plan-commits.md.
- * Que una organización suspendida no deje entrar a sus usuarios (RF-MT-06) se
- * prueba cuando existe users.id_organizacion.
+ * Activar y suspender organizaciones (RF-M0-05). La denegación a un usuario de organización se prueba
+ * en Base/AutorizacionPlataformaTest. Que una organización suspendida no deje entrar a sus usuarios
+ * (RF-MT-06) se prueba cuando existe users.id_organizacion.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
     $this->organizacion = Organizacion::factory()->deTarifa($this->tarifa)->create(['nombre_organizacion' => 'Iglesia Central']);
@@ -30,7 +29,7 @@ test('la pantalla de confirmación pregunta antes de suspender y no suspende', f
 });
 
 test('suspender desactiva la organización, avisa y registra al actor', function () {
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
     $this->actingAs($otro);
 
     $this->patch(route('organizaciones.estado', $this->organizacion), ['activa' => '0'])
@@ -53,7 +52,7 @@ test('activar la vuelve a dejar activa', function () {
 });
 
 test('repetir el mismo estado avisa y no escribe nada', function () {
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
     $this->actingAs($otro);
 
     $this->patch(route('organizaciones.estado', $this->organizacion), ['activa' => '1'])

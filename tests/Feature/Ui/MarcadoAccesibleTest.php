@@ -9,7 +9,7 @@ use App\Models\User;
  * mano, ver README).
  */
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superadministrador()->create());
 
     // 25 planes: alcanzan para tres páginas de 10.
     foreach (range(1, 25) as $n) {

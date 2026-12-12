@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
-    $this->actor = User::factory()->create();
+    $this->actor = User::factory()->superadministrador()->create();
     $this->actingAs($this->actor);
 });
 
@@ -131,7 +131,7 @@ test('la factory usa el catálogo real: mismo id y nombre que la siembra, sin du
 
 test('borrar una tarifa es suave y queda atribuido al actor', function () {
     $tarifa = PlanTarifa::factory()->create();
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
 
     $this->actingAs($otro);
     $tarifa->delete();

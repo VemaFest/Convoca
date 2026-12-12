@@ -38,7 +38,7 @@ class CatalogosSeeder extends Seeder
 
     public function run(): void
     {
-        $actor = User::orderBy('id')->first()
+        $actor = User::whereNull('id_organizacion')->orderBy('id')->first()
             ?? throw new LogicException('Falta el Superadministrador: ejecuta SuperadministradorSeeder primero.');
 
         Auth::setUser($actor);

@@ -10,13 +10,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Creación de organizaciones. La denegación a un usuario de organización no se
- * prueba acá: sin la columna users.id_organizacion no existe ese sujeto. Entra
- * con el commit que la agrega (ver las notas del módulo 0 en docs/plan-commits.md).
+ * Creación de organizaciones. La denegación a un usuario de organización se prueba en
+ * Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
     Storage::fake('public');
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
 });

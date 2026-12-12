@@ -9,13 +9,13 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Edición de organizaciones. La denegación a un usuario de organización (y la
- * edición de «solo la suya», RF-M0-10) no se prueban acá: ver las notas del
- * módulo 0 en docs/plan-commits.md.
+ * Edición de organizaciones. La denegación a un usuario de organización se prueba
+ * en Base/AutorizacionPlataformaTest; la edición de «solo la suya» (RF-M0-10)
+ * entra con los roles.
  */
 beforeEach(function () {
     Storage::fake('public');
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
     $this->organizacion = Organizacion::factory()->deTarifa($this->tarifa)->create([
@@ -94,7 +94,7 @@ describe('el formulario', function () {
 
 describe('guardar cambios', function () {
     test('los cambios se guardan, se atribuyen al actor y se vuelve al listado con el aviso', function () {
-        $otro = User::factory()->create();
+        $otro = User::factory()->superadministrador()->create();
         $this->actingAs($otro);
 
         $this->put(route('organizaciones.update', $this->organizacion), datosEditadosDeOrganizacion($this->organizacion, [

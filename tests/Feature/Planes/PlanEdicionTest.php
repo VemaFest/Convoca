@@ -4,11 +4,11 @@ use App\Models\Plan;
 use App\Models\User;
 
 /**
- * Edición de planes. La denegación a un usuario de organización no se prueba
- * acá: ver las notas del módulo 0 en docs/plan-commits.md.
+ * Edición de planes. La denegación a un usuario de organización se prueba en
+ * Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
 });
 
@@ -148,7 +148,7 @@ test('las reglas del nombre y de los límites valen también al editar', functio
 test('editar conserva al creador y registra al actor como último editor', function () {
     $plan = planExistente();
     $creador = $plan->created_by;
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
 
     $this->actingAs($otro)->put(route('planes.update', $plan), datosEditados(['nombre_plan' => 'Otro nombre']));
 

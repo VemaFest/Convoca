@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Borrado suave y papelera de tarifas, anidada en el plan. La denegación a un
- * usuario de organización queda para el ALTER de users.
+ * usuario de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->plan = Plan::factory()->create(['nombre_plan' => 'Estándar']);
 
@@ -49,7 +49,7 @@ test('la confirmación pregunta antes de borrar y no borra', function () {
 
 test('borrar manda la tarifa a la papelera y registra quién lo hizo', function () {
     $tarifa = tarifaDelPlan($this->plan, 2, '40');
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
 
     $this->actingAs($otro)->delete(route('planes.tarifas.destroy', [$this->plan, $tarifa]))
         ->assertRedirect(route('planes.tarifas.index', $this->plan))

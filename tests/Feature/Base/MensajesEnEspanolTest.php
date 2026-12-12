@@ -29,7 +29,7 @@ test('el nombre del campo se traduce con lang/es', function () {
 });
 
 test('un error genérico sale en español por la petición real', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superadministrador()->create());
 
     $this->from(route('planes.index'))->get(route('planes.index', ['page' => 'x']))
         ->assertSessionHasErrors(['page' => 'La página debe ser un número entero.']);

@@ -5,11 +5,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Borrado suave y papelera de planes. La denegación a un usuario de organización
- * no se prueba acá: ver las notas del módulo 0 en docs/plan-commits.md.
+ * Borrado suave y papelera de planes. La denegación a un usuario de organización se prueba en
+ * Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
 });
 
@@ -38,7 +38,7 @@ test('un visitante no puede borrar ni restaurar', function () {
 
 test('borrar manda el plan a la papelera y registra quién lo hizo', function () {
     $plan = Plan::factory()->create(['nombre_plan' => 'Estándar']);
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
 
     $this->actingAs($otro)->delete(route('planes.destroy', $plan))
         ->assertRedirect(route('planes.index'))

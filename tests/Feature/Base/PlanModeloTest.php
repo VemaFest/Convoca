@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
-    $this->actor = User::factory()->create();
+    $this->actor = User::factory()->superadministrador()->create();
     $this->actingAs($this->actor);
 });
 

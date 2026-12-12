@@ -11,7 +11,7 @@ use App\Models\User;
  * son los #1, #6, #11 … #41 (9); en común, #6 y #36. El resto se llama «Plan N».
  */
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superadministrador()->create());
 
     foreach (range(1, 42) as $n) {
         Plan::factory()->create([

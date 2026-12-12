@@ -13,7 +13,7 @@ use Laravel\Sanctum\Sanctum;
 /**
  * API de organizaciones. Con Sanctum::actingAs se prueba la autorización y el
  * formato; la cadena real del token se prueba aparte. La denegación a un usuario
- * de organización queda para el ALTER de users.
+ * de organización se prueba en Base/AutorizacionPlataformaTest.
  */
 
 /**
@@ -22,7 +22,7 @@ use Laravel\Sanctum\Sanctum;
  */
 function organizacionSinSesion(): Organizacion
 {
-    Auth::setUser(User::factory()->create());
+    Auth::setUser(User::factory()->superadministrador()->create());
     $organizacion = Organizacion::factory()->create(['nombre_organizacion' => 'Iglesia Central', 'slug' => 'central']);
     Auth::forgetGuards();
 
@@ -31,7 +31,7 @@ function organizacionSinSesion(): Organizacion
 
 describe('con el token real', function () {
     test('el token de POST /api/login abre GET /api/organizaciones', function () {
-        User::factory()->create(['username' => 'ana', 'password' => Hash::make('secreto-123')]);
+        User::factory()->superadministrador()->create(['username' => 'ana', 'password' => Hash::make('secreto-123')]);
         organizacionSinSesion();
 
         $token = $this->postJson('/api/login', ['username' => 'ana', 'password' => 'secreto-123'])->assertOk()->json('token');
@@ -65,7 +65,7 @@ describe('con el token real', function () {
 describe('autenticado', function () {
     beforeEach(function () {
         Storage::fake('public');
-        Sanctum::actingAs($this->superadmin = User::factory()->create());
+        Sanctum::actingAs($this->superadmin = User::factory()->superadministrador()->create());
         $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
         $this->organizacion = Organizacion::factory()->deTarifa($this->tarifa)->create([
             'nombre_organizacion' => 'Iglesia Central', 'slug' => 'central', 'fecha_vencimiento' => '2027-06-30',

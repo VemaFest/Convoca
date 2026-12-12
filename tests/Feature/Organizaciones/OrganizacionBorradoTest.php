@@ -7,11 +7,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Borrado suave y papelera de organizaciones. La denegación a un usuario de
- * organización no se prueba acá: ver las notas del módulo 0 en docs/plan-commits.md.
+ * Borrado suave y papelera de organizaciones. La denegación a un usuario de organización se prueba en
+ * Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
     $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
     $this->organizacion = Organizacion::factory()->deTarifa($this->tarifa)->create(['nombre_organizacion' => 'Iglesia Central', 'slug' => 'central']);
@@ -38,7 +38,7 @@ describe('eliminar', function () {
     });
 
     test('borrar la manda a la papelera y registra quién lo hizo', function () {
-        $otro = User::factory()->create();
+        $otro = User::factory()->superadministrador()->create();
         $this->actingAs($otro);
 
         $this->delete(route('organizaciones.destroy', $this->organizacion))

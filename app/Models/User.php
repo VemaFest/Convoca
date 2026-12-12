@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -19,15 +20,21 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * Un usuario sin organización es Superadministrador (RN-11).
-     *
-     * Mientras la columna `id_organizacion` no exista en `users`, el atributo
-     * es nulo y todo usuario cuenta como Superadministrador: en el entorno real
-     * solo existe el sembrado. Ver las notas del módulo 0 en docs/plan-commits.md.
+     * Un usuario sin organización (`id_organizacion` nulo) es Superadministrador (RN-11).
+     * La columna no es asignable en masa: la organización de un usuario la fija
+     * el servicio de usuarios, nunca la petición.
      */
     public function esSuperadministrador(): bool
     {
         return $this->getAttribute('id_organizacion') === null;
+    }
+
+    /**
+     * @return BelongsTo<Organizacion, $this>
+     */
+    public function organizacion(): BelongsTo
+    {
+        return $this->belongsTo(Organizacion::class, 'id_organizacion', 'id_organizacion')->withTrashed();
     }
 
     /**

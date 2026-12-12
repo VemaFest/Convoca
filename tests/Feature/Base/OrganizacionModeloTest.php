@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
-    $this->actor = User::factory()->create();
+    $this->actor = User::factory()->superadministrador()->create();
     $this->actingAs($this->actor);
 });
 
@@ -127,7 +127,7 @@ test('el índice de activa existe', function () {
 
 test('borrar una organización es suave y queda atribuido al actor', function () {
     $organizacion = Organizacion::factory()->create();
-    $otro = User::factory()->create();
+    $otro = User::factory()->superadministrador()->create();
 
     $this->actingAs($otro);
     $organizacion->delete();

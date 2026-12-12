@@ -4,12 +4,11 @@ use App\Models\Plan;
 use App\Models\User;
 
 /**
- * Creación de planes. La denegación a un usuario de organización no se prueba
- * acá: sin la columna users.id_organizacion no existe ese sujeto. Entra con el
- * commit que la agrega (ver las notas del módulo 0 en docs/plan-commits.md).
+ * Creación de planes. La denegación a un usuario de organización se prueba en
+ * Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
-    $this->superadmin = User::factory()->create();
+    $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
 });
 
