@@ -227,7 +227,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"message\": \"La contraseña es obligatorio.\",\n  \"errors\": {\n    \"password\": [\n      \"La contraseña es obligatorio.\"\n    ]\n  }\n}"
+              "body": "{\n  \"message\": \"El campo contraseña es obligatorio.\",\n  \"errors\": {\n    \"password\": [\n      \"El campo contraseña es obligatorio.\"\n    ]\n  }\n}"
             }
           ]
         },

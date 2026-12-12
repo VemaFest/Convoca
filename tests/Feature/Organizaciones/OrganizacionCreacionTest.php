@@ -110,7 +110,7 @@ describe('crear', function () {
             ->assertSessionHasErrors(['nombre_organizacion', 'slug', 'id_plan'])
             ->assertSessionDoesntHaveErrors('id_modalidad'); // un solo error para el par, no dos
 
-        expect(session('errors')->first('nombre_organizacion'))->toBe('El nombre de la organización es obligatorio.')
+        expect(session('errors')->first('nombre_organizacion'))->toBe('El campo nombre de la organización es obligatorio.')
             ->and(session('errors')->first('id_plan'))->toBe('Elegí el plan y su modalidad de cobro.')
             ->and(Organizacion::count())->toBe(0);
     });
