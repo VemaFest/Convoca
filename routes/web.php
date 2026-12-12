@@ -13,8 +13,9 @@ Route::redirect('/', '/inicio');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    // El límite de intentos fallidos por usuario y por IP vive en LoginRequest (RF-MT-03).
-    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    // El límite fino (fallos por usuario y por IP) vive en LoginRequest (RF-MT-03); el throttle de ruta es
+    // el piso grueso por IP, que cuenta toda petición, también la de cuerpo inválido.
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1')->name('login.store');
 });
 
 Route::middleware(['auth', 'organizacion.activa'])->group(function (): void {

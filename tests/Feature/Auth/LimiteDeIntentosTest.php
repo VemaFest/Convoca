@@ -164,6 +164,41 @@ describe('por IP', function () {
     });
 });
 
+describe('el piso de ruta por IP', function () {
+    it('API: 30 peticiones con cuerpo inválido agotan el piso aunque nunca toquen el contador fino', function () {
+        foreach (range(1, 30) as $_) {
+            test()->withServerVariables(['REMOTE_ADDR' => '10.5.5.5'])->postJson('/api/login', [])->assertUnprocessable();
+        }
+
+        test()->withServerVariables(['REMOTE_ADDR' => '10.5.5.5'])->postJson('/api/login', [])->assertStatus(429);
+        expect(RateLimiter::attempts('login-ip|10.5.5.5'))->toBe(0);
+    });
+
+    it('web: lo mismo en el formulario', function () {
+        foreach (range(1, 30) as $_) {
+            test()->withServerVariables(['REMOTE_ADDR' => '10.5.5.6'])->post('/login', [])->assertSessionHasErrors();
+        }
+
+        test()->withServerVariables(['REMOTE_ADDR' => '10.5.5.6'])->post('/login', [])->assertStatus(429);
+    });
+
+    it('otra IP no se ve afectada', function () {
+        foreach (range(1, 30) as $_) {
+            test()->withServerVariables(['REMOTE_ADDR' => '10.5.5.7'])->postJson('/api/login', []);
+        }
+
+        entrar('luis', ip: '10.5.5.8')->assertOk();
+    });
+
+    it('un cuerpo inválido no suma al contador de ningún usuario', function () {
+        foreach (range(1, 10) as $_) {
+            test()->postJson('/api/login', ['username' => 'ana'])->assertUnprocessable();
+        }
+
+        expect(RateLimiter::attempts('login-usuario|ana'))->toBe(0);
+    });
+});
+
 describe('la respuesta', function () {
     it('web: 429 con el aviso en español y el tiempo de espera', function () {
         fallar('ana', 6, via: 'web');

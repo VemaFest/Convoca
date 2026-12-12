@@ -63,6 +63,8 @@ class LoginRequest extends FormRequest
      */
     private function claveDeUsuario(): string
     {
+        // El trim() es redundante solo mientras TrimStrings esté en la pila de middleware (hoy ya recorta
+        // la entrada). Se deja para que la clave no cambie si algún día ese middleware desaparece.
         return 'login-usuario|'.Str::lower(Str::transliterate(trim((string) $this->input('username'))));
     }
 

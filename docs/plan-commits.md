@@ -184,6 +184,7 @@ docs(base): registrar el 409 en el ERS, los requisitos de la revisión de pantal
 fix(organizaciones): ofrecer el par plan–modalidad en un solo selector
 feat(auth): negar el acceso a usuarios de organizaciones inactivas o vencidas
 feat(auth): limitar los intentos de inicio de sesión por usuario y por IP
+fix(auth): devolver un piso por IP a las rutas de inicio de sesión
 feat(perfil): permitir al usuario cambiar su propia contraseña
 feat(organizaciones): crear la organización junto con su primer administrador
 
@@ -197,6 +198,7 @@ feat(tipos-evento): exponer API protegida y documentar en Postman
 >
 > **Revisión de pantallas (Victor).** Tres cambios con su requisito en el ERS antes de codificar. (1) `fix(organizaciones)`: un solo selector alimentado de `plan_tarifas`; el valor codifica el par y `prepareForValidation()` lo parte en `id_plan` e `id_modalidad`, así no cambian las reglas, las columnas ni la FK compuesta. «Gratuito · Gratuito» se lee «Gratuito»; la edición sigue ofreciendo el par actual aunque su tarifa esté en la papelera (RF-M0-04). (2) El menú por contexto va en la Fase 0.5 (RF-MT-15). (3) `feat(organizaciones)`: la organización se crea con su primer administrador en la misma transacción (RN-29), solo al crear. Reabren `organizaciones`, que ya estaba cerrada, y está bien.
 >
+> **Piso de disponibilidad del login (`fix(auth)`).** Al pasar el límite a `LoginRequest`, las rutas de login quedaron sin `throttle` de ruta: una petición con el cuerpo malformado recibe 422 antes de que el controlador llame a `asegurarSinLimite()` y nunca toca el contador, y `/api/login` no tiene CSRF que lo cubra. No es un hueco de credenciales (los intentos reales siguen limitados) sino de disponibilidad. El commit devuelve `throttle:30,1` a las dos rutas, que cuenta toda petición, válida o no. La lógica fina sigue fuera de `authorize()`: contar un intento sin usuario bajo la clave de usuario sería peor. Con prueba de que 30 cuerpos inválidos agotan el piso y de que no se mezcla con los contadores de usuario.
 > **RF-MT-03 por usuario y por IP.** El `throttle:6,1` de los dos logins cuenta solo por IP. El commit `feat(auth): limitar los intentos…` agrega un `RateLimiter` con clave compuesta de nombre de usuario e IP (como la de Breeze), además del tope por IP, con pruebas de los dos lados: agotar los intentos de un usuario no bloquea a otro desde la misma IP, y cambiar de IP no reinicia el contador de ese usuario.
 >
 > **RF-MT-14, cambio de contraseña propia.** `feat(perfil)`, en `PerfilController` (no es gestión de usuarios: lo usa cualquier usuario sobre sí mismo). Exige la contraseña actual, conserva la sesión desde la que se hace el cambio y revoca las demás sesiones y los demás tokens de ese usuario: lo contrario del restablecimiento por un administrador, donde se revoca todo.
