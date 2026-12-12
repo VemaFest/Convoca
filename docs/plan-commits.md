@@ -199,8 +199,12 @@ feat(organizaciones): crear la organización junto con su primer administrador
 
 feat(tipos-evento): agregar gestión con búsqueda y paginación
 feat(tipos-evento): exponer API protegida y documentar en Postman
+test(tipos-evento): cubrir el update contra el cambio de organización
 ```
 
+> **Cierre de `tipos-evento` (commits fuera de secuencia, pedidos en la revisión).**
+> - `test(tipos-evento)`: la mutación «`id_organizacion` asignable en masa» había sobrevivido porque la corrida solo incluía `tests/Feature/TiposEvento`; la prueba que la atrapa (`TipoEventoModeloTest`) cubría la creación y no el `update`. El commit agrega las pruebas del `update` (modelo, web y API) y deja documentadas las tres capas que impiden mover un registro a otra organización: `validated()` en el Form Request, el `#[Fillable]` del modelo y el guard `updating` de `PerteneceAOrganizacion`. Las siete rupturas (cada capa sola y combinadas) están en el reporte; solo la capa de la petición sola sobrevive, y es defensa en profundidad, no un hueco.
+>
 > **Orden del Global Scope.** Ninguna tabla del módulo 0 tiene `id_organizacion` propio salvo `catalogo_tipos_evento`: `planes` y `plan_tarifas` son catálogos globales y `organizaciones` es el inquilino. Por eso el primer commit de `tipos-evento` (migración y modelo) va **antes** del Global Scope: así el scope nace con un sujeto real, `TipoEvento`, y la prueba de aislamiento tiene contra qué probar. La gestión de tipos de evento y su API van después, escritas una sola vez con el aislamiento ya en vigor.
 >
 > **Prueba de aislamiento.** Dos organizaciones, un usuario de cada una, y sin acceso cruzado ni por URL ni por API.

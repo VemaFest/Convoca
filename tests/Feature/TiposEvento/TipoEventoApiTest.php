@@ -110,6 +110,16 @@ test('mostrar y editar devuelven el recurso; editar atribuye updated_by', functi
     expect(DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $this->retiroA->getKey())->value('updated_by'))->toBe($this->organizadorA->id);
 });
 
+test('editar con id_organizacion en el cuerpo no mueve el registro a otra organización', function () {
+    Sanctum::actingAs($this->organizadorA);
+
+    $this->putJson('/api/tipos-evento/'.$this->retiroA->getKey(), ['nombre_tipo_evento' => 'Retiro renombrado', 'id_organizacion' => $this->orgB->id_organizacion])
+        ->assertOk()->assertJsonPath('data.id_organizacion', $this->orgA->id_organizacion);
+
+    $fila = DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $this->retiroA->getKey())->first();
+    expect($fila->id_organizacion)->toBe($this->orgA->id_organizacion)->and($fila->nombre_tipo_evento)->toBe('Retiro renombrado');
+});
+
 test('eliminar manda a la papelera con 204; solo el Administrador', function () {
     Sanctum::actingAs($this->organizadorA);
     $this->deleteJson('/api/tipos-evento/'.$this->retiroA->getKey())->assertForbidden();

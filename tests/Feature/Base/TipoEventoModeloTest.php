@@ -110,6 +110,28 @@ test('la organización y el actor no se asignan en masa', function () {
     expect($tipo->id_organizacion)->toBeNull()->and($tipo->created_by)->toBeNull();
 });
 
+test('actualizar con id_organizacion no mueve el registro a otra organización (asignación en masa)', function () {
+    $propia = Organizacion::factory()->create();
+    $ajena = Organizacion::factory()->create();
+    $tipo = TipoEvento::factory()->deOrganizacion($propia)->create();
+
+    Inquilino::como($propia, fn () => $tipo->update(['nombre_tipo_evento' => 'Renombrado', 'id_organizacion' => $ajena->id_organizacion]));
+
+    $fila = DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $tipo->getKey())->first();
+    expect($fila->id_organizacion)->toBe($propia->id_organizacion)->and($fila->nombre_tipo_evento)->toBe('Renombrado');
+});
+
+test('asignar otra organización directamente y guardar lanza: el guard de updating es la segunda barrera', function () {
+    $propia = Organizacion::factory()->create();
+    $ajena = Organizacion::factory()->create();
+    $tipo = TipoEvento::factory()->deOrganizacion($propia)->create();
+
+    $tipo->id_organizacion = $ajena->id_organizacion;
+
+    expect(fn () => Inquilino::como($propia, fn () => $tipo->save()))->toThrow(LogicException::class, 'no se puede cambiar');
+    expect(DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $tipo->getKey())->value('id_organizacion'))->toBe($propia->id_organizacion);
+});
+
 test('el nombre admite hasta 80 caracteres, como el esquema', function () {
     expect(TipoEvento::factory()->create(['nombre_tipo_evento' => str_repeat('n', 80)])->exists)->toBeTrue();
 

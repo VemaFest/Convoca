@@ -277,9 +277,11 @@ describe('editar', function () {
     });
 
     it('la organización no se cambia por la petición', function () {
-        $this->put(route('tipos-evento.update', $this->retiroA), ['nombre_tipo_evento' => 'Retiro', 'id_organizacion' => $this->orgB->id_organizacion]);
+        $this->put(route('tipos-evento.update', $this->retiroA), ['nombre_tipo_evento' => 'Retiro renombrado', 'id_organizacion' => $this->orgB->id_organizacion])
+            ->assertRedirect(route('tipos-evento.index'))->assertSessionHasNoErrors();
 
-        expect($this->retiroA->fresh()->id_organizacion)->toBe($this->orgA->id_organizacion);
+        $fila = DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $this->retiroA->getKey())->first();
+        expect($fila->id_organizacion)->toBe($this->orgA->id_organizacion)->and($fila->nombre_tipo_evento)->toBe('Retiro renombrado');
     });
 
     it('el formulario trae el valor actual', function () {
