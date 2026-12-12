@@ -4932,6 +4932,1378 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Tipos de evento",
+      "description": "Tipos de evento de la organización del token (RF-M0-09). Administrador de organización y Organizador crean, editan y listan; eliminar, la papelera y restaurar son solo del Administrador. Registro de entrada y Participante reciben 403; un Superadministrador recibe 409 (no tiene organización en la API); un tipo de otra organización responde 404.",
+      "item": [
+        {
+          "name": "Listar tipos de evento",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento?q=&desde=&hasta=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "desde",
+                  "value": ""
+                },
+                {
+                  "key": "hasta",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Tipos de evento de la organización del token, paginados de 15 por omisión. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de creación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 — listado",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento?q=&desde=&hasta=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "desde",
+                      "value": ""
+                    },
+                    {
+                      "key": "hasta",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Tipos de evento de la organización del token, paginados de 15 por omisión. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de creación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_tipo_evento\": 4,\n      \"id_organizacion\": 1,\n      \"nombre_tipo_evento\": \"Retiro\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "403 — sin permiso",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento?q=&desde=&hasta=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "desde",
+                      "value": ""
+                    },
+                    {
+                      "key": "hasta",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Tipos de evento de la organización del token, paginados de 15 por omisión. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de creación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            },
+            {
+              "name": "409 — Superadministrador sin organización",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento?q=&desde=&hasta=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "desde",
+                      "value": ""
+                    },
+                    {
+                      "key": "hasta",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Tipos de evento de la organización del token, paginados de 15 por omisión. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de creación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Entrá primero a una organización para trabajar con sus datos.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear tipo de evento",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_tipo_evento\": \"Retiro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Crea un tipo en la organización del token. El nombre es obligatorio, de hasta 80 caracteres y único dentro de la organización (también contra la papelera). La organización y el actor salen del token, nunca del cuerpo."
+          },
+          "response": [
+            {
+              "name": "201 — creado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Crea un tipo en la organización del token. El nombre es obligatorio, de hasta 80 caracteres y único dentro de la organización (también contra la papelera). La organización y el actor salen del token, nunca del cuerpo."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tipo_evento\": 4,\n    \"id_organizacion\": 1,\n    \"nombre_tipo_evento\": \"Retiro\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 — nombre repetido",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Crea un tipo en la organización del token. El nombre es obligatorio, de hasta 80 caracteres y único dentro de la organización (también contra la papelera). La organización y el actor salen del token, nunca del cuerpo."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ya existe un tipo de evento con ese nombre en tu organización.\",\n  \"errors\": {\n    \"nombre_tipo_evento\": [\n      \"Ya existe un tipo de evento con ese nombre en tu organización.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 — nombre en la papelera",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Crea un tipo en la organización del token. El nombre es obligatorio, de hasta 80 caracteres y único dentro de la organización (también contra la papelera). La organización y el actor salen del token, nunca del cuerpo."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ya existe un tipo de evento con ese nombre en la papelera; restauralo en vez de crear otro.\",\n  \"errors\": {\n    \"nombre_tipo_evento\": [\n      \"Ya existe un tipo de evento con ese nombre en la papelera; restauralo en vez de crear otro.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 — sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Crea un tipo en la organización del token. El nombre es obligatorio, de hasta 80 caracteres y único dentro de la organización (también contra la papelera). La organización y el actor salen del token, nunca del cuerpo."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver tipo de evento",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento",
+                "4"
+              ]
+            },
+            "description": "Un tipo de evento de la organización del token. Uno de otra organización responde 404."
+          },
+          "response": [
+            {
+              "name": "200 — detalle",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "description": "Un tipo de evento de la organización del token. Uno de otra organización responde 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tipo_evento\": 4,\n    \"id_organizacion\": 1,\n    \"nombre_tipo_evento\": \"Retiro\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404 — de otra organización",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "description": "Un tipo de evento de la organización del token. Uno de otra organización responde 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\TipoEvento] 4\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar tipo de evento",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento",
+                "4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_tipo_evento\": \"Retiro espiritual\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Cambia el nombre. Mismas reglas que al crear; guardar con el nombre actual no choca consigo mismo."
+          },
+          "response": [
+            {
+              "name": "200 — actualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro espiritual\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Cambia el nombre. Mismas reglas que al crear; guardar con el nombre actual no choca consigo mismo."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tipo_evento\": 4,\n    \"id_organizacion\": 1,\n    \"nombre_tipo_evento\": \"Retiro espiritual\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 — nombre repetido",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro espiritual\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Cambia el nombre. Mismas reglas que al crear; guardar con el nombre actual no choca consigo mismo."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ya existe un tipo de evento con ese nombre en tu organización.\",\n  \"errors\": {\n    \"nombre_tipo_evento\": [\n      \"Ya existe un tipo de evento con ese nombre en tu organización.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "404 — de otra organización",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_tipo_evento\": \"Retiro espiritual\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Cambia el nombre. Mismas reglas que al crear; guardar con el nombre actual no choca consigo mismo."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\TipoEvento] 4\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar tipo de evento",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento",
+                "4"
+              ]
+            },
+            "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
+          },
+          "response": [
+            {
+              "name": "204 — enviado a la papelera",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "403 — sin permiso",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            },
+            {
+              "name": "404 — de otra organización",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4"
+                  ]
+                },
+                "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\TipoEvento] 4\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Papelera de tipos de evento",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento/papelera?q=&desde=&hasta=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "desde",
+                  "value": ""
+                },
+                {
+                  "key": "hasta",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Tipos de evento eliminados de la organización del token. Solo el Administrador. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de eliminación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 — papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/papelera?q=&desde=&hasta=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "desde",
+                      "value": ""
+                    },
+                    {
+                      "key": "hasta",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Tipos de evento eliminados de la organización del token. Solo el Administrador. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de eliminación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_tipo_evento\": 4,\n      \"id_organizacion\": 1,\n      \"nombre_tipo_evento\": \"Retiro\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": \"2026-12-12T11:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "403 — sin permiso",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/papelera?q=&desde=&hasta=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "desde",
+                      "value": ""
+                    },
+                    {
+                      "key": "hasta",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Tipos de evento eliminados de la organización del token. Solo el Administrador. Filtros: q (nombre), desde y hasta (YYYY-MM-DD, por fecha de eliminación; hasta no puede ser anterior a desde), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar tipo de evento",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tipos-evento/4/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tipos-evento",
+                "4",
+                "restaurar"
+              ]
+            },
+            "description": "Saca un tipo de la papelera. Solo el Administrador. Si el tipo no está en la papelera, 404."
+          },
+          "response": [
+            {
+              "name": "200 — restaurado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4",
+                    "restaurar"
+                  ]
+                },
+                "description": "Saca un tipo de la papelera. Solo el Administrador. Si el tipo no está en la papelera, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tipo_evento\": 4,\n    \"id_organizacion\": 1,\n    \"nombre_tipo_evento\": \"Retiro\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404 — no está en la papelera",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4",
+                    "restaurar"
+                  ]
+                },
+                "description": "Saca un tipo de la papelera. Solo el Administrador. Si el tipo no está en la papelera, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\TipoEvento] 4\"\n}"
+            },
+            {
+              "name": "403 — sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tipos-evento/4/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tipos-evento",
+                    "4",
+                    "restaurar"
+                  ]
+                },
+                "description": "Saca un tipo de la papelera. Solo el Administrador. Si el tipo no está en la papelera, 404."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

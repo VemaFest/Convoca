@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
+use App\Http\Controllers\Api\TipoEventoController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,15 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'throttle:60,1'])->gro
             ->whereNumber('usuario')->name('api.usuarios.restablecer');
         Route::apiResource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario'])
             ->only(['index', 'show', 'store', 'update'])->whereNumber('usuario')->names('api.usuarios');
+    });
+
+    // Tipos de evento de la organización del token (RF-M0-09). «papelera» va antes del resource.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/tipos-evento/papelera', [TipoEventoController::class, 'papelera'])->name('api.tipos-evento.papelera');
+        Route::post('/tipos-evento/{tipo_evento}/restaurar', [TipoEventoController::class, 'restaurar'])
+            ->whereNumber('tipo_evento')->withTrashed()->name('api.tipos-evento.restaurar');
+        Route::apiResource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
+            ->whereNumber('tipo_evento')->names('api.tipos-evento');
     });
 
     // Tarifas de un plan: siempre anidadas, sin listado global.
