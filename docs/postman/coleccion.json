@@ -129,6 +129,853 @@
           }
         }
       ]
+    },
+    {
+      "name": "Planes",
+      "description": "Catálogo global de planes. Solo el Superadministrador. Requiere haber hecho Login (Autenticación): el script del Login guarda el token en la variable token. Las tarifas de un plan se gestionan siempre a través de su plan.",
+      "item": [
+        {
+          "name": "Listar planes",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes?q=est&incluye_gafetes=1&incluye_informes=1&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "est"
+                },
+                {
+                  "key": "incluye_gafetes",
+                  "value": "1"
+                },
+                {
+                  "key": "incluye_informes",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Paginado de 15 por omisión. Filtros: q (nombre), incluye_gafetes y incluye_informes (0 o 1), per_page (10, 15, 25 o 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 · listado",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes?q=est&incluye_gafetes=1&incluye_informes=1&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "est"
+                    },
+                    {
+                      "key": "incluye_gafetes",
+                      "value": "1"
+                    },
+                    {
+                      "key": "incluye_informes",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Paginado de 15 por omisión. Filtros: q (nombre), incluye_gafetes y incluye_informes (0 o 1), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_plan\": 4,\n      \"nombre_plan\": \"Estándar\",\n      \"max_eventos\": 12,\n      \"max_participantes\": 1000,\n      \"incluye_gafetes\": true,\n      \"incluye_informes\": true,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…/api/planes?page=1\",\n    \"last\": \"…/api/planes?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "422 · parámetro inválido",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes?q=est&incluye_gafetes=1&incluye_informes=1&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "est"
+                    },
+                    {
+                      "key": "incluye_gafetes",
+                      "value": "1"
+                    },
+                    {
+                      "key": "incluye_informes",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Paginado de 15 por omisión. Filtros: q (nombre), incluye_gafetes y incluye_informes (0 o 1), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La cantidad por página no es válida.\",\n  \"errors\": {\n    \"per_page\": [\n      \"La cantidad por página no es válida.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver plan",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "4"
+              ]
+            },
+            "description": "Un plan activo. Si no existe o está en la papelera, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4"
+                  ]
+                },
+                "description": "Un plan activo. Si no existe o está en la papelera, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4"
+                  ]
+                },
+                "description": "Un plan activo. Si no existe o está en la papelera, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Plan] 99\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear plan",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes"
+              ]
+            },
+            "description": "Nombre único (también contra la papelera). Los límites son enteros de 1 en adelante, o vacíos para no poner límite.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes"
+                  ]
+                },
+                "description": "Nombre único (también contra la papelera). Los límites son enteros de 1 en adelante, o vacíos para no poner límite.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · nombre repetido",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes"
+                  ]
+                },
+                "description": "Nombre único (también contra la papelera). Los límites son enteros de 1 en adelante, o vacíos para no poner límite.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ya existe un plan con ese nombre.\",\n  \"errors\": {\n    \"nombre_plan\": [\n      \"Ya existe un plan con ese nombre.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar plan",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "4"
+              ]
+            },
+            "description": "Reemplaza los datos. Una casilla ausente se guarda como falso: mandá siempre incluye_gafetes e incluye_informes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4"
+                  ]
+                },
+                "description": "Reemplaza los datos. Una casilla ausente se guarda como falso: mandá siempre incluye_gafetes e incluye_informes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · límite inválido",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4"
+                  ]
+                },
+                "description": "Reemplaza los datos. Una casilla ausente se guarda como falso: mandá siempre incluye_gafetes e incluye_informes.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"El máximo de eventos debe ser al menos 1; dejalo vacío para no poner límite.\",\n  \"errors\": {\n    \"max_eventos\": [\n      \"El máximo de eventos debe ser al menos 1; dejalo vacío para no poner límite.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar plan",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "4"
+              ]
+            },
+            "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4"
+                  ]
+                },
+                "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            }
+          ]
+        },
+        {
+          "name": "Listar papelera",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/papelera?q=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Planes borrados, con los mismos filtros y paginación del listado."
+          }
+        },
+        {
+          "name": "Restaurar plan",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/4/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "4",
+                "restaurar"
+              ]
+            },
+            "description": "Devuelve el plan de la papelera al listado. Si no estaba borrado, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve el plan de la papelera al listado. Si no estaba borrado, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404 · no estaba borrado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve el plan de la papelera al listado. Si no estaba borrado, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

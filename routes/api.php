@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PlanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,4 +20,9 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Planes. «papelera» va antes del resource para no caer en planes/{plan}.
+    Route::get('/planes/papelera', [PlanController::class, 'papelera'])->name('api.planes.papelera');
+    Route::post('/planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('api.planes.restaurar');
+    Route::apiResource('planes', PlanController::class)->parameters(['planes' => 'plan'])->whereNumber('plan')->names('api.planes');
 });
