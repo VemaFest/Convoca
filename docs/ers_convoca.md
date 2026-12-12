@@ -485,6 +485,10 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-19 | Ningún registro se elimina físicamente; todo borrado es suave y queda atribuido a un usuario. | `ModelBase` con SoftDeletes y `deleted_by` |
 | RN-20 | Las características de gafetes e informes solo están disponibles si el plan de la organización las incluye. | Policy / *gate* por plan |
 | RN-21 | El estado mostrado de una organización se resuelve en este orden: **Inactiva** si `activa` es falso, cualquiera sea su vencimiento; después **Vencida** si `fecha_vencimiento` ya pasó; después **Plan por vencer** si faltan menos días que el umbral de su modalidad, incluido el día de vencimiento; y si no, **Activa**. Una organización que vence hoy cuenta como Por vencer y no como Vencida, porque `fecha_vencimiento` es una fecha y el día entero es válido. | Método `estado()` de `Organizacion`; umbral por modalidad en `config/convoca.php` |
+| RN-22 | No se puede eliminar un plan mientras alguna organización lo use, contando las activas y las inactivas. Las organizaciones en la papelera no cuentan. | `PlanService` (excepción `ReglaDeNegocio`: 422 en la API, aviso en la web) |
+| RN-23 | No se puede eliminar una tarifa mientras alguna organización use su par plan–modalidad (consecuencia de RN-09). Las organizaciones en la papelera no cuentan. | `PlanTarifaService` (excepción `ReglaDeNegocio`) |
+| RN-24 | El slug de una organización no se cambia ni se libera: es la URL pública, y su `UNIQUE` cuenta también las organizaciones en la papelera, para que ninguna organización herede los enlaces de otra. | `UNIQUE` en la base; el Form Request de edición ignora el slug; mensaje de validación que lo explica |
+| RN-25 | Una organización no se restaura de la papelera si su plan está en la papelera o si ese plan ya no ofrece su modalidad (su tarifa está en la papelera). Es una regla derivada de RN-09 y de RN-22/RN-23. | `OrganizacionService::restaurar` (excepción `ReglaDeNegocio`) |
 
 ---
 
