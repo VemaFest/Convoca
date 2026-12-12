@@ -141,7 +141,7 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 
 **Dinero.** Todo monto es `DECIMAL(10,2)` y el cast es `decimal:2`, por decisión del proyecto: Laravel lo devuelve como **string** (`"0.00"`, no `0`), que es lo correcto, porque evita el error de redondeo de los flotantes. Las pruebas afirman el valor tal como vuelve. La regla que importa desde el módulo 3, donde `inscripciones.monto` y `pagos.monto` tienen aritmética (RN-05: la suma de los pagos no puede superar el monto): **toda aritmética de dinero se hace en SQL con `SUM()` o con bcmath, nunca con `+` ni `<=` de PHP sobre valores casteados.** Con floats, tres pagos que suman exactamente el monto pueden ser rechazados por una diferencia en el decimoquinto decimal. Un precio `NULL` es «por definir», no cero: se muestra como «Por definir» y no como vacío ni como `0`.
 
-**Deuda conocida.** Cada `IndexXRequest` repite el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cuando aparezca el tercer `IndexXRequest` se extrae una clase base con `POR_PAGINA`, `porPagina()` y ese override. No antes: dos casos no son un patrón.
+**Listados: clase base.** Los `IndexXRequest` extienden `App\Http\Requests\IndexRequest`, que lleva `POR_PAGINA`, `porPagina()` y el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cada hijo declara solo su `authorize()`, sus `rules()` y sus `filtros()`. Se extrajo al tercer caso (`organizaciones`), no antes.
 
 ---
 

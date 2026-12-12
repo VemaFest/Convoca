@@ -2,17 +2,12 @@
 
 namespace App\Http\Requests\Organizacion;
 
+use App\Http\Requests\IndexRequest;
 use App\Models\Organizacion;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
-class IndexOrganizacionRequest extends FormRequest
+class IndexOrganizacionRequest extends IndexRequest
 {
-    /** Valores permitidos de «por página». */
-    public const POR_PAGINA = [10, 15, 25, 50];
-
     public function authorize(): bool
     {
         return $this->user()->can('viewAny', Organizacion::class);
@@ -30,28 +25,6 @@ class IndexOrganizacionRequest extends FormRequest
             'per_page' => ['nullable', 'integer', Rule::in(self::POR_PAGINA)],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
-    }
-
-    /**
-     * Una petición del listado dinámico con un parámetro inválido recibe un 422 en
-     * lugar de la redirección habitual: el JS de isc305 toma toda redirección por
-     * una sesión expirada y mostraría un aviso falso.
-     *
-     * Es el tercer IndexXRequest con este override: toca extraer la clase base
-     * (nota de CLAUDE.md §3.7). Queda anotado para el cierre de la entidad.
-     */
-    protected function failedValidation(Validator $validator): void
-    {
-        if ($this->ajax()) {
-            throw new HttpResponseException(response('Parámetros de búsqueda inválidos.', 422));
-        }
-
-        parent::failedValidation($validator);
-    }
-
-    public function porPagina(): int
-    {
-        return (int) ($this->validated('per_page') ?? 15);
     }
 
     /**
