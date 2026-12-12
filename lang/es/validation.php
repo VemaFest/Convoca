@@ -188,6 +188,11 @@ return [
 
     'attributes' => [
         'q' => 'la búsqueda',
+        'name' => 'el nombre',
+        'username' => 'el nombre de usuario',
+        'password' => 'la contraseña',
+        'roles' => 'los roles',
+        'rol' => 'el rol',
         'page' => 'la página',
         'per_page' => 'la cantidad por página',
         'nombre_plan' => 'el nombre del plan',

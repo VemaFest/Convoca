@@ -10,6 +10,9 @@
     if (auth()->user()->can('viewAny', App\Models\Organizacion::class)) {
         $navegacion[] = ['nombre' => 'Organizaciones', 'icono' => 'organizations', 'ruta' => 'organizaciones.index', 'activa' => 'organizaciones.*'];
     }
+    if (auth()->user()->can('viewAny', App\Models\User::class)) {
+        $navegacion[] = ['nombre' => 'Usuarios', 'icono' => 'users', 'ruta' => 'usuarios.index', 'activa' => 'usuarios.*'];
+    }
     $contraido = (bool) session('menu_contraido', false);
 @endphp
 <!DOCTYPE html>

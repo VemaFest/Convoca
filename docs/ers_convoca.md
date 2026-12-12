@@ -489,6 +489,9 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-23 | No se puede eliminar una tarifa mientras alguna organización use su par plan–modalidad (consecuencia de RN-09). Las organizaciones en la papelera no cuentan. | `PlanTarifaService` (excepción `ReglaDeNegocio`) |
 | RN-24 | El slug de una organización no se cambia ni se libera: es la URL pública, y su `UNIQUE` cuenta también las organizaciones en la papelera, para que ninguna organización herede los enlaces de otra. | `UNIQUE` en la base; el Form Request de edición ignora el slug; mensaje de validación que lo explica |
 | RN-25 | Una organización no se restaura de la papelera si su plan está en la papelera o si ese plan ya no ofrece su modalidad (su tarifa está en la papelera). Es una regla derivada de RN-09 y de RN-22/RN-23. | `OrganizacionService::restaurar` (excepción `ReglaDeNegocio`) |
+| RN-26 | Ninguna organización se queda sin Administrador de organización: no se le quita el rol al último, y nadie se quita a sí mismo el suyo. El mensaje cuenta cuántos hay. Como `users` no se elimina (RN-19), la baja de un usuario es quitarle el rol. | `UserService` (excepción `ReglaDeNegocio`) |
+| RN-27 | Nadie otorga un rol por encima del suyo, y el rol Superadministrador no se otorga a un usuario de una organización (RN-11). El rol se otorga en la organización del usuario destino, no en el contexto de quien lo otorga. | `UserService`, `StoreUsuarioRequest` y `UpdateUsuarioRequest` |
+| RN-28 | Solo se gestionan los usuarios de la organización en la que se actúa. Un Superadministrador nunca es alcanzable por la gestión de usuarios ni por el restablecimiento de contraseña (RF-MT-14), ni siquiera por otro Superadministrador. | Binding de la ruta `usuario`, `UserPolicy` y `UserService` |
 
 ---
 

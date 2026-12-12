@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/inicio');
@@ -39,6 +40,17 @@ Route::middleware('auth')->group(function (): void {
         ->whereNumber(['plan', 'tarifa'])
         ->scoped();
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
+
+    // Usuarios de la organización en la que se actúa. Sin inquilino no hay pantalla: se invita a entrar a una.
+    // No hay eliminar ni papelera: `users` no tiene borrado suave (CLAUDE.md §3.4).
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('usuarios/{usuario}/password', [UsuarioController::class, 'password'])
+            ->whereNumber('usuario')->name('usuarios.password');
+        Route::patch('usuarios/{usuario}/password', [UsuarioController::class, 'restablecer'])
+            ->whereNumber('usuario')->name('usuarios.restablecer');
+        Route::resource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario'])
+            ->only(['index', 'create', 'store', 'edit', 'update'])->whereNumber('usuario');
+    });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.
     Route::get('organizaciones/papelera', [OrganizacionController::class, 'papelera'])->name('organizaciones.papelera');
