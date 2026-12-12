@@ -32,7 +32,10 @@ npm install
 ```bash
 php artisan migrate
 php artisan db:seed
+php artisan storage:link
 ```
+
+`storage:link` crea el enlace `public/storage`: sin él, el logo de una organización se sube pero su URL da 404. Los archivos subidos viven en `storage/app/public` (disco `public`, `FILESYSTEM_DISK=public`) y no entran al repositorio: ese directorio conserva su `.gitignore`.
 
 3. Compilar el frontend con `npm run build` (o `npm run dev` mientras se desarrolla).
 
