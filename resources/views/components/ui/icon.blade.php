@@ -13,6 +13,9 @@
         @case('collapse')
             <path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" />
             @break
+        @case('catalog')
+            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+            @break
         @case('menu')
             <path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" />
             @break

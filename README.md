@@ -64,6 +64,9 @@ php artisan test
 
 Las pruebas corren contra MySQL, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
 
+Las pantallas `/moldes/listado` y `/moldes/formulario` son un andamio temporal con datos ficticios en memoria; solo existen con `APP_ENV=local` y sirven para ver el diseño de `docs/diseno.md` §5.
+Se borran cuando el módulo 0 tenga el listado y el formulario reales de planes: desde entonces esas pantallas son la referencia (ver `docs/plan-commits.md`).
+
 ### Postman
 
 Importar `docs/postman/coleccion.json`. Define las variables `base_url` y `token`. La petición de login guarda el token en `token` y las demás lo envían como Bearer. No se guardan tokens ni contraseñas en la colección.
