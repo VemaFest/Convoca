@@ -150,6 +150,40 @@ describe('el armazón del layout', function () {
     });
 });
 
+describe('la tarjeta del formulario', function () {
+    it('va centrada en la columna: toda tarjeta de formulario lleva mx-auto', function () {
+        $sinCentrar = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $archivo) {
+            if (! str_ends_with($archivo->getFilename(), '.blade.php') || $archivo->getFilename() === 'welcome.blade.php') {
+                continue;
+            }
+            foreach (file($archivo->getPathname()) as $n => $linea) {
+                $esTarjeta = preg_match('#class="card card-body[^"]*\bmax-w-(form|xl)\b[^"]*"#', $linea);
+                // `planes/show` es una tarjeta de detalle (D1), no un formulario.
+                if ($esTarjeta && ! str_contains($linea, 'mx-auto') && ! str_contains($archivo->getPathname(), 'show.blade.php')) {
+                    $sinCentrar[] = basename(dirname($archivo->getPathname())).'/'.$archivo->getFilename().':'.($n + 1);
+                }
+            }
+        }
+
+        expect($sinCentrar)->toBe([]);
+    });
+
+    it('lo mismo en las pantallas renderizadas', function (string $ruta, array $parametros) {
+        $this->actingAs($this->superadmin);
+        if (str_starts_with($ruta, 'usuarios')) {
+            entrarALaOrganizacion();
+        }
+
+        expect($this->get(route($ruta, $parametros))->assertOk()->getContent())->toMatch('#<form[^>]*class="card card-body mx-auto w-full max-w-(form|xl)"#');
+    })->with([
+        'plan nuevo' => ['planes.create', []],
+        'organización nueva' => ['organizaciones.create', []],
+        'usuario nuevo' => ['usuarios.create', []],
+        'mi contraseña' => ['perfil.password', []],
+    ]);
+});
+
 describe('entrar y salir', function () {
     it('entrar no muestra mensaje: el aviso permanente ya confirma que se está actuando', function () {
         $this->followingRedirects()->post(route('inquilino.entrar', $this->org))

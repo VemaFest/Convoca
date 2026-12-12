@@ -11,7 +11,7 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('organizaciones.store') }}" enctype="multipart/form-data" class="card card-body w-full max-w-form" novalidate>
+    <form method="POST" action="{{ route('organizaciones.store') }}" enctype="multipart/form-data" class="card card-body mx-auto w-full max-w-form" novalidate>
         @csrf
 
         @include('organizaciones._form')
