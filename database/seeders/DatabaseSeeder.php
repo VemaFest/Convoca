@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SuperadministradorSeeder::class,
             CatalogosSeeder::class,
+            PlanesSeeder::class,
         ]);
     }
 }
