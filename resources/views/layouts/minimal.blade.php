@@ -10,7 +10,7 @@
     <body class="bg-canvas text-ink">
         <main class="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-6 px-4 py-8">
             <p class="flex items-center gap-3 text-lg font-bold">
-                <span class="inline-flex h-11 w-11 items-center justify-center rounded-control bg-primary text-white" aria-hidden="true">C</span>
+                <x-ui.org-logo :nombre="config('app.name')" :size="44" />
                 {{ config('app.name') }}
             </p>
 

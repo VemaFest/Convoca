@@ -22,7 +22,7 @@
             <aside class="hidden lg:block">
                 <nav class="rail" aria-label="Principal" data-collapsed="{{ $contraido ? 'true' : 'false' }}">
                     <div class="rail-head">
-                        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-surface text-lg font-bold text-ink" aria-hidden="true">C</span>
+                        <x-ui.org-logo :nombre="config('app.name')" :size="44" class="bg-surface" />
                         <span class="rail-org">{{ config('app.name') }}</span>
                     </div>
 
@@ -63,7 +63,7 @@
             {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
             <details class="card lg:hidden">
                 <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
-                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-control bg-primary text-white" aria-hidden="true">C</span>
+                    <x-ui.org-logo :nombre="config('app.name')" :size="32" />
                     {{ config('app.name') }}
                     <span class="ml-auto"><x-ui.icon name="menu" /><span class="sr-only">Menú</span></span>
                 </summary>
@@ -83,6 +83,7 @@
 
             <main id="contenido" class="min-w-0 flex-1">
                 <div class="mx-auto max-w-page">
+                    <x-ui.flash />
                     @yield('contenido')
                 </div>
             </main>

@@ -7,25 +7,17 @@
         @csrf
         <h1 class="mb-6 text-2xl font-bold">Iniciar sesión</h1>
 
-        <div class="mb-4">
-            <label for="username" class="label">Usuario</label>
+        <x-ui.field name="username" label="Usuario" class="mb-4">
             <input id="username" name="username" type="text" class="input" value="{{ old('username') }}"
                    autocomplete="username" autofocus required
                    @error('username') aria-invalid="true" aria-describedby="username-error" @enderror>
-            @error('username')
-                <p id="username-error" class="field-error">{{ $message }}</p>
-            @enderror
-        </div>
+        </x-ui.field>
 
-        <div class="mb-6">
-            <label for="password" class="label">Contraseña</label>
+        <x-ui.field name="password" label="Contraseña" class="mb-6">
             <input id="password" name="password" type="password" class="input"
                    autocomplete="current-password" required
                    @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
-            @error('password')
-                <p id="password-error" class="field-error">{{ $message }}</p>
-            @enderror
-        </div>
+        </x-ui.field>
 
         <button type="submit" class="btn btn-primary w-full">Entrar</button>
     </form>
