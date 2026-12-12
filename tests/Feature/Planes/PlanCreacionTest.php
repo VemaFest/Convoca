@@ -41,7 +41,7 @@ test('un visitante no puede ver ni enviar el formulario', function () {
 
 test('un plan válido se crea, se atribuye al actor y se avisa', function () {
     $this->post(route('planes.store'), datosDePlan())
-        ->assertRedirect(route('planes.create'))
+        ->assertRedirect(route('planes.index'))
         ->assertSessionHas('ok');
 
     $plan = Plan::firstOrFail();

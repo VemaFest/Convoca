@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Plan\IndexPlanRequest;
 use App\Http\Requests\Plan\StorePlanRequest;
 use App\Models\Plan;
+use App\Queries\PlanQuery;
 use App\Services\PlanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -12,6 +14,25 @@ use Illuminate\View\View;
 
 class PlanController extends Controller
 {
+    public function index(IndexPlanRequest $request, PlanQuery $consulta): View
+    {
+        $planes = $consulta->paginar($request->filtros(), $request->porPagina());
+
+        // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
+        if ($request->ajax()) {
+            return view('planes._tabla', ['planes' => $planes]);
+        }
+
+        return view('planes.index', ['planes' => $planes]);
+    }
+
+    public function show(Plan $plan): View
+    {
+        Gate::authorize('view', $plan);
+
+        return view('planes.show', ['plan' => $plan]);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Plan::class);
@@ -23,9 +44,8 @@ class PlanController extends Controller
     {
         $plan = $planes->crear($request->validated());
 
-        // Hasta que exista el listado (siguiente commit), se vuelve al formulario.
         return redirect()
-            ->route('planes.create')
+            ->route('planes.index')
             ->with('ok', "Plan «{$plan->nombre_plan}» creado.");
     }
 }

@@ -30,4 +30,17 @@ class Plan extends ModelBase
             'incluye_informes' => 'boolean',
         ];
     }
+
+    /**
+     * Nombres de lo que el plan incluye, en el orden en que se muestran.
+     *
+     * @return array<int, string>
+     */
+    public function inclusiones(): array
+    {
+        return array_values(array_filter([
+            $this->incluye_gafetes ? 'Gafetes' : null,
+            $this->incluye_informes ? 'Informes' : null,
+        ]));
+    }
 }
