@@ -7,19 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Tablas auxiliares de Laravel. `users` ya no se crea aquí: su migración
+     * vive después de `organizaciones`, porque lleva una llave foránea a ella.
+     *
+     * `sessions.user_id` es BIGINT sin llave foránea; compara bien contra
+     * `users.id` (INT UNSIGNED).
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name', 150);
-            $table->string('username', 50)->unique();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
-
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
@@ -41,7 +36,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }
