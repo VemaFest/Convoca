@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Perfil;
 
+use App\Rules\PasswordCabeEnBcrypt;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -39,7 +40,7 @@ class CambiarPasswordRequest extends FormRequest
     {
         return [
             'current_password' => ['required', 'string', $this->laActualEsCorrecta(...)],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed', 'different:current_password'],
+            'password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed', 'different:current_password'],
         ];
     }
 

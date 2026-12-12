@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Usuario;
 
 use App\Models\User;
+use App\Rules\PasswordCabeEnBcrypt;
 use App\Services\UserService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ class StoreUsuarioRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             // Único en toda la plataforma (CLAUDE.md §4): el mensaje lo dice.
             'username' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in(self::rolesPermitidos())],
         ];

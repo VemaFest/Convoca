@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Usuario;
 
+use App\Rules\PasswordCabeEnBcrypt;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RestablecerPasswordRequest extends FormRequest
@@ -17,7 +18,7 @@ class RestablecerPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed'],
         ];
     }
 }
