@@ -348,28 +348,46 @@ chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 
 ## 6. Protocolo de revisión y autorización
 
-El estudiante revisa y autoriza. El agente prepara, muestra y espera.
+El estudiante revisa y autoriza. El agente prepara, commitea lo planificado y reporta.
 
-### Principio: la revisión vale más al principio
+### Principio: la revisión vale más donde un error se propaga
 
-La arquitectura se repite 25 veces. Un error de patrón detectado en la primera entidad se ahorra 24 veces; el mismo error detectado en el módulo 5 ya está replicado en 80 commits. Por eso la revisión es intensa al inicio y se relaja después, no al revés.
+La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad se ahorra en las siguientes; el mismo error detectado tarde ya está replicado en decenas de commits. Por eso se revisa por **entidad completa**, no por commit, y se para al cerrar cada una antes de abrir la siguiente.
 
-### Dos niveles
+### Modelo de revisión
 
-**Fase A — primera entidad (`sedes`): revisión commit por commit.**
-Siete commits, siete revisiones. No es burocracia: es validar el patrón que se va a repetir. Aquí se decide si el `XQuery`, el `_tabla.blade.php`, los nombres y la estructura son los que querés vivir 25 veces.
+**Por entidad (por omisión).**
+- Dentro de una entidad, el agente commitea los siete sin pedir autorización uno por uno, con el orden y los mensajes de este plan.
+- Al cerrar la entidad, **para y reporta** qué commiteó. No arranca la siguiente hasta tener el visto bueno.
 
-**Fase B — resto del proyecto: revisión por entidad.**
-Los siete commits se preparan uno por uno, pero la revisión a fondo es del conjunto: el diff completo de la entidad y la secuencia de mensajes, antes de fusionar la rama del módulo.
+**Commit a commit (módulo 0).**
+- El módulo 0 es la excepción: se muestra mensaje y alcance antes de cada commit y se espera el «sí», porque ahí vive el aislamiento entre organizaciones.
+- Al cerrar `tarifas`, el agente pregunta si se pasa ya al modelo por entidad.
 
-### Reglas de autorización
+**Fuera de la secuencia.**
+- Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
 
-1. **El agente nunca hace `git push`.** Lo hace el estudiante, después de revisar.
-2. Antes de cada commit, el agente muestra el **mensaje propuesto y el diff**, y espera autorización expresa.
-3. **No activar aprobación automática para comandos `git`.** Claude Code pide permiso por cada comando de consola; para `git` conviene dejarlo así todo el proyecto.
-4. **Toda migración se revisa, sin excepción y en cualquier fase.** Es donde un error cuesta datos: la skill edita la migración `create` original, y aplicar ese cambio obliga a reconstruir la base.
-5. Ningún commit se autoriza sin haber leído al menos el `--stat`, más el diff completo de las migraciones, los Form Requests y las Policies.
-6. Si un commit mezcla dos funcionalidades, se devuelve y se divide. El historial es parte de la entrega.
+### Reglas
+
+1. **Nunca `git push`, merge a `main`, `rebase`, `amend` ni `reset`.** El push lo hace el estudiante, después de revisar. Mientras nada salga de la laptop, todo se deshace.
+2. **No activar aprobación automática para comandos `git`.** Claude Code pide permiso por cada comando de consola; para `git` conviene dejarlo así todo el proyecto.
+3. **Toda migración se revisa, sin excepción y en cualquier modelo de revisión.** Es donde un error cuesta datos.
+4. Si un commit mezcla dos funcionalidades, se devuelve y se divide. El historial es parte de la entrega.
+
+### Puntos que se revisan a fondo
+
+El resto es repetición mecánica del patrón; estos puntos no, y se revisan con detenimiento aunque la entidad esté en el modelo por entidad:
+
+- El **Global Scope** y la **prueba de aislamiento** entre organizaciones (módulo 0).
+- El **`ALTER` de `users`**: el peligro del `NULL`, `UserFactory` y los tres seeders con la heurística del primer usuario (módulo 0).
+- La **máquina de estados del evento** (módulo 1).
+- **Inscripciones** (módulo 3): cupo, lista de espera, monto copiado y token QR.
+- **Pagos** (módulo 3): que la suma no supere el monto.
+- El **registro de entrada** (módulo 4): se mira en un teléfono real.
+- El **portal público** (módulo 6): única superficie abierta a internet.
+- Los **gafetes** (módulo 7): se mira el PDF y se imprime uno.
+- El **panel** (módulo 8): es visual.
+- La **primera pantalla de cada molde nuevo**: el detalle D1 y el panel P1.
 
 ### Cómo revisar en la práctica
 
@@ -380,10 +398,6 @@ git show <hash> -- database/migrations      # lo crítico
 git diff main..modulo/01-eventos --stat     # el módulo completo antes de fusionar
 php artisan route:list --path=api -v        # ninguna ruta pública duplicada
 ```
-
-### Qué pedirle al agente
-
-> Mostrame el diff y el mensaje propuesto antes de cada commit, y no lo hagas hasta que te lo apruebe. Un commit por funcionalidad.
 
 ### Ramas como red de seguridad
 

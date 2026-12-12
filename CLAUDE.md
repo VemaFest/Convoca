@@ -164,9 +164,16 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 - Conventional Commits **en español**: `feat(eventos): agregar búsqueda, filtro y paginación`.
 - Siete commits por entidad: migración y modelo · relaciones · crear · listar y buscar · actualizar · borrar y papelera · API y Postman.
 - Una rama por módulo (`modulo/01-eventos`). `main` solo recibe lo revisado.
-- **Antes de cada commit: mostrá el mensaje propuesto y el diff, y esperá autorización.** No lo hagas por tu cuenta.
-- **Nunca `git push`.** Lo hace el estudiante.
-- La primera entidad (`sedes`) se revisa commit por commit; de ahí en adelante, por entidad.
+
+**Revisión entidad por entidad:**
+
+- Dentro de una entidad, se commitean los siete **sin pedir autorización uno por uno**, siguiendo el orden y los mensajes del plan.
+- **Al cerrar cada entidad se para y se reporta** qué se commiteó. No se arranca la siguiente hasta tener el visto bueno: ahí un error de patrón deja de propagarse, porque la entidad siguiente todavía no lo copió.
+- **Excepción: el módulo 0** sigue siendo commit a commit, porque ahí está el aislamiento entre organizaciones. Al cerrar `tarifas` se pregunta si se pasa ya al modelo por entidad.
+- **Cualquier commit fuera de la secuencia del plan** (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
+- Los puntos que se revisan a fondo, aunque la entidad esté en el modelo nuevo, están en `docs/plan-commits.md` §6.
+
+**Nunca:** `git push`, merge a `main`, `rebase`, `amend` ni `reset`. El push lo hace el estudiante y es la red de seguridad real: mientras nada salga de la laptop, todo se deshace.
 
 ---
 
