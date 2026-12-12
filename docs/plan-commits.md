@@ -133,7 +133,7 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (34 commits)
+### Módulo 0 — Administración de la plataforma (35 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -168,16 +168,24 @@ docs(ers): agregar la regla del estado mostrado de una organización
 
 feat(usuarios): agregar id_organizacion a users con su llave foránea
 
-feat(base): agregar global scope de organización y contexto de inquilino
+feat(tipos-evento): crear migración y modelo con llave compuesta
+feat(base): agregar global scope de organización y contexto de inquilino, aplicado a TipoEvento
 test(base): verificar aislamiento de datos entre organizaciones
+
 feat(usuarios): instalar Spatie con teams y definir los cinco roles
 feat(usuarios): agregar gestión de usuarios y asignación de roles
 feat(usuarios): exponer API protegida y documentar en Postman
+feat(auth): negar el acceso a usuarios de organizaciones inactivas o vencidas
 
-feat(tipos-evento): crear migración y modelo con llave compuesta
 feat(tipos-evento): agregar gestión con búsqueda y paginación
 feat(tipos-evento): exponer API protegida y documentar en Postman
 ```
+
+> **Orden del Global Scope.** Ninguna tabla del módulo 0 tiene `id_organizacion` propio salvo `catalogo_tipos_evento`: `planes` y `plan_tarifas` son catálogos globales y `organizaciones` es el inquilino. Por eso el primer commit de `tipos-evento` (migración y modelo) va **antes** del Global Scope: así el scope nace con un sujeto real, `TipoEvento`, y la prueba de aislamiento tiene contra qué probar. La gestión de tipos de evento y su API van después, escritas una sola vez con el aislamiento ya en vigor.
+>
+> **Prueba de aislamiento.** Dos organizaciones, un usuario de cada una, y sin acceso cruzado ni por URL ni por API.
+>
+> **RF-MT-06 (`feat(auth): negar el acceso…`).** El middleware tiene que llamar al **mismo método** que resuelve el estado mostrado de una organización (`Organizacion::estado()`, RN-21): Inactiva y Vencida niegan el acceso; Activa y Plan por vencer lo permiten. Si reimplementara la comparación de fechas por su cuenta, el badge diría «Plan por vencer» mientras el middleware ya cerró la puerta. Misma regla, una sola implementación. Cubre web y API.
 
 > **Notas de alcance del módulo 0**
 >
@@ -354,7 +362,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 152 commits** repartidos en 11 fases.
+**Total aproximado: 153 commits** repartidos en 11 fases.
 
 ---
 
