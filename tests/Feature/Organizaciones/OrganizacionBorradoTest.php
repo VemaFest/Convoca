@@ -51,7 +51,9 @@ describe('eliminar', function () {
     });
 
     test('es un borrado suave: conserva el logo, el plan y los demás datos', function () {
-        $this->organizacion->update(['logo_path' => 'logos/x.png', 'fecha_vencimiento' => '2027-06-30']);
+        $this->organizacion->logo_path = 'logos/x.png';
+        $this->organizacion->fecha_vencimiento = '2027-06-30';
+        $this->organizacion->save();
 
         $this->delete(route('organizaciones.destroy', $this->organizacion));
 

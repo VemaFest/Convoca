@@ -76,7 +76,9 @@ test('el estado tiene que venir explícito: sin valor no se suspende', function 
 });
 
 test('cambiar el estado no toca los demás datos ni el vencimiento', function () {
-    $this->organizacion->update(['fecha_vencimiento' => '2027-06-30', 'logo_path' => 'logos/x.png']);
+    $this->organizacion->logo_path = 'logos/x.png';
+    $this->organizacion->fecha_vencimiento = '2027-06-30';
+    $this->organizacion->save();
 
     $this->patch(route('organizaciones.estado', $this->organizacion), ['activa' => '0']);
 

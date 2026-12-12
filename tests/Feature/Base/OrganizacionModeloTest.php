@@ -54,6 +54,25 @@ test('el actor no se acepta desde los datos del cliente', function () {
     expect($organizacion->refresh()->created_by)->toBe($this->actor->id)->and($organizacion->updated_by)->toBeNull();
 });
 
+test('logo_path no es asignable en masa: una ruta de archivo solo la asigna el servicio', function () {
+    $tarifa = PlanTarifa::factory()->create();
+    $datos = [
+        'nombre_organizacion' => 'Intrusa', 'slug' => 'intrusa',
+        'id_plan' => $tarifa->id_plan, 'id_modalidad' => $tarifa->id_modalidad,
+        'logo_path' => 'logos/arbitraria.png',
+    ];
+
+    expect(Organizacion::create($datos)->refresh()->logo_path)->toBeNull();
+
+    $existente = Organizacion::factory()->create();
+    $existente->update(['logo_path' => 'logos/arbitraria.png']);
+    expect($existente->refresh()->logo_path)->toBeNull();
+
+    $existente->logo_path = 'logos/propia.png';
+    $existente->save();
+    expect($existente->refresh()->logo_path)->toBe('logos/propia.png');
+});
+
 test('la fecha de vencimiento es una fecha y puede ser nula', function () {
     $sinFecha = Organizacion::factory()->create()->refresh();
     $conFecha = Organizacion::factory()->create(['fecha_vencimiento' => '2027-01-31'])->refresh();

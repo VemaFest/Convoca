@@ -30,7 +30,11 @@ class OrganizacionService
         $ruta = $logo instanceof UploadedFile ? $this->guardarLogo($logo) : null;
 
         try {
-            return Organizacion::create($datos + ['logo_path' => $ruta]);
+            $organizacion = new Organizacion($datos);
+            $organizacion->logo_path = $ruta;
+            $organizacion->save();
+
+            return $organizacion;
         } catch (Throwable $error) {
             if ($ruta !== null) {
                 Storage::disk('public')->delete($ruta);
@@ -59,14 +63,16 @@ class OrganizacionService
         $anterior = $organizacion->logo_path;
         $nueva = $logo instanceof UploadedFile ? $this->guardarLogo($logo) : null;
 
+        $organizacion->fill($datos);
+
         if ($nueva !== null) {
-            $datos['logo_path'] = $nueva;
+            $organizacion->logo_path = $nueva;
         } elseif ($quitar) {
-            $datos['logo_path'] = null;
+            $organizacion->logo_path = null;
         }
 
         try {
-            $organizacion->update($datos);
+            $organizacion->save();
         } catch (Throwable $error) {
             if ($nueva !== null) {
                 Storage::disk('public')->delete($nueva);

@@ -12,9 +12,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Superadministrador todas, el Administrador de organización solo la suya).
  *
  * El par (id_plan, id_modalidad) tiene que existir como tarifa (RN-09).
+ *
+ * `logo_path` no es asignable en masa: ninguna ruta de archivo lo es. El servicio
+ * la asigna directamente, después de guardar el archivo.
  */
 #[Fillable([
-    'nombre_organizacion', 'slug', 'correo_contacto', 'telefono', 'logo_path',
+    'nombre_organizacion', 'slug', 'correo_contacto', 'telefono',
     'id_plan', 'id_modalidad', 'activa', 'fecha_vencimiento',
 ])]
 class Organizacion extends ModelBase
