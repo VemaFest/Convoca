@@ -229,3 +229,18 @@ function aislamientoDeEntidadConDueno(string $titulo, string $modelo, Closure $c
         });
     });
 }
+
+/**
+ * Los datos del primer Administrador que lleva toda creación de organización (RN-29).
+ *
+ * @return array<string, string>
+ */
+function datosDelAdministrador(array $cambios = []): array
+{
+    return array_merge([
+        'admin_name' => 'Ana Administradora',
+        'admin_username' => 'ana.admin',
+        'admin_password' => 'clave-segura-1',
+        'admin_password_confirmation' => 'clave-segura-1',
+    ], $cambios);
+}

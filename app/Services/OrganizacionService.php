@@ -2,9 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\Rol;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Organizacion;
+use App\Models\User;
+use App\Support\Inquilino;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -14,27 +18,42 @@ class OrganizacionService
     public const CARPETA_LOGOS = 'logos';
 
     /**
-     * Crea una organización con datos ya validados. El actor lo asigna ModelBase.
+     * Crea una organización con datos ya validados, junto con su primer Administrador de organización
+     * (RN-29), en la misma transacción: si falla el usuario, no queda la organización. El actor lo asigna
+     * ModelBase.
+     *
+     * El usuario se crea con `UserService::crear` dentro de `Inquilino::como()` de la organización nueva:
+     * su `id_organizacion` sale de ahí, nunca de la petición, y el rol se otorga en el equipo de esa
+     * organización. Solo al crear: editar no toca usuarios y restaurar de la papelera no los recrea.
      *
      * El logo se guarda con el nombre que genera el sistema (RNF-10), nunca el
      * original, y solo si la organización se crea: si el insert falla, el archivo
      * se borra para no dejar huérfanos.
      *
-     * @param  array<string, mixed>  $datos  Los datos validados; puede traer `logo` (UploadedFile).
+     * @param  array<string, mixed>  $datos  Los datos validados: `admin_name`, `admin_username` y `admin_password` del primer administrador; puede traer `logo` (UploadedFile).
      */
     public function crear(array $datos): Organizacion
     {
         $logo = $datos['logo'] ?? null;
-        unset($datos['logo']);
+        $administrador = [
+            'name' => $datos['admin_name'],
+            'username' => $datos['admin_username'],
+            'password' => $datos['admin_password'],
+        ];
+        unset($datos['logo'], $datos['admin_name'], $datos['admin_username'], $datos['admin_password']);
 
         $ruta = $logo instanceof UploadedFile ? $this->guardarLogo($logo) : null;
 
         try {
-            $organizacion = new Organizacion($datos);
-            $organizacion->logo_path = $ruta;
-            $organizacion->save();
+            return DB::transaction(function () use ($datos, $ruta, $administrador): Organizacion {
+                $organizacion = new Organizacion($datos);
+                $organizacion->logo_path = $ruta;
+                $organizacion->save();
 
-            return $organizacion;
+                Inquilino::como($organizacion, fn (): User => app(UserService::class)->crear($administrador, [Rol::AdministradorOrganizacion->value]));
+
+                return $organizacion;
+            });
         } catch (Throwable $error) {
             if ($ruta !== null) {
                 Storage::disk('public')->delete($ruta);

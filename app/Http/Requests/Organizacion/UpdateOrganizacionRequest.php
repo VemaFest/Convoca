@@ -11,6 +11,7 @@ use App\Models\Organizacion;
  * - El slug no se edita: es la URL pública, y si cambiara, el anterior quedaría
  *   libre para otra organización. Un `slug` que llegue en la petición se ignora.
  * - `activa` no se edita acá: activar y suspender es una acción aparte.
+ * - Los datos del primer administrador (RN-29) solo se piden al crear.
  * - `quitar_logo` elimina el logo actual.
  */
 class UpdateOrganizacionRequest extends StoreOrganizacionRequest
@@ -46,7 +47,8 @@ class UpdateOrganizacionRequest extends StoreOrganizacionRequest
     public function rules(): array
     {
         $reglas = parent::rules();
-        unset($reglas['slug'], $reglas['activa']);
+        // El primer administrador (RN-29) solo se pide al crear.
+        unset($reglas['slug'], $reglas['activa'], $reglas['admin_name'], $reglas['admin_username'], $reglas['admin_password']);
 
         // El par que la organización ya tiene no se vuelve a exigir como tarifa vigente: si esa tarifa
         // (o su plan) se mandó a la papelera después, cambiarle el nombre a la organización no puede fallar.

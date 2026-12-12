@@ -5,6 +5,7 @@ use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Models\User;
 use App\Services\OrganizacionService;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
  * Base/AutorizacionPlataformaTest.
  */
 beforeEach(function () {
+    $this->seed(RolesSeeder::class); // el primer administrador (RN-29) necesita su rol
     Storage::fake('public');
     $this->superadmin = User::factory()->superadministrador()->create();
     $this->actingAs($this->superadmin);
@@ -31,7 +33,7 @@ function datosDeOrganizacion(PlanTarifa $tarifa, array $cambios = []): array
         'id_modalidad' => $tarifa->id_modalidad,
         'activa' => '1',
         'fecha_vencimiento' => '2027-06-30',
-    ], $cambios);
+    ] + datosDelAdministrador(), $cambios);
 }
 
 /**
@@ -90,11 +92,11 @@ describe('crear', function () {
             ->and($organizacion->created_by)->toBe($this->superadmin->id);
     });
 
-    test('solo el nombre, el slug, el plan y la modalidad son obligatorios', function () {
+    test('solo el nombre, el slug, el plan, la modalidad y el primer administrador son obligatorios', function () {
         $this->post(route('organizaciones.store'), [
             'nombre_organizacion' => 'Mínima', 'slug' => 'minima',
             'id_plan' => $this->tarifa->id_plan, 'id_modalidad' => 2,
-        ])->assertSessionHasNoErrors();
+        ] + datosDelAdministrador())->assertSessionHasNoErrors();
 
         $organizacion = Organizacion::firstOrFail();
         expect($organizacion->correo_contacto)->toBeNull()
@@ -250,7 +252,7 @@ describe('el logo (RNF-10)', function () {
 
     test('dos subidas con el mismo nombre no se pisan', function () {
         $primera = datosDeOrganizacion($this->tarifa) + ['logo' => UploadedFile::fake()->image('logo.png')];
-        $segunda = datosDeOrganizacion($this->tarifa, ['slug' => 'otra', 'nombre_organizacion' => 'Otra']) + ['logo' => UploadedFile::fake()->image('logo.png')];
+        $segunda = datosDeOrganizacion($this->tarifa, ['slug' => 'otra', 'nombre_organizacion' => 'Otra', 'admin_username' => 'otra.admin']) + ['logo' => UploadedFile::fake()->image('logo.png')];
 
         $this->post(route('organizaciones.store'), $primera);
         $this->post(route('organizaciones.store'), $segunda);
@@ -322,7 +324,7 @@ describe('el logo (RNF-10)', function () {
             'nombre_organizacion' => 'Rota', 'slug' => 'rota',
             'id_plan' => 9999, 'id_modalidad' => 9999, // la llave compuesta lo rechaza
             'logo' => UploadedFile::fake()->image('logo.png'),
-        ];
+        ] + datosDelAdministrador();
 
         expect(fn () => $servicio->crear($datos))->toThrow(QueryException::class);
 

@@ -92,5 +92,35 @@
                    @checked(old('activa', $organizacion->activa))>
             <label for="activa" class="text-sm">Organización activa</label>
         </div>
+
+        {{-- RN-29: la organización nace con su primer Administrador. Solo al crear; el rol no se elige, siempre es Administrador de organización. --}}
+        <fieldset class="grid gap-4 border-t border-border pt-4">
+            <legend class="text-base font-semibold">Primer administrador</legend>
+            <p class="text-meta text-ink-muted">Será el Administrador de organización de esta organización y podrá crear al resto del equipo. El nombre de usuario es único en toda la plataforma.</p>
+
+            <x-ui.field name="admin_name" label="Nombre completo" required>
+                <input id="admin_name" name="admin_name" type="text" class="input" maxlength="150" required autocomplete="off"
+                       value="{{ old('admin_name') }}"
+                       @error('admin_name') aria-invalid="true" aria-describedby="admin_name-error" @enderror>
+            </x-ui.field>
+
+            <x-ui.field name="admin_username" label="Nombre de usuario" required help="Letras, números, punto, guion y guion bajo.">
+                <input id="admin_username" name="admin_username" type="text" class="input" maxlength="50" required autocapitalize="none" spellcheck="false" autocomplete="off"
+                       value="{{ old('admin_username') }}"
+                       aria-describedby="admin_username-ayuda @error('admin_username') admin_username-error @enderror"
+                       @error('admin_username') aria-invalid="true" @enderror>
+            </x-ui.field>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-ui.field name="admin_password" label="Contraseña" required help="Mínimo 8 caracteres.">
+                    <input id="admin_password" name="admin_password" type="password" class="input" maxlength="72" required autocomplete="new-password"
+                           aria-describedby="admin_password-ayuda @error('admin_password') admin_password-error @enderror"
+                           @error('admin_password') aria-invalid="true" @enderror>
+                </x-ui.field>
+                <x-ui.field name="admin_password_confirmation" label="Repetir contraseña" required>
+                    <input id="admin_password_confirmation" name="admin_password_confirmation" type="password" class="input" maxlength="72" required autocomplete="new-password">
+                </x-ui.field>
+            </div>
+        </fieldset>
     @endunless
 </div>

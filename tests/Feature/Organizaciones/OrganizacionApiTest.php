@@ -4,6 +4,7 @@ use App\Models\Organizacion;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Models\User;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -64,6 +65,7 @@ describe('con el token real', function () {
 
 describe('autenticado', function () {
     beforeEach(function () {
+        $this->seed(RolesSeeder::class); // el primer administrador (RN-29) necesita su rol
         Storage::fake('public');
         Sanctum::actingAs($this->superadmin = User::factory()->superadministrador()->create());
         $this->tarifa = PlanTarifa::factory()->modalidad(2)->create();
@@ -77,7 +79,7 @@ describe('autenticado', function () {
         return array_merge([
             'nombre_organizacion' => 'Colegio Norte', 'slug' => 'norte', 'correo_contacto' => 'n@b.test',
             'id_plan' => $tarifa->id_plan, 'id_modalidad' => $tarifa->id_modalidad, 'activa' => true,
-        ], $cambios);
+        ] + datosDelAdministrador(), $cambios);
     }
 
     test('el listado trae los campos previstos y ninguno de auditoría', function () {

@@ -2522,7 +2522,7 @@
                 "organizaciones"
               ]
             },
-            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -2567,6 +2567,26 @@
                   "type": "text"
                 },
                 {
+                  "key": "admin_name",
+                  "value": "Ana Administradora",
+                  "type": "text"
+                },
+                {
+                  "key": "admin_username",
+                  "value": "ana.admin",
+                  "type": "text"
+                },
+                {
+                  "key": "admin_password",
+                  "value": "clave-segura-1",
+                  "type": "text"
+                },
+                {
+                  "key": "admin_password_confirmation",
+                  "value": "clave-segura-1",
+                  "type": "text"
+                },
+                {
                   "key": "logo",
                   "type": "file",
                   "src": []
@@ -2604,7 +2624,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2646,6 +2666,26 @@
                     {
                       "key": "fecha_vencimiento",
                       "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_name",
+                      "value": "Ana Administradora",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_username",
+                      "value": "ana.admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password_confirmation",
+                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -2696,7 +2736,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2741,6 +2781,26 @@
                       "type": "text"
                     },
                     {
+                      "key": "admin_name",
+                      "value": "Ana Administradora",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_username",
+                      "value": "ana.admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password_confirmation",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
                       "key": "logo",
                       "type": "file",
                       "src": []
@@ -2758,6 +2818,118 @@
                 }
               ],
               "body": "{\n  \"message\": \"Ese slug ya lo usa otra organización.\",\n  \"errors\": {\n    \"slug\": [\n      \"Ese slug ya lo usa otra organización.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 — nombre de usuario repetido",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ]
+                },
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "slug",
+                      "value": "iglesia-central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activa",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_name",
+                      "value": "Ana Administradora",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_username",
+                      "value": "ana.admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password_confirmation",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ese nombre de usuario ya está en uso. Los nombres de usuario son únicos en toda la plataforma, no solo en tu organización: probá con otro.\",\n  \"errors\": {\n    \"admin_username\": [\n      \"Ese nombre de usuario ya está en uso. Los nombres de usuario son únicos en toda la plataforma, no solo en tu organización: probá con otro.\"\n    ]\n  }\n}"
             },
             {
               "name": "422 · slug de una borrada",
@@ -2788,7 +2960,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2830,6 +3002,26 @@
                     {
                       "key": "fecha_vencimiento",
                       "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_name",
+                      "value": "Ana Administradora",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_username",
+                      "value": "ana.admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password_confirmation",
+                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -2880,7 +3072,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2922,6 +3114,26 @@
                     {
                       "key": "fecha_vencimiento",
                       "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_name",
+                      "value": "Ana Administradora",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_username",
+                      "value": "ana.admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password_confirmation",
+                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -2972,7 +3184,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3014,6 +3226,26 @@
                     {
                       "key": "fecha_vencimiento",
                       "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_name",
+                      "value": "Ana Administradora",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_username",
+                      "value": "ana.admin",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password",
+                      "value": "clave-segura-1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "admin_password_confirmation",
+                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {

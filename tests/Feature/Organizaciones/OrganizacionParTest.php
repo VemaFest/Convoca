@@ -4,6 +4,7 @@ use App\Models\Organizacion;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Models\User;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
  * (RF-M0-04). El valor es «id_plan-id_modalidad» y la petición lo parte en las dos columnas.
  */
 beforeEach(function () {
+    $this->seed(RolesSeeder::class); // el primer administrador (RN-29) necesita su rol
     $this->actingAs(User::factory()->superadministrador()->create());
     $this->gratuito = PlanTarifa::factory()->modalidad(1)->create(['id_plan' => Plan::factory()->create(['nombre_plan' => 'Gratuito'])->id_plan, 'precio' => '0.00']);
     $this->estandar = Plan::factory()->create(['nombre_plan' => 'Estándar']);
@@ -23,7 +25,7 @@ function datosConPar(string $par, array $cambios = []): array
     return array_merge([
         'nombre_organizacion' => 'Iglesia Central', 'slug' => 'iglesia-central', 'activa' => '1',
         'plan_tarifa' => $par,
-    ], $cambios);
+    ] + datosDelAdministrador(), $cambios);
 }
 
 describe('el selector', function () {
@@ -102,7 +104,7 @@ describe('la petición parte el par en las dos columnas', function () {
     });
 
     test('la API sigue aceptando los dos campos sueltos', function () {
-        $this->postJson('/api/organizaciones', ['nombre_organizacion' => 'API', 'slug' => 'api', 'id_plan' => $this->estandar->id_plan, 'id_modalidad' => 2, 'activa' => true])->assertCreated();
+        $this->postJson('/api/organizaciones', ['nombre_organizacion' => 'API', 'slug' => 'api', 'id_plan' => $this->estandar->id_plan, 'id_modalidad' => 2, 'activa' => true] + datosDelAdministrador())->assertCreated();
     });
 });
 

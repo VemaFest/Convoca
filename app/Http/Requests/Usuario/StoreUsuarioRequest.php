@@ -15,6 +15,11 @@ use Illuminate\Validation\Rule;
  */
 class StoreUsuarioRequest extends FormRequest
 {
+    /** Único en toda la plataforma (CLAUDE.md §4). Lo reutiliza el alta de organización (RN-29). */
+    public const MENSAJE_USERNAME_REPETIDO = 'Ese nombre de usuario ya está en uso. Los nombres de usuario son únicos en toda la plataforma, no solo en tu organización: probá con otro.';
+
+    public const MENSAJE_USERNAME_FORMATO = 'El nombre de usuario solo admite letras, números, punto, guion y guion bajo.';
+
     public function authorize(): bool
     {
         return $this->user()->can('create', User::class);
@@ -43,8 +48,8 @@ class StoreUsuarioRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.unique' => 'Ese nombre de usuario ya está en uso. Los nombres de usuario son únicos en toda la plataforma, no solo en tu organización: probá con otro.',
-            'username.regex' => 'El nombre de usuario solo admite letras, números, punto, guion y guion bajo.',
+            'username.unique' => self::MENSAJE_USERNAME_REPETIDO,
+            'username.regex' => self::MENSAJE_USERNAME_FORMATO,
             'roles.required' => 'Elegí al menos un rol.',
             'roles.min' => 'Elegí al menos un rol.',
             'roles.*.in' => 'Ese rol no se puede otorgar desde tu cuenta.',

@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Organizacion;
 
+use App\Http\Requests\Usuario\StoreUsuarioRequest;
 use App\Models\Organizacion;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
+use App\Rules\PasswordCabeEnBcrypt;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -81,6 +83,22 @@ class StoreOrganizacionRequest extends FormRequest
             ],
             'activa' => ['boolean'],
             'fecha_vencimiento' => ['nullable', 'date'],
+        ] + $this->reglasDelAdministrador();
+    }
+
+    /**
+     * RN-29: la organización nace con su primer Administrador de organización. Estos campos se piden solo al
+     * crear; `UpdateOrganizacionRequest` los descarta. El rol no se pide: siempre es ese. La organización del
+     * usuario no se pide nunca: la fija el servicio desde la organización recién creada.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    protected function reglasDelAdministrador(): array
+    {
+        return [
+            'admin_name' => ['required', 'string', 'max:150'],
+            'admin_username' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')],
+            'admin_password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed'],
         ];
     }
 
@@ -138,6 +156,8 @@ class StoreOrganizacionRequest extends FormRequest
             'logo.max' => 'El logo no puede pesar más de 2 MB.',
             'id_plan.required' => 'Elegí el plan y su modalidad de cobro.',
             'id_modalidad.required_with' => 'Elegí el plan y su modalidad de cobro.',
+            'admin_username.unique' => StoreUsuarioRequest::MENSAJE_USERNAME_REPETIDO,
+            'admin_username.regex' => StoreUsuarioRequest::MENSAJE_USERNAME_FORMATO,
             'logo.uploaded' => 'No se pudo subir el logo; probá con una imagen más liviana.',
         ];
     }
