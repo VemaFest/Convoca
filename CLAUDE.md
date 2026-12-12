@@ -96,18 +96,30 @@ La skill exige que toda tabla de datos, papelera incluida, tenga paginación de 
 
 El proyecto es **Laravel 13.46 con Tailwind 4**, `@tailwindcss/vite` y Vite 8. Esa es la versión que manda y **no se cambia**. El ERS decía Laravel 11 porque se escribió antes de que el proyecto existiera; ya está corregido (RD-01).
 
-**El puerto del frontend a Tailwind 4 se aplica en la Fase 0.5, no antes.** Hasta ese momento el repositorio todavía tiene el `resources/css/app.css` y el `tailwind.config.js` del scaffold de Laravel, y eso es correcto: en la Fase 0 no se toca el frontend. Lo que `docs/diseno.md` describe es el estado objetivo.
+**El puerto del frontend a Tailwind 4 ya está aplicado y verificado.** Entró junto al commit de documentos (`f090aa3`), fuera del orden del plan, por un error en los comandos de ese momento. Estado real del repositorio:
 
-Lo que la Fase 0.5 aplica, en su primer commit:
+- **No existe `tailwind.config.js`** y no hay que crearlo: toda la configuración vive en los bloques `@theme` de `resources/css/app.css`. Si reaparece, se borra.
+- `resources/css/app.css` está en la **v0.4**, portada a Tailwind 4. El Anexo A de `docs/diseno.md` tiene la tabla de equivalencias v3 → v4 para depurar.
+- `@tailwindcss/forms` está instalado.
+- `npm run build` compila, y las cuatro comprobaciones de la sección 10 de `docs/diseno.md` pasaron el 11 de diciembre de 2026: el plugin de formularios carga, las doce utilidades con nombre se generan, `text-4xl` no genera nada, y los modificadores de opacidad resuelven con `color-mix()`. **Eso verificó que el CSS se genera, no cómo se ve en pantalla.**
 
-- **Borrar `tailwind.config.js`.** Tailwind 4 no lo lee: toda la configuración pasa a los bloques `@theme` de `resources/css/app.css`.
-- Reemplazar `app.css` por la **v0.4** portada a Tailwind 4. El Anexo A de `docs/diseno.md` tiene la tabla de equivalencias v3 → v4 para depurar.
-- Instalar `@tailwindcss/forms`, que es lo único que falta.
+Por lo tanto el primer commit de la Fase 0.5 se reduce a Inter y a las plantillas; la instalación y el puerto ya están hechos.
 
-Reglas que sí valen desde ahora:
+Reglas que valen desde ahora:
 
 - `vite.config.js` no se toca: el scaffold de Laravel 13 ya usa `@tailwindcss/vite`.
 - Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están. La única dependencia que se agrega en la Fase 0 es Sanctum.
+
+### 3.6 Base de datos: MySQL 8, nunca SQLite
+
+Laravel 13 arranca con SQLite y el proyecto **está así ahora mismo**. Hay que pasarlo a **MySQL 8** antes de ejecutar la primera migración, porque el esquema de `docs/convoca_db_v2.sql` usa cosas que SQLite no soporta:
+
+- **Llaves foráneas compuestas** como `(id_organizacion, id_sede)`, que son lo que impide que un evento tome la sede de otra organización (RN-01).
+- **Restricciones `CHECK`** con nombre (`chk_evento_fechas`, `chk_pago_monto`, `chk_sede_coordenadas`).
+- La distinción entre `TIMESTAMP` y `DATETIME`, que SQLite no hace.
+- Las tres vistas (`vista_inscripciones_saldo`, `vista_eventos_resumen`, `vista_asistencia_evento`).
+
+En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MySQL**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
 
 ---
 
