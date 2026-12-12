@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Plan\IndexPlanRequest;
 use App\Http\Requests\Plan\StorePlanRequest;
+use App\Http\Requests\Plan\UpdatePlanRequest;
 use App\Models\Plan;
 use App\Queries\PlanQuery;
 use App\Services\PlanService;
@@ -38,6 +39,22 @@ class PlanController extends Controller
         Gate::authorize('create', Plan::class);
 
         return view('planes.create', ['plan' => new Plan]);
+    }
+
+    public function edit(Plan $plan): View
+    {
+        Gate::authorize('update', $plan);
+
+        return view('planes.edit', ['plan' => $plan]);
+    }
+
+    public function update(UpdatePlanRequest $request, Plan $plan, PlanService $planes): RedirectResponse
+    {
+        $planes->actualizar($plan, $request->validated());
+
+        return redirect()
+            ->route('planes.show', $plan)
+            ->with('ok', "Plan «{$plan->nombre_plan}» actualizado.");
     }
 
     public function store(StorePlanRequest $request, PlanService $planes): RedirectResponse

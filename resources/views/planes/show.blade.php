@@ -6,7 +6,12 @@
     <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
         <a href="{{ route('planes.index') }}">Planes</a> / <span aria-current="page">{{ $plan->nombre_plan }}</span>
     </nav>
-    <h1 class="mb-6 text-2xl font-bold">{{ $plan->nombre_plan }}</h1>
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <h1 class="text-2xl font-bold">{{ $plan->nombre_plan }}</h1>
+        @can('update', $plan)
+            <a href="{{ route('planes.edit', $plan) }}" class="btn btn-secondary">Editar</a>
+        @endcan
+    </div>
 
     <section class="card card-body max-w-form" aria-labelledby="datos-plan">
         <h2 id="datos-plan" class="section-title">Datos del plan</h2>

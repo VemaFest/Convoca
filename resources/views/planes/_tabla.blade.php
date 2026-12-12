@@ -42,6 +42,9 @@
                         </td>
                         <td class="cell-actions">
                             <a href="{{ route('planes.show', $plan) }}" class="btn-link">Ver</a>
+                            @can('update', $plan)
+                                <a href="{{ route('planes.edit', $plan) }}" class="btn-link">Editar</a>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach
