@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Precio de un plan en una modalidad de cobro. Catálogo global: no pertenece a
@@ -18,6 +19,22 @@ class PlanTarifa extends ModelBase
     protected $table = 'plan_tarifas';
 
     protected $primaryKey = 'id_tarifa';
+
+    /**
+     * @return BelongsTo<Plan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class, 'id_plan', 'id_plan');
+    }
+
+    /**
+     * @return BelongsTo<ModalidadCobro, $this>
+     */
+    public function modalidad(): BelongsTo
+    {
+        return $this->belongsTo(ModalidadCobro::class, 'id_modalidad', 'id_modalidad');
+    }
 
     /**
      * `decimal:2` devuelve un string ("0.00"), no un float: es lo correcto para dinero.

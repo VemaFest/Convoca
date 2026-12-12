@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Plan de servicio. Catálogo global: no pertenece a ninguna organización y solo
@@ -29,6 +30,17 @@ class Plan extends ModelBase
             'incluye_gafetes' => 'boolean',
             'incluye_informes' => 'boolean',
         ];
+    }
+
+    /**
+     * Tarifas del plan, una por modalidad de cobro. Se alcanzan siempre a través
+     * del plan: no hay listado global. Las borradas no se incluyen.
+     *
+     * @return HasMany<PlanTarifa, $this>
+     */
+    public function tarifas(): HasMany
+    {
+        return $this->hasMany(PlanTarifa::class, 'id_plan', 'id_plan');
     }
 
     /**
