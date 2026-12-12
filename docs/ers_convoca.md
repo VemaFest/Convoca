@@ -484,6 +484,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-18 | La fecha de fin de un evento o actividad no puede ser anterior a su fecha de inicio. | Restricción `CHECK` + validación |
 | RN-19 | Ningún registro se elimina físicamente; todo borrado es suave y queda atribuido a un usuario. | `ModelBase` con SoftDeletes y `deleted_by` |
 | RN-20 | Las características de gafetes e informes solo están disponibles si el plan de la organización las incluye. | Policy / *gate* por plan |
+| RN-21 | El estado mostrado de una organización se resuelve en este orden: **Inactiva** si `activa` es falso, cualquiera sea su vencimiento; después **Vencida** si `fecha_vencimiento` ya pasó; después **Plan por vencer** si faltan menos días que el umbral de su modalidad, incluido el día de vencimiento; y si no, **Activa**. Una organización que vence hoy cuenta como Por vencer y no como Vencida, porque `fecha_vencimiento` es una fecha y el día entero es válido. | Método `estado()` de `Organizacion`; umbral por modalidad en `config/convoca.php` |
 
 ---
 
