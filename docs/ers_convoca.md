@@ -202,8 +202,8 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 |---|---|---|---|
 | RF-M0-01 | El sistema permitirá al Superadministrador registrar, consultar, editar y dar de baja **planes de servicio** con nombre único, máximo de eventos, máximo de participantes e indicadores de si incluye gafetes e informes. Un límite nulo significa «sin límite». | Alta | Superadmin |
 | RF-M0-02 | El sistema permitirá definir, para cada plan, una **tarifa por modalidad de cobro** (Gratuito, Mensual, Anual, Por evento), con un único precio por combinación plan–modalidad. El precio podrá quedar sin definir. | Alta | Superadmin |
-| RF-M0-03 | El sistema permitirá crear una **organización** con nombre, slug único, correo de contacto, teléfono, logo, plan, modalidad de cobro y fecha de vencimiento. | Alta | Superadmin |
-| RF-M0-04 | El sistema impedirá asignar a una organización una combinación plan–modalidad que no exista como tarifa. | Alta | Superadmin |
+| RF-M0-03 | El sistema permitirá crear una **organización** con nombre, slug único, correo de contacto, teléfono, logo, plan, modalidad de cobro y fecha de vencimiento. La organización se crea **junto con su primer Administrador de organización** (nombre, nombre de usuario y contraseña), en la misma transacción (RN-29). | Alta | Superadmin |
+| RF-M0-04 | El sistema impedirá asignar a una organización una combinación plan–modalidad que no exista como tarifa.  El formulario no ofrece combinaciones que no existen: presenta un solo selector alimentado de las tarifas (el par plan–modalidad), con el precio cuando está definido y «por definir» cuando no; la regla se vuelve a validar en el servidor. | Alta | Superadmin |
 | RF-M0-05 | El sistema permitirá **activar o desactivar** una organización. Una organización inactiva no permitirá el acceso de sus usuarios ni mostrará su portal público. | Alta | Superadmin |
 | RF-M0-06 | El sistema mostrará al Superadministrador un listado de organizaciones con su plan, estado, fecha de vencimiento, cantidad de eventos y cantidad de participantes, y señalará las que superan los límites de su plan o están próximas a vencer. | Media | Superadmin |
 | RF-M0-07 | El sistema permitirá crear usuarios y asignarles uno o varios roles. El Superadministrador puede crear usuarios de cualquier organización; el Administrador de organización, solo de la suya. | Alta | Superadmin, Admin org |
@@ -389,7 +389,8 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RF-MT-10 | El sistema ofrecerá una **bandeja de registros eliminados** que permita restaurarlos, con registro de quién los restauró. | Media | Admin org |
 | RF-MT-11 | El sistema validará todos los datos de entrada en el servidor mediante **Form Requests**, con mensajes de error en español asociados a cada campo. | Alta | — |
 | RF-MT-12 | El sistema protegerá los formularios con token CSRF y escapará toda salida para prevenir inyección de scripts. | Alta | — |
-| RF-MT-13 | El sistema expondrá la API bajo el prefijo `/api/v1`, con respuestas JSON de estructura uniforme y códigos de estado HTTP correctos (200, 201, 204, 401, 403, 404, 422, 429). | Alta | — |
+| RF-MT-13 | El sistema expondrá la API bajo el prefijo `/api/v1`, con respuestas JSON de estructura uniforme y códigos de estado HTTP correctos (200, 201, 204, 401, 403, 404, 409, 422, 429). El **409 Conflicto** responde a una petición válida y con permiso que no se puede atender porque falta un contexto que el servidor no acepta de la petición: hoy, un Superadministrador que llama a una ruta de datos de una organización sin haber entrado a ninguna (en la API no hay sesión desde la que «actuar como», y la organización nunca se toma de un header ni de un parámetro). Un 403 diría «te falta permiso», que es falso y despista a quien depura; un 404, que el recurso no existe. | Alta | — |
+| RF-MT-15 | Al actuar dentro de una organización, el menú de navegación cambia de contexto: se ocultan las secciones de la plataforma (planes y organizaciones) y aparecen las de esa organización, con el aviso permanente y la salida. **Cambia el menú, no la autoridad**: el Superadministrador sigue pudiendo abrir una ruta de plataforma mientras actúa, porque sigue siendo el dueño de la plataforma y a veces necesita arreglar un plan mientras investiga. Responder 403 ahí sería un error, no una corrección de seguridad. | Media | Superadmin |
 | RF-MT-14 | El sistema permitirá a cada usuario cambiar su propia contraseña y al administrador restablecer la de los usuarios de su organización. | Media | Todos |
 
 ---
@@ -492,6 +493,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-26 | Ninguna organización se queda sin Administrador de organización: no se le quita el rol al último, y nadie se quita a sí mismo el suyo. El mensaje cuenta cuántos hay. Como `users` no se elimina (RN-19), la baja de un usuario es quitarle el rol. | `UserService` (excepción `ReglaDeNegocio`) |
 | RN-27 | Nadie otorga un rol por encima del suyo, y el rol Superadministrador no se otorga a un usuario de una organización (RN-11). El rol se otorga en la organización del usuario destino, no en el contexto de quien lo otorga. | `UserService`, `StoreUsuarioRequest` y `UpdateUsuarioRequest` |
 | RN-28 | Solo se gestionan los usuarios de la organización en la que se actúa. Un Superadministrador nunca es alcanzable por la gestión de usuarios ni por el restablecimiento de contraseña (RF-MT-14), ni siquiera por otro Superadministrador. | Binding de la ruta `usuario`, `UserPolicy` y `UserService` |
+| RN-29 | Una organización nace con su primer Administrador de organización, creado en la misma transacción: si falla el usuario no queda la organización. Su `id_organizacion` lo asigna el servicio desde la organización nueva, nunca la petición; el rol se otorga dentro de ella; el nombre de usuario sigue siendo único en toda la plataforma. Solo al crear: editar no pide administrador y restaurar de la papelera no recrea usuarios. | `OrganizacionService::crear` (transacción) |
 
 ---
 
@@ -652,7 +654,7 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 | M6 — Portal público | RF-M6-01 … RF-M6-12 | `organizaciones`, `eventos`, `participantes`, `contactos_emergencia`, `inscripciones` |
 | M7 — Gafetes | RF-M7-01 … RF-M7-08 | `inscripciones` (`codigo_qr`), `eventos`, `organizaciones`, `planes` |
 | M8 — Informes | RF-M8-01 … RF-M8-11 | Las tres vistas, `pagos`, `tareas_comite`, `planes` |
-| MT — Transversal | RF-MT-01 … RF-MT-14 | Todas (`created_by`, `updated_by`, `deleted_by`, `deleted_at`), `users`, tablas de Spatie y `activity_log` |
+| MT — Transversal | RF-MT-01 … RF-MT-15 | Todas (`created_by`, `updated_by`, `deleted_by`, `deleted_at`), `users`, tablas de Spatie y `activity_log` |
 
 ---
 

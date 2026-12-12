@@ -114,7 +114,7 @@ docs(base): documentar la sección Base ISC305 en el README
 
 > Los catálogos se siembran acá y no al final del módulo 0: `eventos.id_estado_evento` e `inscripciones.id_estado_inscripcion` tienen valor por omisión 1, así que ninguna tabla de negocio puede existir antes que su catálogo.
 
-### Fase 0.5 — Capa de interfaz (8 commits)
+### Fase 0.5 — Capa de interfaz (9 commits)
 
 Tiene que estar **antes de la primera vista**, porque el módulo 0 ya genera pantallas. Sale de `docs/diseno.md` v0.4 (Tailwind 4).
 
@@ -129,11 +129,14 @@ feat(ui): agregar vista de paginación propia y registrarla en AppServiceProvide
 feat(ui): definir en PHP el tono semántico de cada estado de catálogo
 feat(ui): agregar las plantillas base de los moldes L1 y F1
 test(ui): verificar los moldes sin JS, con teclado y a 375 px
+feat(ui): cambiar el menú al actuar dentro de una organización
 ```
+
+> **Menú por contexto (RF-MT-15).** El último commit de la fase se agrega después de la revisión de pantallas: al actuar dentro de una organización se ocultan Planes y Organizaciones y aparecen las secciones de la organización. Cambia el menú, no la autoridad: una prueba fija que la ruta de un plan sigue respondiendo 200 al Superadministrador mientras actúa, para que nadie la «arregle» a 403 creyendo que es una fuga.
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (37 commits)
+### Módulo 0 — Administración de la plataforma (42 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -177,7 +180,12 @@ test(base): verificar aislamiento de datos entre organizaciones
 feat(usuarios): instalar Spatie con teams y definir los cinco roles
 feat(usuarios): agregar gestión de usuarios y asignación de roles
 feat(usuarios): exponer API protegida y documentar en Postman
+docs(base): registrar el 409 en el ERS, los requisitos de la revisión de pantallas y la condición del rol en el equipo del actor
+fix(organizaciones): ofrecer el par plan–modalidad en un solo selector
 feat(auth): negar el acceso a usuarios de organizaciones inactivas o vencidas
+feat(auth): limitar los intentos de inicio de sesión por usuario y por IP
+feat(perfil): permitir al usuario cambiar su propia contraseña
+feat(organizaciones): crear la organización junto con su primer administrador
 
 feat(tipos-evento): agregar gestión con búsqueda y paginación
 feat(tipos-evento): exponer API protegida y documentar en Postman
@@ -186,6 +194,12 @@ feat(tipos-evento): exponer API protegida y documentar en Postman
 > **Orden del Global Scope.** Ninguna tabla del módulo 0 tiene `id_organizacion` propio salvo `catalogo_tipos_evento`: `planes` y `plan_tarifas` son catálogos globales y `organizaciones` es el inquilino. Por eso el primer commit de `tipos-evento` (migración y modelo) va **antes** del Global Scope: así el scope nace con un sujeto real, `TipoEvento`, y la prueba de aislamiento tiene contra qué probar. La gestión de tipos de evento y su API van después, escritas una sola vez con el aislamiento ya en vigor.
 >
 > **Prueba de aislamiento.** Dos organizaciones, un usuario de cada una, y sin acceso cruzado ni por URL ni por API.
+>
+> **Revisión de pantallas (Victor).** Tres cambios con su requisito en el ERS antes de codificar. (1) `fix(organizaciones)`: un solo selector alimentado de `plan_tarifas`; el valor codifica el par y `prepareForValidation()` lo parte en `id_plan` e `id_modalidad`, así no cambian las reglas, las columnas ni la FK compuesta. «Gratuito · Gratuito» se lee «Gratuito»; la edición sigue ofreciendo el par actual aunque su tarifa esté en la papelera (RF-M0-04). (2) El menú por contexto va en la Fase 0.5 (RF-MT-15). (3) `feat(organizaciones)`: la organización se crea con su primer administrador en la misma transacción (RN-29), solo al crear. Reabren `organizaciones`, que ya estaba cerrada, y está bien.
+>
+> **RF-MT-03 por usuario y por IP.** El `throttle:6,1` de los dos logins cuenta solo por IP. El commit `feat(auth): limitar los intentos…` agrega un `RateLimiter` con clave compuesta de nombre de usuario e IP (como la de Breeze), además del tope por IP, con pruebas de los dos lados: agotar los intentos de un usuario no bloquea a otro desde la misma IP, y cambiar de IP no reinicia el contador de ese usuario.
+>
+> **RF-MT-14, cambio de contraseña propia.** `feat(perfil)`, en `PerfilController` (no es gestión de usuarios: lo usa cualquier usuario sobre sí mismo). Exige la contraseña actual, conserva la sesión desde la que se hace el cambio y revoca las demás sesiones y los demás tokens de ese usuario: lo contrario del restablecimiento por un administrador, donde se revoca todo.
 >
 > **Primera prueba unitaria.** `Organizacion::estado()` es una función pura de (`activa`, `fecha_vencimiento`, modalidad, hoy) y en el commit de RF-MT-06 gana su segundo consumidor (el badge del listado y el middleware). Ese commit estrena `tests/Unit` con las pruebas de sus casos de borde, sin HTTP ni base de datos. `tests/Unit` se conserva con un `.gitkeep` para que el testsuite `Unit` de `phpunit.xml` exista.
 >
@@ -366,7 +380,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 155 commits** repartidos en 11 fases.
+**Total aproximado: 161 commits** repartidos en 11 fases.
 
 ---
 
