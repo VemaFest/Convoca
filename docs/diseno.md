@@ -222,7 +222,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 | 17b | Menú móvil | `<details>` + `.nav-link` | actual (`accent-soft`) | Layout (< `lg`) |
 | 18 | Migas | `nav[aria-label="Migas"]`, `text-meta` | — | Encima del `h1` en formularios y detalle |
 | 19 | Encabezado de página | `h1.text-2xl.font-bold` + estado + acción primaria | con o sin acción | Todas |
-| 20 | Pestañas de detalle | enlaces con `aria-current="page"` | actual | Detalle de evento, participante y comité |
+| 20 | Pestañas de detalle | `nav.tabs` > `a.tab`; la actual con `aria-current="page"` | actual, hover, foco | Detalle de plan, evento, participante y comité |
 | 21 | Lista de definición | `<dl>` en grilla de 2 columnas | — | Páginas de detalle |
 | 22 | KPI | `.card` (o `.card-featured`, uno por pantalla) con `.kpi-label`, `.kpi-value` y `.kpi-sub`, más `.progress` | normal, destacado | Panel |
 | 24 | Barra de progreso | `.progress > span` (ancho en %) | sobre tarjeta, sobre KPI destacado | KPI, cupos, asistencia |
@@ -480,6 +480,8 @@ Borrar es suave (papelera), pero igual se confirma.
 Evento, participante y comité tienen página de detalle con pestañas que son **enlaces a rutas** (`/eventos/5/inscripciones`, `/eventos/5/agenda`), no pestañas con JS. Cada pestaña que tiene lista usa el mismo contrato `data-list-form` / `data-list-region`, con su propio `data-region` e `id`.
 
 > **A verificar con la skill.** Si una página tiene dos listas, sus parámetros (`q`, `page`) chocan. Lo normal es una lista por pestaña. Si algún caso necesita dos, se resuelve en `isc305`, no en el diseño.
+
+**Clases de las pestañas.** `nav.tabs` con enlaces `.tab`; la pestaña actual lleva `aria-current="page"` y eso es lo que la subraya en índigo (no hay clase de «activa»). Son enlaces a rutas: sin JS. El encabezado completo del detalle (migas, `h1` con acciones y pestañas) está en `resources/views/planes/_encabezado.blade.php`; la pestaña que tiene lista (molde L2) va debajo, sin `h1` propio, con un `h2` y su acción primaria. Referencia: `planes/{plan}` (Datos) y `planes/{plan}/tarifas` (Tarifas). Las clases usan `flex-wrap` y no scroll horizontal, porque el scroll recortaría el subrayado.
 
 ### 4.10 Panel (dashboard)
 

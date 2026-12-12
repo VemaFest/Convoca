@@ -248,6 +248,15 @@
     @apply mb-5 border-b border-border pb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted;
   }
 
+  /* ---------------------------------------------------------------- Pestañas de detalle (molde D1) */
+  /* Enlaces a rutas, no pestañas con JS. La actual lleva aria-current="page". flex-wrap: sin scroll propio, que recortaría el subrayado */
+  .tabs { @apply mb-6 flex flex-wrap gap-1 border-b border-border; }
+  .tab  {
+    @apply -mb-px inline-flex min-h-control items-center whitespace-nowrap border-b-2 border-transparent px-4
+           text-sm font-medium text-ink-muted no-underline hover:text-ink hover:no-underline;
+  }
+  .tab[aria-current='page'] { @apply border-accent font-semibold text-ink; }
+
   /* ---------------------------------------------------------------- Formulario de filtros [data-list-form] */
   .list-filters       { @apply mb-5 flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-4; }
   .filter-search      { @apply min-w-0 flex-[1_1_15rem]; }  /* Buscar: el más ancho */

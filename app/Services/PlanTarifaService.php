@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Plan;
+use App\Models\PlanTarifa;
+
+class PlanTarifaService
+{
+    /**
+     * Crea la tarifa de un plan con datos ya validados. El plan viene de la ruta.
+     *
+     * @param  array{id_modalidad: int, precio?: ?string}  $datos
+     */
+    public function crear(Plan $plan, array $datos): PlanTarifa
+    {
+        return PlanTarifa::create([
+            'id_plan' => $plan->id_plan,
+            'id_modalidad' => $datos['id_modalidad'],
+            'precio' => $datos['precio'] ?? null,
+        ]);
+    }
+
+    /**
+     * Cambia el precio. El plan y la modalidad no se tocan.
+     *
+     * @param  array{precio?: ?string}  $datos
+     */
+    public function actualizar(PlanTarifa $tarifa, array $datos): PlanTarifa
+    {
+        $tarifa->update(['precio' => $datos['precio'] ?? null]);
+
+        return $tarifa;
+    }
+}

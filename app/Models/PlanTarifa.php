@@ -21,6 +21,15 @@ class PlanTarifa extends ModelBase
     protected $primaryKey = 'id_tarifa';
 
     /**
+     * Precio para mostrar («L 1,250.50»), o null si está por definir. Solo da
+     * formato al texto decimal: no hace aritmética de dinero.
+     */
+    public function precioParaMostrar(): ?string
+    {
+        return $this->precio === null ? null : 'L '.number_format((float) $this->precio, 2);
+    }
+
+    /**
      * @return BelongsTo<Plan, $this>
      */
     public function plan(): BelongsTo
