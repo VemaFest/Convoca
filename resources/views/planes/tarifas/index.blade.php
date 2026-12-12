@@ -12,7 +12,7 @@
             <a href="{{ route('planes.tarifas.papelera', $plan) }}" class="btn btn-secondary">Papelera</a>
             @can('create', App\Models\PlanTarifa::class)
                 @if ($hayModalidadesLibres)
-                    <a href="{{ route('planes.tarifas.create', $plan) }}" class="btn btn-primary">Nueva tarifa</a>
+                    <a href="{{ route('planes.tarifas.create', $plan) }}" class="btn btn-primary" data-dialogo>Nueva tarifa</a>
                 @endif
             @endcan
         </div>

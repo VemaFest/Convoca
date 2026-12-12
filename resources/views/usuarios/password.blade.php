@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
 
 @section('titulo', 'Restablecer contraseña')
 
@@ -11,24 +11,13 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('usuarios.restablecer', $usuario) }}" class="card card-body w-full max-w-form" novalidate>
-        @csrf
-        @method('PATCH')
+    <div class="card card-body w-full max-w-form">
+        @include('usuarios._formulario_password')
+    </div>
+@endsection
 
-        <div class="field-grid">
-            <x-ui.field name="password" label="Nueva contraseña" required help="Mínimo 8 caracteres.">
-                <input id="password" name="password" type="password" class="input" maxlength="72" required autocomplete="new-password"
-                       aria-describedby="password-ayuda @error('password') password-error @enderror"
-                       @error('password') aria-invalid="true" @enderror>
-            </x-ui.field>
-            <x-ui.field name="password_confirmation" label="Repetir contraseña" required>
-                <input id="password_confirmation" name="password_confirmation" type="password" class="input" maxlength="72" required autocomplete="new-password">
-            </x-ui.field>
-        </div>
-
-        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('usuarios.index') }}" class="btn btn-ghost">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Restablecer contraseña</button>
-        </div>
-    </form>
+@section('dialogo')
+    <x-ui.dialogo :titulo="'Restablecer la contraseña de «'.$usuario->name.'»'" subtitulo="Se cerrarán sus sesiones abiertas y se revocarán sus tokens de la API.">
+        @include('usuarios._formulario_password')
+    </x-ui.dialogo>
 @endsection

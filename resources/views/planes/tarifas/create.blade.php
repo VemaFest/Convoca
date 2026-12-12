@@ -1,4 +1,8 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
+
+@php
+    $formulario = ['accion' => route('planes.tarifas.store', $plan), 'metodo' => 'POST', 'cancelar' => route('planes.tarifas.index', $plan), 'boton' => 'Guardar tarifa'];
+@endphp
 
 @section('titulo', 'Nueva tarifa de '.$plan->nombre_plan)
 
@@ -14,22 +18,21 @@
 
     <x-ui.error-summary />
 
-    @if ($modalidades->isEmpty())
-        <div class="card card-body w-full max-w-form">
-            <p class="font-semibold">Este plan ya tiene una tarifa en cada modalidad de cobro.</p>
-            <p class="mt-1 text-ink-muted">Las de la papelera cuentan: si falta alguna, restauralas desde ahí.</p>
-            <a href="{{ route('planes.tarifas.index', $plan) }}" class="btn btn-secondary mt-4 self-start">Volver a las tarifas</a>
-        </div>
-    @else
-        <form method="POST" action="{{ route('planes.tarifas.store', $plan) }}" class="card card-body w-full max-w-form" novalidate>
-            @csrf
+    <div class="card card-body w-full max-w-form">
+        @if ($modalidades->isEmpty())
+            @include('planes.tarifas._sin_modalidades')
+        @else
+            @include('planes.tarifas._formulario', $formulario)
+        @endif
+    </div>
+@endsection
 
-            @include('planes.tarifas._form')
-
-            <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-                <a href="{{ route('planes.tarifas.index', $plan) }}" class="btn btn-ghost">Cancelar</a>
-                <button type="submit" class="btn btn-primary">Guardar tarifa</button>
-            </div>
-        </form>
-    @endif
+@section('dialogo')
+    <x-ui.dialogo titulo="Nueva tarifa">
+        @if ($modalidades->isEmpty())
+            @include('planes.tarifas._sin_modalidades')
+        @else
+            @include('planes.tarifas._formulario', $formulario)
+        @endif
+    </x-ui.dialogo>
 @endsection

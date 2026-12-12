@@ -1,4 +1,8 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
+
+@php
+    $formulario = ['accion' => route('usuarios.store'), 'metodo' => 'POST', 'cancelar' => route('usuarios.index'), 'boton' => 'Guardar usuario'];
+@endphp
 
 @section('titulo', 'Nuevo usuario')
 
@@ -11,14 +15,13 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('usuarios.store') }}" class="card card-body w-full max-w-form" novalidate>
-        @csrf
+    <div class="card card-body w-full max-w-form">
+        @include('usuarios._formulario', $formulario)
+    </div>
+@endsection
 
-        @include('usuarios._form')
-
-        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('usuarios.index') }}" class="btn btn-ghost">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Guardar usuario</button>
-        </div>
-    </form>
+@section('dialogo')
+    <x-ui.dialogo titulo="Nuevo usuario">
+        @include('usuarios._formulario', $formulario)
+    </x-ui.dialogo>
 @endsection

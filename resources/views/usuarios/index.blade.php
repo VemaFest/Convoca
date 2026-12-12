@@ -7,7 +7,7 @@
         <h1 class="text-2xl font-bold">Usuarios</h1>
         <div class="flex flex-wrap items-center gap-3">
             @can('create', App\Models\User::class)
-                <a href="{{ route('usuarios.create') }}" class="btn btn-primary">Nuevo usuario</a>
+                <a href="{{ route('usuarios.create') }}" class="btn btn-primary" data-dialogo>Nuevo usuario</a>
             @endcan
         </div>
     </div>

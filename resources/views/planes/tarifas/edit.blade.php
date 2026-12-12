@@ -1,4 +1,8 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
+
+@php
+    $formulario = ['accion' => route('planes.tarifas.update', [$plan, $tarifa]), 'metodo' => 'PUT', 'cancelar' => route('planes.tarifas.index', $plan), 'boton' => 'Guardar cambios'];
+@endphp
 
 @section('titulo', 'Editar tarifa de '.$plan->nombre_plan)
 
@@ -14,15 +18,13 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('planes.tarifas.update', [$plan, $tarifa]) }}" class="card card-body w-full max-w-form" novalidate>
-        @csrf
-        @method('PUT')
+    <div class="card card-body w-full max-w-form">
+        @include('planes.tarifas._formulario', $formulario)
+    </div>
+@endsection
 
-        @include('planes.tarifas._form')
-
-        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('planes.tarifas.index', $plan) }}" class="btn btn-ghost">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Guardar cambios</button>
-        </div>
-    </form>
+@section('dialogo')
+    <x-ui.dialogo titulo="Editar tarifa" :subtitulo="'Plan «'.$plan->nombre_plan.'».'">
+        @include('planes.tarifas._formulario', $formulario)
+    </x-ui.dialogo>
 @endsection

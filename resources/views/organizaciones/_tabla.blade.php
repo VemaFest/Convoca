@@ -8,7 +8,7 @@
             <p class="text-base font-semibold">Todavía no hay organizaciones</p>
             <p class="mt-1 text-ink-muted">Creá la primera para que pueda tener eventos y usuarios.</p>
             @can('create', App\Models\Organizacion::class)
-                <a href="{{ route('organizaciones.create') }}" class="btn btn-primary mt-4">Nueva organización</a>
+                <a href="{{ route('organizaciones.create') }}" class="btn btn-primary mt-4" data-dialogo>Nueva organización</a>
             @endcan
         @endif
     </div>
@@ -47,7 +47,7 @@
                         </td>
                         <td class="cell-actions">
                             @can('update', $organizacion)
-                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link">Editar</a>
+                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('entrar', $organizacion)
                                 <form method="POST" action="{{ route('inquilino.entrar', $organizacion) }}" class="inline">

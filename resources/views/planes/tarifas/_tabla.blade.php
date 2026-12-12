@@ -32,7 +32,7 @@
                         </td>
                         <td class="cell-actions">
                             @can('update', $tarifa)
-                                <a href="{{ route('planes.tarifas.edit', [$plan, $tarifa]) }}" class="btn-link">Editar</a>
+                                <a href="{{ route('planes.tarifas.edit', [$plan, $tarifa]) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('delete', $tarifa)
                                 <a href="{{ route('planes.tarifas.eliminar', [$plan, $tarifa]) }}" class="btn-link">Eliminar</a>

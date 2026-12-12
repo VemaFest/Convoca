@@ -1,4 +1,8 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
+
+@php
+    $formulario = ['accion' => route('tipos-evento.update', $tipo), 'metodo' => 'PUT', 'cancelar' => route('tipos-evento.index'), 'boton' => 'Guardar cambios'];
+@endphp
 
 @section('titulo', 'Editar '.$tipo->nombre_tipo_evento)
 
@@ -11,15 +15,13 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('tipos-evento.update', $tipo) }}" class="card card-body w-full max-w-form" novalidate>
-        @csrf
-        @method('PUT')
+    <div class="card card-body w-full max-w-form">
+        @include('tipos-evento._formulario', $formulario)
+    </div>
+@endsection
 
-        @include('tipos-evento._form')
-
-        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('tipos-evento.index') }}" class="btn btn-ghost">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Guardar cambios</button>
-        </div>
-    </form>
+@section('dialogo')
+    <x-ui.dialogo titulo="Editar tipo de evento">
+        @include('tipos-evento._formulario', $formulario)
+    </x-ui.dialogo>
 @endsection
