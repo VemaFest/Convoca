@@ -756,7 +756,7 @@
                 "4"
               ]
             },
-            "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
+            "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
           },
           "response": [
             {
@@ -801,6 +801,49 @@
                 }
               ],
               "body": "{}"
+            },
+            {
+              "name": "422 · la usan organizaciones",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/4",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "4"
+                  ]
+                },
+                "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se puede eliminar el plan «Estándar»: lo usan 2 organizaciones. Cambiales el plan primero.\"\n}"
             }
           ]
         },
@@ -1669,7 +1712,7 @@
                 "2"
               ]
             },
-            "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
+            "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
           },
           "response": [
             {
@@ -1716,6 +1759,51 @@
                 }
               ],
               "body": "{}"
+            },
+            {
+              "name": "422 · la usan organizaciones",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2"
+                  ]
+                },
+                "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se puede eliminar la tarifa «Mensual»: la usa 1 organización. Cambiales la modalidad o el plan primero.\"\n}"
             }
           ]
         },
@@ -1895,6 +1983,1576 @@
                 }
               ],
               "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Organizaciones",
+      "description": "Las organizaciones (inquilinos) de la plataforma. Solo el Superadministrador. El estado que se muestra (Activa, Inactiva, Plan por vencer, Vencida) lo calcula el servidor. El slug es la URL pública: no se cambia después de crear ni se libera al borrar. El logo se sube como multipart/form-data; PNG, JPG o WebP de hasta 2 MB. Requiere haber hecho Login.",
+      "item": [
+        {
+          "name": "Listar organizaciones",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones?q=&id_plan=&activa=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "id_plan",
+                  "value": ""
+                },
+                {
+                  "key": "activa",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Paginado de 15 por omisión. Filtros: q (nombre o slug), id_plan, activa (1 activas, 0 inactivas), per_page (10, 15, 25 o 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 · listado",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones?q=&id_plan=&activa=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": ""
+                    },
+                    {
+                      "key": "activa",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Paginado de 15 por omisión. Filtros: q (nombre o slug), id_plan, activa (1 activas, 0 inactivas), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_organizacion\": 1,\n      \"nombre_organizacion\": \"Iglesia Central\",\n      \"slug\": \"iglesia-central\",\n      \"correo_contacto\": \"contacto@iglesia.test\",\n      \"telefono\": \"2222-3333\",\n      \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n      \"id_plan\": 2,\n      \"plan\": \"Estándar\",\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"activa\": true,\n      \"estado\": \"Activa\",\n      \"fecha_vencimiento\": \"2027-06-30\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "422 · per_page inválido",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones?q=&id_plan=&activa=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": ""
+                    },
+                    {
+                      "key": "activa",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Paginado de 15 por omisión. Filtros: q (nombre o slug), id_plan, activa (1 activas, 0 inactivas), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La cantidad por página no es válida.\",\n  \"errors\": {\n    \"per_page\": [\n      \"La cantidad por página no es válida.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver organización",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1"
+              ]
+            },
+            "description": "Una organización activa. Si está en la papelera, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1"
+                  ]
+                },
+                "description": "Una organización activa. Si está en la papelera, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1"
+                  ]
+                },
+                "description": "Una organización activa. Si está en la papelera, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear organización",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones"
+              ]
+            },
+            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nombre_organizacion",
+                  "value": "Iglesia Central",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "iglesia-central",
+                  "type": "text"
+                },
+                {
+                  "key": "correo_contacto",
+                  "value": "contacto@iglesia.test",
+                  "type": "text"
+                },
+                {
+                  "key": "telefono",
+                  "value": "2222-3333",
+                  "type": "text"
+                },
+                {
+                  "key": "id_plan",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "id_modalidad",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "activa",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "fecha_vencimiento",
+                  "value": "2027-06-30",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ]
+                },
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "slug",
+                      "value": "iglesia-central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activa",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · slug repetido",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ]
+                },
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "slug",
+                      "value": "iglesia-central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activa",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ese slug ya lo usa otra organización.\",\n  \"errors\": {\n    \"slug\": [\n      \"Ese slug ya lo usa otra organización.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 · slug de una borrada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ]
+                },
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "slug",
+                      "value": "iglesia-central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activa",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ese slug es de una organización que está en la papelera y no se libera: es la URL pública y los enlaces que ya circulan llevarían a otra organización. Elegí otro, o restaurá la organización.\",\n  \"errors\": {\n    \"slug\": [\n      \"Ese slug es de una organización que está en la papelera y no se libera: es la URL pública y los enlaces que ya circulan llevarían a otra organización. Elegí otro, o restaurá la organización.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 · modalidad sin tarifa",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ]
+                },
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "slug",
+                      "value": "iglesia-central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activa",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"El plan «Estándar» no tiene una tarifa en esa modalidad; agregala primero en las tarifas del plan.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"El plan «Estándar» no tiene una tarifa en esa modalidad; agregala primero en las tarifas del plan.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 · logo inválido",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones"
+                  ]
+                },
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "slug",
+                      "value": "iglesia-central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activa",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"El logo debe ser una imagen PNG, JPG o WebP.\",\n  \"errors\": {\n    \"logo\": [\n      \"El logo debe ser una imagen PNG, JPG o WebP.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar organización",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1"
+              ]
+            },
+            "description": "Para actualizar con logo se envía POST con _method=PUT: PHP no lee el multipart de un PUT. Sin logo también sirve PUT con JSON. El slug y activa se ignoran (activar/suspender tiene su propia ruta). quitar_logo=1 elimina el logo actual.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "nombre_organizacion",
+                  "value": "Iglesia Central",
+                  "type": "text"
+                },
+                {
+                  "key": "correo_contacto",
+                  "value": "contacto@iglesia.test",
+                  "type": "text"
+                },
+                {
+                  "key": "telefono",
+                  "value": "2222-3333",
+                  "type": "text"
+                },
+                {
+                  "key": "id_plan",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "id_modalidad",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "fecha_vencimiento",
+                  "value": "2027-06-30",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "quitar_logo",
+                  "value": "0",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1"
+                  ]
+                },
+                "description": "Para actualizar con logo se envía POST con _method=PUT: PHP no lee el multipart de un PUT. Sin logo también sirve PUT con JSON. El slug y activa se ignoran (activar/suspender tiene su propia ruta). quitar_logo=1 elimina el logo actual.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "quitar_logo",
+                      "value": "0",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · pareja sin tarifa",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1"
+                  ]
+                },
+                "description": "Para actualizar con logo se envía POST con _method=PUT: PHP no lee el multipart de un PUT. Sin logo también sirve PUT con JSON. El slug y activa se ignoran (activar/suspender tiene su propia ruta). quitar_logo=1 elimina el logo actual.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nombre_organizacion",
+                      "value": "Iglesia Central",
+                      "type": "text"
+                    },
+                    {
+                      "key": "correo_contacto",
+                      "value": "contacto@iglesia.test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "telefono",
+                      "value": "2222-3333",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_plan",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "id_modalidad",
+                      "value": "2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "fecha_vencimiento",
+                      "value": "2027-06-30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "logo",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "quitar_logo",
+                      "value": "0",
+                      "type": "text",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"El plan «Estándar» no tiene una tarifa en esa modalidad; agregala primero en las tarifas del plan.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"El plan «Estándar» no tiene una tarifa en esa modalidad; agregala primero en las tarifas del plan.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Activar o suspender",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/1/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1",
+                "estado"
+              ]
+            },
+            "description": "activa es obligatorio: true activa, false suspende. Repetir el mismo estado no cambia nada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activa\": false\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 · suspendida",
+              "originalRequest": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1/estado",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1",
+                    "estado"
+                  ]
+                },
+                "description": "activa es obligatorio: true activa, false suspende. Repetir el mismo estado no cambia nada.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activa\": false\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": false,\n    \"estado\": \"Inactiva\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · sin valor",
+              "originalRequest": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1/estado",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1",
+                    "estado"
+                  ]
+                },
+                "description": "activa es obligatorio: true activa, false suspende. Repetir el mismo estado no cambia nada.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activa\": false\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Indicá si la organización queda activa o suspendida.\",\n  \"errors\": {\n    \"activa\": [\n      \"Indicá si la organización queda activa o suspendida.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar organización",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1"
+              ]
+            },
+            "description": "Borrado suave: pasa a la papelera y se puede restaurar; su slug sigue reservado. Responde 204 sin cuerpo."
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1"
+                  ]
+                },
+                "description": "Borrado suave: pasa a la papelera y se puede restaurar; su slug sigue reservado. Responde 204 sin cuerpo."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            }
+          ]
+        },
+        {
+          "name": "Listar papelera de organizaciones",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/papelera?q=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Organizaciones borradas, con los mismos filtros y paginación."
+          }
+        },
+        {
+          "name": "Restaurar organización",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/1/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "1",
+                "restaurar"
+              ]
+            },
+            "description": "Devuelve la organización de la papelera. Si no estaba borrada, 404; si su plan o su tarifa están en la papelera, 422."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve la organización de la papelera. Si no estaba borrada, 404; si su plan o su tarifa están en la papelera, 422."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404 · no estaba borrada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve la organización de la papelera. Si no estaba borrada, 404; si su plan o su tarifa están en la papelera, 422."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            },
+            {
+              "name": "422 · plan en la papelera",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/1/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "1",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve la organización de la papelera. Si no estaba borrada, 404; si su plan o su tarifa están en la papelera, 422."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No se puede restaurar: su plan «Estándar» está en la papelera. Restaurá el plan primero.\"\n}"
             }
           ]
         }

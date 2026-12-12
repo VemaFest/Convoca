@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,15 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::get('/planes/papelera', [PlanController::class, 'papelera'])->name('api.planes.papelera');
     Route::post('/planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('api.planes.restaurar');
     Route::apiResource('planes', PlanController::class)->parameters(['planes' => 'plan'])->whereNumber('plan')->names('api.planes');
+
+    // Organizaciones. «papelera» va antes del resource para no caer en {organizacion}.
+    Route::get('/organizaciones/papelera', [OrganizacionController::class, 'papelera'])->name('api.organizaciones.papelera');
+    Route::post('/organizaciones/{organizacion}/restaurar', [OrganizacionController::class, 'restaurar'])
+        ->whereNumber('organizacion')->withTrashed()->name('api.organizaciones.restaurar');
+    Route::patch('/organizaciones/{organizacion}/estado', [OrganizacionController::class, 'estado'])
+        ->whereNumber('organizacion')->name('api.organizaciones.estado');
+    Route::apiResource('organizaciones', OrganizacionController::class)
+        ->parameters(['organizaciones' => 'organizacion'])->whereNumber('organizacion')->names('api.organizaciones');
 
     // Tarifas de un plan: siempre anidadas, sin listado global.
     Route::get('/planes/{plan}/tarifas/papelera', [PlanTarifaController::class, 'papelera'])->whereNumber('plan')->name('api.planes.tarifas.papelera');
