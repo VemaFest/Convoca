@@ -24,13 +24,3 @@ Route::middleware('auth')->group(function (): void {
     Route::post('planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('planes.restaurar');
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 });
-
-/*
- * ANDAMIO TEMPORAL: pantallas de los moldes L1 y F1 (docs/diseno.md §5) con datos
- * ficticios en memoria. Solo se registran en el entorno local. Se borra cuando el
- * módulo 0 tenga el listado y el formulario reales de planes: ver docs/plan-commits.md.
- * Las rutas viven en routes/moldes.php.
- */
-if (app()->isLocal()) {
-    require __DIR__.'/moldes.php';
-}

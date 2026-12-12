@@ -542,6 +542,8 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 | **D1 · Detalle** | encabezado con estado + `dl` + pestañas | Evento, participante, comité, organización |
 | **P1 · Panel** | saludo + 3 KPI + gráfico + estado + columna condicional (sección 4.10) | Panel de la organización |
 
+**Implementación de referencia.** Los moldes L1 y F1 se copian de las pantallas reales de `planes`: `resources/views/planes/` (`index`, `_tabla`, `_filtros`, `create`, `edit`, `_form`) y su `PlanQuery`. L3 sale de la papelera de planes (`papelera`, `_tabla_papelera`). Quien construya sedes en el módulo 1 parte de ahí, no de este documento.
+
 ---
 
 ## 6. Mejora progresiva

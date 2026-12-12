@@ -1,7 +1,7 @@
 <?php
 
+use App\Models\Plan;
 use App\Models\User;
-use Illuminate\Support\Facades\Route;
 
 /*
  * Accesibilidad del marcado y estructura que necesita el JS. Valida el HTML que
@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Route;
  * mano, ver README).
  */
 beforeEach(function () {
-    Route::middleware('web')->group(base_path('routes/moldes.php'));
-    app('router')->getRoutes()->refreshNameLookups();
-
     $this->actingAs(User::factory()->create());
+
+    // 25 planes: alcanzan para tres páginas de 10.
+    foreach (range(1, 25) as $n) {
+        $this->plan = Plan::factory()->create(['nombre_plan' => "Plan $n"]);
+    }
 });
 
 function documentoDe(string $html): DOMXPath
@@ -33,8 +35,8 @@ function documentoDe(string $html): DOMXPath
 function paginasDeLaInterfaz(): array
 {
     return [
-        'listado' => '/moldes/listado?per_page=10',
-        'formulario' => '/moldes/formulario',
+        'listado' => '/planes?per_page=10',
+        'formulario' => '/planes/'.test()->plan->id_plan.'/edit',
         'inicio' => '/inicio',
     ];
 }
@@ -70,7 +72,7 @@ test('cada control tiene su label con for', function () {
 });
 
 test('la tabla lleva caption sr-only y todos los th con scope col', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     expect($xp->query('//table/caption[contains(concat(" ", normalize-space(@class), " "), " sr-only ")]')->length)->toBe(1);
 
@@ -82,13 +84,13 @@ test('la tabla lleva caption sr-only y todos los th con scope col', function () 
 });
 
 test('la columna de acciones tiene nombre accesible', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     expect($xp->query('//table//th/span[contains(@class,"sr-only")][normalize-space()="Acciones"]')->length)->toBe(1);
 });
 
 test('hay un enlace para saltar al contenido y un destino con ese id', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     $enlace = $xp->query('//a[@href="#contenido"]');
     expect($enlace->length)->toBe(1)->and(trim($enlace->item(0)->textContent))->toBe('Saltar al contenido');
@@ -96,12 +98,9 @@ test('hay un enlace para saltar al contenido y un destino con ese id', function 
 });
 
 test('la navegación marca la página actual con aria-current', function () {
-    // El enlace del catálogo solo se pinta en local (ver CatalogoMoldesTest).
-    app()->detectEnvironment(fn () => 'local');
-
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
     $enlaceActual = $xp->query('//nav[@aria-label="Principal"]//a[@aria-current="page"]');
-    expect($enlaceActual->length)->toBe(1)->and($enlaceActual->item(0)->getAttribute('data-tip'))->toBe('Catálogo de moldes');
+    expect($enlaceActual->length)->toBe(1)->and($enlaceActual->item(0)->getAttribute('data-tip'))->toBe('Planes');
 
     $xp = documentoDe($this->get('/inicio')->getContent());
     $enlaceActual = $xp->query('//nav[@aria-label="Principal"]//a[@aria-current="page"]');
@@ -109,27 +108,27 @@ test('la navegación marca la página actual con aria-current', function () {
 });
 
 test('la paginación marca la página actual y deshabilita Anterior en la primera', function () {
-    $xp = documentoDe($this->get('/moldes/listado?per_page=10&page=2')->getContent());
+    $xp = documentoDe($this->get('/planes?per_page=10&page=2')->getContent());
 
     $actual = $xp->query('//nav[contains(@class,"pagination")]//*[@aria-current="page"]');
     expect($actual->length)->toBe(1)->and(trim($actual->item(0)->textContent))->toBe('2');
 
-    $xp = documentoDe($this->get('/moldes/listado?per_page=10')->getContent());
+    $xp = documentoDe($this->get('/planes?per_page=10')->getContent());
     expect($xp->query('//nav[contains(@class,"pagination")]//span[@aria-disabled="true"][normalize-space()="Anterior"]')->length)->toBe(1);
 });
 
 test('el formulario marca los campos con error con aria-invalid y aria-describedby válidos', function () {
-    $this->from('/moldes/formulario')->post('/moldes/formulario', [
-        'nombre_evento' => '',
-        'fecha_inicio' => '2026-05-10',
-        'fecha_fin' => '2026-05-01',
-        'cupo' => '0',
+    $ruta = '/planes/'.$this->plan->id_plan.'/edit';
+    $this->from($ruta)->put('/planes/'.$this->plan->id_plan, [
+        'nombre_plan' => '',
+        'max_eventos' => '0',
+        'max_participantes' => '-1',
     ]);
 
-    $xp = documentoDe($this->get('/moldes/formulario')->getContent());
+    $xp = documentoDe($this->get($ruta)->getContent());
 
     $invalidos = $xp->query('//*[@aria-invalid="true"]');
-    expect($invalidos->length)->toBe(3); // nombre_evento, fecha_fin, cupo
+    expect($invalidos->length)->toBe(3); // nombre_plan, max_eventos, max_participantes
 
     foreach ($invalidos as $campo) {
         $describedby = preg_split('/\s+/', trim($campo->getAttribute('aria-describedby')));
@@ -141,13 +140,14 @@ test('el formulario marca los campos con error con aria-invalid y aria-described
     }
 
     // Los campos sin error no se marcan.
-    expect($xp->query('//input[@id="fecha_inicio"][@aria-invalid]')->length)->toBe(0);
+    expect($xp->query('//input[@id="incluye_gafetes"][@aria-invalid]')->length)->toBe(0);
 });
 
 test('el resumen de errores es una alerta y cada enlace apunta a un campo que existe', function () {
-    $this->from('/moldes/formulario')->post('/moldes/formulario', ['nombre_evento' => '']);
+    $ruta = '/planes/'.$this->plan->id_plan.'/edit';
+    $this->from($ruta)->put('/planes/'.$this->plan->id_plan, ['nombre_plan' => '']);
 
-    $xp = documentoDe($this->get('/moldes/formulario')->getContent());
+    $xp = documentoDe($this->get($ruta)->getContent());
 
     expect($xp->query('//div[@role="alert"]')->length)->toBe(1);
     $enlaces = $xp->query('//div[@role="alert"]//a');
@@ -159,9 +159,9 @@ test('el resumen de errores es una alerta y cada enlace apunta a un campo que ex
 });
 
 test('el formulario de campos obligatorios lleva required y el asterisco oculto a lectores', function () {
-    $xp = documentoDe($this->get('/moldes/formulario')->getContent());
+    $xp = documentoDe($this->get('/planes/'.$this->plan->id_plan.'/edit')->getContent());
 
-    foreach (['nombre_evento', 'fecha_inicio', 'fecha_fin'] as $id) {
+    foreach (['nombre_plan'] as $id) {
         expect($xp->query('//input[@id="'.$id.'"][@required]')->length)->toBe(1);
         expect($xp->query('//label[@for="'.$id.'"]/span[@aria-hidden="true"]')->length)->toBe(1);
     }
@@ -172,7 +172,7 @@ test('el formulario de campos obligatorios lleva required y el asterisco oculto 
  */
 
 test('data-list-status está una sola vez, fuera de la región y dentro del padre del formulario', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     $status = $xp->query('//*[@data-list-status]');
     expect($status->length)->toBe(1);
@@ -196,7 +196,7 @@ test('data-list-status está una sola vez, fuera de la región y dentro del padr
 });
 
 test('data-region del formulario coincide con el id de la región y el conteo no es el canal de avisos', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     $region = $xp->query('//*[@data-list-region]');
     expect($region->length)->toBe(1);
@@ -209,13 +209,13 @@ test('data-region del formulario coincide con el id de la región y el conteo no
 });
 
 test('el nav de paginación lleva role navigation, que es lo que selecciona el JS', function () {
-    $xp = documentoDe($this->get('/moldes/listado?per_page=10')->getContent());
+    $xp = documentoDe($this->get('/planes?per_page=10')->getContent());
 
     expect($xp->query('//*[@data-list-region]//nav[@role="navigation"]')->length)->toBe(1);
 });
 
 test('el formulario de filtros tiene los controles que pide el contrato', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     expect($xp->query('//form[@data-list-form][@method="get"]//input[@type="search"][@name="q"]')->length)->toBe(1);
     expect($xp->query('//form[@data-list-form]//select')->length)->toBeGreaterThanOrEqual(1);
@@ -228,7 +228,7 @@ test('el formulario de filtros tiene los controles que pide el contrato', functi
  */
 
 test('el riel está oculto en pantallas angostas y el menú móvil en las anchas', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
     expect($xp->query('//aside[contains(@class,"hidden") and contains(@class,"lg:block")]//nav[@aria-label="Principal"]')->length)->toBe(1);
     expect($xp->query('//details[contains(@class,"lg:hidden")]/summary')->length)->toBe(1);
@@ -236,9 +236,9 @@ test('el riel está oculto en pantallas angostas y el menú móvil en las anchas
 });
 
 test('las columnas de prioridad 2 y 3 se ocultan por ancho y la tabla va dentro de un contenedor con scroll', function () {
-    $xp = documentoDe($this->get('/moldes/listado')->getContent());
+    $xp = documentoDe($this->get('/planes')->getContent());
 
-    expect($xp->query('//table//th[contains(@class,"hidden") and contains(@class,"md:table-cell")]')->length)->toBe(1);
+    expect($xp->query('//table//th[contains(@class,"hidden") and contains(@class,"md:table-cell")]')->length)->toBe(2);
     expect($xp->query('//table//th[contains(@class,"hidden") and contains(@class,"lg:table-cell")]')->length)->toBe(1);
     expect($xp->query('//td[contains(@class,"hidden") and contains(@class,"md:table-cell")]')->length)->toBeGreaterThan(0);
 
@@ -247,7 +247,7 @@ test('las columnas de prioridad 2 y 3 se ocultan por ancho y la tabla va dentro 
 });
 
 test('en la paginación solo se muestran los números desde sm', function () {
-    $xp = documentoDe($this->get('/moldes/listado?per_page=10&page=2')->getContent());
+    $xp = documentoDe($this->get('/planes?per_page=10&page=2')->getContent());
 
     expect($xp->query('//nav[contains(@class,"pagination")]/span[contains(@class,"sm:hidden")]')->length)->toBe(1);
     expect($xp->query('//nav[contains(@class,"pagination")]/a[contains(@class,"hidden") and contains(@class,"sm:inline-flex")]')->length)->toBeGreaterThan(0);

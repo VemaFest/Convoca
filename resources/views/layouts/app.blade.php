@@ -7,11 +7,6 @@
     if (auth()->user()->can('viewAny', App\Models\Plan::class)) {
         $navegacion[] = ['nombre' => 'Planes', 'icono' => 'plans', 'ruta' => 'planes.index', 'activa' => 'planes.*'];
     }
-
-    // Andamio temporal de los moldes: solo en local, igual que sus rutas (routes/web.php).
-    if (app()->isLocal() && Route::has('moldes.listado')) {
-        $navegacion[] = ['nombre' => 'Catálogo de moldes', 'icono' => 'catalog', 'ruta' => 'moldes.listado', 'activa' => 'moldes.*'];
-    }
     $contraido = (bool) session('menu_contraido', false);
 @endphp
 <!DOCTYPE html>
