@@ -158,7 +158,7 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 - `migrate:fresh`, `migrate:reset`, `migrate:rollback` o cualquier borrado de datos **sin autorización expresa en el chat**. Mostrá el comando y su impacto; no lo ejecutes.
 - `git push`, o un commit sin haber mostrado el diff.
 - Crear tablas de negocio sin el esquema: viene de `docs/convoca_db_v2.sql` o de datos que dé el usuario. **No inventes campos ni relaciones.**
-- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla).
+- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla). Única excepción: `users`. Sus columnas `id_organizacion` e `id_participante` se agregan por ALTER, porque su migración `create` es de Laravel, está fechada `0001_01_01` y crea también `password_reset_tokens` y `sessions`. Cualquier otra tabla edita su `create` original.
 - SPA, React, Angular o Vue. Blade SSR con mejora progresiva; todo tiene que funcionar sin JS.
 - Pasarela de pago en línea. Los pagos son manuales, por decisión de alcance.
 - Aceptar `created_by`, `updated_by`, `deleted_by` o `usuario_id` desde el cliente para atribuir acciones. El actor sale de `Auth::id()` después del middleware.
