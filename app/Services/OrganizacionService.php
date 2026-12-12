@@ -40,6 +40,48 @@ class OrganizacionService
     }
 
     /**
+     * Actualiza una organización con datos ya validados. El actor lo asigna
+     * ModelBase en `updated_by`; `created_by` no se toca.
+     *
+     * Un logo nuevo reemplaza al anterior y `quitar_logo` lo elimina. El archivo
+     * viejo se borra solo cuando el cambio ya quedó en la base: si el update
+     * falla, el logo anterior sigue intacto y el nuevo se descarta.
+     *
+     * @param  array<string, mixed>  $datos  Los datos validados; puede traer `logo` (UploadedFile) o `quitar_logo`.
+     */
+    public function actualizar(Organizacion $organizacion, array $datos): Organizacion
+    {
+        $logo = $datos['logo'] ?? null;
+        $quitar = (bool) ($datos['quitar_logo'] ?? false);
+        unset($datos['logo'], $datos['quitar_logo']);
+
+        $anterior = $organizacion->logo_path;
+        $nueva = $logo instanceof UploadedFile ? $this->guardarLogo($logo) : null;
+
+        if ($nueva !== null) {
+            $datos['logo_path'] = $nueva;
+        } elseif ($quitar) {
+            $datos['logo_path'] = null;
+        }
+
+        try {
+            $organizacion->update($datos);
+        } catch (Throwable $error) {
+            if ($nueva !== null) {
+                Storage::disk('public')->delete($nueva);
+            }
+
+            throw $error;
+        }
+
+        if ($anterior !== null && $anterior !== $organizacion->logo_path) {
+            Storage::disk('public')->delete($anterior);
+        }
+
+        return $organizacion;
+    }
+
+    /**
      * Guarda el logo en el disco `public` con un nombre aleatorio. La extensión
      * sale del contenido del archivo, no del nombre que trajo el cliente.
      */

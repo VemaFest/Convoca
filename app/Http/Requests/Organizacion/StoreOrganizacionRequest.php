@@ -82,7 +82,7 @@ class StoreOrganizacionRequest extends FormRequest
      * ofrece. La pareja tiene que existir como tarifa activa; la base lo exige
      * con la llave foránea compuesta, y acá se da el mensaje que dice qué hacer.
      */
-    private function tarifaExistente(string $atributo, mixed $valor, Closure $fallar): void
+    protected function tarifaExistente(string $atributo, mixed $valor, Closure $fallar): void
     {
         $plan = Plan::find($this->input('id_plan'));
 

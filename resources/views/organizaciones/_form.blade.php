@@ -6,12 +6,21 @@
                @error('nombre_organizacion') aria-invalid="true" aria-describedby="nombre_organizacion-error" @enderror>
     </x-ui.field>
 
-    <x-ui.field name="slug" label="Slug" required help="Es la dirección pública de la organización y no se puede reutilizar después. Minúsculas, números y guiones.">
-        <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false"
-               value="{{ old('slug', $organizacion->slug) }}"
-               aria-describedby="slug-ayuda @error('slug') slug-error @enderror"
-               @error('slug') aria-invalid="true" @enderror>
-    </x-ui.field>
+    @if ($organizacion->exists)
+        {{-- El slug es la URL pública: no se cambia después de crear. Si pudiera cambiar, el viejo quedaría libre para otra organización. --}}
+        <div>
+            <span class="label">Slug</span>
+            <p class="font-medium">{{ $organizacion->slug }}</p>
+            <p class="help">Es la dirección pública de la organización y no se puede cambiar.</p>
+        </div>
+    @else
+        <x-ui.field name="slug" label="Slug" required help="Es la dirección pública de la organización y no se puede reutilizar después. Minúsculas, números y guiones.">
+            <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false"
+                   value="{{ old('slug', $organizacion->slug) }}"
+                   aria-describedby="slug-ayuda @error('slug') slug-error @enderror"
+                   @error('slug') aria-invalid="true" @enderror>
+        </x-ui.field>
+    @endif
 
     <div class="grid gap-4 sm:grid-cols-2">
         <x-ui.field name="correo_contacto" label="Correo de contacto">
@@ -27,11 +36,24 @@
         </x-ui.field>
     </div>
 
-    <x-ui.field name="logo" label="Logo" help="PNG, JPG o WebP, hasta 2 MB. Si hay errores, volvé a seleccionar el archivo.">
-        <input id="logo" name="logo" type="file" class="input" accept="image/png,image/jpeg,image/webp"
-               aria-describedby="logo-ayuda @error('logo') logo-error @enderror"
-               @error('logo') aria-invalid="true" @enderror>
-    </x-ui.field>
+    <div class="flex items-start gap-4">
+        @if ($organizacion->exists)
+            <x-ui.org-logo :path="$organizacion->logo_path" :nombre="$organizacion->nombre_organizacion" :size="64" />
+        @endif
+        <div class="grid flex-1 gap-3">
+            <x-ui.field name="logo" :label="$organizacion->exists ? 'Cambiar logo' : 'Logo'" help="PNG, JPG o WebP, hasta 2 MB. Si hay errores, volvé a seleccionar el archivo.">
+                <input id="logo" name="logo" type="file" class="input" accept="image/png,image/jpeg,image/webp"
+                       aria-describedby="logo-ayuda @error('logo') logo-error @enderror"
+                       @error('logo') aria-invalid="true" @enderror>
+            </x-ui.field>
+            @if ($organizacion->exists && $organizacion->logo_path)
+                <div class="flex min-h-control items-center gap-3">
+                    <input id="quitar_logo" type="checkbox" name="quitar_logo" value="1" class="checkbox" @checked(old('quitar_logo'))>
+                    <label for="quitar_logo" class="text-sm">Quitar logo</label>
+                </div>
+            @endif
+        </div>
+    </div>
 
     <div class="grid gap-4 sm:grid-cols-2">
         <x-ui.field name="id_plan" label="Plan" required>
@@ -63,9 +85,12 @@
                @error('fecha_vencimiento') aria-invalid="true" @enderror>
     </x-ui.field>
 
-    <div class="flex min-h-control items-center gap-3">
-        <input id="activa" type="checkbox" name="activa" value="1" class="checkbox"
-               @checked(old('activa', $organizacion->activa))>
-        <label for="activa" class="text-sm">Organización activa</label>
-    </div>
+    @unless ($organizacion->exists)
+        {{-- Al editar no se cambia: activar y suspender es una acción aparte. --}}
+        <div class="flex min-h-control items-center gap-3">
+            <input id="activa" type="checkbox" name="activa" value="1" class="checkbox"
+                   @checked(old('activa', $organizacion->activa))>
+            <label for="activa" class="text-sm">Organización activa</label>
+        </div>
+    @endunless
 </div>

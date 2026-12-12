@@ -40,5 +40,5 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 
     // «show» no existe todavía: el detalle no está en el plan de esta entidad.
-    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store'])->whereNumber('organizacion');
+    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store', 'edit', 'update'])->whereNumber('organizacion');
 });

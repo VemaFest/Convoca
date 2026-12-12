@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Organizacion\IndexOrganizacionRequest;
 use App\Http\Requests\Organizacion\StoreOrganizacionRequest;
+use App\Http\Requests\Organizacion\UpdateOrganizacionRequest;
 use App\Models\ModalidadCobro;
 use App\Models\Organizacion;
 use App\Models\Plan;
@@ -33,6 +34,22 @@ class OrganizacionController extends Controller
         Gate::authorize('create', Organizacion::class);
 
         return view('organizaciones.create', $this->opciones() + ['organizacion' => new Organizacion(['activa' => true])]);
+    }
+
+    public function edit(Organizacion $organizacion): View
+    {
+        Gate::authorize('update', $organizacion);
+
+        return view('organizaciones.edit', $this->opciones() + ['organizacion' => $organizacion]);
+    }
+
+    public function update(UpdateOrganizacionRequest $request, Organizacion $organizacion, OrganizacionService $organizaciones): RedirectResponse
+    {
+        $organizaciones->actualizar($organizacion, $request->validated());
+
+        return redirect()
+            ->route('organizaciones.index')
+            ->with('ok', "Organización «{$organizacion->nombre_organizacion}» actualizada.");
     }
 
     public function store(StoreOrganizacionRequest $request, OrganizacionService $organizaciones): RedirectResponse

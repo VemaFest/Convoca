@@ -22,6 +22,7 @@
                     <th scope="col" class="hidden md:table-cell">Plan</th>
                     <th scope="col">Estado</th>
                     <th scope="col" class="hidden lg:table-cell">Vence</th>
+                    <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -43,6 +44,11 @@
                         <td><x-ui.badge :tono="$organizacion->tonoEstado()">{{ $organizacion->estado() }}</x-ui.badge></td>
                         <td class="hidden lg:table-cell {{ $organizacion->fecha_vencimiento === null ? 'cell-empty' : '' }}">
                             {{ $organizacion->fecha_vencimiento?->format('d/m/Y') ?? 'No vence' }}
+                        </td>
+                        <td class="cell-actions">
+                            @can('update', $organizacion)
+                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link">Editar</a>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach
