@@ -72,6 +72,32 @@ describe('listado', function () {
         $this->get(route('usuarios.index'))->assertRedirect(route('organizaciones.index'))->assertSessionHas('aviso');
     });
 
+    /*
+     * El binding de `usuario` filtra por organización y excluye a quien tiene `id_organizacion` nulo, pero
+     * esa es la segunda barrera: la primera es que el middleware `inquilino` corra ANTES de resolver el
+     * binding. Sin inquilino, `where('id_organizacion', null)` se vuelve `IS NULL` y encontraría a un
+     * Superadministrador. Si alguien reordena el grupo de rutas (o le quita `inquilino`), la segunda barrera
+     * pasa a ser la única y la redundancia deja de serlo en silencio. Estas pruebas fijan el orden: con un id
+     * existente, ajeno, de un Superadministrador o inexistente, la respuesta es siempre la invitación a entrar
+     * a una organización, nunca un 404 (el binding corrió primero) ni un 200 (nadie lo frenó).
+     */
+    test('sin inquilino ninguna ruta con id llega al binding: siempre la invitación a entrar a una organización', function (string $metodo, string $ruta) {
+        $otroSuper = User::factory()->superadministrador()->create();
+        $ids = ['de un usuario de una organización' => $this->adminX->id, 'de otro Superadministrador' => $otroSuper->id, 'inexistente' => 999999];
+        $this->actingAs($this->superadmin);
+
+        foreach ($ids as $caso => $id) {
+            $this->call($metodo, route($ruta, ['usuario' => $id]), ['name' => 'X'])
+                ->assertRedirect(route('organizaciones.index'), "id $caso: debió redirigir a organizaciones");
+        }
+        expect($otroSuper->fresh()->name)->not->toBe('X');
+    })->with([
+        'editar' => ['GET', 'usuarios.edit'],
+        'actualizar' => ['PUT', 'usuarios.update'],
+        'formulario de contraseña' => ['GET', 'usuarios.password'],
+        'restablecer contraseña' => ['PATCH', 'usuarios.restablecer'],
+    ]);
+
     test('sin inquilino la consulta no devuelve nada, ni siquiera el listado completo', function () {
         $this->actingAs($this->superadmin);
 
