@@ -44,6 +44,16 @@ class Plan extends ModelBase
     }
 
     /**
+     * Organizaciones que tienen este plan, en cualquier modalidad.
+     *
+     * @return HasMany<Organizacion, $this>
+     */
+    public function organizaciones(): HasMany
+    {
+        return $this->hasMany(Organizacion::class, 'id_plan', 'id_plan');
+    }
+
+    /**
      * Nombres de lo que el plan incluye, en el orden en que se muestran.
      *
      * @return array<int, string>

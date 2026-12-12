@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +28,20 @@ class PlanTarifa extends ModelBase
     public function precioParaMostrar(): ?string
     {
         return $this->precio === null ? null : 'L '.number_format((float) $this->precio, 2);
+    }
+
+    /**
+     * Organizaciones que están usando esta tarifa: las que tienen su mismo par
+     * (id_plan, id_modalidad). Eloquent no tiene relaciones de llave compuesta,
+     * así que es una consulta y no una relación: no se puede cargar con with().
+     *
+     * @return Builder<Organizacion>
+     */
+    public function organizacionesQueLaUsan(): Builder
+    {
+        return Organizacion::query()
+            ->where('id_plan', $this->id_plan)
+            ->where('id_modalidad', $this->id_modalidad);
     }
 
     /**

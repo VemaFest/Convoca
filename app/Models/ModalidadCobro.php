@@ -16,6 +16,14 @@ class ModalidadCobro extends ModelBase
     protected $primaryKey = 'id_modalidad';
 
     /**
+     * @return HasMany<Organizacion, $this>
+     */
+    public function organizaciones(): HasMany
+    {
+        return $this->hasMany(Organizacion::class, 'id_modalidad', 'id_modalidad');
+    }
+
+    /**
      * @return HasMany<PlanTarifa, $this>
      */
     public function tarifas(): HasMany
