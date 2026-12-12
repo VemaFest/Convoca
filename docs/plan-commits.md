@@ -205,6 +205,7 @@ test(base): guardar el arnés de rupturas deliberadas en el repositorio
 test(usuarios): fijar que el middleware inquilino corre antes del binding de usuario
 fix(postman): hacer la colección ejecutable tal como se entrega
 fix(base): hacer que los mensajes de validación concuerden con «campo» y no con el atributo
+docs(base): afinar la regla de rupturas deliberadas
 ```
 
 > **Cierre de `tipos-evento` (dos commits fuera de secuencia, pedidos en la revisión).**
@@ -445,7 +446,8 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 
 **Rupturas deliberadas: contra qué se miden.**
 - El arnés vive en `tests/mutaciones/mutlib.sh` (su cabecera explica el lock, el respaldo por corrida, la restauración y la comprobación de hash). Por omisión mide contra la **suite completa**.
-- **«Sobrevivió, es equivalente» solo se escribe con un veredicto de suite completa** («ninguna prueba del proyecto la atrapa»). Si la corrida se recortó a una carpeta (`mut_iniciar tests/Feature/Area`, para iterar), el arnés imprime `SOBREVIVE (NO CONCLUYENTE)` y el reporte debe decir contra qué conjunto se midió: una mutación que sobrevive a una carpeta puede caer en otra. Pasó con `id_organizacion` asignable en masa: la prueba que la atrapa estaba en `Base/`, fuera de la carpeta medida.
+- **Un `CAE` vale con la suite recortada; un `SOBREVIVE`, no.** «Cayó» solo afirma que *alguna* prueba la atrapa, y eso es cierto aunque se haya medido contra una carpeta. «Sobrevivió» afirma que *ninguna* la atrapa, y eso solo se sostiene contra la **suite completa**. Por eso se puede iterar con `mut_iniciar tests/Feature/Area` y dar por buenos los `CAE`; pero **«sobrevivió, es equivalente» solo se escribe con un veredicto de suite completa** («ninguna prueba del proyecto la atrapa»). Si la corrida se recortó, el arnés imprime `SOBREVIVE (NO CONCLUYENTE)` y el reporte debe decir contra qué conjunto se midió: una mutación que sobrevive a una carpeta puede caer en otra. Pasó con `id_organizacion` asignable en masa: la prueba que la atrapa estaba en `Base/`, fuera de la carpeta medida.
+- **Dónde se usan.** Las rupturas se reservan para **lógica**: autorización, aislamiento por organización, bordes de fecha, orden de capas. No para tablas de cadenas ni archivos de idioma, donde la prueba que cae se ve leyendo y cada mutación cuesta una corrida completa. Cuando una prueba **estructural** hace cumplir una convención (p. ej. que ningún mensaje empiece con `:Attribute`), cubre la clase de error y no hace falta enumerar instancias: cien aserciones de redacción cubrirían cien casos y ninguna clase.
 - Todo veredicto «equivalente» del reporte trae su razón (qué otra capa la cubre), no solo el hecho de que sobrevivió.
 - Nunca dos corridas a la vez ni una corrida con otra suite en marcha: comparten `convoca_test` y el árbol de trabajo.
 
