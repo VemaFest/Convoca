@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PreferenciaController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,7 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['create', 'store']);
 });
 
 /*

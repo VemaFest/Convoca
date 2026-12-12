@@ -19,6 +19,18 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
+     * Un usuario sin organización es Superadministrador (RN-11).
+     *
+     * Mientras la columna `id_organizacion` no exista en `users`, el atributo
+     * es nulo y todo usuario cuenta como Superadministrador: en el entorno real
+     * solo existe el sembrado. Ver las notas del módulo 0 en docs/plan-commits.md.
+     */
+    public function esSuperadministrador(): bool
+    {
+        return $this->getAttribute('id_organizacion') === null;
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
