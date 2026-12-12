@@ -187,6 +187,7 @@ feat(auth): limitar los intentos de inicio de sesión por usuario y por IP
 fix(auth): devolver un piso por IP a las rutas de inicio de sesión
 feat(perfil): permitir al usuario cambiar su propia contraseña
 fix(usuarios): medir el largo de la contraseña en bytes, no en caracteres
+chore(base): fijar BCRYPT_LIMIT=72 en .env.example
 feat(organizaciones): crear la organización junto con su primer administrador
 
 feat(tipos-evento): agregar gestión con búsqueda y paginación
