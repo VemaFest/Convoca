@@ -36,9 +36,8 @@
     <body class="bg-canvas text-ink">
         <a href="#contenido" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Saltar al contenido</a>
 
-        @include('partials.actuando-como')
-
-        <div class="mx-auto flex max-w-shell flex-col gap-4 p-4 lg:flex-row">
+        {{-- Armazón a todo el ancho con el riel fijo a la izquierda. El ancho máximo vive en la columna de contenido. --}}
+        <div class="flex flex-col gap-4 p-4 lg:flex-row">
             {{-- Riel (≥ lg). El servidor decide si va contraído. --}}
             <aside class="hidden lg:block">
                 <nav class="rail" aria-label="Principal" data-collapsed="{{ $contraido ? 'true' : 'false' }}">
@@ -82,34 +81,38 @@
                 </nav>
             </aside>
 
-            {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
-            <details class="card lg:hidden">
-                <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
-                    <x-ui.org-logo :nombre="$nombreDelContexto" :size="32" />
-                    {{ $nombreDelContexto }}
-                    <span class="ml-auto"><x-ui.icon name="menu" /><span class="sr-only">Menú</span></span>
-                </summary>
-                <nav class="grid grid-cols-2 gap-1 px-4 pb-4" aria-label="Principal (móvil)">
-                    @foreach ($navegacion as $item)
-                        <a href="{{ route($item['ruta']) }}" class="nav-link"
-                           @if (request()->routeIs($item['activa'])) aria-current="page" @endif>
-                            {{ $item['nombre'] }}
-                        </a>
-                    @endforeach
-                    <a href="{{ route('perfil.password') }}" class="nav-link" @if (request()->routeIs('perfil.*')) aria-current="page" @endif>Mi contraseña</a>
-                    <form method="POST" action="{{ route('logout') }}" class="contents">
-                        @csrf
-                        <button type="submit" class="nav-link w-full text-left">Cerrar sesión</button>
-                    </form>
-                </nav>
-            </details>
+            {{-- Columna de contenido, alineada a la izquierda tras el riel. El aviso de «actuando como» vive en el
+                 layout, anclado al tope de ESTA columna (no sobre el riel), y aparece en todas las pantallas. --}}
+            <div class="flex min-w-0 max-w-shell flex-1 flex-col gap-4">
+                @include('partials.actuando-como')
 
-            <main id="contenido" class="min-w-0 flex-1">
-                <div class="mx-auto max-w-page">
+                {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
+                <details class="card lg:hidden">
+                    <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
+                        <x-ui.org-logo :nombre="$nombreDelContexto" :size="32" />
+                        {{ $nombreDelContexto }}
+                        <span class="ml-auto"><x-ui.icon name="menu" /><span class="sr-only">Menú</span></span>
+                    </summary>
+                    <nav class="grid grid-cols-2 gap-1 px-4 pb-4" aria-label="Principal (móvil)">
+                        @foreach ($navegacion as $item)
+                            <a href="{{ route($item['ruta']) }}" class="nav-link"
+                               @if (request()->routeIs($item['activa'])) aria-current="page" @endif>
+                                {{ $item['nombre'] }}
+                            </a>
+                        @endforeach
+                        <a href="{{ route('perfil.password') }}" class="nav-link" @if (request()->routeIs('perfil.*')) aria-current="page" @endif>Mi contraseña</a>
+                        <form method="POST" action="{{ route('logout') }}" class="contents">
+                            @csrf
+                            <button type="submit" class="nav-link w-full text-left">Cerrar sesión</button>
+                        </form>
+                    </nav>
+                </details>
+
+                <main id="contenido">
                     <x-ui.flash />
                     @yield('contenido')
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
     </body>
 </html>

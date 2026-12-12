@@ -313,6 +313,9 @@
   .alert-warning { @apply border-warning-border bg-warning-bg/50 text-warning-fg; }
   .alert-danger  { @apply border-danger-border bg-danger-bg/50 text-danger-fg; }
   .alert-info    { @apply border-info-border bg-info-bg/50 text-info-fg; }
+  /* Aviso pegado al tope de la columna de contenido (el de «actuando como»). Los avisos son translúcidos
+     (bg/50): pegado, el texto que pasa por debajo se vería a través. Se pone un fondo opaco debajo del tono. */
+  .alert-pegado  { @apply sticky top-4 z-40 shadow-card; background-color: rgb(var(--c-surface)); background-image: linear-gradient(rgb(var(--c-warning-bg) / 0.5), rgb(var(--c-warning-bg) / 0.5)); }
 
   /* ---------------------------------------------------------------- Logo de organización */
   /* Caja neutra y clara: cualquier logo subido se ve, sea oscuro, claro o transparente */

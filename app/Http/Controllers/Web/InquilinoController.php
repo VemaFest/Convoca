@@ -20,8 +20,8 @@ class InquilinoController extends Controller
 
         Inquilino::entrar($organizacion);
 
-        return redirect()->route('inicio')
-            ->with('ok', "Ahora actuás dentro de «{$organizacion->nombre_organizacion}».");
+        // Sin mensaje: el aviso permanente del layout ya confirma que se está actuando dentro de la organización.
+        return redirect()->route('inicio');
     }
 
     public function salir(): RedirectResponse

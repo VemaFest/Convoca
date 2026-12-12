@@ -109,6 +109,60 @@ describe('el aviso permanente', function () {
     });
 });
 
+describe('el armazón del layout', function () {
+    it('el aviso va dentro de la columna de contenido, después del riel, no sobre él', function () {
+        entrarALaOrganizacion();
+
+        $html = $this->get(route('inicio'))->getContent();
+        $riel = strpos($html, '<aside');
+        $finDelRiel = strpos($html, '</aside>');
+        $columna = strpos($html, 'max-w-shell');
+        $aviso = strpos($html, 'data-actuando-como');
+        $contenido = strpos($html, '<main id="contenido"');
+
+        expect($riel)->not->toBeFalse()
+            ->and($finDelRiel)->toBeGreaterThan($riel)
+            ->and($columna)->toBeGreaterThan($finDelRiel)  // la columna empieza después del riel
+            ->and($aviso)->toBeGreaterThan($columna)       // el aviso está dentro de la columna
+            ->and($aviso)->toBeLessThan($contenido);       // y arriba del contenido
+    });
+
+    it('el aviso queda pegado al tope de su columna, con fondo opaco', function () {
+        entrarALaOrganizacion();
+
+        expect($this->get(route('inicio'))->getContent())->toMatch('#class="alert alert-warning alert-pegado[^"]*"[^>]*data-actuando-como#');
+    });
+
+    it('el armazón ocupa todo el ancho: ya no está centrado con ancho máximo y el tope vive en la columna', function () {
+        $html = $this->get(route('inicio'))->getContent();
+
+        expect($html)->not->toContain('mx-auto flex max-w-shell')
+            ->and($html)->toContain('flex min-w-0 max-w-shell flex-1 flex-col gap-4');
+    });
+});
+
+describe('entrar y salir', function () {
+    it('entrar no muestra mensaje: el aviso permanente ya confirma que se está actuando', function () {
+        $this->followingRedirects()->post(route('inquilino.entrar', $this->org))
+            ->assertOk()
+            ->assertSee('data-actuando-como', false)
+            ->assertDontSee('Ahora actuás');
+    });
+
+    it('entrar vuelve al inicio sin dejar nada en la sesión para mostrar', function () {
+        $this->post(route('inquilino.entrar', $this->org))->assertRedirect(route('inicio'))->assertSessionMissing('ok');
+    });
+
+    it('salir sí conserva su mensaje: ya no queda aviso que confirme la acción', function () {
+        entrarALaOrganizacion();
+
+        $this->followingRedirects()->post(route('inquilino.salir'))
+            ->assertOk()
+            ->assertSee('Saliste de la organización.')
+            ->assertDontSee('data-actuando-como', false);
+    });
+});
+
 describe('salir', function () {
     it('vuelve al listado de organizaciones, no a la página donde estaba', function () {
         entrarALaOrganizacion();

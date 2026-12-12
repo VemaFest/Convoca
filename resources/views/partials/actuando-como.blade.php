@@ -2,7 +2,7 @@
 @php($actuandoComo = App\Support\Inquilino::actuandoComo())
 {{-- Vive en el layout y no en una vista: si no, se pierde al navegar a otra sección. --}}
 @if ($actuandoComo)
-    <div class="alert alert-warning sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 rounded-none" role="status" data-actuando-como>
+    <div class="alert alert-warning alert-pegado flex flex-wrap items-center justify-between gap-3" role="status" data-actuando-como>
         <p>
             <strong>Estás actuando como «{{ $actuandoComo->nombre_organizacion }}».</strong>
             Todo lo que veas y cambies es de esa organización.
