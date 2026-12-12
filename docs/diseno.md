@@ -452,7 +452,7 @@ Uso:
 3. Todo campo conserva su valor con `old()`, incluidos los selects.
 4. Archivo (logo, comprobante): si falla otra validación, el archivo se pierde. Lo dice la ayuda del campo («Si hay errores, volvé a seleccionar el archivo»).
 
-**Logo y comprobante:** `input type="file"` con clase `input` (el plugin lo normaliza). En edición, se muestra la imagen actual en un `org-logo` de 64 px a la izquierda del control, con un checkbox «Quitar logo».
+**Logo y comprobante:** `<input type="file" class="input-file">`. Es el control nativo (todo funciona sin JavaScript y el nombre del archivo lo escribe el navegador), con la caja de un `.input` (44 px mínimo) y el botón «Seleccionar archivo» dentro, a la izquierda, con el aspecto de `.btn-secondary`; se estiliza con la variante `file:` de Tailwind 4, sin ocultar el input ni reemplazarlo. Con `aria-invalid` toma el borde de error como los demás controles. Se usa en `organizaciones.logo_path`, `eventos.logo_path` y `pagos.comprobante_path`. En edición, se muestra la imagen actual en un `org-logo` de 64 px a la izquierda del control, con un checkbox «Quitar logo».
 
 ### 4.6 Confirmación de borrado
 

@@ -310,3 +310,27 @@ describe('cambia el menú, no la autoridad', function () {
         $this->actingAs($this->admin)->get(route('organizaciones.index'))->assertForbidden();
     });
 });
+
+describe('el campo de archivo', function () {
+    it('es un input type="file" real con la clase .input-file, no el control nativo sin estilo', function () {
+        $this->actingAs($this->superadmin);
+        $html = $this->get(route('organizaciones.create'))->assertOk()->getContent();
+
+        expect($html)->toMatch('#<input id="logo" name="logo" type="file" class="input-file"#');
+    });
+
+    /*
+     * La clase solo existe si el CSS la define con la variante `file:` (el botón nativo) y la altura táctil; si alguien
+     * la borra del CSS, la vista sigue diciendo `input-file` pero el control vuelve a verse nativo, en silencio.
+     */
+    it('el CSS define el botón del archivo y la altura táctil', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+        preg_match('#\.input-file\s*\{\s*@apply ([^;]+);#', $css, $regla);
+
+        expect($regla)->not->toBeEmpty();
+        $utilidades = preg_split('#\s+#', trim($regla[1]));
+        expect($utilidades)->toContain('min-h-control')
+            ->and($utilidades)->toContain('file:h-control')
+            ->and($utilidades)->toContain('file:bg-surface-sunken');
+    });
+});

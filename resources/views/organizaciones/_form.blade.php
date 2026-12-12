@@ -41,7 +41,7 @@
         @endif
         <div class="grid flex-1 gap-3">
             <x-ui.field name="logo" :label="$organizacion->exists ? 'Cambiar logo' : 'Logo'" help="PNG, JPG o WebP, hasta 2 MB. Si hay errores, volvé a seleccionar el archivo.">
-                <input id="logo" name="logo" type="file" class="input" accept="image/png,image/jpeg,image/webp"
+                <input id="logo" name="logo" type="file" class="input-file" accept="image/png,image/jpeg,image/webp"
                        aria-describedby="logo-ayuda @error('logo') logo-error @enderror"
                        @error('logo') aria-invalid="true" @enderror>
             </x-ui.field>
