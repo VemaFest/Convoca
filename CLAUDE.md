@@ -139,6 +139,8 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 
 **Mensajes de validación.** `lang/es/validation.php` trae todos los mensajes por omisión en español (RNF-14) y los nombres de los campos en `attributes`: cada entidad agrega los suyos ahí. Desde `tarifas`, `messages()` de un Form Request lleva **solo los mensajes con redacción propia**, los que dicen qué hacer («restauralo en vez de renombrar este»), y no una línea por cada regla. Los de `planes` quedan como están.
 
+**Dinero.** Todo monto es `DECIMAL(10,2)` y el cast es `decimal:2`, por decisión del proyecto: Laravel lo devuelve como **string** (`"0.00"`, no `0`), que es lo correcto, porque evita el error de redondeo de los flotantes. Las pruebas afirman el valor tal como vuelve. La regla que importa desde el módulo 3, donde `inscripciones.monto` y `pagos.monto` tienen aritmética (RN-05: la suma de los pagos no puede superar el monto): **toda aritmética de dinero se hace en SQL con `SUM()` o con bcmath, nunca con `+` ni `<=` de PHP sobre valores casteados.** Con floats, tres pagos que suman exactamente el monto pueden ser rechazados por una diferencia en el decimoquinto decimal. Un precio `NULL` es «por definir», no cero: se muestra como «Por definir» y no como vacío ni como `0`.
+
 **Deuda conocida.** Cada `IndexXRequest` repite el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cuando aparezca el tercer `IndexXRequest` se extrae una clase base con `POR_PAGINA`, `porPagina()` y ese override. No antes: dos casos no son un patrón.
 
 ---
