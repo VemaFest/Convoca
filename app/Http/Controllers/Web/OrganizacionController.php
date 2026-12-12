@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Organizacion\CambiarEstadoOrganizacionRequest;
 use App\Http\Requests\Organizacion\IndexOrganizacionRequest;
 use App\Http\Requests\Organizacion\StoreOrganizacionRequest;
 use App\Http\Requests\Organizacion\UpdateOrganizacionRequest;
@@ -50,6 +51,28 @@ class OrganizacionController extends Controller
         return redirect()
             ->route('organizaciones.index')
             ->with('ok', "Organización «{$organizacion->nombre_organizacion}» actualizada.");
+    }
+
+    public function suspender(Organizacion $organizacion): View
+    {
+        Gate::authorize('cambiarEstado', $organizacion);
+
+        return view('organizaciones.suspender', ['organizacion' => $organizacion]);
+    }
+
+    public function estado(CambiarEstadoOrganizacionRequest $request, Organizacion $organizacion, OrganizacionService $organizaciones): RedirectResponse
+    {
+        $activa = $request->boolean('activa');
+        $cambio = $organizaciones->cambiarEstado($organizacion, $activa);
+        $nombre = $organizacion->nombre_organizacion;
+
+        if (! $cambio) {
+            return redirect()->route('organizaciones.index')
+                ->with('aviso', $activa ? "«{$nombre}» ya estaba activa." : "«{$nombre}» ya estaba suspendida.");
+        }
+
+        return redirect()->route('organizaciones.index')
+            ->with('ok', $activa ? "Organización «{$nombre}» activada." : "Organización «{$nombre}» suspendida. Sus usuarios no podrán entrar hasta que la actives.");
     }
 
     public function store(StoreOrganizacionRequest $request, OrganizacionService $organizaciones): RedirectResponse

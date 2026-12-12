@@ -39,6 +39,10 @@ Route::middleware('auth')->group(function (): void {
         ->scoped();
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 
+    Route::get('organizaciones/{organizacion}/suspender', [OrganizacionController::class, 'suspender'])
+        ->whereNumber('organizacion')->name('organizaciones.suspender');
+    Route::patch('organizaciones/{organizacion}/estado', [OrganizacionController::class, 'estado'])
+        ->whereNumber('organizacion')->name('organizaciones.estado');
     // «show» no existe todavía: el detalle no está en el plan de esta entidad.
     Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store', 'edit', 'update'])->whereNumber('organizacion');
 });

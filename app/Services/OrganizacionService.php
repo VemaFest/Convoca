@@ -82,6 +82,21 @@ class OrganizacionService
     }
 
     /**
+     * Activa o suspende una organización. Devuelve falso si ya estaba en ese
+     * estado: no escribe nada, así que `updated_by` no se mueve por un clic repetido.
+     */
+    public function cambiarEstado(Organizacion $organizacion, bool $activa): bool
+    {
+        if ($organizacion->activa === $activa) {
+            return false;
+        }
+
+        $organizacion->update(['activa' => $activa]);
+
+        return true;
+    }
+
+    /**
      * Guarda el logo en el disco `public` con un nombre aleatorio. La extensión
      * sale del contenido del archivo, no del nombre que trajo el cliente.
      */

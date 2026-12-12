@@ -49,6 +49,18 @@
                             @can('update', $organizacion)
                                 <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link">Editar</a>
                             @endcan
+                            @can('cambiarEstado', $organizacion)
+                                @if ($organizacion->activa)
+                                    <a href="{{ route('organizaciones.suspender', $organizacion) }}" class="btn-link">Suspender</a>
+                                @else
+                                    <form method="POST" action="{{ route('organizaciones.estado', $organizacion) }}" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="activa" value="1">
+                                        <button type="submit" class="btn-link">Activar</button>
+                                    </form>
+                                @endif
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

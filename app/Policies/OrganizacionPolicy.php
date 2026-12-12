@@ -37,6 +37,16 @@ class OrganizacionPolicy
         return $user->esSuperadministrador();
     }
 
+    /**
+     * Activar o suspender (RF-M0-05). Siempre del Superadministrador: el
+     * Administrador de organización edita sus datos pero no puede cambiar su
+     * propio estado (RF-M0-10).
+     */
+    public function cambiarEstado(User $user, Organizacion $organizacion): bool
+    {
+        return $user->esSuperadministrador();
+    }
+
     public function delete(User $user, Organizacion $organizacion): bool
     {
         return $user->esSuperadministrador();
