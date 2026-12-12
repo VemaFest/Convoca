@@ -195,6 +195,15 @@ return [
         'max_participantes' => 'el máximo de participantes',
         'incluye_gafetes' => 'la opción de gafetes',
         'incluye_informes' => 'la opción de informes',
+        'nombre_organizacion' => 'el nombre de la organización',
+        'slug' => 'el slug',
+        'correo_contacto' => 'el correo de contacto',
+        'telefono' => 'el teléfono',
+        'logo' => 'el logo',
+        'id_plan' => 'el plan',
+        'id_modalidad' => 'la modalidad de cobro',
+        'activa' => 'el estado',
+        'fecha_vencimiento' => 'la fecha de vencimiento',
     ],
 
 ];

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
@@ -37,4 +38,7 @@ Route::middleware('auth')->group(function (): void {
         ->whereNumber(['plan', 'tarifa'])
         ->scoped();
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
+
+    // Hasta el listado (siguiente commit) solo existen crear y guardar.
+    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['create', 'store'])->whereNumber('organizacion');
 });

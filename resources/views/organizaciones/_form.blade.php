@@ -1,0 +1,71 @@
+{{-- Campos de la organización, compartidos por create y edit. Molde F1. --}}
+<div class="grid gap-4">
+    <x-ui.field name="nombre_organizacion" label="Nombre" required>
+        <input id="nombre_organizacion" name="nombre_organizacion" type="text" class="input" maxlength="150" required
+               value="{{ old('nombre_organizacion', $organizacion->nombre_organizacion) }}"
+               @error('nombre_organizacion') aria-invalid="true" aria-describedby="nombre_organizacion-error" @enderror>
+    </x-ui.field>
+
+    <x-ui.field name="slug" label="Slug" required help="Es la dirección pública de la organización y no se puede reutilizar después. Minúsculas, números y guiones.">
+        <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false"
+               value="{{ old('slug', $organizacion->slug) }}"
+               aria-describedby="slug-ayuda @error('slug') slug-error @enderror"
+               @error('slug') aria-invalid="true" @enderror>
+    </x-ui.field>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <x-ui.field name="correo_contacto" label="Correo de contacto">
+            <input id="correo_contacto" name="correo_contacto" type="email" class="input" maxlength="100"
+                   value="{{ old('correo_contacto', $organizacion->correo_contacto) }}"
+                   @error('correo_contacto') aria-invalid="true" aria-describedby="correo_contacto-error" @enderror>
+        </x-ui.field>
+
+        <x-ui.field name="telefono" label="Teléfono">
+            <input id="telefono" name="telefono" type="tel" class="input" maxlength="20"
+                   value="{{ old('telefono', $organizacion->telefono) }}"
+                   @error('telefono') aria-invalid="true" aria-describedby="telefono-error" @enderror>
+        </x-ui.field>
+    </div>
+
+    <x-ui.field name="logo" label="Logo" help="PNG, JPG o WebP, hasta 2 MB. Si hay errores, volvé a seleccionar el archivo.">
+        <input id="logo" name="logo" type="file" class="input" accept="image/png,image/jpeg,image/webp"
+               aria-describedby="logo-ayuda @error('logo') logo-error @enderror"
+               @error('logo') aria-invalid="true" @enderror>
+    </x-ui.field>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <x-ui.field name="id_plan" label="Plan" required>
+            <select id="id_plan" name="id_plan" class="select" required
+                    @error('id_plan') aria-invalid="true" aria-describedby="id_plan-error" @enderror>
+                <option value="">Elegí un plan</option>
+                @foreach ($planes as $plan)
+                    <option value="{{ $plan->id_plan }}" @selected((string) old('id_plan', $organizacion->id_plan) === (string) $plan->id_plan)>{{ $plan->nombre_plan }}</option>
+                @endforeach
+            </select>
+        </x-ui.field>
+
+        <x-ui.field name="id_modalidad" label="Modalidad de cobro" required help="Tiene que ser una modalidad en la que el plan tenga tarifa.">
+            <select id="id_modalidad" name="id_modalidad" class="select" required
+                    aria-describedby="id_modalidad-ayuda @error('id_modalidad') id_modalidad-error @enderror"
+                    @error('id_modalidad') aria-invalid="true" @enderror>
+                <option value="">Elegí una modalidad</option>
+                @foreach ($modalidades as $modalidad)
+                    <option value="{{ $modalidad->id_modalidad }}" @selected((string) old('id_modalidad', $organizacion->id_modalidad) === (string) $modalidad->id_modalidad)>{{ $modalidad->nombre_modalidad }}</option>
+                @endforeach
+            </select>
+        </x-ui.field>
+    </div>
+
+    <x-ui.field name="fecha_vencimiento" label="Fecha de vencimiento" help="Vacío = no vence.">
+        <input id="fecha_vencimiento" name="fecha_vencimiento" type="date" class="input"
+               value="{{ old('fecha_vencimiento', $organizacion->fecha_vencimiento?->toDateString()) }}"
+               aria-describedby="fecha_vencimiento-ayuda @error('fecha_vencimiento') fecha_vencimiento-error @enderror"
+               @error('fecha_vencimiento') aria-invalid="true" @enderror>
+    </x-ui.field>
+
+    <div class="flex min-h-control items-center gap-3">
+        <input id="activa" type="checkbox" name="activa" value="1" class="checkbox"
+               @checked(old('activa', $organizacion->activa))>
+        <label for="activa" class="text-sm">Organización activa</label>
+    </div>
+</div>
