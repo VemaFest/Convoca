@@ -185,6 +185,8 @@ feat(tipos-evento): exponer API protegida y documentar en Postman
 >
 > **Prueba de aislamiento.** Dos organizaciones, un usuario de cada una, y sin acceso cruzado ni por URL ni por API.
 >
+> **Primera prueba unitaria.** `Organizacion::estado()` es una función pura de (`activa`, `fecha_vencimiento`, modalidad, hoy) y en el commit de RF-MT-06 gana su segundo consumidor (el badge del listado y el middleware). Ese commit estrena `tests/Unit` con las pruebas de sus casos de borde, sin HTTP ni base de datos. `tests/Unit` se conserva con un `.gitkeep` para que el testsuite `Unit` de `phpunit.xml` exista.
+>
 > **RF-MT-06 (`feat(auth): negar el acceso…`).** El middleware tiene que llamar al **mismo método** que resuelve el estado mostrado de una organización (`Organizacion::estado()`, RN-21): Inactiva y Vencida niegan el acceso; Activa y Plan por vencer lo permiten. Si reimplementara la comparación de fechas por su cuenta, el badge diría «Plan por vencer» mientras el middleware ya cerró la puerta. Misma regla, una sola implementación. Cubre web y API.
 
 > **Notas de alcance del módulo 0**
