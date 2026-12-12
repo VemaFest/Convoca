@@ -128,6 +128,17 @@ Laravel 13 arranca con SQLite y el proyecto **está así ahora mismo**. Hay que 
 
 En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MySQL**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
 
+### 3.7 Plantilla de los listados
+
+`App\Queries\PlanQuery` es la plantilla de las otras 24 consultas de listado. Lo que fija:
+
+- **Texto de búsqueda:** `filled()`, nunca evaluación por verdad. Con `->when($filtros['q'] ?? null, …)` buscar «0» no filtra, porque `'0'` es falso en PHP, y buscar «0» en un número de identidad o en un monto es normal.
+- **Filtros booleanos:** `!== null`, para distinguir el `0` del «sin filtro».
+- **Comodines del `LIKE`:** se escapan `\`, `%` y `_`; el texto del usuario se toma literal.
+- **Orden:** un `orderBy` por id. Se comprueba inspeccionando el SQL, porque MySQL devuelve las filas en orden de llave primaria y una prueba sobre el resultado pasa igual sin él.
+
+**Deuda conocida.** Cada `IndexXRequest` repite el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cuando aparezca el tercer `IndexXRequest` se extrae una clase base con `POR_PAGINA`, `porPagina()` y ese override. No antes: dos casos no son un patrón.
+
 ---
 
 ## 4. Decisiones de negocio ya tomadas
