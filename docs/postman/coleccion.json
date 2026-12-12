@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Convoca API",
-    "description": "Colección de la API de Convoca. Importar y definir base_url. El login guarda el token en la variable token.",
+    "description": "Colección de la API de Convoca. Pensada para correrse en orden, una vez, sobre una base recién sembrada (php artisan migrate --seed).\n\n1. Importar y, en las variables de la colección, definir base_url y password (la contraseña del Superadministrador: SEED_ADMIN_PASSWORD o la que mostró el seeder). username ya trae «superadmin».\n2. Ejecutar «Login»: guarda el token en la variable token y las demás requests lo envían como Bearer.\n3. Los requests «Crear…» guardan el id creado (plan_id, tarifa_id, organizacion_id, usuario_id, tipo_evento_id) y los demás lo usan: no hay ids que escribir a mano.\n4. Usuarios y Tipos de evento los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios empieza con «Login como administrador de la organización», que usa el administrador creado por «Crear organización» (admin_username y admin_password).\n5. Cada request trae sus ejemplos de respuesta, uno por escenario (éxito, validación, permiso, otra organización).\nNo se guardan tokens ni contraseñas reales en la colección: lo que trae son valores de ejemplo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,6 +11,42 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": "superadmin"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "admin_username",
+      "value": "ana.admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "clave-segura-1"
+    },
+    {
+      "key": "plan_id",
+      "value": ""
+    },
+    {
+      "key": "tarifa_id",
+      "value": ""
+    },
+    {
+      "key": "organizacion_id",
+      "value": ""
+    },
+    {
+      "key": "usuario_id",
+      "value": ""
+    },
+    {
+      "key": "tipo_evento_id",
       "value": ""
     }
   ],
@@ -50,7 +86,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"superadmin\",\n  \"password\": \"\"\n}"
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/login",
@@ -61,8 +97,139 @@
                 "login"
               ]
             },
-            "description": "Público, limitado a 6 intentos por minuto. Devuelve un token Bearer de dos horas. Las credenciales malas responden 401 y los campos vacíos 422."
-          }
+            "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+          },
+          "response": [
+            {
+              "name": "200 — sesión iniciada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"token\": \"1|Xk3pQ9aLmN2vB7sT…\",\n  \"token_type\": \"Bearer\",\n  \"expires_at\": \"2026-12-12T12:00:00-06:00\"\n}"
+            },
+            {
+              "name": "401 — credenciales inválidas",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Credenciales inválidas.\"\n}"
+            },
+            {
+              "name": "422 — campo vacío",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La contraseña es obligatorio.\",\n  \"errors\": {\n    \"password\": [\n      \"La contraseña es obligatorio.\"\n    ]\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Me",
@@ -94,85 +261,12 @@
               ]
             },
             "description": "Usuario del token. Sin token responde 401."
-          }
-        },
-        {
-          "name": "Logout",
-          "request": {
-            "method": "POST",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/logout",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "logout"
-              ]
-            },
-            "description": "Revoca solo el token actual."
-          }
-        },
-        {
-          "name": "Cambiar mi contraseña",
-          "request": {
-            "method": "PUT",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/perfil/password",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "perfil",
-                "password"
-              ]
-            },
-            "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
-            }
           },
           "response": [
             {
-              "name": "204",
+              "name": "200",
               "originalRequest": {
-                "method": "PUT",
+                "method": "GET",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -187,30 +281,21 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/perfil/password",
+                  "raw": "{{base_url}}/me",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
-                    "perfil",
-                    "password"
+                    "me"
                   ]
                 },
-                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
-                }
+                "description": "Usuario del token. Sin token responde 401."
               },
-              "status": "No Content",
-              "code": 204,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -218,12 +303,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{}"
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Superadministrador\",\n    \"username\": \"superadmin\"\n  }\n}"
             },
             {
-              "name": "422 — contraseña actual incorrecta",
+              "name": "401 — sin token",
               "originalRequest": {
-                "method": "PUT",
+                "method": "GET",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -238,30 +323,21 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/perfil/password",
+                  "raw": "{{base_url}}/me",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
-                    "perfil",
-                    "password"
+                    "me"
                   ]
                 },
-                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"current_password\": \"equivocada\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
-                }
+                "description": "Usuario del token. Sin token responde 401."
               },
-              "status": "Unprocessable Content",
-              "code": 422,
+              "status": "Unauthorized",
+              "code": 401,
               "_postman_previewlanguage": "json",
               "header": [
                 {
@@ -269,58 +345,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"message\": \"La contraseña actual no es correcta.\",\n  \"errors\": {\n    \"current_password\": [\n      \"La contraseña actual no es correcta.\"\n    ]\n  }\n}"
-            },
-            {
-              "name": "422 — la nueva es igual a la actual",
-              "originalRequest": {
-                "method": "PUT",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/perfil/password",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "perfil",
-                    "password"
-                  ]
-                },
-                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-actual-1\",\n  \"password_confirmation\": \"clave-actual-1\"\n}"
-                }
-              },
-              "status": "Unprocessable Content",
-              "code": 422,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"La contraseña nueva tiene que ser distinta de la actual.\",\n  \"errors\": {\n    \"password\": [\n      \"La contraseña nueva tiene que ser distinta de la actual.\"\n    ]\n  }\n}"
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
             }
           ]
         }
@@ -446,7 +471,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id_plan\": 4,\n      \"nombre_plan\": \"Estándar\",\n      \"max_eventos\": 12,\n      \"max_participantes\": 1000,\n      \"incluye_gafetes\": true,\n      \"incluye_informes\": true,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…/api/planes?page=1\",\n    \"last\": \"…/api/planes?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id_plan\": 4,\n      \"nombre_plan\": \"Estándar\",\n      \"max_eventos\": 12,\n      \"max_participantes\": 1000,\n      \"incluye_gafetes\": true,\n      \"incluye_informes\": true,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…/api/planes?page=1\",\n    \"last\": \"…/api/planes?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/planes\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
             },
             {
               "name": "422 · parámetro inválido",
@@ -515,127 +540,6 @@
           ]
         },
         {
-          "name": "Ver plan",
-          "request": {
-            "method": "GET",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/planes/4",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "planes",
-                "4"
-              ]
-            },
-            "description": "Un plan activo. Si no existe o está en la papelera, 404."
-          },
-          "response": [
-            {
-              "name": "200",
-              "originalRequest": {
-                "method": "GET",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/planes/4",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "planes",
-                    "4"
-                  ]
-                },
-                "description": "Un plan activo. Si no existe o está en la papelera, 404."
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
-            },
-            {
-              "name": "404",
-              "originalRequest": {
-                "method": "GET",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/planes/4",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "planes",
-                    "4"
-                  ]
-                },
-                "description": "Un plan activo. Si no existe o está en la papelera, 404."
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Plan] 99\"\n}"
-            }
-          ]
-        },
-        {
           "name": "Crear plan",
           "request": {
             "method": "POST",
@@ -671,7 +575,7 @@
             "description": "Nombre único (también contra la papelera). Los límites son enteros de 1 en adelante, o vacíos para no poner límite.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+              "raw": "{\n  \"nombre_plan\": \"Plan Postman\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
             }
           },
           "response": [
@@ -711,7 +615,7 @@
                 "description": "Nombre único (también contra la papelera). Los límites son enteros de 1 en adelante, o vacíos para no poner límite.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                  "raw": "{\n  \"nombre_plan\": \"Plan Postman\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
                 }
               },
               "status": "Created",
@@ -723,7 +627,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Plan Postman\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
             },
             {
               "name": "422 · nombre repetido",
@@ -761,7 +665,7 @@
                 "description": "Nombre único (también contra la papelera). Los límites son enteros de 1 en adelante, o vacíos para no poner límite.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                  "raw": "{\n  \"nombre_plan\": \"Plan Postman\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
                 }
               },
               "status": "Unprocessable Content",
@@ -774,6 +678,140 @@
                 }
               ],
               "body": "{\n  \"message\": \"Ya existe un plan con ese nombre.\",\n  \"errors\": {\n    \"nombre_plan\": [\n      \"Ya existe un plan con ese nombre.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('plan_id', pm.response.json().data.id_plan);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver plan",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/{{plan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "{{plan_id}}"
+              ]
+            },
+            "description": "Un plan activo. Si no existe o está en la papelera, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/{{plan_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "{{plan_id}}"
+                  ]
+                },
+                "description": "Un plan activo. Si no existe o está en la papelera, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/{{plan_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "{{plan_id}}"
+                  ]
+                },
+                "description": "Un plan activo. Si no existe o está en la papelera, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Plan] 99\"\n}"
             }
           ]
         },
@@ -802,19 +840,19 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/4",
+              "raw": "{{base_url}}/planes/{{plan_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "4"
+                "{{plan_id}}"
               ]
             },
             "description": "Reemplaza los datos. Una casilla ausente se guarda como falso: mandá siempre incluye_gafetes e incluye_informes.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+              "raw": "{\n  \"nombre_plan\": \"Plan Postman\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
             }
           },
           "response": [
@@ -843,19 +881,19 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/4",
+                  "raw": "{{base_url}}/planes/{{plan_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "4"
+                    "{{plan_id}}"
                   ]
                 },
                 "description": "Reemplaza los datos. Una casilla ausente se guarda como falso: mandá siempre incluye_gafetes e incluye_informes.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                  "raw": "{\n  \"nombre_plan\": \"Plan Postman\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
                 }
               },
               "status": "OK",
@@ -867,7 +905,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Estándar\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id_plan\": 4,\n    \"nombre_plan\": \"Plan Postman\",\n    \"max_eventos\": 12,\n    \"max_participantes\": 1000,\n    \"incluye_gafetes\": true,\n    \"incluye_informes\": true,\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
             },
             {
               "name": "422 · límite inválido",
@@ -894,19 +932,19 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/4",
+                  "raw": "{{base_url}}/planes/{{plan_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "4"
+                    "{{plan_id}}"
                   ]
                 },
                 "description": "Reemplaza los datos. Una casilla ausente se guarda como falso: mandá siempre incluye_gafetes e incluye_informes.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"nombre_plan\": \"Estándar\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
+                  "raw": "{\n  \"nombre_plan\": \"Plan Postman\",\n  \"max_eventos\": 12,\n  \"max_participantes\": 1000,\n  \"incluye_gafetes\": true,\n  \"incluye_informes\": true\n}"
                 }
               },
               "status": "Unprocessable Content",
@@ -943,13 +981,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/4",
+              "raw": "{{base_url}}/planes/{{plan_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "4"
+                "{{plan_id}}"
               ]
             },
             "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
@@ -976,13 +1014,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/4",
+                  "raw": "{{base_url}}/planes/{{plan_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "4"
+                    "{{plan_id}}"
                   ]
                 },
                 "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
@@ -1019,13 +1057,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/4",
+                  "raw": "{{base_url}}/planes/{{plan_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "4"
+                    "{{plan_id}}"
                   ]
                 },
                 "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
@@ -1088,7 +1126,66 @@
               ]
             },
             "description": "Planes borrados, con los mismos filtros y paginación del listado."
-          }
+          },
+          "response": [
+            {
+              "name": "200 — papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/papelera?q=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Planes borrados, con los mismos filtros y paginación del listado."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_plan\": 4,\n      \"nombre_plan\": \"Estándar\",\n      \"max_eventos\": 12,\n      \"max_participantes\": 1000,\n      \"incluye_gafetes\": true,\n      \"incluye_informes\": true,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": \"2026-12-12T11:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/planes/papelera\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Restaurar plan",
@@ -1111,13 +1208,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/4/restaurar",
+              "raw": "{{base_url}}/planes/{{plan_id}}/restaurar",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "4",
+                "{{plan_id}}",
                 "restaurar"
               ]
             },
@@ -1145,13 +1242,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/4/restaurar",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "4",
+                    "{{plan_id}}",
                     "restaurar"
                   ]
                 },
@@ -1189,13 +1286,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/4/restaurar",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "4",
+                    "{{plan_id}}",
                     "restaurar"
                   ]
                 },
@@ -1221,6 +1318,219 @@
       "description": "Tarifas de un plan, una por modalidad de cobro. Siempre anidadas en /planes/{plan}: no hay listado global. Solo el Superadministrador. El precio viaja como texto decimal («0.00» es gratis) y null significa «por definir»: no es lo mismo. Requiere haber hecho Login.",
       "item": [
         {
+          "name": "Crear tarifa",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "{{plan_id}}",
+                "tarifas"
+              ]
+            },
+            "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "{{plan_id}}",
+                    "tarifas"
+                  ]
+                },
+                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tarifa\": 2,\n    \"id_plan\": 2,\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"precio\": \"49.90\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · pareja repetida",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "{{plan_id}}",
+                    "tarifas"
+                  ]
+                },
+                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Este plan ya tiene una tarifa en esa modalidad.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"Este plan ya tiene una tarifa en esa modalidad.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 · en la papelera",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "{{plan_id}}",
+                    "tarifas"
+                  ]
+                },
+                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Este plan ya tuvo una tarifa en esa modalidad y está en la papelera; restauralo en vez de crear otra.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"Este plan ya tuvo una tarifa en esa modalidad y está en la papelera; restauralo en vez de crear otra.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('tarifa_id', pm.response.json().data.id_tarifa);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Listar tarifas del plan",
           "request": {
             "method": "GET",
@@ -1241,13 +1551,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/2/tarifas?q=&con_precio=1&per_page=15&page=1",
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas?q=&con_precio=1&per_page=15&page=1",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "2",
+                "{{plan_id}}",
                 "tarifas"
               ],
               "query": [
@@ -1293,13 +1603,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas?q=&con_precio=1&per_page=15&page=1",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas?q=&con_precio=1&per_page=15&page=1",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas"
                   ],
                   "query": [
@@ -1332,7 +1642,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id_tarifa\": 2,\n      \"id_plan\": 2,\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"precio\": \"49.90\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    },\n    {\n      \"id_tarifa\": 3,\n      \"id_plan\": 2,\n      \"id_modalidad\": 3,\n      \"modalidad\": \"Anual\",\n      \"precio\": null,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 2\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id_tarifa\": 2,\n      \"id_plan\": 2,\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"precio\": \"49.90\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    },\n    {\n      \"id_tarifa\": 3,\n      \"id_plan\": 2,\n      \"id_modalidad\": 3,\n      \"modalidad\": \"Anual\",\n      \"precio\": null,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/planes/{{plan_id}}/tarifas\",\n    \"per_page\": 15,\n    \"to\": 2,\n    \"total\": 2\n  }\n}"
             },
             {
               "name": "404 · plan inexistente o borrado",
@@ -1355,13 +1665,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas?q=&con_precio=1&per_page=15&page=1",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas?q=&con_precio=1&per_page=15&page=1",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas"
                   ],
                   "query": [
@@ -1419,15 +1729,15 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/2/tarifas/2",
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "2",
+                "{{plan_id}}",
                 "tarifas",
-                "2"
+                "{{tarifa_id}}"
               ]
             },
             "description": "Una tarifa activa de ese plan. Si es de otro plan o está en la papelera, 404."
@@ -1454,15 +1764,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2"
+                    "{{tarifa_id}}"
                   ]
                 },
                 "description": "Una tarifa activa de ese plan. Si es de otro plan o está en la papelera, 404."
@@ -1499,15 +1809,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2"
+                    "{{tarifa_id}}"
                   ]
                 },
                 "description": "Una tarifa activa de ese plan. Si es de otro plan o está en la papelera, 404."
@@ -1522,206 +1832,6 @@
                 }
               ],
               "body": "{\n  \"message\": \"Not Found\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Crear tarifa",
-          "request": {
-            "method": "POST",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/planes/2/tarifas",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "planes",
-                "2",
-                "tarifas"
-              ]
-            },
-            "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
-            }
-          },
-          "response": [
-            {
-              "name": "201 · creada",
-              "originalRequest": {
-                "method": "POST",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "planes",
-                    "2",
-                    "tarifas"
-                  ]
-                },
-                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"data\": {\n    \"id_tarifa\": 2,\n    \"id_plan\": 2,\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"precio\": \"49.90\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
-            },
-            {
-              "name": "422 · pareja repetida",
-              "originalRequest": {
-                "method": "POST",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "planes",
-                    "2",
-                    "tarifas"
-                  ]
-                },
-                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
-                }
-              },
-              "status": "Unprocessable Content",
-              "code": 422,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"Este plan ya tiene una tarifa en esa modalidad.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"Este plan ya tiene una tarifa en esa modalidad.\"\n    ]\n  }\n}"
-            },
-            {
-              "name": "422 · en la papelera",
-              "originalRequest": {
-                "method": "POST",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "planes",
-                    "2",
-                    "tarifas"
-                  ]
-                },
-                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
-                }
-              },
-              "status": "Unprocessable Content",
-              "code": 422,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"Este plan ya tuvo una tarifa en esa modalidad y está en la papelera; restauralo en vez de crear otra.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"Este plan ya tuvo una tarifa en esa modalidad y está en la papelera; restauralo en vez de crear otra.\"\n    ]\n  }\n}"
             }
           ]
         },
@@ -1750,15 +1860,15 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/2/tarifas/2",
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "2",
+                "{{plan_id}}",
                 "tarifas",
-                "2"
+                "{{tarifa_id}}"
               ]
             },
             "description": "Solo se edita el precio: el plan y la modalidad son la identidad de la tarifa. precio vacío la devuelve a por definir.",
@@ -1793,15 +1903,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2"
+                    "{{tarifa_id}}"
                   ]
                 },
                 "description": "Solo se edita el precio: el plan y la modalidad son la identidad de la tarifa. precio vacío la devuelve a por definir.",
@@ -1846,15 +1956,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2"
+                    "{{tarifa_id}}"
                   ]
                 },
                 "description": "Solo se edita el precio: el plan y la modalidad son la identidad de la tarifa. precio vacío la devuelve a por definir.",
@@ -1897,15 +2007,15 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/2/tarifas/2",
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "2",
+                "{{plan_id}}",
                 "tarifas",
-                "2"
+                "{{tarifa_id}}"
               ]
             },
             "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
@@ -1932,15 +2042,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2"
+                    "{{tarifa_id}}"
                   ]
                 },
                 "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
@@ -1977,15 +2087,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2"
+                    "{{tarifa_id}}"
                   ]
                 },
                 "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo. No se puede eliminar mientras alguna organización la use: responde 422 con el mensaje."
@@ -2024,13 +2134,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/2/tarifas/papelera?q=&per_page=15&page=1",
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/papelera?q=&per_page=15&page=1",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "2",
+                "{{plan_id}}",
                 "tarifas",
                 "papelera"
               ],
@@ -2050,7 +2160,68 @@
               ]
             },
             "description": "Tarifas borradas de ese plan, con los mismos filtros y paginación."
-          }
+          },
+          "response": [
+            {
+              "name": "200 — papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/papelera?q=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "{{plan_id}}",
+                    "tarifas",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Tarifas borradas de ese plan, con los mismos filtros y paginación."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_tarifa\": 2,\n      \"id_plan\": 2,\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"precio\": \"49.90\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": \"2026-12-12T11:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/planes/2/tarifas/papelera\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Restaurar tarifa",
@@ -2073,15 +2244,15 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/planes/2/tarifas/2/restaurar",
+              "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}/restaurar",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "planes",
-                "2",
+                "{{plan_id}}",
                 "tarifas",
-                "2",
+                "{{tarifa_id}}",
                 "restaurar"
               ]
             },
@@ -2109,15 +2280,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2/restaurar",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2",
+                    "{{tarifa_id}}",
                     "restaurar"
                   ]
                 },
@@ -2155,15 +2326,15 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/planes/2/tarifas/2/restaurar",
+                  "raw": "{{base_url}}/planes/{{plan_id}}/tarifas/{{tarifa_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "planes",
-                    "2",
+                    "{{plan_id}}",
                     "tarifas",
-                    "2",
+                    "{{tarifa_id}}",
                     "restaurar"
                   ]
                 },
@@ -2304,7 +2475,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id_organizacion\": 1,\n      \"nombre_organizacion\": \"Iglesia Central\",\n      \"slug\": \"iglesia-central\",\n      \"correo_contacto\": \"contacto@iglesia.test\",\n      \"telefono\": \"2222-3333\",\n      \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n      \"id_plan\": 2,\n      \"plan\": \"Estándar\",\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"activa\": true,\n      \"estado\": \"Activa\",\n      \"fecha_vencimiento\": \"2027-06-30\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id_organizacion\": 1,\n      \"nombre_organizacion\": \"Iglesia Central\",\n      \"slug\": \"iglesia-central\",\n      \"correo_contacto\": \"contacto@iglesia.test\",\n      \"telefono\": \"2222-3333\",\n      \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n      \"id_plan\": 2,\n      \"plan\": \"Estándar\",\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"activa\": true,\n      \"estado\": \"Activa\",\n      \"fecha_vencimiento\": \"2027-06-30\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/organizaciones\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
             },
             {
               "name": "422 · per_page inválido",
@@ -2369,127 +2540,6 @@
                 }
               ],
               "body": "{\n  \"message\": \"La cantidad por página no es válida.\",\n  \"errors\": {\n    \"per_page\": [\n      \"La cantidad por página no es válida.\"\n    ]\n  }\n}"
-            }
-          ]
-        },
-        {
-          "name": "Ver organización",
-          "request": {
-            "method": "GET",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/organizaciones/1",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "organizaciones",
-                "1"
-              ]
-            },
-            "description": "Una organización activa. Si está en la papelera, 404."
-          },
-          "response": [
-            {
-              "name": "200",
-              "originalRequest": {
-                "method": "GET",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/organizaciones/1",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "organizaciones",
-                    "1"
-                  ]
-                },
-                "description": "Una organización activa. Si está en la papelera, 404."
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
-            },
-            {
-              "name": "404",
-              "originalRequest": {
-                "method": "GET",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/organizaciones/1",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "organizaciones",
-                    "1"
-                  ]
-                },
-                "description": "Una organización activa. Si está en la papelera, 404."
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"Not Found\"\n}"
             }
           ]
         },
@@ -3267,6 +3317,140 @@
               ],
               "body": "{\n  \"message\": \"El logo debe ser una imagen PNG, JPG o WebP.\",\n  \"errors\": {\n    \"logo\": [\n      \"El logo debe ser una imagen PNG, JPG o WebP.\"\n    ]\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('organizacion_id', pm.response.json().data.id_organizacion);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver organización",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "{{organizacion_id}}"
+              ]
+            },
+            "description": "Una organización activa. Si está en la papelera, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "{{organizacion_id}}"
+                  ]
+                },
+                "description": "Una organización activa. Si está en la papelera, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "{{organizacion_id}}"
+                  ]
+                },
+                "description": "Una organización activa. Si está en la papelera, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
           ]
         },
         {
@@ -3290,13 +3474,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/organizaciones/1",
+              "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "organizaciones",
-                "1"
+                "{{organizacion_id}}"
               ]
             },
             "description": "Para actualizar con logo se envía POST con _method=PUT: PHP no lee el multipart de un PUT. Sin logo también sirve PUT con JSON. El slug y activa se ignoran (activar/suspender tiene su propia ruta). quitar_logo=1 elimina el logo actual.",
@@ -3374,13 +3558,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1"
+                    "{{organizacion_id}}"
                   ]
                 },
                 "description": "Para actualizar con logo se envía POST con _method=PUT: PHP no lee el multipart de un PUT. Sin logo también sirve PUT con JSON. El slug y activa se ignoran (activar/suspender tiene su propia ruta). quitar_logo=1 elimina el logo actual.",
@@ -3468,13 +3652,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1"
+                    "{{organizacion_id}}"
                   ]
                 },
                 "description": "Para actualizar con logo se envía POST con _method=PUT: PHP no lee el multipart de un PUT. Sin logo también sirve PUT con JSON. El slug y activa se ignoran (activar/suspender tiene su propia ruta). quitar_logo=1 elimina el logo actual.",
@@ -3568,13 +3752,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/organizaciones/1/estado",
+              "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/estado",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "organizaciones",
-                "1",
+                "{{organizacion_id}}",
                 "estado"
               ]
             },
@@ -3610,13 +3794,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1/estado",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/estado",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1",
+                    "{{organizacion_id}}",
                     "estado"
                   ]
                 },
@@ -3662,13 +3846,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1/estado",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/estado",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1",
+                    "{{organizacion_id}}",
                     "estado"
                   ]
                 },
@@ -3688,6 +3872,102 @@
                 }
               ],
               "body": "{\n  \"message\": \"Indicá si la organización queda activa o suspendida.\",\n  \"errors\": {\n    \"activa\": [\n      \"Indicá si la organización queda activa o suspendida.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reactivar organización",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "organizaciones",
+                "{{organizacion_id}}",
+                "estado"
+              ]
+            },
+            "description": "Vuelve a activar la organización que dejó suspendida el request anterior. Sin esto el administrador de la organización no puede iniciar sesión (403) y Usuarios y Tipos de evento quedan fuera de alcance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activa\": true\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 · reactivada",
+              "originalRequest": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/estado",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "{{organizacion_id}}",
+                    "estado"
+                  ]
+                },
+                "description": "Vuelve a activar la organización que dejó suspendida el request anterior. Sin esto el administrador de la organización no puede iniciar sesión (403) y Usuarios y Tipos de evento quedan fuera de alcance.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"activa\": true\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
             }
           ]
         },
@@ -3712,13 +3992,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/organizaciones/1",
+              "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "organizaciones",
-                "1"
+                "{{organizacion_id}}"
               ]
             },
             "description": "Borrado suave: pasa a la papelera y se puede restaurar; su slug sigue reservado. Responde 204 sin cuerpo."
@@ -3745,13 +4025,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1"
+                    "{{organizacion_id}}"
                   ]
                 },
                 "description": "Borrado suave: pasa a la papelera y se puede restaurar; su slug sigue reservado. Responde 204 sin cuerpo."
@@ -3814,7 +4094,66 @@
               ]
             },
             "description": "Organizaciones borradas, con los mismos filtros y paginación."
-          }
+          },
+          "response": [
+            {
+              "name": "200 — papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/organizaciones/papelera?q=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "organizaciones",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Organizaciones borradas, con los mismos filtros y paginación."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_organizacion\": 1,\n      \"nombre_organizacion\": \"Iglesia Central\",\n      \"slug\": \"iglesia-central\",\n      \"correo_contacto\": \"contacto@iglesia.test\",\n      \"telefono\": \"2222-3333\",\n      \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n      \"id_plan\": 2,\n      \"plan\": \"Estándar\",\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"activa\": true,\n      \"estado\": \"Activa\",\n      \"fecha_vencimiento\": \"2027-06-30\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": \"2026-12-12T11:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/organizaciones/papelera\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Restaurar organización",
@@ -3837,13 +4176,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/organizaciones/1/restaurar",
+              "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/restaurar",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "organizaciones",
-                "1",
+                "{{organizacion_id}}",
                 "restaurar"
               ]
             },
@@ -3871,13 +4210,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1/restaurar",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1",
+                    "{{organizacion_id}}",
                     "restaurar"
                   ]
                 },
@@ -3915,13 +4254,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1/restaurar",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1",
+                    "{{organizacion_id}}",
                     "restaurar"
                   ]
                 },
@@ -3959,13 +4298,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/organizaciones/1/restaurar",
+                  "raw": "{{base_url}}/organizaciones/{{organizacion_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "organizaciones",
-                    "1",
+                    "{{organizacion_id}}",
                     "restaurar"
                   ]
                 },
@@ -3988,8 +4327,142 @@
     },
     {
       "name": "Usuarios",
-      "description": "Usuarios de la organización del token (RF-M0-07, RF-MT-14). Requiere ser Administrador de organización: un Organizador recibe 403 y un Superadministrador, 409 (no tiene organización en la API). No hay DELETE ni papelera: un usuario no se elimina, se le quitan los roles.",
+      "description": "Usuarios de la organización del token (RF-M0-07, RF-MT-14). Antes de esta carpeta hay que haber corrido «Crear organización» e iniciar sesión con su administrador (primer request de esta carpeta). Requiere ser Administrador de organización: un Organizador recibe 403 y un Superadministrador, 409 (no tiene organización en la API). No hay DELETE ni papelera: un usuario no se elimina, se le quitan los roles.",
       "item": [
+        {
+          "name": "Login como administrador de la organización",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "El Superadministrador no tiene organización en la API: Usuarios y Tipos de evento le responden 409. Para usarlos hay que iniciar sesión como el administrador que creó «Crear organización» (admin_username y admin_password, que ya vienen en las variables con los mismos valores del cuerpo de ese request). Guarda su token en la variable token, que reemplaza al del Superadministrador desde acá."
+          },
+          "response": [
+            {
+              "name": "200 — sesión iniciada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "El Superadministrador no tiene organización en la API: Usuarios y Tipos de evento le responden 409. Para usarlos hay que iniciar sesión como el administrador que creó «Crear organización» (admin_username y admin_password, que ya vienen en las variables con los mismos valores del cuerpo de ese request). Guarda su token en la variable token, que reemplaza al del Superadministrador desde acá."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"token\": \"2|Rt7yUi3oPaSd…\",\n  \"token_type\": \"Bearer\",\n  \"expires_at\": \"2026-12-12T12:00:00-06:00\"\n}"
+            },
+            {
+              "name": "403 — organización suspendida",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "El Superadministrador no tiene organización en la API: Usuarios y Tipos de evento le responden 409. Para usarlos hay que iniciar sesión como el administrador que creó «Crear organización» (admin_username y admin_password, que ya vienen en las variables con los mismos valores del cuerpo de ese request). Guarda su token en la variable token, que reemplaza al del Superadministrador desde acá."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Tu organización está suspendida. Pedile al administrador de la plataforma que la active.\"\n}"
+            }
+          ]
+        },
         {
           "name": "Listar usuarios",
           "request": {
@@ -4098,7 +4571,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": 7,\n      \"id_organizacion\": 1,\n      \"name\": \"Olga Organizadora\",\n      \"username\": \"olga.x\",\n      \"roles\": [\n        \"Organizador\"\n      ],\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 7,\n      \"id_organizacion\": 1,\n      \"name\": \"Olga Organizadora\",\n      \"username\": \"olga.x\",\n      \"roles\": [\n        \"Organizador\"\n      ],\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/usuarios\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
             },
             {
               "name": "422 — rol inválido",
@@ -4219,127 +4692,6 @@
                 }
               ],
               "body": "{\n  \"message\": \"Entrá primero a una organización para trabajar con sus datos.\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Ver usuario",
-          "request": {
-            "method": "GET",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/usuarios/7",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "usuarios",
-                "7"
-              ]
-            },
-            "description": "Un usuario de la organización del token. Uno de otra organización, o un Superadministrador, responde 404."
-          },
-          "response": [
-            {
-              "name": "200",
-              "originalRequest": {
-                "method": "GET",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/usuarios/7",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "usuarios",
-                    "7"
-                  ]
-                },
-                "description": "Un usuario de la organización del token. Uno de otra organización, o un Superadministrador, responde 404."
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"id_organizacion\": 1,\n    \"name\": \"Olga Organizadora\",\n    \"username\": \"olga.x\",\n    \"roles\": [\n      \"Organizador\"\n    ],\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n  }\n}"
-            },
-            {
-              "name": "404 — otra organización",
-              "originalRequest": {
-                "method": "GET",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/usuarios/7",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "usuarios",
-                    "7"
-                  ]
-                },
-                "description": "Un usuario de la organización del token. Uno de otra organización, o un Superadministrador, responde 404."
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\User] 99\"\n}"
             }
           ]
         },
@@ -4533,6 +4885,140 @@
               ],
               "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('usuario_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver usuario",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            },
+            "description": "Un usuario de la organización del token. Uno de otra organización, o un Superadministrador, responde 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{usuario_id}}"
+                  ]
+                },
+                "description": "Un usuario de la organización del token. Uno de otra organización, o un Superadministrador, responde 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"id_organizacion\": 1,\n    \"name\": \"Olga Organizadora\",\n    \"username\": \"olga.x\",\n    \"roles\": [\n      \"Organizador\"\n    ],\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n  }\n}"
+            },
+            {
+              "name": "404 — otra organización",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "{{usuario_id}}"
+                  ]
+                },
+                "description": "Un usuario de la organización del token. Uno de otra organización, o un Superadministrador, responde 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\User] 99\"\n}"
+            }
           ]
         },
         {
@@ -4560,13 +5046,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/usuarios/7",
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "usuarios",
-                "7"
+                "{{usuario_id}}"
               ]
             },
             "description": "Cambia el nombre y reemplaza los roles (la lista es completa: lo que falte se quita). El nombre de usuario y la organización no se cambian. Quitar el rol de administrador al último de la organización, o a uno mismo, responde 422.",
@@ -4601,13 +5087,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/usuarios/7",
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "usuarios",
-                    "7"
+                    "{{usuario_id}}"
                   ]
                 },
                 "description": "Cambia el nombre y reemplaza los roles (la lista es completa: lo que falte se quita). El nombre de usuario y la organización no se cambian. Quitar el rol de administrador al último de la organización, o a uno mismo, responde 422.",
@@ -4652,13 +5138,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/usuarios/7",
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "usuarios",
-                    "7"
+                    "{{usuario_id}}"
                   ]
                 },
                 "description": "Cambia el nombre y reemplaza los roles (la lista es completa: lo que falte se quita). El nombre de usuario y la organización no se cambian. Quitar el rol de administrador al último de la organización, o a uno mismo, responde 422.",
@@ -4703,13 +5189,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/usuarios/7",
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "usuarios",
-                    "7"
+                    "{{usuario_id}}"
                   ]
                 },
                 "description": "Cambia el nombre y reemplaza los roles (la lista es completa: lo que falte se quita). El nombre de usuario y la organización no se cambian. Quitar el rol de administrador al último de la organización, o a uno mismo, responde 422.",
@@ -4756,13 +5242,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/usuarios/7/password",
+              "raw": "{{base_url}}/usuarios/{{usuario_id}}/password",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "usuarios",
-                "7",
+                "{{usuario_id}}",
                 "password"
               ]
             },
@@ -4798,13 +5284,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/usuarios/7/password",
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}/password",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "usuarios",
-                    "7",
+                    "{{usuario_id}}",
                     "password"
                   ]
                 },
@@ -4850,13 +5336,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/usuarios/7/password",
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}/password",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "usuarios",
-                    "7",
+                    "{{usuario_id}}",
                     "password"
                   ]
                 },
@@ -4902,13 +5388,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/usuarios/7/password",
+                  "raw": "{{base_url}}/usuarios/{{usuario_id}}/password",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "usuarios",
-                    "7",
+                    "{{usuario_id}}",
                     "password"
                   ]
                 },
@@ -4935,7 +5421,7 @@
     },
     {
       "name": "Tipos de evento",
-      "description": "Tipos de evento de la organización del token (RF-M0-09). Administrador de organización y Organizador crean, editan y listan; eliminar, la papelera y restaurar son solo del Administrador. Registro de entrada y Participante reciben 403; un Superadministrador recibe 409 (no tiene organización en la API); un tipo de otra organización responde 404.",
+      "description": "Tipos de evento de la organización del token (RF-M0-09). Administrador de organización y Organizador crean, editan y listan; eliminar, la papelera y restaurar son solo del Administrador. Registro de entrada y Participante reciben 403; un Superadministrador recibe 409 (no tiene organización en la API); un tipo de otra organización responde 404. Se usa con el token del administrador de la organización (ver «Login como administrador de la organización» en Usuarios).",
       "item": [
         {
           "name": "Listar tipos de evento",
@@ -5053,7 +5539,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id_tipo_evento\": 4,\n      \"id_organizacion\": 1,\n      \"nombre_tipo_evento\": \"Retiro\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id_tipo_evento\": 4,\n      \"id_organizacion\": 1,\n      \"nombre_tipo_evento\": \"Retiro\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/tipos-evento\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
             },
             {
               "name": "403 — sin permiso",
@@ -5450,6 +5936,19 @@
               ],
               "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('tipo_evento_id', pm.response.json().data.id_tipo_evento);",
+                  "}"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5473,13 +5972,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/tipos-evento/4",
+              "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "tipos-evento",
-                "4"
+                "{{tipo_evento_id}}"
               ]
             },
             "description": "Un tipo de evento de la organización del token. Uno de otra organización responde 404."
@@ -5506,13 +6005,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "description": "Un tipo de evento de la organización del token. Uno de otra organización responde 404."
@@ -5549,13 +6048,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "description": "Un tipo de evento de la organización del token. Uno de otra organización responde 404."
@@ -5598,13 +6097,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/tipos-evento/4",
+              "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "tipos-evento",
-                "4"
+                "{{tipo_evento_id}}"
               ]
             },
             "body": {
@@ -5644,13 +6143,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "body": {
@@ -5700,13 +6199,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "body": {
@@ -5756,13 +6255,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "body": {
@@ -5810,13 +6309,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/tipos-evento/4",
+              "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "tipos-evento",
-                "4"
+                "{{tipo_evento_id}}"
               ]
             },
             "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
@@ -5843,13 +6342,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
@@ -5881,13 +6380,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
@@ -5924,13 +6423,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4"
+                    "{{tipo_evento_id}}"
                   ]
                 },
                 "description": "Lo manda a la papelera (borrado suave). Solo el Administrador de organización; el Organizador recibe 403."
@@ -6066,7 +6565,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id_tipo_evento\": 4,\n      \"id_organizacion\": 1,\n      \"nombre_tipo_evento\": \"Retiro\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": \"2026-12-12T11:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id_tipo_evento\": 4,\n      \"id_organizacion\": 1,\n      \"nombre_tipo_evento\": \"Retiro\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": \"2026-12-12T11:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/tipos-evento/papelera\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
             },
             {
               "name": "403 — sin permiso",
@@ -6156,13 +6655,13 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/tipos-evento/4/restaurar",
+              "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}/restaurar",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "tipos-evento",
-                "4",
+                "{{tipo_evento_id}}",
                 "restaurar"
               ]
             },
@@ -6190,13 +6689,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4/restaurar",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4",
+                    "{{tipo_evento_id}}",
                     "restaurar"
                   ]
                 },
@@ -6234,13 +6733,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4/restaurar",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4",
+                    "{{tipo_evento_id}}",
                     "restaurar"
                   ]
                 },
@@ -6278,13 +6777,13 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{base_url}}/tipos-evento/4/restaurar",
+                  "raw": "{{base_url}}/tipos-evento/{{tipo_evento_id}}/restaurar",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "tipos-evento",
-                    "4",
+                    "{{tipo_evento_id}}",
                     "restaurar"
                   ]
                 },
@@ -6300,6 +6799,297 @@
                 }
               ],
               "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cuenta propia y cierre de sesión",
+      "description": "Corre con el token del administrador de la organización. «Logout» va último: revoca el token y lo que se ejecute después daría 401.",
+      "item": [
+        {
+          "name": "Cambiar mi contraseña",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perfil/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                "password"
+              ]
+            },
+            "description": "Cambia la contraseña del usuario con el que se inició sesión (acá, el administrador de la organización). Exige la contraseña actual, que toma de admin_password. Conserva la sesión desde la que se hace el cambio y revoca las demás. Al terminar bien guarda la nueva en admin_password.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{admin_password}}\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{admin_password}}\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            },
+            {
+              "name": "422 — contraseña actual incorrecta",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"equivocada\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La contraseña actual no es correcta.\",\n  \"errors\": {\n    \"current_password\": [\n      \"La contraseña actual no es correcta.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 — la nueva es igual a la actual",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-actual-1\",\n  \"password_confirmation\": \"clave-actual-1\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La contraseña nueva tiene que ser distinta de la actual.\",\n  \"errors\": {\n    \"password\": [\n      \"La contraseña nueva tiene que ser distinta de la actual.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('admin_password', 'clave-nueva-1');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "Revoca el token en uso. Va al final de la colección a propósito: ejecutado antes, todas las requests siguientes responderían 401."
+          },
+          "response": [
+            {
+              "name": "200 — sesión cerrada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "logout"
+                  ]
+                },
+                "description": "Revoca el token en uso. Va al final de la colección a propósito: ejecutado antes, todas las requests siguientes responderían 401."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Sesión cerrada.\"\n}"
             }
           ]
         }
