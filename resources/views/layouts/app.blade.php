@@ -3,16 +3,25 @@
     $navegacion = [
         ['nombre' => 'Panel', 'icono' => 'home', 'ruta' => 'inicio', 'activa' => 'inicio'],
     ];
-    // Catálogos globales: solo el Superadministrador los ve.
-    if (auth()->user()->can('viewAny', App\Models\Plan::class)) {
-        $navegacion[] = ['nombre' => 'Planes', 'icono' => 'plans', 'ruta' => 'planes.index', 'activa' => 'planes.*'];
-    }
-    if (auth()->user()->can('viewAny', App\Models\Organizacion::class)) {
-        $navegacion[] = ['nombre' => 'Organizaciones', 'icono' => 'organizations', 'ruta' => 'organizaciones.index', 'activa' => 'organizaciones.*'];
-    }
-    if (auth()->user()->can('viewAny', App\Models\User::class)) {
+    // Menú por contexto (RF-MT-15). Cambia el menú, NO la autoridad: mientras actúa dentro de una
+    // organización el Superadministrador deja de ver las secciones de la plataforma, pero sus rutas
+    // siguen respondiendo (es el dueño de la plataforma). Nunca se «arregla» con un 403.
+    $actuandoComo = App\Support\Inquilino::actuandoComo();
+    $esDeLaPlataforma = auth()->user()->esSuperadministrador() && $actuandoComo === null;
+    if ($esDeLaPlataforma) {
+        // Contexto de la plataforma: catálogos globales y organizaciones.
+        if (auth()->user()->can('viewAny', App\Models\Plan::class)) {
+            $navegacion[] = ['nombre' => 'Planes', 'icono' => 'plans', 'ruta' => 'planes.index', 'activa' => 'planes.*'];
+        }
+        if (auth()->user()->can('viewAny', App\Models\Organizacion::class)) {
+            $navegacion[] = ['nombre' => 'Organizaciones', 'icono' => 'organizations', 'ruta' => 'organizaciones.index', 'activa' => 'organizaciones.*'];
+        }
+    } elseif (auth()->user()->can('viewAny', App\Models\User::class)) {
+        // Contexto de una organización (la propia, o aquella en la que actúa el Superadministrador).
+        // Cada módulo agrega acá sus secciones.
         $navegacion[] = ['nombre' => 'Usuarios', 'icono' => 'users', 'ruta' => 'usuarios.index', 'activa' => 'usuarios.*'];
     }
+    $nombreDelContexto = $actuandoComo?->nombre_organizacion ?? config('app.name');
     $contraido = (bool) session('menu_contraido', false);
 @endphp
 <!DOCTYPE html>
@@ -34,8 +43,8 @@
             <aside class="hidden lg:block">
                 <nav class="rail" aria-label="Principal" data-collapsed="{{ $contraido ? 'true' : 'false' }}">
                     <div class="rail-head">
-                        <x-ui.org-logo :nombre="config('app.name')" :size="44" class="bg-surface" />
-                        <span class="rail-org">{{ config('app.name') }}</span>
+                        <x-ui.org-logo :nombre="$nombreDelContexto" :size="44" class="bg-surface" />
+                        <span class="rail-org">{{ $nombreDelContexto }}</span>
                     </div>
 
                     @foreach ($navegacion as $item)
@@ -76,8 +85,8 @@
             {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
             <details class="card lg:hidden">
                 <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
-                    <x-ui.org-logo :nombre="config('app.name')" :size="32" />
-                    {{ config('app.name') }}
+                    <x-ui.org-logo :nombre="$nombreDelContexto" :size="32" />
+                    {{ $nombreDelContexto }}
                     <span class="ml-auto"><x-ui.icon name="menu" /><span class="sr-only">Menú</span></span>
                 </summary>
                 <nav class="grid grid-cols-2 gap-1 px-4 pb-4" aria-label="Principal (móvil)">
