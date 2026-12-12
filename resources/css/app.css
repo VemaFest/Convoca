@@ -266,6 +266,17 @@
   /* Sombra suave en lugar de borde. El borde transparente conserva el tamaño y aparece en modo de alto contraste */
   .card         { @apply rounded-card border border-transparent bg-surface shadow-card; }
   .card-body    { @apply p-6; }
+
+  /* Diálogo de formularios y confirmaciones (resources/js/dialogo.js). Un <dialog> nativo con su propio ancho, del orden
+     de la rejilla de campos, centrado sobre el listado: ahí desaparece la pregunta del espacio sobrante. El ancho deja
+     1 rem de margen a cada lado en teléfono, y la altura se acota con scroll interno si el formulario es largo. */
+  .dialogo {
+    @apply m-auto overflow-y-auto rounded-card bg-surface p-6 text-ink shadow-overlay backdrop:bg-ink/40;
+    width: min(var(--container-form), calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+  }
+  /* Con el diálogo abierto la página de atrás no se desplaza. */
+  body:has(dialog.dialogo[open]) { @apply overflow-hidden; }
   .section-title {
     @apply mb-5 border-b border-border pb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted;
   }

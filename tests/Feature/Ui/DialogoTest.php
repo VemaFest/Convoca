@@ -188,3 +188,52 @@ describe('el middleware de la ruta de la pantalla', function () {
             ->assertSee('data-dialogo-contenido', false);
     });
 });
+
+describe('lo que el JS da por hecho (el JS no tiene prueba automática: esto fija su contrato estático)', function () {
+    it('los enlaces del listado que abren el formulario llevan data-dialogo y un href real', function () {
+        $plan = Plan::factory()->create();
+
+        $html = $this->get(route('planes.index'))->assertOk()->getContent();
+
+        expect($html)->toContain('href="'.route('planes.create').'" class="btn btn-primary" data-dialogo')
+            ->and($html)->toContain('href="'.route('planes.edit', $plan).'" class="btn-link" data-dialogo');
+    });
+
+    it('el JS del diálogo se inicia antes que el del listado: su popstate tiene que correr primero', function () {
+        $app = file_get_contents(resource_path('js/app.js'));
+
+        expect($app)->toContain("from './dialogo'")
+            ->and(strpos($app, 'iniciarDialogo();'))->toBeLessThan(strpos($app, "querySelectorAll('[data-list-form]')"));
+    });
+
+    it('el JS de isc305 no se tocó: el diálogo vive en su propio archivo', function () {
+        expect(file_get_contents(resource_path('js/listado-dinamico.js')))->not->toContain('dialogo');
+    });
+
+    it('el clic en el fondo no cierra el diálogo: el manejador de clics no compara el destino con el propio <dialog>', function () {
+        $js = file_get_contents(resource_path('js/dialogo.js'));
+        preg_match('#function alHacerClic\(.*?\n\}\n#s', $js, $manejador);
+
+        // Cerrar por clic en el fondo se escribe comparando el destino del clic con el <dialog> o midiendo su caja.
+        expect($manejador)->not->toBeEmpty()
+            ->and($manejador[0])->not->toMatch('#target\s*===?\s*dialogo#')
+            ->and($js)->not->toContain('getBoundingClientRect');
+    });
+
+    it('el fragmento lleva lo que el JS busca: título enlazado, contenido, botón de cancelar y formulario', function () {
+        $html = $this->withHeaders(['X-Dialogo' => '/planes/create'])->get(route('planes.create'))->getContent();
+
+        expect($html)->toContain('id="dialogo-titulo"')->and($html)->toContain('data-dialogo-contenido')
+            ->and($html)->toContain('data-dialogo-cerrar')->and($html)->toContain('<form method="POST"');
+    });
+
+    it('el CSS define el diálogo con su propio ancho, centrado y con scroll interno', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+        preg_match('#\.dialogo\s*\{(.*?)\n  \}#s', $css, $regla);
+
+        expect($regla)->not->toBeEmpty()
+            ->and($regla[1])->toContain('m-auto')->and($regla[1])->toContain('overflow-y-auto')
+            ->and($regla[1])->toContain('backdrop:bg-ink/40')->and($regla[1])->toContain('var(--container-form)')
+            ->and($regla[1])->toContain('max-height');
+    });
+});

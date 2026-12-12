@@ -8,7 +8,7 @@
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('planes.papelera') }}" class="btn btn-secondary">Papelera</a>
             @can('create', App\Models\Plan::class)
-                <a href="{{ route('planes.create') }}" class="btn btn-primary">Nuevo plan</a>
+                <a href="{{ route('planes.create') }}" class="btn btn-primary" data-dialogo>Nuevo plan</a>
             @endcan
         </div>
     </div>

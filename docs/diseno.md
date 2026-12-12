@@ -409,6 +409,7 @@ h1  Nuevo evento
 **Reglas**
 - **La rejilla de campos (`.field-grid`).** Los campos no van estirados ni apilados a mano: van en una rejilla de dos columnas desde `sm` y de **una sola columna en teléfono** (a 375 px dos campos serían dos campos apretados). La regla del molde, en dos frases: **los campos llenan las columnas en orden, y un campo que pertenece a otra idea empieza fila nueva** (`.field-row`). Un bloque con su propia rejilla o texto largo ocupa las dos columnas (`.field-wide`). No se decide caso por caso: se aplica la regla.
 - **Ancho: la tarjeta mide lo que su contenido.** La tarjeta lleva `max-w-form` (768 px, `--container-form`) y la rejilla de dentro lleva el mismo tope, así que a cualquier ancho de pantalla los campos no crecen y no queda un vacío blanco dentro de la tarjeta. Ambas se quedan a la izquierda, con el encabezado; ninguna se centra. Sin tope, dos columnas sobre una tarjeta de 2400 px medirían 1200 px por campo. Los bloques que necesitan aire (un logo con su control de archivo, un fieldset con su propia rejilla) ocupan las dos columnas con `.field-wide`.
+- **La tarjeta de la página es el respaldo.** Con JavaScript, un formulario F1 o F2 que se abre desde un listado se muestra en un `<dialog>` (ancho propio, centrado sobre el listado, con la misma parcial de campos y la misma rejilla); la página con su tarjeta `max-w-form` es lo que ve quien llega sin JavaScript, quien recarga con la URL del formulario o quien comparte el enlace. Tiene que verse sana aunque casi nadie la vea. El mecanismo está en «Formularios en diálogo».
 - **Los huecos son deliberados.** Una fila a medias (un campo solo, con el espacio de al lado vacío) es la regla funcionando, no un descuido. El caso a recordar es `perfil/password` («Cambiar mi contraseña»): «Contraseña actual» va **sola** en su fila, y «Nueva» con «Repetir» van emparejadas debajo, con un hueco arriba a la derecha. La alternativa, poner la contraseña actual al lado de la nueva, es el «arreglo» que **no** se hace: es el único formulario donde equivocarse de casilla cuesta caro.
 - Secciones con `section-title` cuando el formulario pasa de 6 campos.
 - **Barra de acciones** al final, alineada a la derecha, separada con `border-t border-border pt-5`: `Cancelar` (enlace `btn-ghost`) · secundario · **primario a la derecha**. Un solo primario por formulario.
@@ -570,7 +571,8 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 | Contraer el riel | Formulario `POST` que guarda la preferencia y recarga | Cambio instantáneo y se guarda igual |
 | Tooltip del riel contraído | CSS (`:hover` y `:focus-visible`) | igual |
 | Gráfico del panel | SVG calculado en el servidor, `<title>` por punto | igual |
-| Borrar | Página de confirmación | `<dialog>` con la misma tarjeta |
+| Crear y editar (F1, F2) | Página con su formulario (la tarjeta `max-w-form`) | El mismo formulario en un `<dialog>` sobre el listado; la URL real de la página queda en la barra de direcciones (§ «Formularios en diálogo») |
+| Borrar y suspender | Página de confirmación | `<dialog>` con la misma tarjeta |
 | Registro QR | Código escrito a mano | Lectura con cámara |
 | «Más filtros» | `<details>` | igual |
 

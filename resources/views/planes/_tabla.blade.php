@@ -8,7 +8,7 @@
             <p class="text-base font-semibold">Todavía no hay planes</p>
             <p class="mt-1 text-ink-muted">Creá el primero para poder asignarlo a una organización.</p>
             @can('create', App\Models\Plan::class)
-                <a href="{{ route('planes.create') }}" class="btn btn-primary mt-4">Nuevo plan</a>
+                <a href="{{ route('planes.create') }}" class="btn btn-primary mt-4" data-dialogo>Nuevo plan</a>
             @endcan
         @endif
     </div>
@@ -43,7 +43,7 @@
                         <td class="cell-actions">
                             <a href="{{ route('planes.show', $plan) }}" class="btn-link">Ver</a>
                             @can('update', $plan)
-                                <a href="{{ route('planes.edit', $plan) }}" class="btn-link">Editar</a>
+                                <a href="{{ route('planes.edit', $plan) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                         </td>
                     </tr>
