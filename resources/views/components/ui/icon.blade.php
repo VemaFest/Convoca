@@ -16,6 +16,9 @@
         @case('plans')
             <path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" />
             @break
+        @case('organizations')
+            <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" /><path d="M14 10h5a1 1 0 0 1 1 1v10" /><path d="M3 21h18" /><path d="M8 8h2" /><path d="M8 12h2" /><path d="M8 16h2" />
+            @break
         @case('menu')
             <path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" />
             @break

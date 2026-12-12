@@ -17,7 +17,7 @@
         @include('organizaciones._form')
 
         <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('inicio') }}" class="btn btn-ghost">Cancelar</a>
+            <a href="{{ route('organizaciones.index') }}" class="btn btn-ghost">Cancelar</a>
             <button type="submit" class="btn btn-primary">Guardar organización</button>
         </div>
     </form>

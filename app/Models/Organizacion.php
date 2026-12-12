@@ -42,6 +42,40 @@ class Organizacion extends ModelBase
     }
 
     /**
+     * Estado que se muestra de la organización. Orden de prioridad: una
+     * organización desactivada se ve Inactiva aunque también esté vencida (es
+     * la decisión manual, y la que explica por qué no entra); después Vencida
+     * (la fecha ya pasó; vence al terminar ese día), Plan por vencer (faltan
+     * hasta los días del umbral de su modalidad) y Activa.
+     */
+    public function estado(): string
+    {
+        if (! $this->activa) {
+            return 'Inactiva';
+        }
+
+        if ($this->fecha_vencimiento === null) {
+            return 'Activa';
+        }
+
+        $dias = now()->startOfDay()->diffInDays($this->fecha_vencimiento->copy()->startOfDay(), false);
+
+        if ($dias < 0) {
+            return 'Vencida';
+        }
+
+        $umbral = config('convoca.dias_por_vencer.'.$this->id_modalidad);
+
+        return $umbral !== null && $dias <= $umbral ? 'Plan por vencer' : 'Activa';
+    }
+
+    /** Tono del badge del estado, de config/convoca.php. */
+    public function tonoEstado(): string
+    {
+        return config('convoca.tonos.estado_organizacion.'.$this->estado(), 'neutral');
+    }
+
+    /**
      * La tarifa que respalda a la organización: la fila de plan_tarifas con su
      * mismo par (id_plan, id_modalidad). Eloquent no tiene relaciones de llave
      * compuesta, así que es una consulta y no una relación: no se puede cargar

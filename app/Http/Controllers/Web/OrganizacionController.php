@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Organizacion\IndexOrganizacionRequest;
 use App\Http\Requests\Organizacion\StoreOrganizacionRequest;
 use App\Models\ModalidadCobro;
 use App\Models\Organizacion;
 use App\Models\Plan;
+use App\Queries\OrganizacionQuery;
 use App\Services\OrganizacionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -14,6 +16,18 @@ use Illuminate\View\View;
 
 class OrganizacionController extends Controller
 {
+    public function index(IndexOrganizacionRequest $request, OrganizacionQuery $consulta): View
+    {
+        $organizaciones = $consulta->paginar($request->filtros(), $request->porPagina());
+
+        // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
+        if ($request->ajax()) {
+            return view('organizaciones._tabla', ['organizaciones' => $organizaciones]);
+        }
+
+        return view('organizaciones.index', ['organizaciones' => $organizaciones, 'planes' => Plan::orderBy('nombre_plan')->get()]);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Organizacion::class);
@@ -25,9 +39,8 @@ class OrganizacionController extends Controller
     {
         $organizacion = $organizaciones->crear($request->validated());
 
-        // Hasta que exista el listado (siguiente commit), se vuelve al formulario.
         return redirect()
-            ->route('organizaciones.create')
+            ->route('organizaciones.index')
             ->with('ok', "Organización «{$organizacion->nombre_organizacion}» creada.");
     }
 

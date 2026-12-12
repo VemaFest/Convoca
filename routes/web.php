@@ -39,6 +39,6 @@ Route::middleware('auth')->group(function (): void {
         ->scoped();
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 
-    // Hasta el listado (siguiente commit) solo existen crear y guardar.
-    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['create', 'store'])->whereNumber('organizacion');
+    // «show» no existe todavía: el detalle no está en el plan de esta entidad.
+    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store'])->whereNumber('organizacion');
 });

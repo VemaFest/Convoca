@@ -7,6 +7,9 @@
     if (auth()->user()->can('viewAny', App\Models\Plan::class)) {
         $navegacion[] = ['nombre' => 'Planes', 'icono' => 'plans', 'ruta' => 'planes.index', 'activa' => 'planes.*'];
     }
+    if (auth()->user()->can('viewAny', App\Models\Organizacion::class)) {
+        $navegacion[] = ['nombre' => 'Organizaciones', 'icono' => 'organizations', 'ruta' => 'organizaciones.index', 'activa' => 'organizaciones.*'];
+    }
     $contraido = (bool) session('menu_contraido', false);
 @endphp
 <!DOCTYPE html>

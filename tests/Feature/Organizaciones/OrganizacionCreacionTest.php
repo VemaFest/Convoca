@@ -77,7 +77,7 @@ describe('el formulario', function () {
 describe('crear', function () {
     test('una organización válida se crea, se atribuye al actor y se avisa', function () {
         $this->post(route('organizaciones.store'), datosDeOrganizacion($this->tarifa))
-            ->assertRedirect(route('organizaciones.create'))
+            ->assertRedirect(route('organizaciones.index'))
             ->assertSessionHas('ok');
 
         $organizacion = Organizacion::firstOrFail();
