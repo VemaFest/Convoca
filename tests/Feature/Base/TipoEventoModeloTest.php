@@ -3,6 +3,7 @@
 use App\Models\Organizacion;
 use App\Models\TipoEvento;
 use App\Models\User;
+use App\Support\Inquilino;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -70,7 +71,7 @@ describe('los dos UNIQUE del esquema', function () {
         TipoEvento::factory()->create(['nombre_tipo_evento' => 'Retiro']);
         TipoEvento::factory()->create(['nombre_tipo_evento' => 'Retiro']);
 
-        expect(TipoEvento::where('nombre_tipo_evento', 'Retiro')->count())->toBe(2);
+        expect(Inquilino::entreOrganizaciones(fn () => TipoEvento::where('nombre_tipo_evento', 'Retiro')->count()))->toBe(2);
     });
 
     test('el nombre de un tipo borrado sigue ocupado: el UNIQUE cuenta la papelera', function () {
@@ -83,7 +84,10 @@ describe('los dos UNIQUE del esquema', function () {
 });
 
 test('la organización es una llave foránea: no admite una que no existe', function () {
-    expect(fn () => TipoEvento::factory()->create(['id_organizacion' => 99999]))->toThrow(QueryException::class);
+    expect(fn () => Inquilino::como(99999, function () {
+        $tipo = new TipoEvento(['nombre_tipo_evento' => 'Fantasma']);
+        $tipo->save();
+    }))->toThrow(QueryException::class);
 });
 
 test('la columna id_organizacion es INT sin signo, igual que la llave que referencia', function () {
@@ -113,12 +117,15 @@ test('el nombre admite hasta 80 caracteres, como el esquema', function () {
 });
 
 test('borrar es suave y queda atribuido al actor', function () {
-    $tipo = TipoEvento::factory()->create();
+    $organizacion = Organizacion::factory()->create();
+    $tipo = TipoEvento::factory()->deOrganizacion($organizacion)->create();
 
-    $tipo->delete();
+    Inquilino::como($organizacion, function () use ($tipo) {
+        $tipo->delete();
 
-    $this->assertDatabaseHas('catalogo_tipos_evento', ['id_tipo_evento' => $tipo->id_tipo_evento]);
-    expect(TipoEvento::withTrashed()->find($tipo->id_tipo_evento)->deleted_by)->toBe($this->actor->id)->and(TipoEvento::count())->toBe(0);
+        $this->assertDatabaseHas('catalogo_tipos_evento', ['id_tipo_evento' => $tipo->id_tipo_evento]);
+        expect(TipoEvento::withTrashed()->find($tipo->id_tipo_evento)->deleted_by)->toBe($this->actor->id)->and(TipoEvento::count())->toBe(0);
+    });
 });
 
 test('sin un actor autenticado no se puede crear un tipo de evento', function () {
@@ -126,7 +133,6 @@ test('sin un actor autenticado no se puede crear un tipo de evento', function ()
     auth()->logout();
 
     $tipo = new TipoEvento(['nombre_tipo_evento' => 'Retiro']);
-    $tipo->id_organizacion = $organizacion->id_organizacion;
 
-    expect(fn () => $tipo->save())->toThrow(LogicException::class);
+    expect(fn () => Inquilino::como($organizacion, fn () => $tipo->save()))->toThrow(LogicException::class, 'actor');
 });

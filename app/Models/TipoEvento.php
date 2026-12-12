@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PerteneceAOrganizacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,16 +10,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Tipo de evento de una organización (retiro, capacitación, convención…).
  *
- * Tiene `id_organizacion` propio, así que es de las entidades con dueño: el
- * Global Scope de organización se le aplica en el commit siguiente. La
- * organización NO es asignable en masa: la fija el servicio a partir del
- * inquilino (o de la organización de destino, si quien crea es el
- * Superadministrador), nunca la petición.
+ * Tiene `id_organizacion` propio, así que es de las entidades con dueño: lleva el
+ * Global Scope de organización. La organización NO es asignable en masa: la fija
+ * el trait al crear, a partir del inquilino, nunca la petición.
  */
 #[Fillable(['nombre_tipo_evento'])]
 class TipoEvento extends ModelBase
 {
-    use HasFactory;
+    use HasFactory, PerteneceAOrganizacion;
 
     protected $table = 'catalogo_tipos_evento';
 

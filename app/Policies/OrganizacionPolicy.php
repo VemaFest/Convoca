@@ -47,6 +47,15 @@ class OrganizacionPolicy
         return $user->esSuperadministrador();
     }
 
+    /**
+     * Entrar a trabajar dentro de una organización (cambio de contexto). Solo el
+     * Superadministrador, y también en una organización suspendida o vencida.
+     */
+    public function entrar(User $user, Organizacion $organizacion): bool
+    {
+        return $user->esSuperadministrador();
+    }
+
     public function delete(User $user, Organizacion $organizacion): bool
     {
         return $user->esSuperadministrador();

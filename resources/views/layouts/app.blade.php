@@ -24,6 +24,8 @@
     <body class="bg-canvas text-ink">
         <a href="#contenido" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Saltar al contenido</a>
 
+        @include('partials.actuando-como')
+
         <div class="mx-auto flex max-w-shell flex-col gap-4 p-4 lg:flex-row">
             {{-- Riel (≥ lg). El servidor decide si va contraído. --}}
             <aside class="hidden lg:block">

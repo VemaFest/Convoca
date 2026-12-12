@@ -49,6 +49,12 @@
                             @can('update', $organizacion)
                                 <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link">Editar</a>
                             @endcan
+                            @can('entrar', $organizacion)
+                                <form method="POST" action="{{ route('inquilino.entrar', $organizacion) }}" class="inline">
+                                    @csrf
+                                    <button type="submit" class="btn-link">Entrar</button>
+                                </form>
+                            @endcan
                             @can('delete', $organizacion)
                                 <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link">Eliminar</a>
                             @endcan

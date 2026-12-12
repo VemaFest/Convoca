@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Inquilino;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Un inquilino por petición: no guarda estado entre una y otra.
+        $this->app->scoped(Inquilino::class);
     }
 
     /**

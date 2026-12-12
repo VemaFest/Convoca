@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function (): void {
         ->whereNumber('organizacion')->name('organizaciones.eliminar');
     Route::post('organizaciones/{organizacion}/restaurar', [OrganizacionController::class, 'restaurar'])
         ->whereNumber('organizacion')->withTrashed()->name('organizaciones.restaurar');
+    Route::post('organizaciones/{organizacion}/entrar', [InquilinoController::class, 'entrar'])
+        ->whereNumber('organizacion')->name('inquilino.entrar');
+    Route::post('inquilino/salir', [InquilinoController::class, 'salir'])->name('inquilino.salir');
     Route::get('organizaciones/{organizacion}/suspender', [OrganizacionController::class, 'suspender'])
         ->whereNumber('organizacion')->name('organizaciones.suspender');
     Route::patch('organizaciones/{organizacion}/estado', [OrganizacionController::class, 'estado'])
