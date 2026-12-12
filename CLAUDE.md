@@ -41,10 +41,10 @@ No adelantes un módulo sin su predecesor: las llaves foráneas lo impiden.
 catálogos (sexo, modalidades_cobro, estados_evento, estados_inscripcion,
            metodos_pago, roles_comite, estados_tarea)
   → planes → plan_tarifas → organizaciones
-  → users (ALTER: agregar id_organizacion)
+  → users (create propia; id_organizacion con su FK adentro)
   → catalogo_tipos_evento → sedes → eventos → actividades_evento
   → participantes → contactos_emergencia
-  → users (ALTER: agregar id_participante)
+  → users (se edita su create: agregar id_participante, UNIQUE; la FK la declara la migración de participantes)
   → inscripciones → pagos → asistencias_evento
   → comites_evento → comite_miembros → tareas_comite
 ```
@@ -62,7 +62,12 @@ La skill dice que «si no hay reglas de roles, todos los autenticados comparten 
 - Global Scope por `id_organizacion` en los modelos que la tienen propia: `Sede`, `TipoEvento`, `Evento`, `Participante`.
 - En los modelos hijos (`Inscripcion`, `Pago`, `AsistenciaEvento`, `ComiteEvento`, `ComiteMiembro`, `TareaComite`, `ContactoEmergencia`) el filtro va con `whereHas` sobre la relación que llega al evento o al participante.
 - `spatie/laravel-permission` con la opción **teams** ligada a `id_organizacion`.
-- `users.id_organizacion = NULL` es el Superadministrador: para él el scope se omite.
+- `users.id_organizacion = NULL` es el Superadministrador. **El scope no se omite para él: se «actúa como».** El Superadministrador entra a una organización desde su listado, eso queda en la sesión y `App\Support\Inquilino` lo resuelve; así toda pantalla con dueño funciona sin ramas por rol. Un aviso permanente en el layout dice en qué organización está actuando, y entrar y salir quedan en el canal de log `auditoria`. La vista entre organizaciones vive solo en el listado de organizaciones y en el panel de la plataforma, que no llevan scope, y en `Inquilino::entreOrganizaciones()`, que solo abre un Superadministrador.
+- **`Inquilino` es la única fuente del inquilino**, para el Global Scope y para Spatie por igual. Se resuelve: el fijado con `Inquilino::como($organizacion, fn …)` (portal público, trabajos, pruebas y asignación de roles), luego la organización del usuario, luego la de la sesión si es Superadministrador. Nunca sale de la petición. Sin inquilino el scope **falla cerrado** (`1 = 0`) y deja un aviso en el log.
+- **Equipo de Spatie = inquilino.** `App\Support\EquipoDePermisos` lee `Inquilino::id()`, nunca la columna `users.id_organizacion`. `model_has_roles` no admite NULL en el equipo, así que el equipo **0 es la plataforma**: ahí vive el rol del Superadministrador. El equipo no se fija con `setPermissionsTeamId()` (lanza excepción): se fija con `Inquilino::como()`.
+- **`Gate::before` concede todo al Superadministrador** (`esSuperadministrador()`), dentro de cualquier organización en la que actúe, porque su rol vive en el equipo 0 y `hasRole('Superadministrador')` da falso dentro de una organización. No se usa `role:Superadministrador` como middleware.
+- **`User` NO lleva el Global Scope, por razón y no por olvido.** `Inquilino::id()` lee `Auth::user()`, así que durante la autenticación todavía no hay contexto: el scope fallaría cerrado y nadie podría iniciar sesión. El listado de usuarios filtra explícito con `Inquilino::id()` en `UserQuery` y excluye a quien tiene `id_organizacion` nulo, para que el Superadministrador no aparezca en el listado de ninguna organización. Su prueba de aislamiento es propia, no la del helper.
+- **`users.id_organizacion` no es asignable en masa** (NULL es el Superadministrador: una columna asignable sería un ascenso a dueño de la plataforma en una petición). La asigna el servicio desde `Inquilino::id()`, nunca la petición.
 - Roles: Superadministrador, Administrador de organización, Organizador, Registro de entrada, Participante.
 - Cada entidad nueva lleva su prueba de aislamiento. Ningún usuario puede ver datos de otra organización ni por URL ni por API.
 
@@ -92,12 +97,14 @@ El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la 
 **Tipo de las llaves.** El `.sql` usa `INT` a secas (con signo); las migraciones usan `INT UNSIGNED`. La diferencia es deliberada y vale para las 25 tablas, porque mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
 
 - Toda llave primaria de negocio es `increments('id_x')` (`INT UNSIGNED`), como ya son los siete catálogos.
-- Toda columna que sea llave foránea es `unsignedInteger('id_x')`. **Nunca `foreignId()`**, que crea `BIGINT UNSIGNED` y no coincide. Incluye `users.id_organizacion` e `users.id_participante`, aunque `users.id` sea `BIGINT` por ser de Laravel: ninguna tabla de negocio apunta a `users.id`.
+- Toda columna que sea llave foránea es `unsignedInteger('id_x')`. **Nunca `foreignId()`**, que crea `BIGINT UNSIGNED` y no coincide. Incluye `users.id_organizacion` e `users.id_participante`. `users.id` es también `increments('id')` (`INT UNSIGNED`), como dice el `.sql`: `asistencias.id_registrador` lo referencia y una llave foránea entre `INT` y `BIGINT` no compila. Las columnas que guardan un id de usuario sin llave foránea (`sessions.user_id`, el `tokenable_id` de Sanctum, el `model_id` de Spatie) son `BIGINT` y comparan bien contra él.
 - `created_by`, `updated_by` y `deleted_by` son `integer` sin llave foránea, como en los catálogos.
 
 ### 3.4 Papelera por entidad
 
 La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
+
+**Excepción: `users` no tiene papelera ni borrado suave, y no se le agregan.** `docs/convoca_db_v2.sql` (la autoridad del esquema, §1) define `users` sin auditoría ni `deleted_at`, dice «no hereda de ModelBase» y deja fuera del esquema las tablas de Laravel y de paquetes. Que el ERS diga «todas las tablas» (RF-MT-07, RN-19) no lo cambia: la excepción está escrita ahí. A un usuario se le da de baja **quitándole el rol**; la pantalla de usuarios no lleva botón Eliminar ni papelera. No se le agregan columnas de auditoría ni de borrado suave. Tampoco a `password_reset_tokens`, `sessions`, `personal_access_tokens` ni a las tablas de Spatie.
 
 ### 3.5 Versiones — RESUELTO
 
@@ -165,6 +172,7 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 
 ## 4. Decisiones de negocio ya tomadas
 
+- **`users.username` es único en toda la plataforma**, no por organización (`UNIQUE` del `.sql`, que no se cambia). Dos organizaciones no pueden compartir un nombre de usuario, y el mensaje de validación le revela a un administrador de X que ese nombre ya existe en Y. Es una decisión conocida, no un olvido: no se «arregla» con un índice compuesto.
 - **`inscripciones.monto` es el precio acordado al inscribirse**, copiado del costo del evento. No es derivado: el costo del evento puede cambiar después sin alterar lo ya cobrado.
 - **Solo las inscripciones Confirmadas ocupan cupo.** Al llenarse el cupo se ofrece Lista de espera.
 - **La inscripción del portal público nace Pendiente**, nunca Confirmada. La confirma el organizador.
@@ -191,7 +199,7 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 
 - Dentro de una entidad, se commitean los siete **sin pedir autorización uno por uno**, siguiendo el orden y los mensajes del plan.
 - **Al cerrar cada entidad se para y se reporta** qué se commiteó. No se arranca la siguiente hasta tener el visto bueno: ahí un error de patrón deja de propagarse, porque la entidad siguiente todavía no lo copió.
-- **El módulo 0 también va por entidad**: `planes` fijó el patrón. **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders**. En esos dos se muestra mensaje y alcance antes de commitear y se espera el «sí».
+- **El módulo 0 también va por entidad**: `planes` fijó el patrón. **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders** (este ya se hizo: `users` no tiene ALTER, su `id_organizacion` vive en su `create`). En el Global Scope se muestra mensaje y alcance antes de commitear y se espera el «sí».
 - **No se vuelve a proponer el alcance de cada commit**: dentro de una entidad ya está escrito en el plan. Se para solo ante algo que el plan no previó (un cast de dinero, una pestaña sin clases, la factory de un catálogo), y ahí se pregunta antes de decidir.
 - **Un solo reporte al cerrar la entidad**, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
 - **Cualquier commit fuera de la secuencia del plan** (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
@@ -207,7 +215,7 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 - `migrate:fresh`, `migrate:reset`, `migrate:rollback` o cualquier borrado de datos **sin autorización expresa en el chat**. Mostrá el comando y su impacto; no lo ejecutes.
 - `git push`, o un commit sin haber mostrado el diff.
 - Crear tablas de negocio sin el esquema: viene de `docs/convoca_db_v2.sql` o de datos que dé el usuario. **No inventes campos ni relaciones.**
-- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla). Única excepción: `users`. Sus columnas `id_organizacion` e `id_participante` se agregan por ALTER, porque su migración `create` es de Laravel, está fechada `0001_01_01` y crea también `password_reset_tokens` y `sessions`. Cualquier otra tabla edita su `create` original.
+- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla). **Sin excepciones, `users` incluida:** su `create` está en su propio archivo, fechado justo después de `organizaciones`, y `id_participante` se agrega editándolo en el módulo 2. `password_reset_tokens` y `sessions` quedan aparte, en el tramo `0001_01_01`.
 - SPA, React, Angular o Vue. Blade SSR con mejora progresiva; todo tiene que funcionar sin JS.
 - Pasarela de pago en línea. Los pagos son manuales, por decisión de alcance.
 - Aceptar `created_by`, `updated_by`, `deleted_by` o `usuario_id` desde el cliente para atribuir acciones. El actor sale de `Auth::id()` después del middleware.

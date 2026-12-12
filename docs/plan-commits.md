@@ -133,7 +133,7 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (35 commits)
+### Módulo 0 — Administración de la plataforma (37 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -167,6 +167,8 @@ refactor(base): extraer la clase base de los IndexXRequest
 docs(ers): agregar la regla del estado mostrado de una organización
 
 feat(usuarios): agregar id_organizacion a users con su llave foránea
+refactor(base): plegar el ALTER de users en su migración create y alinear users.id con el esquema
+docs(base): registrar la excepción de users, el equipo 0 de Spatie y actuar como en CLAUDE.md y el ERS
 
 feat(tipos-evento): crear migración y modelo con llave compuesta
 feat(base): agregar global scope de organización y contexto de inquilino, aplicado a TipoEvento
@@ -364,7 +366,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 153 commits** repartidos en 11 fases.
+**Total aproximado: 155 commits** repartidos en 11 fases.
 
 ---
 
@@ -384,7 +386,7 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 
 **Módulo 0.**
 - El módulo 0 también va por entidad: `planes` fijó el patrón y no hace falta parar en cada commit para repetirlo.
-- **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders**. En esos dos se muestra mensaje y alcance antes de commitear y se espera el «sí».
+- **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders** (hecha: `users` ya no tiene ALTER, ver el refactor que lo plegó en su `create`). En esos dos se muestra mensaje y alcance antes de commitear y se espera el «sí».
 
 **Qué se reporta, y cuándo se para.**
 - Dentro de una entidad el alcance de cada commit ya está en este plan: no se vuelve a proponer.
@@ -406,7 +408,7 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 El resto es repetición mecánica del patrón; estos puntos no, y se revisan con detenimiento aunque la entidad esté en el modelo por entidad:
 
 - El **Global Scope** y la **prueba de aislamiento** entre organizaciones (módulo 0): commit a commit.
-- El **`ALTER` de `users`**: el peligro del `NULL`, `UserFactory` y los tres seeders con la heurística del primer usuario (módulo 0): commit a commit.
+- El **`ALTER` de `users`** (hecho; hoy es la `create` de `users`): el peligro del `NULL`, `UserFactory` y los tres seeders con la heurística del primer usuario (módulo 0): commit a commit.
 - La **máquina de estados del evento** (módulo 1).
 - **Inscripciones** (módulo 3): cupo, lista de espera, monto copiado y token QR.
 - **Pagos** (módulo 3): que la suma no supere el monto.
