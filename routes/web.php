@@ -39,10 +39,16 @@ Route::middleware('auth')->group(function (): void {
         ->scoped();
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 
+    // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.
+    Route::get('organizaciones/papelera', [OrganizacionController::class, 'papelera'])->name('organizaciones.papelera');
+    Route::get('organizaciones/{organizacion}/eliminar', [OrganizacionController::class, 'eliminar'])
+        ->whereNumber('organizacion')->name('organizaciones.eliminar');
+    Route::post('organizaciones/{organizacion}/restaurar', [OrganizacionController::class, 'restaurar'])
+        ->whereNumber('organizacion')->withTrashed()->name('organizaciones.restaurar');
     Route::get('organizaciones/{organizacion}/suspender', [OrganizacionController::class, 'suspender'])
         ->whereNumber('organizacion')->name('organizaciones.suspender');
     Route::patch('organizaciones/{organizacion}/estado', [OrganizacionController::class, 'estado'])
         ->whereNumber('organizacion')->name('organizaciones.estado');
     // «show» no existe todavía: el detalle no está en el plan de esta entidad.
-    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store', 'edit', 'update'])->whereNumber('organizacion');
+    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->whereNumber('organizacion');
 });

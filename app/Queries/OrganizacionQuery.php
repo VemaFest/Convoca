@@ -26,6 +26,20 @@ class OrganizacionQuery
     }
 
     /**
+     * Organizaciones en la papelera, con los mismos filtros que el listado.
+     *
+     * @param  array{q?: ?string, id_plan?: ?string, activa?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Organizacion>
+     */
+    public function paginarPapelera(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar(Organizacion::onlyTrashed()->with(['plan', 'modalidad']), $filtros)
+            ->orderBy('id_organizacion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
      * @param  Builder<Organizacion>  $consulta
      * @param  array{q?: ?string, id_plan?: ?string, activa?: ?string}  $filtros
      * @return Builder<Organizacion>

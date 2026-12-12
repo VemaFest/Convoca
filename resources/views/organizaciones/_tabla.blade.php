@@ -49,6 +49,9 @@
                             @can('update', $organizacion)
                                 <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link">Editar</a>
                             @endcan
+                            @can('delete', $organizacion)
+                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link">Eliminar</a>
+                            @endcan
                             @can('cambiarEstado', $organizacion)
                                 @if ($organizacion->activa)
                                     <a href="{{ route('organizaciones.suspender', $organizacion) }}" class="btn-link">Suspender</a>

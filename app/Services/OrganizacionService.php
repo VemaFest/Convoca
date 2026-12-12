@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Organizacion;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -77,6 +78,36 @@ class OrganizacionService
         if ($anterior !== null && $anterior !== $organizacion->logo_path) {
             Storage::disk('public')->delete($anterior);
         }
+
+        return $organizacion;
+    }
+
+    /**
+     * Manda la organización a la papelera. No toca nada más: sus datos, su logo
+     * y su slug se conservan. El slug sigue reservado: es la URL pública y no se
+     * libera aunque la organización esté borrada.
+     */
+    public function eliminar(Organizacion $organizacion): void
+    {
+        $organizacion->delete();
+    }
+
+    /**
+     * Saca la organización de la papelera. Su plan y su tarifa tienen que estar
+     * activos: no se restaura una organización cobrada con un plan o una tarifa
+     * que ya no existen (RN-09).
+     */
+    public function restaurar(Organizacion $organizacion): Organizacion
+    {
+        if ($organizacion->plan->trashed()) {
+            throw new ReglaDeNegocio("No se puede restaurar: su plan «{$organizacion->plan->nombre_plan}» está en la papelera. Restaurá el plan primero.");
+        }
+
+        if ($organizacion->tarifa()?->trashed() !== false) {
+            throw new ReglaDeNegocio("No se puede restaurar: el plan «{$organizacion->plan->nombre_plan}» ya no ofrece la modalidad «{$organizacion->modalidad->nombre_modalidad}». Restaurá la tarifa primero.");
+        }
+
+        $organizacion->restore();
 
         return $organizacion;
     }

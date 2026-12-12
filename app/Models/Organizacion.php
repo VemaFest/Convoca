@@ -26,11 +26,14 @@ class Organizacion extends ModelBase
     protected $primaryKey = 'id_organizacion';
 
     /**
+     * Incluye el plan aunque esté en la papelera: una organización en la papelera
+     * puede apuntar a un plan que se borró después, y no debe quedar sin plan.
+     *
      * @return BelongsTo<Plan, $this>
      */
     public function plan(): BelongsTo
     {
-        return $this->belongsTo(Plan::class, 'id_plan', 'id_plan');
+        return $this->belongsTo(Plan::class, 'id_plan', 'id_plan')->withTrashed();
     }
 
     /**
@@ -38,7 +41,7 @@ class Organizacion extends ModelBase
      */
     public function modalidad(): BelongsTo
     {
-        return $this->belongsTo(ModalidadCobro::class, 'id_modalidad', 'id_modalidad');
+        return $this->belongsTo(ModalidadCobro::class, 'id_modalidad', 'id_modalidad')->withTrashed();
     }
 
     /**

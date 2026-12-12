@@ -88,7 +88,7 @@ class PlanTarifaController extends Controller
     {
         Gate::authorize('delete', $tarifa);
 
-        return view('planes.tarifas.eliminar', ['plan' => $plan, 'tarifa' => $tarifa->load('modalidad')]);
+        return view('planes.tarifas.eliminar', ['plan' => $plan, 'tarifa' => $tarifa->load('modalidad'), 'usan' => $tarifa->organizacionesQueLaUsan()->count()]);
     }
 
     public function destroy(Plan $plan, PlanTarifa $tarifa, PlanTarifaService $tarifas): RedirectResponse

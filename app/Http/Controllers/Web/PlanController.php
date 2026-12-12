@@ -81,7 +81,7 @@ class PlanController extends Controller
     {
         Gate::authorize('delete', $plan);
 
-        return view('planes.eliminar', ['plan' => $plan]);
+        return view('planes.eliminar', ['plan' => $plan, 'usan' => $plan->organizaciones()->count()]);
     }
 
     public function destroy(Plan $plan, PlanService $planes): RedirectResponse

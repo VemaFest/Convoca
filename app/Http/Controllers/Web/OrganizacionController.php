@@ -53,6 +53,50 @@ class OrganizacionController extends Controller
             ->with('ok', "Organización «{$organizacion->nombre_organizacion}» actualizada.");
     }
 
+    public function papelera(IndexOrganizacionRequest $request, OrganizacionQuery $consulta): View
+    {
+        $organizaciones = $consulta->paginarPapelera($request->filtros(), $request->porPagina());
+
+        if ($request->ajax()) {
+            return view('organizaciones._tabla_papelera', ['organizaciones' => $organizaciones]);
+        }
+
+        return view('organizaciones.papelera', ['organizaciones' => $organizaciones, 'planes' => Plan::orderBy('nombre_plan')->get()]);
+    }
+
+    public function eliminar(Organizacion $organizacion): View
+    {
+        Gate::authorize('delete', $organizacion);
+
+        return view('organizaciones.eliminar', ['organizacion' => $organizacion]);
+    }
+
+    public function destroy(Organizacion $organizacion, OrganizacionService $organizaciones): RedirectResponse
+    {
+        Gate::authorize('delete', $organizacion);
+
+        $organizaciones->eliminar($organizacion);
+
+        return redirect()
+            ->route('organizaciones.index')
+            ->with('ok', "Organización «{$organizacion->nombre_organizacion}» enviada a la papelera. Podés restaurarla desde ahí.");
+    }
+
+    public function restaurar(Organizacion $organizacion, OrganizacionService $organizaciones): RedirectResponse
+    {
+        Gate::authorize('restore', $organizacion);
+
+        if (! $organizacion->trashed()) {
+            return redirect()->route('organizaciones.index')->with('aviso', 'Esa organización ya estaba activa.');
+        }
+
+        $organizaciones->restaurar($organizacion);
+
+        return redirect()
+            ->route('organizaciones.index')
+            ->with('ok', "Organización «{$organizacion->nombre_organizacion}» restaurada.");
+    }
+
     public function suspender(Organizacion $organizacion): View
     {
         Gate::authorize('cambiarEstado', $organizacion);
