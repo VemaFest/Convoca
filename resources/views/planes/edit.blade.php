@@ -13,7 +13,7 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('planes.update', $plan) }}" class="card card-body w-full" novalidate>
+    <form method="POST" action="{{ route('planes.update', $plan) }}" class="card card-body w-full max-w-form" novalidate>
         @csrf
         @method('PUT')
 

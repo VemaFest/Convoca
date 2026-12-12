@@ -11,7 +11,7 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('tipos-evento.store') }}" class="card card-body w-full" novalidate>
+    <form method="POST" action="{{ route('tipos-evento.store') }}" class="card card-body w-full max-w-form" novalidate>
         @csrf
 
         @include('tipos-evento._form')

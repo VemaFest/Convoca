@@ -5,7 +5,7 @@
 @section('contenido')
     @include('planes._encabezado', ['plan' => $plan, 'pestana' => 'datos'])
 
-    <section class="card card-body" aria-labelledby="datos-plan">
+    <section class="card card-body max-w-form" aria-labelledby="datos-plan">
         <h2 id="datos-plan" class="section-title">Datos del plan</h2>
 
         <dl class="field-grid">

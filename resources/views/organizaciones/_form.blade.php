@@ -35,7 +35,7 @@
                @error('telefono') aria-invalid="true" aria-describedby="telefono-error" @enderror>
     </x-ui.field>
 
-    <div class="field-row flex items-start gap-4">
+    <div class="field-row field-wide flex items-start gap-4">
         @if ($organizacion->exists)
             <x-ui.org-logo :path="$organizacion->logo_path" :nombre="$organizacion->nombre_organizacion" :size="64" />
         @endif

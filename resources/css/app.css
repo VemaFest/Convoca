@@ -235,9 +235,9 @@
     @apply h-4 w-4 border-border-control text-primary focus:ring-focus;
   }
 
-  /* Rejilla de campos de formularios y detalles (moldes F1, F2 y D1). La TARJETA llena la columna, como la tabla de un
-     listado; la REJILLA tiene su propio tope (max-w-form) y se queda a la izquierda: el espacio que sobra queda dentro de
-     la tarjeta, a la derecha, y el campo nunca se estira. Una columna en teléfono (< sm), dos desde sm.
+  /* Rejilla de campos de formularios y detalles (moldes F1, F2 y D1). La TARJETA mide lo que su contenido (max-w-form, el
+     mismo tope que la rejilla) y se queda a la izquierda con su encabezado; el campo nunca se estira. Los listados sí
+     llenan la columna. Una columna en teléfono (< sm), dos desde sm.
      Regla: los campos llenan las columnas en orden, y un campo que pertenece a otra idea empieza fila nueva (.field-row).
      .field-wide ocupa las dos columnas: solo para bloques que contienen su propia rejilla o texto largo. */
   .field-grid { @apply grid max-w-form gap-x-6 gap-y-4 sm:grid-cols-2; }

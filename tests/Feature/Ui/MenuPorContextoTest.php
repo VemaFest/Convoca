@@ -152,34 +152,38 @@ describe('el armazón del layout', function () {
 
 describe('la tarjeta del formulario y del detalle', function () {
     /*
-     * Moldes F1, F2 y D1: la TARJETA llena la columna, como la tabla de un listado; el tope vive en la REJILLA de
-     * campos (`.field-grid`), no en la tarjeta. Una tarjeta con `mx-auto` o con `max-w-form`/`max-w-xl` vuelve al
-     * formulario angosto y centrado que se reemplazó. Los diálogos de confirmación (`max-w-md`) no son formularios.
+     * Moldes F1, F2 y D1: la tarjeta mide lo que mide su contenido (`max-w-form`, el mismo tope de la rejilla de campos) y
+     * se queda a la izquierda, con su encabezado. Si llenara la columna, a 1920 px quedaría un vacío blanco dentro de la
+     * tarjeta, que no se lee como margen sino como error. Nunca se centra (`mx-auto`) ni usa `max-w-xl`. Los listados sí
+     * llenan la columna. Los diálogos de confirmación (`max-w-md`) y el inicio de sesión (`auth/`) no son estos moldes.
      */
-    it('ninguna tarjeta de formulario o detalle se centra ni lleva tope de ancho', function () {
-        $conTope = [];
+    it('toda tarjeta de formulario o detalle lleva max-w-form y ninguna se centra', function () {
+        $mal = [];
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $archivo) {
-            if (! str_ends_with($archivo->getFilename(), '.blade.php') || $archivo->getFilename() === 'welcome.blade.php') {
+            $ruta = str_replace('\\', '/', $archivo->getPathname());
+            if (! str_ends_with($ruta, '.blade.php') || str_contains($ruta, '/auth/') || str_contains($ruta, '/vendor/') || str_ends_with($ruta, 'welcome.blade.php')) {
                 continue;
             }
             foreach (file($archivo->getPathname()) as $n => $linea) {
-                if (preg_match('#class="card card-body[^"]*\b(mx-auto|max-w-form|max-w-xl)\b[^"]*"#', $linea)) {
-                    $conTope[] = basename(dirname($archivo->getPathname())).'/'.$archivo->getFilename().':'.($n + 1);
+                $esTarjeta = str_contains($linea, 'class="card card-body');
+                $esFormularioODetalle = str_contains($linea, '<form') || str_contains($linea, 'max-w-form');
+                if ($esTarjeta && $esFormularioODetalle && (preg_match('#\\bmx-auto\\b|\\bmax-w-xl\\b#', $linea) || ! str_contains($linea, 'max-w-form'))) {
+                    $mal[] = basename(dirname($ruta)).'/'.basename($ruta).':'.($n + 1);
                 }
             }
         }
 
-        expect($conTope)->toBe([]);
+        expect($mal)->toBe([]);
     });
 
-    it('la tarjeta llena la columna y los campos van en la rejilla, en las pantallas renderizadas', function (string $ruta, array $parametros) {
+    it('la tarjeta mide lo de la rejilla y los campos van dentro, en las pantallas renderizadas', function (string $ruta, array $parametros) {
         $this->actingAs($this->superadmin);
         if (str_starts_with($ruta, 'usuarios')) {
             entrarALaOrganizacion();
         }
         $html = $this->get(route($ruta, $parametros))->assertOk()->getContent();
 
-        expect($html)->toMatch('#<form[^>]*class="card card-body w-full"#')
+        expect($html)->toMatch('#<form[^>]*class="card card-body w-full max-w-form"#')
             ->and($html)->toContain('class="field-grid"');
     })->with([
         'plan nuevo' => ['planes.create', []],
@@ -188,13 +192,13 @@ describe('la tarjeta del formulario y del detalle', function () {
         'mi contraseña' => ['perfil.password', []],
     ]);
 
-    it('el detalle del plan (D1) llena la columna y sus datos van en la rejilla', function () {
+    it('el detalle del plan (D1) mide lo de la rejilla y sus datos van dentro', function () {
         $plan = Plan::factory()->create();
         $this->actingAs($this->superadmin);
 
         $html = $this->get(route('planes.show', $plan))->assertOk()->getContent();
 
-        expect($html)->toContain('<section class="card card-body" aria-labelledby="datos-plan">')
+        expect($html)->toContain('<section class="card card-body max-w-form" aria-labelledby="datos-plan">')
             ->and($html)->toContain('<dl class="field-grid">');
     });
 
