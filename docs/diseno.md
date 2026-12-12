@@ -179,13 +179,13 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 │ «  Contraer  │ │                                               │
 └──────────────┘ └─────────────────────────────────────────────┘
   240 px expandido · 88 px contraído        columna de contenido: max-w-shell (1440 px)
-  (tinta, sticky, rounded-card)             alineada a la izquierda, justo después del riel
+  (tinta, sticky, rounded-card)             centrada en el espacio que queda tras el riel
   anclado a la izquierda del armazón        el armazón ocupa todo el ancho de la ventana
 ```
 
-**Armazón.** Ocupa el **ancho completo** de la ventana (`p-4`, `lg:flex-row`), sin `mx-auto` ni ancho máximo: el riel queda fijo a la izquierda, con el margen de 1 rem hasta el borde, y en pantallas anchas **no se corre hacia el centro**. El ancho máximo se movió del armazón a la **columna de contenido** (`max-w-shell`, 1440 px), que queda alineada a la izquierda tras el riel: sin tope, en una pantalla de 2500 px las tablas y los formularios serían ilegibles. En una pantalla muy grande queda espacio vacío a la derecha; si se ve desbalanceado, la alternativa es centrar la columna en el espacio sobrante (`mx-auto`), pero no está decidido.
+**Armazón.** Ocupa el **ancho completo** de la ventana (`p-4`, `lg:flex-row`), sin `mx-auto` ni ancho máximo: el riel queda fijo a la izquierda, con el margen de 1 rem hasta el borde, y en pantallas anchas **no se corre hacia el centro**. El ancho máximo se movió del armazón a la **columna de contenido** (`max-w-shell`, 1440 px): sin tope, en una pantalla de 2500 px las tablas y los formularios serían ilegibles. La columna se **centra en el espacio que queda después del riel** (`lg:mx-auto`, decidido tras revisarlo en pantalla ancha). **El centrado va en la columna y nunca en el armazón**: si subiera al armazón, el riel volvería a correrse hacia el centro. Va con el prefijo `lg:` porque `mx-auto` en una columna flex vertical (teléfono) la encogería al ancho de su contenido. Por debajo de 1440 px de espacio útil el `mx-auto` no hace nada y la columna llena el espacio.
 
-**Columna de contenido.** Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel.
+**Columna de contenido.** Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel, y **se centran con ella**: el aviso acompaña al contenido.
 
 **Aviso de «actuando como» (`partials/actuando-como`).** Vive en el **layout**, no en una vista: aparece en todas las pantallas mientras el Superadministrador actúa dentro de una organización, y se perdería si estuviera en una. Va **dentro de la columna de contenido**, anclado a su tope con `.alert-pegado` (`sticky top-4`, mismo margen que el riel). Los `alert` son translúcidos (`bg-…/50`); pegado, el texto que pasa por debajo se vería a través, así que `.alert-pegado` pone un fondo opaco debajo del tono. Lleva el botón «Salir de esta organización». **Entrar no muestra mensaje propio**: el aviso permanente es la confirmación. **Salir sí**, porque ahí el aviso desaparece y no queda nada que confirme la acción.
 
@@ -199,7 +199,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 - **El botón de contraer es un formulario** `POST` a una ruta de preferencias (p. ej. `preferencias/menu`) que invierte el valor guardado en sesión o en `users` y redirige a la misma página. Con JS, el cambio es instantáneo y se guarda igual. Funciona sin JS.
 - Por debajo de `lg`, el riel se oculta y aparece una tarjeta superior con logo y nombre que despliega el menú (`<details>` / `<summary>`, enlaces `.nav-link` en grilla de 2 columnas, activo en `accent-soft`). Funciona sin JS.
 - No hay barra superior aparte: las migas van encima del `h1` en formularios y detalle.
-- Contenido: la columna llega hasta `max-w-shell` (1440 px) alineada a la izquierda; los formularios se acotan a `max-w-form` dentro de ella. `max-w-page` (1152 px) queda como ancho de lectura para texto corrido y pantallas que lo pidan, ya no es el tope de los listados.
+- Contenido: la columna llega hasta `max-w-shell` (1440 px), centrada en el espacio tras el riel; los formularios se acotan a `max-w-form` dentro de ella. `max-w-page` (1152 px) queda como ancho de lectura para texto corrido y pantallas que lo pidan, ya no es el tope de los listados.
 
 ## 4. Inventario de componentes
 
@@ -543,9 +543,9 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 
 | Molde | Contenido | Ejemplos |
 |---|---|---|
-| **L1 · Listado estándar** | encabezado + filtros + región; ocupa la columna de contenido hasta `max-w-shell`, alineada a la izquierda tras el riel | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
-| **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio; misma columna que L1 | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
-| **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición; misma columna que L1 | Auditoría, papelera, asistencias |
+| **L1 · Listado estándar** | encabezado + filtros + región; ocupa la columna de contenido hasta `max-w-shell`, centrada en el espacio tras el riel | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
+| **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio; misma columna centrada que L1 | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
+| **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición; misma columna centrada que L1 | Auditoría, papelera, asistencias |
 | **F1 · Formulario estándar** | tarjeta `max-w-form` + `aside` opcional | Evento, participante, inscripción, pago, comité |
 | **F2 · Formulario de catálogo** | tarjeta `max-w-xl`, 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
 | **D1 · Detalle** | encabezado con estado + `dl` + pestañas | Evento, participante, comité, organización |
@@ -646,7 +646,7 @@ Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referenc
 | — | `.table-wrap` con `position: relative` | El `sr-only` de «Acciones» escapaba del scroll y ensanchaba la página en móvil (hallado en la vista previa) |
 | «Restaurar» en la fila de un evento cancelado | Solo en la papelera | Cancelado es un estado; borrado es otra cosa |
 | Estilos en línea | Clases `@layer components` | Lo que se repite 50 veces se define una vez |
-| Armazón centrado con ancho máximo (riel y contenido juntos) | Armazón a todo el ancho con el riel a la izquierda; el ancho máximo en la columna de contenido | En pantallas anchas el riel se corría hacia el centro (§3) |
+| Armazón centrado con ancho máximo (riel y contenido juntos) | Armazón a todo el ancho con el riel a la izquierda; ancho máximo y centrado en la columna de contenido | En pantallas anchas el riel se corría hacia el centro (§3) |
 | Aviso de «actuando como» a todo el ancho, sobre el riel | Aviso dentro de la columna de contenido, pegado a su tope | Que empiece donde empiezan los avisos flash (§3) |
 
 ## 10. Archivos y verificación

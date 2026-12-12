@@ -131,9 +131,11 @@ feat(ui): agregar las plantillas base de los moldes L1 y F1
 test(ui): verificar los moldes sin JS, con teclado y a 375 px
 feat(ui): cambiar el menú al actuar dentro de una organización
 fix(ui): anclar el riel a la izquierda y alinear el aviso de contexto con la columna de contenido
+fix(ui): centrar la columna de contenido en el espacio que deja el riel
 ```
 
 > **Armazón del layout (`fix(ui)`, revisión de Victor).** Tres cambios en el molde, con `docs/diseno.md` §3, §4.7, §5 y §9 en el mismo commit para que documento y código no se separen. (1) El aviso de «actuando como» sigue en el layout y en todas las pantallas, pero se ancla a la columna de contenido, no sobre el riel, y conserva el `sticky`. (2) El armazón ocupa el ancho completo con el riel a la izquierda; el ancho máximo (`max-w-shell`) pasa a la columna de contenido, alineada a la izquierda tras el riel. (3) Entrar a una organización ya no muestra el mensaje verde: el aviso permanente lo confirma; salir conserva el suyo. Añade `.alert-pegado` (fondo opaco bajo el tono) porque los avisos son translúcidos y pegados dejarían ver el texto que pasa por debajo.
+> **Columna centrada (`fix(ui)`, segunda revisión de Victor).** En pantalla ancha el riel se queda a la izquierda y la columna de contenido se centra en el espacio sobrante. El `lg:mx-auto` va en la columna, nunca en el armazón (volvería a correr el riel); lleva `lg:` porque en una columna flex vertical (teléfono) `mx-auto` la encogería. La prueba de que el armazón no está centrado se conserva. `docs/diseno.md` §3 y los moldes L1/L2/L3 en el mismo commit.
 > **Menú por contexto (RF-MT-15).** El último commit de la fase se agrega después de la revisión de pantallas: al actuar dentro de una organización se ocultan Planes y Organizaciones y aparecen las secciones de la organización. Cambia el menú, no la autoridad: una prueba fija que la ruta de un plan sigue respondiendo 200 al Superadministrador mientras actúa, para que nadie la «arregle» a 403 creyendo que es una fuga.
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.

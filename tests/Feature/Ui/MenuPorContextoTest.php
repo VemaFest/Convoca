@@ -133,11 +133,19 @@ describe('el armazón del layout', function () {
         expect($this->get(route('inicio'))->getContent())->toMatch('#class="alert alert-warning alert-pegado[^"]*"[^>]*data-actuando-como#');
     });
 
+    it('el centrado va en la columna de contenido y solo desde lg, nunca en el armazón ni en móvil', function () {
+        $html = $this->get(route('inicio'))->getContent();
+
+        // `mx-auto` a secas en una columna flex vertical la encogería al ancho del contenido en teléfono.
+        expect($html)->toMatch('#<div class="flex min-w-0 max-w-shell flex-1 flex-col gap-4 lg:mx-auto">#')
+            ->and(substr_count($html, 'mx-auto'))->toBe(1);
+    });
+
     it('el armazón ocupa todo el ancho: ya no está centrado con ancho máximo y el tope vive en la columna', function () {
         $html = $this->get(route('inicio'))->getContent();
 
         expect($html)->not->toContain('mx-auto flex max-w-shell')
-            ->and($html)->toContain('flex min-w-0 max-w-shell flex-1 flex-col gap-4');
+            ->and($html)->toContain('flex min-w-0 max-w-shell flex-1 flex-col gap-4 lg:mx-auto');
     });
 });
 
