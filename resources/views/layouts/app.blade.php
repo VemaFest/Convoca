@@ -47,10 +47,11 @@
                     @endforeach
 
                     <div class="mt-auto flex w-full flex-col gap-1">
-                        <p class="rail-link cursor-default" data-tip="{{ auth()->user()->name }}">
+                        <a href="{{ route('perfil.password') }}" class="rail-link" data-tip="Mi cuenta: cambiar contraseña"
+                           @if (request()->routeIs('perfil.*')) aria-current="page" @endif>
                             <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center text-xs font-semibold" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
                             <span class="rail-label">{{ auth()->user()->name }}</span>
-                        </p>
+                        </a>
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -86,6 +87,7 @@
                             {{ $item['nombre'] }}
                         </a>
                     @endforeach
+                    <a href="{{ route('perfil.password') }}" class="nav-link" @if (request()->routeIs('perfil.*')) aria-current="page" @endif>Mi contraseña</a>
                     <form method="POST" action="{{ route('logout') }}" class="contents">
                         @csrf
                         <button type="submit" class="nav-link w-full text-left">Cerrar sesión</button>

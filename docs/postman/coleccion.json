@@ -127,6 +127,202 @@
             },
             "description": "Revoca solo el token actual."
           }
+        },
+        {
+          "name": "Cambiar mi contraseña",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perfil/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                "password"
+              ]
+            },
+            "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            },
+            {
+              "name": "422 — contraseña actual incorrecta",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"equivocada\",\n  \"password\": \"clave-nueva-1\",\n  \"password_confirmation\": \"clave-nueva-1\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La contraseña actual no es correcta.\",\n  \"errors\": {\n    \"current_password\": [\n      \"La contraseña actual no es correcta.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 — la nueva es igual a la actual",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Cambia la contraseña del usuario autenticado (RF-MT-14). Exige la contraseña actual y una nueva distinta. Conserva el token con el que se hace la petición y revoca los demás tokens y todas las sesiones web del usuario. Responde 204 sin cuerpo. Los fallos de la contraseña actual se limitan a 5 por minuto (429).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"clave-actual-1\",\n  \"password\": \"clave-actual-1\",\n  \"password_confirmation\": \"clave-actual-1\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La contraseña nueva tiene que ser distinta de la actual.\",\n  \"errors\": {\n    \"password\": [\n      \"La contraseña nueva tiene que ser distinta de la actual.\"\n    ]\n  }\n}"
+            }
+          ]
         }
       ]
     },

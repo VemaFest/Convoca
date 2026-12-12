@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\OrganizacionController;
+use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
@@ -22,6 +23,9 @@ Route::middleware(['auth', 'organizacion.activa'])->group(function (): void {
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    // Cuenta propia (RF-MT-14): sin inquilino ni policy, cualquier usuario autenticado sobre sí mismo.
+    Route::get('perfil/password', [PerfilController::class, 'password'])->name('perfil.password');
+    Route::put('perfil/password', [PerfilController::class, 'cambiarPassword'])->name('perfil.password.cambiar');
     // Antes del resource: «papelera» no debe caer en planes/{plan}.
     Route::get('planes/papelera', [PlanController::class, 'papelera'])->name('planes.papelera');
     Route::get('planes/{plan}/eliminar', [PlanController::class, 'eliminar'])->whereNumber('plan')->name('planes.eliminar');

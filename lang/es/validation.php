@@ -191,6 +191,7 @@ return [
         'name' => 'el nombre',
         'username' => 'el nombre de usuario',
         'password' => 'la contraseña',
+        'current_password' => 'la contraseña actual',
         'roles' => 'los roles',
         'rol' => 'el rol',
         'page' => 'la página',

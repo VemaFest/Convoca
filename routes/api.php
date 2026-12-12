@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\OrganizacionController;
+use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
 use App\Http\Controllers\Api\UsuarioController;
@@ -25,6 +26,8 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30
 Route::middleware(['auth:sanctum', 'organizacion.activa', 'throttle:60,1'])->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    // Cuenta propia (RF-MT-14): sin inquilino, también el Superadministrador.
+    Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->name('api.perfil.password');
 
     // Planes. «papelera» va antes del resource para no caer en planes/{plan}.
     Route::get('/planes/papelera', [PlanController::class, 'papelera'])->name('api.planes.papelera');
