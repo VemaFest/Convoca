@@ -3,7 +3,7 @@
 use App\Models\User;
 
 test('el riel nace expandido y el botón lo contrae y lo vuelve a expandir', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superadministrador()->create());
 
     $this->get('/inicio')->assertOk()->assertSee('data-collapsed="false"', false);
 
@@ -22,7 +22,7 @@ test('un visitante no puede cambiar la preferencia', function () {
 });
 
 test('el formulario del riel lleva el token CSRF y apunta a la ruta de preferencias', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->superadministrador()->create());
 
     $this->get('/inicio')
         ->assertSee('action="'.route('preferencias.menu').'"', false)
@@ -32,13 +32,13 @@ test('el formulario del riel lleva el token CSRF y apunta a la ruta de preferenc
 test('las dos plantillas declaran el idioma español', function () {
     $this->get('/login')->assertSee('<html lang="es">', false);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->superadministrador()->create())
         ->get('/inicio')->assertSee('<html lang="es">', false);
 });
 
 test('las plantillas cargan Inter en el login y en el inicio', function () {
     $this->get('/login')->assertSee('font-family: "Inter"', false);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->superadministrador()->create())
         ->get('/inicio')->assertSee('font-family: "Inter"', false);
 });

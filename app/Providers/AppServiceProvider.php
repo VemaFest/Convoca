@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Support\Inquilino;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -12,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Un inquilino por petición: no guarda estado entre una y otra.
+        $this->app->scoped(Inquilino::class);
     }
 
     /**
@@ -21,5 +26,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::defaultView('vendor.pagination.convoca');
+
+        // `User` no lleva Global Scope (la autenticación lo consulta antes de que haya inquilino):
+        // la ruta busca solo entre los usuarios de la organización en la que se actúa. Otro
+        // da 404, igual que con las entidades con scope, y un Superadministrador nunca se alcanza.
+        Route::bind('usuario', fn (string $valor) => User::whereNotNull('id_organizacion')
+            ->where('id_organizacion', Inquilino::id())
+            ->findOrFail($valor));
+
+        // El Superadministrador puede todo en la plataforma y dentro de cualquier organización en la que actúe.
+        Gate::before(fn (?User $usuario) => $usuario?->esSuperadministrador() ? true : null);
     }
 }

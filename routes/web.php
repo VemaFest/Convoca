@@ -1,30 +1,87 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\InquilinoController;
+use App\Http\Controllers\Web\OrganizacionController;
+use App\Http\Controllers\Web\PerfilController;
+use App\Http\Controllers\Web\PlanController;
+use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\TipoEventoController;
+use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/inicio');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:6,1')
-        ->name('login.store');
+    // El límite fino (fallos por usuario y por IP) vive en LoginRequest (RF-MT-03); el throttle de ruta es
+    // el piso grueso por IP, que cuenta toda petición, también la de cuerpo inválido.
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1')->name('login.store');
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'organizacion.activa'])->group(function (): void {
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-});
+    // Cuenta propia (RF-MT-14): sin inquilino ni policy, cualquier usuario autenticado sobre sí mismo.
+    Route::get('perfil/password', [PerfilController::class, 'password'])->name('perfil.password');
+    Route::put('perfil/password', [PerfilController::class, 'cambiarPassword'])->name('perfil.password.cambiar');
+    // Antes del resource: «papelera» no debe caer en planes/{plan}.
+    Route::get('planes/papelera', [PlanController::class, 'papelera'])->name('planes.papelera');
+    Route::get('planes/{plan}/eliminar', [PlanController::class, 'eliminar'])->whereNumber('plan')->name('planes.eliminar');
+    Route::post('planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('planes.restaurar');
+    // Las tarifas se alcanzan siempre a través de su plan: no hay listado global.
+    // «papelera» va antes del resource para no caer en planes/{plan}/tarifas/{tarifa}.
+    Route::get('planes/{plan}/tarifas/papelera', [PlanTarifaController::class, 'papelera'])
+        ->whereNumber('plan')->name('planes.tarifas.papelera');
+    Route::get('planes/{plan}/tarifas/{tarifa}/eliminar', [PlanTarifaController::class, 'eliminar'])
+        ->whereNumber(['plan', 'tarifa'])->scopeBindings()->name('planes.tarifas.eliminar');
+    Route::post('planes/{plan}/tarifas/{tarifa}/restaurar', [PlanTarifaController::class, 'restaurar'])
+        ->whereNumber(['plan', 'tarifa'])->scopeBindings()->withTrashed()->name('planes.tarifas.restaurar');
+    Route::resource('planes.tarifas', PlanTarifaController::class)
+        ->parameters(['planes' => 'plan'])
+        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+        ->whereNumber(['plan', 'tarifa'])
+        ->scoped();
+    Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 
-/*
- * ANDAMIO TEMPORAL: pantallas de los moldes L1 y F1 (docs/diseno.md §5) con datos
- * ficticios en memoria. Solo se registran en el entorno local. Se borra cuando el
- * módulo 0 tenga el listado y el formulario reales de planes: ver docs/plan-commits.md.
- * Las rutas viven en routes/moldes.php.
- */
-if (app()->isLocal()) {
-    require __DIR__.'/moldes.php';
-}
+    // Usuarios de la organización en la que se actúa. Sin inquilino no hay pantalla: se invita a entrar a una.
+    // No hay eliminar ni papelera: `users` no tiene borrado suave (CLAUDE.md §3.4).
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('usuarios/{usuario}/password', [UsuarioController::class, 'password'])
+            ->whereNumber('usuario')->name('usuarios.password');
+        Route::patch('usuarios/{usuario}/password', [UsuarioController::class, 'restablecer'])
+            ->whereNumber('usuario')->name('usuarios.restablecer');
+        Route::resource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario'])
+            ->only(['index', 'create', 'store', 'edit', 'update'])->whereNumber('usuario');
+    });
+
+    // Tipos de evento de la organización en la que se actúa (RF-M0-09). Con borrado suave y papelera propia.
+    // «papelera» va antes del resource para no caer en tipos-evento/{tipo_evento}.
+    Route::middleware('inquilino')->prefix('configuracion')->group(function (): void {
+        Route::get('tipos-evento/papelera', [TipoEventoController::class, 'papelera'])->name('tipos-evento.papelera');
+        Route::get('tipos-evento/{tipo_evento}/eliminar', [TipoEventoController::class, 'eliminar'])
+            ->whereNumber('tipo_evento')->name('tipos-evento.eliminar');
+        Route::post('tipos-evento/{tipo_evento}/restaurar', [TipoEventoController::class, 'restaurar'])
+            ->whereNumber('tipo_evento')->withTrashed()->name('tipos-evento.restaurar');
+        Route::resource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->whereNumber('tipo_evento');
+    });
+
+    // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.
+    Route::get('organizaciones/papelera', [OrganizacionController::class, 'papelera'])->name('organizaciones.papelera');
+    Route::get('organizaciones/{organizacion}/eliminar', [OrganizacionController::class, 'eliminar'])
+        ->whereNumber('organizacion')->name('organizaciones.eliminar');
+    Route::post('organizaciones/{organizacion}/restaurar', [OrganizacionController::class, 'restaurar'])
+        ->whereNumber('organizacion')->withTrashed()->name('organizaciones.restaurar');
+    Route::post('organizaciones/{organizacion}/entrar', [InquilinoController::class, 'entrar'])
+        ->whereNumber('organizacion')->name('inquilino.entrar');
+    Route::post('inquilino/salir', [InquilinoController::class, 'salir'])->name('inquilino.salir');
+    Route::get('organizaciones/{organizacion}/suspender', [OrganizacionController::class, 'suspender'])
+        ->whereNumber('organizacion')->name('organizaciones.suspender');
+    Route::patch('organizaciones/{organizacion}/estado', [OrganizacionController::class, 'estado'])
+        ->whereNumber('organizacion')->name('organizaciones.estado');
+    // «show» no existe todavía: el detalle no está en el plan de esta entidad.
+    Route::resource('organizaciones', OrganizacionController::class)->parameters(['organizaciones' => 'organizacion'])->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->whereNumber('organizacion');
+});

@@ -3,10 +3,28 @@
     $navegacion = [
         ['nombre' => 'Panel', 'icono' => 'home', 'ruta' => 'inicio', 'activa' => 'inicio'],
     ];
-    // Andamio temporal de los moldes: solo en local, igual que sus rutas (routes/web.php).
-    if (app()->isLocal() && Route::has('moldes.listado')) {
-        $navegacion[] = ['nombre' => 'Catálogo de moldes', 'icono' => 'catalog', 'ruta' => 'moldes.listado', 'activa' => 'moldes.*'];
+    // Menú por contexto (RF-MT-15). Cambia el menú, NO la autoridad: mientras actúa dentro de una
+    // organización el Superadministrador deja de ver las secciones de la plataforma, pero sus rutas
+    // siguen respondiendo (es el dueño de la plataforma). Nunca se «arregla» con un 403.
+    $actuandoComo = App\Support\Inquilino::actuandoComo();
+    $esDeLaPlataforma = auth()->user()->esSuperadministrador() && $actuandoComo === null;
+    if ($esDeLaPlataforma) {
+        // Contexto de la plataforma: catálogos globales y organizaciones.
+        if (auth()->user()->can('viewAny', App\Models\Plan::class)) {
+            $navegacion[] = ['nombre' => 'Planes', 'icono' => 'plans', 'ruta' => 'planes.index', 'activa' => 'planes.*'];
+        }
+        if (auth()->user()->can('viewAny', App\Models\Organizacion::class)) {
+            $navegacion[] = ['nombre' => 'Organizaciones', 'icono' => 'organizations', 'ruta' => 'organizaciones.index', 'activa' => 'organizaciones.*'];
+        }
+    } elseif (auth()->user()->can('viewAny', App\Models\User::class)) {
+        // Contexto de una organización (la propia, o aquella en la que actúa el Superadministrador).
+        // Cada módulo agrega acá sus secciones.
+        $navegacion[] = ['nombre' => 'Usuarios', 'icono' => 'users', 'ruta' => 'usuarios.index', 'activa' => 'usuarios.*'];
     }
+    if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\TipoEvento::class)) {
+        $navegacion[] = ['nombre' => 'Tipos de evento', 'icono' => 'tags', 'ruta' => 'tipos-evento.index', 'activa' => 'tipos-evento.*'];
+    }
+    $nombreDelContexto = $actuandoComo?->nombre_organizacion ?? config('app.name');
     $contraido = (bool) session('menu_contraido', false);
 @endphp
 <!DOCTYPE html>
@@ -21,13 +39,14 @@
     <body class="bg-canvas text-ink">
         <a href="#contenido" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Saltar al contenido</a>
 
-        <div class="mx-auto flex max-w-shell flex-col gap-4 p-4 lg:flex-row">
+        {{-- Armazón a todo el ancho con el riel fijo a la izquierda. El ancho máximo vive en la columna de contenido. --}}
+        <div class="flex flex-col gap-4 p-4 lg:flex-row">
             {{-- Riel (≥ lg). El servidor decide si va contraído. --}}
             <aside class="hidden lg:block">
                 <nav class="rail" aria-label="Principal" data-collapsed="{{ $contraido ? 'true' : 'false' }}">
                     <div class="rail-head">
-                        <x-ui.org-logo :nombre="config('app.name')" :size="44" class="bg-surface" />
-                        <span class="rail-org">{{ config('app.name') }}</span>
+                        <x-ui.org-logo :nombre="$nombreDelContexto" :size="44" class="bg-surface" />
+                        <span class="rail-org">{{ $nombreDelContexto }}</span>
                     </div>
 
                     @foreach ($navegacion as $item)
@@ -39,10 +58,11 @@
                     @endforeach
 
                     <div class="mt-auto flex w-full flex-col gap-1">
-                        <p class="rail-link cursor-default" data-tip="{{ auth()->user()->name }}">
+                        <a href="{{ route('perfil.password') }}" class="rail-link" data-tip="Mi cuenta: cambiar contraseña"
+                           @if (request()->routeIs('perfil.*')) aria-current="page" @endif>
                             <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center text-xs font-semibold" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
                             <span class="rail-label">{{ auth()->user()->name }}</span>
-                        </p>
+                        </a>
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -64,33 +84,39 @@
                 </nav>
             </aside>
 
-            {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
-            <details class="card lg:hidden">
-                <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
-                    <x-ui.org-logo :nombre="config('app.name')" :size="32" />
-                    {{ config('app.name') }}
-                    <span class="ml-auto"><x-ui.icon name="menu" /><span class="sr-only">Menú</span></span>
-                </summary>
-                <nav class="grid grid-cols-2 gap-1 px-4 pb-4" aria-label="Principal (móvil)">
-                    @foreach ($navegacion as $item)
-                        <a href="{{ route($item['ruta']) }}" class="nav-link"
-                           @if (request()->routeIs($item['activa'])) aria-current="page" @endif>
-                            {{ $item['nombre'] }}
-                        </a>
-                    @endforeach
-                    <form method="POST" action="{{ route('logout') }}" class="contents">
-                        @csrf
-                        <button type="submit" class="nav-link w-full text-left">Cerrar sesión</button>
-                    </form>
-                </nav>
-            </details>
+            {{-- Columna de contenido: todo el ancho que deja el riel, sin tope ni centrado. Los listados se estiran; los
+                 formularios se acotan solos con `max-w-form`. El aviso de «actuando como» vive en el
+                 layout, anclado al tope de ESTA columna (no sobre el riel), y aparece en todas las pantallas. --}}
+            <div class="flex min-w-0 flex-1 flex-col gap-4">
+                @include('partials.actuando-como')
 
-            <main id="contenido" class="min-w-0 flex-1">
-                <div class="mx-auto max-w-page">
+                {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
+                <details class="card lg:hidden">
+                    <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
+                        <x-ui.org-logo :nombre="$nombreDelContexto" :size="32" />
+                        {{ $nombreDelContexto }}
+                        <span class="ml-auto"><x-ui.icon name="menu" /><span class="sr-only">Menú</span></span>
+                    </summary>
+                    <nav class="grid grid-cols-2 gap-1 px-4 pb-4" aria-label="Principal (móvil)">
+                        @foreach ($navegacion as $item)
+                            <a href="{{ route($item['ruta']) }}" class="nav-link"
+                               @if (request()->routeIs($item['activa'])) aria-current="page" @endif>
+                                {{ $item['nombre'] }}
+                            </a>
+                        @endforeach
+                        <a href="{{ route('perfil.password') }}" class="nav-link" @if (request()->routeIs('perfil.*')) aria-current="page" @endif>Mi contraseña</a>
+                        <form method="POST" action="{{ route('logout') }}" class="contents">
+                            @csrf
+                            <button type="submit" class="nav-link w-full text-left">Cerrar sesión</button>
+                        </form>
+                    </nav>
+                </details>
+
+                <main id="contenido">
                     <x-ui.flash />
                     @yield('contenido')
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
     </body>
 </html>

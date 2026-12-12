@@ -32,18 +32,21 @@ npm install
 ```bash
 php artisan migrate
 php artisan db:seed
+php artisan storage:link
 ```
+
+`storage:link` crea el enlace `public/storage`: sin él, el logo de una organización se sube pero su URL da 404. Los archivos subidos viven en `storage/app/public` (disco `public`, `FILESYSTEM_DISK=public`) y no entran al repositorio: ese directorio conserva su `.gitignore`.
 
 3. Compilar el frontend con `npm run build` (o `npm run dev` mientras se desarrolla).
 
-El seeder crea el Superadministrador y los siete catálogos. La contraseña sale de `SEED_ADMIN_PASSWORD`; si queda vacía se genera una al azar y se muestra una sola vez en la consola. No se siembran datos de prueba.
+**El seeder no es opcional.** `php artisan db:seed` (o `migrate --seed`) crea los **cinco roles** (Superadministrador, Administrador de organización, Organizador, Registro de entrada y Participante), el Superadministrador, los siete catálogos y los planes con sus tarifas. Sin los roles, crear una organización falla con `RoleDoesNotExist`, porque nace con su primer Administrador de organización (RN-29) y no hay rol que otorgarle; tampoco se puede dar acceso a nadie. Corré el seeder en todo entorno nuevo, antes de usar la aplicación. La contraseña sale de `SEED_ADMIN_PASSWORD`; si queda vacía se genera una al azar y se muestra una sola vez en la consola. No se siembran datos de prueba.
 
 La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` sin esa variable queda igual en esa zona.
 
 ### Qué incluye
 
 - `ModelBase`: borrado suave y auditoría automática (`created_by`, `updated_by`, `deleted_by`). El actor sale de `Auth::id()`, nunca de la petición. `User` no hereda de ella.
-- Login web con sesión y CSRF (`/login`, `/logout`), límite de 6 intentos por minuto. El área privada está bajo `auth`.
+- Login web con sesión y CSRF (`/login`, `/logout`), límite de 6 intentos fallidos por minuto por usuario y 20 por IP. El área privada está bajo `auth`.
 - API con Sanctum, bajo el prefijo `/api`:
 
 | Método | Ruta | Protección |
@@ -64,14 +67,21 @@ php artisan test
 
 Las pruebas corren contra MySQL, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
 
-Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.101.63 (Chromium 159), a 1280 y 375 px. Se comprobó el aspecto de las dos pantallas de los moldes; el listado con JS actualizando la tabla sin recargar; el camino sin JS con «Aplicar» y la paginación; el riel plegado a 375 px con la tabla haciendo scroll dentro de su caja; el orden de tabulación con el salto al contenido; y el anillo de foco visible. Las pruebas automáticas (`MoldesSinJsTest`, `MarcadoAccesibleTest`) validan el HTML del servidor, no anchos ni foco.
+**No corras la suite dos veces a la vez.** Todas las pruebas usan la misma base `convoca_test` y `RefreshDatabase` la reconstruye: dos corridas simultáneas (por ejemplo, una en segundo plano y otra en primer plano) se pisan y dan fallos que no son reales. Si una corrida falla de forma rara, esperá a que no haya otra en marcha y repetila antes de buscar el error en el código.
 
-Las pantallas `/moldes/listado` y `/moldes/formulario` son un andamio temporal con datos ficticios en memoria; solo existen con `APP_ENV=local` y sirven para ver el diseño de `docs/diseno.md` §5.
-Se borran cuando el módulo 0 tenga el listado y el formulario reales de planes: desde entonces esas pantallas son la referencia (ver `docs/plan-commits.md`).
+Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.101.63 (Chromium 159), a 1280 y 375 px. Se comprobó el aspecto de las dos pantallas de los moldes; el listado con JS actualizando la tabla sin recargar; el camino sin JS con «Aplicar» y la paginación; el riel plegado a 375 px con la tabla haciendo scroll dentro de su caja; el orden de tabulación con el salto al contenido; y el anillo de foco visible. Las pruebas automáticas (`ListadoSinJsTest`, `MarcadoAccesibleTest`) validan el HTML del servidor, no anchos ni foco.
 
 ### Postman
 
-Importar `docs/postman/coleccion.json`. Define las variables `base_url` y `token`. La petición de login guarda el token en `token` y las demás lo envían como Bearer. No se guardan tokens ni contraseñas en la colección.
+Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una base recién sembrada** (`php artisan migrate --seed`).
+
+1. En las variables de la colección, poné en `password` la contraseña del Superadministrador (la de `SEED_ADMIN_PASSWORD` o la que mostró el seeder) y revisá `base_url`. `username` ya trae `superadmin`.
+2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer.
+3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`) y las demás lo usan: no hay ids que escribir.
+4. Usuarios y Tipos de evento los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización` (`admin_username` y `admin_password`).
+5. `Logout` va al final a propósito: revoca el token.
+
+La colección no guarda tokens ni contraseñas reales: `password` viene vacía y `admin_password` es el valor de ejemplo del cuerpo de `Crear organización`. Cada petición trae un ejemplo por escenario (éxito, validación, permiso, otra organización); su código y su forma se comprobaron contra el servidor real.
 
 ### Historial
 

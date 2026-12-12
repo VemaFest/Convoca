@@ -41,13 +41,15 @@ No adelantes un módulo sin su predecesor: las llaves foráneas lo impiden.
 catálogos (sexo, modalidades_cobro, estados_evento, estados_inscripcion,
            metodos_pago, roles_comite, estados_tarea)
   → planes → plan_tarifas → organizaciones
-  → users (ALTER: agregar id_organizacion)
+  → users (create propia; id_organizacion con su FK adentro)
   → catalogo_tipos_evento → sedes → eventos → actividades_evento
   → participantes → contactos_emergencia
-  → users (ALTER: agregar id_participante)
+  → users (se edita su create: agregar la columna id_participante, UNIQUE; la FK se declara DENTRO del create de participantes)
   → inscripciones → pagos → asistencias_evento
   → comites_evento → comite_miembros → tareas_comite
 ```
+
+La regla de §6 prohíbe un `add_*` que parche una tabla creada antes; no prohíbe declarar una llave foránea donde ambas tablas ya existen. `users` no se mueve (es la tabla de autenticación y renumerarla otra vez no vale la pena). El costo es que quien lea `create_users_table` no ve la restricción: por eso **los dos archivos llevan un comentario que apunta al otro**.
 
 ---
 
@@ -62,7 +64,13 @@ La skill dice que «si no hay reglas de roles, todos los autenticados comparten 
 - Global Scope por `id_organizacion` en los modelos que la tienen propia: `Sede`, `TipoEvento`, `Evento`, `Participante`.
 - En los modelos hijos (`Inscripcion`, `Pago`, `AsistenciaEvento`, `ComiteEvento`, `ComiteMiembro`, `TareaComite`, `ContactoEmergencia`) el filtro va con `whereHas` sobre la relación que llega al evento o al participante.
 - `spatie/laravel-permission` con la opción **teams** ligada a `id_organizacion`.
-- `users.id_organizacion = NULL` es el Superadministrador: para él el scope se omite.
+- `users.id_organizacion = NULL` es el Superadministrador. **El scope no se omite para él: se «actúa como».** El Superadministrador entra a una organización desde su listado, eso queda en la sesión y `App\Support\Inquilino` lo resuelve; así toda pantalla con dueño funciona sin ramas por rol. Un aviso permanente en el layout dice en qué organización está actuando, y entrar y salir quedan en el canal de log `auditoria`. La vista entre organizaciones vive solo en el listado de organizaciones y en el panel de la plataforma, que no llevan scope, y en `Inquilino::entreOrganizaciones()`, que solo abre un Superadministrador.
+- **`Inquilino` es la única fuente del inquilino**, para el Global Scope y para Spatie por igual. Se resuelve: el fijado con `Inquilino::como($organizacion, fn …)` (portal público, trabajos, pruebas y asignación de roles), luego la organización del usuario, luego la de la sesión si es Superadministrador. Nunca sale de la petición. Sin inquilino el scope **falla cerrado** (`1 = 0`) y deja un aviso en el log.
+- **Equipo de Spatie = inquilino.** `App\Support\EquipoDePermisos` lee `Inquilino::id()`, nunca la columna `users.id_organizacion`. `model_has_roles` no admite NULL en el equipo, así que el equipo **0 es la plataforma**: ahí vive el rol del Superadministrador. El equipo no se fija con `setPermissionsTeamId()` (lanza excepción): se fija con `Inquilino::como()`.
+- **`Gate::before` concede todo al Superadministrador** (`esSuperadministrador()`), dentro de cualquier organización en la que actúe, porque su rol vive en el equipo 0 y `hasRole('Superadministrador')` da falso dentro de una organización. No se usa `role:Superadministrador` como middleware.
+- **Condición abierta: «otorgar el rol en el equipo del actor».** En `UserService::asignarRoles`, el `Inquilino::como((int) $usuario->id_organizacion, …)` hoy es una segunda barrera sin prueba que la rompa, porque el equipo del actor y el de la organización del usuario destino coinciden siempre: toda entrada exige inquilino, y en la API un Superadministrador no tiene (recibe 409). **Si algún día un Superadministrador llega a tener inquilino en la API** (por ejemplo, un token ligado a una organización), esa coincidencia deja de estar garantizada y la ruptura de esa línea deja de ser equivalente: hay que volver a romperla y agregar la prueba que la cubra antes de aceptar el cambio.
+- **`User` NO lleva el Global Scope, por razón y no por olvido.** `Inquilino::id()` lee `Auth::user()`, así que durante la autenticación todavía no hay contexto: el scope fallaría cerrado y nadie podría iniciar sesión. El listado de usuarios filtra explícito con `Inquilino::id()` en `UserQuery` y excluye a quien tiene `id_organizacion` nulo, para que el Superadministrador no aparezca en el listado de ninguna organización. Su prueba de aislamiento es propia, no la del helper.
+- **`users.id_organizacion` no es asignable en masa** (NULL es el Superadministrador: una columna asignable sería un ascenso a dueño de la plataforma en una petición). La asigna el servicio desde `Inquilino::id()`, nunca la petición.
 - Roles: Superadministrador, Administrador de organización, Organizador, Registro de entrada, Participante.
 - Cada entidad nueva lleva su prueba de aislamiento. Ningún usuario puede ver datos de otra organización ni por URL ni por API.
 
@@ -89,9 +97,17 @@ $table->foreign(['id_organizacion', 'id_sede'])
 
 El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la FK en la hija. Mismo caso en `tareas_comite` con `(id_comite, id_miembro)`, que es lo que obliga a que el responsable de una tarea sea miembro de ese comité.
 
+**Tipo de las llaves.** El `.sql` usa `INT` a secas (con signo); las migraciones usan `INT UNSIGNED`. La diferencia es deliberada y vale para las 25 tablas, porque mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
+
+- Toda llave primaria de negocio es `increments('id_x')` (`INT UNSIGNED`), como ya son los siete catálogos.
+- Toda columna que sea llave foránea es `unsignedInteger('id_x')`. **Nunca `foreignId()`**, que crea `BIGINT UNSIGNED` y no coincide. Incluye `users.id_organizacion` e `users.id_participante`. `users.id` es también `increments('id')` (`INT UNSIGNED`), como dice el `.sql`: `asistencias.id_registrador` lo referencia y una llave foránea entre `INT` y `BIGINT` no compila. Las columnas que guardan un id de usuario sin llave foránea (`sessions.user_id`, el `tokenable_id` de Sanctum, el `model_id` de Spatie) son `BIGINT` y comparan bien contra él.
+- `created_by`, `updated_by` y `deleted_by` son `integer` sin llave foránea, como en los catálogos.
+
 ### 3.4 Papelera por entidad
 
 La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
+
+**Excepción: `users` no tiene papelera ni borrado suave, y no se le agregan.** `docs/convoca_db_v2.sql` (la autoridad del esquema, §1) define `users` sin auditoría ni `deleted_at`, dice «no hereda de ModelBase» y deja fuera del esquema las tablas de Laravel y de paquetes. Que el ERS diga «todas las tablas» (RF-MT-07, RN-19) no lo cambia: la excepción está escrita ahí. A un usuario se le da de baja **quitándole el rol**; la pantalla de usuarios no lleva botón Eliminar ni papelera. No se le agregan columnas de auditoría ni de borrado suave. Tampoco a `password_reset_tokens`, `sessions`, `personal_access_tokens` ni a las tablas de Spatie.
 
 ### 3.5 Versiones — RESUELTO
 
@@ -109,7 +125,23 @@ Por lo tanto el primer commit de la Fase 0.5 se reduce a Inter y a las plantilla
 Reglas que valen desde ahora:
 
 - `vite.config.js` no se toca: el scaffold de Laravel 13 ya usa `@tailwindcss/vite`.
-- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están. La única dependencia que se agrega en la Fase 0 es Sanctum.
+- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están.
+
+**Dependencias ya aprobadas** (sacadas del ERS; se instalan sin volver a preguntar, cuando llega el commit que las necesita):
+
+| Dependencia | Origen | Para qué |
+|---|---|---|
+| `laravel/sanctum` | RD-03 | API con tokens. Ya instalada |
+| `spatie/laravel-permission` | RD-05 | Roles con *teams* ligados a `id_organizacion`. Ya instalada |
+| `spatie/laravel-activitylog` | RD-06 | Historial de cambios (RF-MT-09) |
+| Una librería de códigos QR | módulo 7 | Token del gafete |
+| Una librería de PDF | módulos 3 y 7 | Recibos de pago y gafetes |
+| `maatwebsite/excel` | ERS §6.10, módulo 8 | Exportación de informes |
+| `@tailwindcss/forms` | diseño | Estilos de formulario. Ya instalada |
+
+Cualquier otra dependencia se pregunta antes de instalarla. La versión se fija al instalar y no se actualiza después.
+
+Instalar una dependencia puede correr `boost:update`, que reescribe las guías de Laravel Boost al final de este archivo. Se revisa el diff de `CLAUDE.md` y se descarta lo que no se pidió.
 
 ### 3.6 Base de datos: MySQL 8, nunca SQLite
 
@@ -122,10 +154,37 @@ Laravel 13 arranca con SQLite y el proyecto **está así ahora mismo**. Hay que 
 
 En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MySQL**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
 
+### 3.7 Plantilla de los listados
+
+`App\Queries\PlanQuery` es la plantilla de las otras 24 consultas de listado. Lo que fija:
+
+- **Texto de búsqueda:** `filled()`, nunca evaluación por verdad. Con `->when($filtros['q'] ?? null, …)` buscar «0» no filtra, porque `'0'` es falso en PHP, y buscar «0» en un número de identidad o en un monto es normal.
+- **Filtros booleanos:** `!== null`, para distinguir el `0` del «sin filtro».
+- **Comodines del `LIKE`:** se escapan `\`, `%` y `_`; el texto del usuario se toma literal.
+- **Orden:** un `orderBy` por id. Se comprueba inspeccionando el SQL, porque MySQL devuelve las filas en orden de llave primaria y una prueba sobre el resultado pasa igual sin él.
+
+**Mensajes de validación.** `lang/es/validation.php` trae todos los mensajes por omisión en español (RNF-14) y los nombres de los campos en `attributes`: cada entidad agrega los suyos ahí. Desde `tarifas`, `messages()` de un Form Request lleva **solo los mensajes con redacción propia**, los que dicen qué hacer («restauralo en vez de renombrar este»), y no una línea por cada regla. Los de `planes` quedan como están.
+
+**Rutas de archivo.** Ninguna ruta de archivo es asignable en masa: no va en el `#[Fillable]` del modelo. El servicio la asigna directamente (`$modelo->logo_path = $ruta;`) después de guardar el archivo, nunca con `forceFill()`, que desactiva toda la protección de asignación masiva. Vale para las tres del esquema: `organizaciones.logo_path`, `eventos.logo_path` y `pagos.comprobante_path`; la de pagos es la que más importa, porque un comprobante apuntando a una ruta arbitraria es un problema serio. Cada una lleva su prueba de que `create()` y `update()` con esa clave no la guardan.
+
+**Dinero.** Todo monto es `DECIMAL(10,2)` y el cast es `decimal:2`, por decisión del proyecto: Laravel lo devuelve como **string** (`"0.00"`, no `0`), que es lo correcto, porque evita el error de redondeo de los flotantes. Las pruebas afirman el valor tal como vuelve. La regla que importa desde el módulo 3, donde `inscripciones.monto` y `pagos.monto` tienen aritmética (RN-05: la suma de los pagos no puede superar el monto): **toda aritmética de dinero se hace en SQL con `SUM()` o con bcmath, nunca con `+` ni `<=` de PHP sobre valores casteados.** Con floats, tres pagos que suman exactamente el monto pueden ser rechazados por una diferencia en el decimoquinto decimal. Un precio `NULL` es «por definir», no cero: se muestra como «Por definir» y no como vacío ni como `0`.
+
+**Listados: clase base.** Los `IndexXRequest` extienden `App\Http\Requests\IndexRequest`, que lleva `POR_PAGINA`, `porPagina()` y el override de `failedValidation` que responde 422, y no una redirección, cuando la petición es AJAX: el JS de `isc305` toma toda redirección por una sesión expirada. Cada hijo declara solo su `authorize()`, sus `rules()` y sus `filtros()`. Se extrajo al tercer caso (`organizaciones`), no antes.
+
+### 3.8 Policies: el conjunto de métodos
+
+**Toda policy declara los mismos siete métodos, en este orden, aunque la entidad no use alguno:** `viewAny`, `view`, `create`, `update`, `delete`, `viewTrash`, `restore`. Se agregan después los verbos propios del dominio (`cambiarEstado`, `entrar`, `restablecerPassword`…), nunca en lugar de los siete.
+
+- **`viewAny`** autoriza el listado y los `IndexXRequest`. **`view`** autoriza el detalle (`show`, web y API). **`viewTrash`** autoriza la papelera: cada acción `papelera` llama `Gate::authorize('viewTrash', Modelo::class)`, además de pasar por su `IndexXRequest` (que autoriza `viewAny`). Una acción no pide prestado el método de otra (la papelera con `viewAny`, el detalle con `update`): si el permiso es el mismo, la policy lo dice delegando (`return $this->viewAny($user)`), y así el día que difieran se cambia un solo lugar.
+- **Una entidad sin papelera o sin borrado** (hoy solo `users`, §3.4) declara igual `delete`, `viewTrash` y `restore` y devuelve `false` explícito, con el comentario que lo explica. Ojo: `Gate::before` concede todo al Superadministrador, así que ese `false` vale para el resto de roles; lo que impide eliminar de verdad es que no exista la ruta.
+- `viewTrash` recibe solo al usuario (no hay modelo concreto); los demás métodos de instancia reciben usuario y modelo.
+- `tests/Feature/Base/PoliticasTest.php` recorre `app/Policies` y exige los siete en la propia clase: una policy nueva que no los lleve falla ahí. Cada policy nueva queda cubierta sin tocar la prueba.
+
 ---
 
 ## 4. Decisiones de negocio ya tomadas
 
+- **`users.username` es único en toda la plataforma**, no por organización (`UNIQUE` del `.sql`, que no se cambia). Dos organizaciones no pueden compartir un nombre de usuario, y el mensaje de validación le revela a un administrador de X que ese nombre ya existe en Y. Es una decisión conocida, no un olvido: no se «arregla» con un índice compuesto.
 - **`inscripciones.monto` es el precio acordado al inscribirse**, copiado del costo del evento. No es derivado: el costo del evento puede cambiar después sin alterar lo ya cobrado.
 - **Solo las inscripciones Confirmadas ocupan cupo.** Al llenarse el cupo se ofrece Lista de espera.
 - **La inscripción del portal público nace Pendiente**, nunca Confirmada. La confirma el organizador.
@@ -134,7 +193,8 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 - **Una sola asistencia por inscripción.** Un reescaneo muestra la hora original; si la asistencia fue anulada, el reescaneo **restaura** el registro en lugar de crear otro.
 - **Solo se registra asistencia de inscripciones Confirmadas.**
 - **Los pagos se registran manualmente** con comprobante. Varios abonos por inscripción; la suma nunca puede superar el monto.
-- **Login por `username`**, no por correo. Token Sanctum de dos horas; login limitado a 6/min; `me` y `logout` bajo `auth:sanctum` con `throttle:60,1`.
+- **Organización suspendida o vencida (RF-MT-06):** en la web se cierra la sesión; en la API el token **no se revoca**, responde 403 y vuelve a servir al reactivarse la organización. La asimetría es deliberada, no un olvido.
+- **Login por `username`**, no por correo. Token Sanctum de dos horas; login limitado a 6 fallos por minuto **por usuario** (sin importar la IP) y 20 **por IP** (RF-MT-03; el de IP es más alto a propósito, para que un usuario agotado no bloquee a los demás de su red); `me` y `logout` bajo `auth:sanctum` con `throttle:60,1`.
 - **Gafetes e informes** solo se habilitan si el plan de la organización los incluye (`planes.incluye_gafetes`, `planes.incluye_informes`).
 - **Límites del plan**: `max_eventos` y `max_participantes` se validan antes de crear. `NULL` significa sin límite.
 
@@ -147,9 +207,19 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 - Conventional Commits **en español**: `feat(eventos): agregar búsqueda, filtro y paginación`.
 - Siete commits por entidad: migración y modelo · relaciones · crear · listar y buscar · actualizar · borrar y papelera · API y Postman.
 - Una rama por módulo (`modulo/01-eventos`). `main` solo recibe lo revisado.
-- **Antes de cada commit: mostrá el mensaje propuesto y el diff, y esperá autorización.** No lo hagas por tu cuenta.
-- **Nunca `git push`.** Lo hace el estudiante.
-- La primera entidad (`sedes`) se revisa commit por commit; de ahí en adelante, por entidad.
+
+**Revisión entidad por entidad:**
+
+- Dentro de una entidad, se commitean los siete **sin pedir autorización uno por uno**, siguiendo el orden y los mensajes del plan.
+- **Al cerrar cada entidad se para y se reporta** qué se commiteó. No se arranca la siguiente hasta tener el visto bueno: ahí un error de patrón deja de propagarse, porque la entidad siguiente todavía no lo copió.
+- **El módulo 0 también va por entidad**: `planes` fijó el patrón. **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders** (este ya se hizo: `users` no tiene ALTER, su `id_organizacion` vive en su `create`). En el Global Scope se muestra mensaje y alcance antes de commitear y se espera el «sí».
+- **No se vuelve a proponer el alcance de cada commit**: dentro de una entidad ya está escrito en el plan. Se para solo ante algo que el plan no previó (un cast de dinero, una pestaña sin clases, la factory de un catálogo), y ahí se pregunta antes de decidir.
+- **Un solo reporte al cerrar la entidad**, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
+- **Cualquier commit fuera de la secuencia del plan** (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
+- **Ruptura deliberada de cada prueba.** Después de que una prueba pasa, se rompe a propósito lo que esa prueba dice cubrir (se quita la regla, el scope, el `orderBy`, el `created_by`…), se confirma que **falla**, se restaura, y el reporte cuenta qué se rompió y qué prueba cayó. Una prueba que nunca ha fallado no demuestra nada: la del `orderBy` del listado pasaba igual sin el `orderBy`, y solo esta práctica lo descubrió. Si romperlo no hace caer ninguna prueba, el hueco se dice en el reporte. Se usa `tests/mutaciones/mutlib.sh`, que mide contra la suite completa: **«equivalente» solo se afirma con un veredicto de suite completa** y con su razón (docs/plan-commits.md §6).
+- Los puntos que se revisan a fondo, aunque la entidad esté en el modelo nuevo, están en `docs/plan-commits.md` §6.
+
+**Nunca:** `git push`, merge a `main`, `rebase`, `amend` ni `reset`. El push lo hace el estudiante y es la red de seguridad real: mientras nada salga de la laptop, todo se deshace.
 
 ---
 
@@ -158,7 +228,7 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 - `migrate:fresh`, `migrate:reset`, `migrate:rollback` o cualquier borrado de datos **sin autorización expresa en el chat**. Mostrá el comando y su impacto; no lo ejecutes.
 - `git push`, o un commit sin haber mostrado el diff.
 - Crear tablas de negocio sin el esquema: viene de `docs/convoca_db_v2.sql` o de datos que dé el usuario. **No inventes campos ni relaciones.**
-- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla). Única excepción: `users`. Sus columnas `id_organizacion` e `id_participante` se agregan por ALTER, porque su migración `create` es de Laravel, está fechada `0001_01_01` y crea también `password_reset_tokens` y `sessions`. Cualquier otra tabla edita su `create` original.
+- Migraciones incrementales `add_*` para tablas que ya tienen su `create` original. Se edita la original (y eso exige acordar la estrategia de base antes de aplicarla). **Sin excepciones, `users` incluida:** su `create` está en su propio archivo, fechado justo después de `organizaciones`, y `id_participante` se agrega editándolo en el módulo 2. `password_reset_tokens` y `sessions` quedan aparte, en el tramo `0001_01_01`.
 - SPA, React, Angular o Vue. Blade SSR con mejora progresiva; todo tiene que funcionar sin JS.
 - Pasarela de pago en línea. Los pagos son manuales, por decisión de alcance.
 - Aceptar `created_by`, `updated_by`, `deleted_by` o `usuario_id` desde el cliente para atribuir acciones. El actor sale de `Auth::id()` después del middleware.

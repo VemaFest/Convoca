@@ -30,6 +30,8 @@ Autorización: cada commit lo revisa y autoriza el estudiante (ver sección 6)
 
 `base`, `auth`, `planes`, `tarifas`, `organizaciones`, `tipos-evento`, `usuarios`, `sedes`, `eventos`, `actividades`, `participantes`, `contactos`, `inscripciones`, `pagos`, `asistencias`, `comites`, `miembros`, `tareas`, `portal`, `gafetes`, `informes`
 
+La forma es siempre `tipo(alcance)`: el tipo va fuera del paréntesis y el alcance dentro. `fix` es un **tipo**, no un alcance: `fix(inscripciones): …` es correcto y `docs(fix): …` no lo es. En el historial quedaron dos commits malformados con `docs(fix)` (`f090aa3` y `b75593f`); no se reescriben, pero no se repiten.
+
 **Reglas**
 
 1. Descripción en una línea, máximo 72 caracteres, sin punto final.
@@ -112,7 +114,7 @@ docs(base): documentar la sección Base ISC305 en el README
 
 > Los catálogos se siembran acá y no al final del módulo 0: `eventos.id_estado_evento` e `inscripciones.id_estado_inscripcion` tienen valor por omisión 1, así que ninguna tabla de negocio puede existir antes que su catálogo.
 
-### Fase 0.5 — Capa de interfaz (8 commits)
+### Fase 0.5 — Capa de interfaz (9 commits)
 
 Tiene que estar **antes de la primera vista**, porque el módulo 0 ya genera pantallas. Sale de `docs/diseno.md` v0.4 (Tailwind 4).
 
@@ -127,15 +129,25 @@ feat(ui): agregar vista de paginación propia y registrarla en AppServiceProvide
 feat(ui): definir en PHP el tono semántico de cada estado de catálogo
 feat(ui): agregar las plantillas base de los moldes L1 y F1
 test(ui): verificar los moldes sin JS, con teclado y a 375 px
+feat(ui): cambiar el menú al actuar dentro de una organización
+fix(ui): anclar el riel a la izquierda y alinear el aviso de contexto con la columna de contenido
+fix(ui): centrar la columna de contenido en el espacio que deja el riel
+fix(ui): quitar el tope de ancho de la columna de contenido
 ```
+
+> **Armazón del layout (`fix(ui)`, revisión de Victor).** Tres cambios en el molde, con `docs/diseno.md` §3, §4.7, §5 y §9 en el mismo commit para que documento y código no se separen. (1) El aviso de «actuando como» sigue en el layout y en todas las pantallas, pero se ancla a la columna de contenido, no sobre el riel, y conserva el `sticky`. (2) El armazón ocupa el ancho completo con el riel a la izquierda; el ancho máximo (`max-w-shell`) pasa a la columna de contenido, alineada a la izquierda tras el riel. (3) Entrar a una organización ya no muestra el mensaje verde: el aviso permanente lo confirma; salir conserva el suyo. Añade `.alert-pegado` (fondo opaco bajo el tono) porque los avisos son translúcidos y pegados dejarían ver el texto que pasa por debajo.
+> **Columna centrada (`fix(ui)`, segunda revisión de Victor).** En pantalla ancha el riel se queda a la izquierda y la columna de contenido se centra en el espacio sobrante. El `lg:mx-auto` va en la columna, nunca en el armazón (volvería a correr el riel); lleva `lg:` porque en una columna flex vertical (teléfono) `mx-auto` la encogería. La prueba de que el armazón no está centrado se conserva. `docs/diseno.md` §3 y los moldes L1/L2/L3 en el mismo commit.
+> **Ancho sin tope (`fix(ui)`, tercera revisión de Victor).** Sustituye al centrado anterior: ya no hay espacio sobrante que centrar. La columna de contenido pierde `max-w-shell` y `lg:mx-auto` y ocupa todo el ancho a la derecha del riel; los listados (L1, L2, L3) se estiran; los formularios (F1, F2) conservan `max-w-form`. El armazón sigue sin centrarse. `docs/diseno.md` se reescribió para describir el estado final (§3, moldes, §9), no el camino.
+> **Tarjeta de formulario centrada (`fix(ui)`).** Complemento del ancho sin tope: sin él la tarjeta quedaba pegada a la izquierda con toda la pantalla vacía a la derecha, peor que el punto de partida. Los dos cambios son un solo estado final y debían llegar juntos; el commit del estirado ya estaba hecho y no se reescribe la historia, así que este va inmediatamente después. `mx-auto` en la tarjeta de los diez formularios (F1 y F2); la tarjeta de detalle de `planes/show` (D1) no es un formulario y no se toca. Una prueba recorre las vistas y exige `mx-auto` en toda tarjeta `max-w-form` o `max-w-xl`.
+> **Menú por contexto (RF-MT-15).** El último commit de la fase se agrega después de la revisión de pantallas: al actuar dentro de una organización se ocultan Planes y Organizaciones y aparecen las secciones de la organización. Cambia el menú, no la autoridad: una prueba fija que la ruta de un plan sigue respondiendo 200 al Superadministrador mientras actúa, para que nadie la «arregle» a 403 creyendo que es una fuga.
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (30 commits)
+### Módulo 0 — Administración de la plataforma (42 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
-feat(planes): definir relaciones y cardinalidades
+feat(planes): sembrar los planes del esquema
 feat(planes): agregar creación con validación
 feat(planes): agregar listado con búsqueda, filtro y paginación
 feat(planes): agregar edición
@@ -145,9 +157,11 @@ feat(planes): exponer API protegida y documentar en Postman
 chore(ui): quitar el andamio de los moldes, ya cubierto por el listado de planes
 
 feat(tarifas): crear migración y modelo con auditoría
+feat(tarifas): sembrar las tarifas del esquema
 feat(tarifas): definir relación con planes y modalidades de cobro
 feat(tarifas): agregar gestión de tarifas por plan y modalidad
 feat(tarifas): validar unicidad de la combinación plan y modalidad
+feat(tarifas): agregar borrado y papelera
 feat(tarifas): exponer API protegida y documentar en Postman
 
 feat(organizaciones): crear migración y modelo con auditoría
@@ -159,18 +173,87 @@ feat(organizaciones): agregar activación y suspensión
 feat(organizaciones): agregar borrado suave y papelera
 feat(organizaciones): exponer API protegida y documentar en Postman
 
-feat(usuarios): agregar id_organizacion a users con su llave foránea
+refactor(base): extraer la clase base de los IndexXRequest
+docs(ers): agregar la regla del estado mostrado de una organización
 
-feat(base): agregar global scope de organización y contexto de inquilino
+feat(usuarios): agregar id_organizacion a users con su llave foránea
+refactor(base): plegar el ALTER de users en su migración create y alinear users.id con el esquema
+docs(base): registrar la excepción de users, el equipo 0 de Spatie y actuar como en CLAUDE.md y el ERS
+
+feat(tipos-evento): crear migración y modelo con llave compuesta
+feat(base): agregar global scope de organización y contexto de inquilino, aplicado a TipoEvento
 test(base): verificar aislamiento de datos entre organizaciones
+
 feat(usuarios): instalar Spatie con teams y definir los cinco roles
 feat(usuarios): agregar gestión de usuarios y asignación de roles
 feat(usuarios): exponer API protegida y documentar en Postman
+docs(base): registrar el 409 en el ERS, los requisitos de la revisión de pantallas y la condición del rol en el equipo del actor
+fix(organizaciones): ofrecer el par plan–modalidad en un solo selector
+feat(auth): negar el acceso a usuarios de organizaciones inactivas o vencidas
+feat(auth): limitar los intentos de inicio de sesión por usuario y por IP
+fix(auth): devolver un piso por IP a las rutas de inicio de sesión
+feat(perfil): permitir al usuario cambiar su propia contraseña
+fix(usuarios): medir el largo de la contraseña en bytes, no en caracteres
+chore(base): fijar BCRYPT_LIMIT=72 en .env.example
+feat(organizaciones): crear la organización junto con su primer administrador
 
-feat(tipos-evento): crear migración y modelo con llave compuesta
 feat(tipos-evento): agregar gestión con búsqueda y paginación
 feat(tipos-evento): exponer API protegida y documentar en Postman
+test(tipos-evento): cubrir el update contra el cambio de organización
+refactor(base): unificar el conjunto de métodos de toda policy
+test(base): guardar el arnés de rupturas deliberadas en el repositorio
+test(usuarios): fijar que el middleware inquilino corre antes del binding de usuario
+fix(postman): hacer la colección ejecutable tal como se entrega
+fix(base): hacer que los mensajes de validación concuerden con «campo» y no con el atributo
 ```
+
+> **Cierre de `tipos-evento` (dos commits fuera de secuencia, pedidos en la revisión).**
+> - `test(tipos-evento)`: la mutación «`id_organizacion` asignable en masa» había sobrevivido porque la corrida solo incluía `tests/Feature/TiposEvento`; la prueba que la atrapa (`TipoEventoModeloTest`) cubría la creación y no el `update`. El commit agrega las pruebas del `update` (modelo, web y API) y deja documentadas las tres capas que impiden mover un registro a otra organización: `validated()` en el Form Request, el `#[Fillable]` del modelo y el guard `updating` de `PerteneceAOrganizacion`. Las siete rupturas (cada capa sola y combinadas) están en el reporte; solo la capa de la petición sola sobrevive, y es defensa en profundidad, no un hueco.
+> - `refactor(base)`: las cinco policies existentes tenían tres formas distintas de decir lo mismo (`viewTrash` solo en `TipoEvento`; `view` ausente ahí; `delete`/`restore` ausentes en `User`). Se fija el conjunto de siete métodos (CLAUDE.md §3.8), se alinean las cinco, las acciones `papelera` de planes, tarifas y organizaciones pasan a autorizar `viewTrash` (antes `viewAny`) y se agrega la prueba estructural `PoliticasTest`.
+>
+> **Arnés de rupturas en el repositorio (`test(base)`).** El arnés vivía en `/tmp` y se perdía entre sesiones, y su primera versión (respaldo en una ruta fija, sin lock) casi cuesta trabajo real al correrse dos veces a la vez. Pasa a `tests/mutaciones/mutlib.sh`: lock atómico, respaldo propio por corrida, restauración garantizada (también tras `kill -9`), comprobación de hash, suite completa por omisión y un veredicto que siempre declara contra qué se midió. No es una testsuite: `phpunit.xml` solo lee `tests/Unit` y `tests/Feature`.
+>
+> **Colección Postman ejecutable (`fix(postman)`) y el orden del binding (`test(usuarios)`).** La corrida de cierre del módulo 0 (servidor y base propios, sin tocar `.env` ni `convoca_db`) midió la colección en dos vueltas: cada ejemplo guardado como escenario (código y claves del JSON) y la colección entera en orden, literal, empezando con `token` vacío. Tal como estaba coincidían 12 de 32 requests con ejemplo: el `Login` traía la contraseña vacía sin decir de dónde sale, los ids estaban escritos a mano (`planes/4`, `usuarios/7`…) y chocaban con lo sembrado, `Crear plan` y `Crear tarifa` repetían un nombre y una pareja sembrados, Usuarios y Tipos de evento (12 requests) eran inalcanzables para quien solo tiene el Superadministrador (409) sin que nada lo dijera, `Logout` en tercer lugar revocaba el token para todo lo demás, «Activar o suspender» dejaba la organización suspendida (el administrador no podía iniciar sesión) y los listados traían un `meta` incompleto. El commit agrega variables y scripts que guardan los ids, reordena cada carpeta con el `Crear` primero, agrega `Login como administrador de la organización` y `Reactivar organización`, mueve `Cambiar mi contraseña` y `Logout` a una carpeta final con el token del administrador (así la corrida no cambia la contraseña del Superadministrador), completa `meta` y agrega los ejemplos que faltaban (Login, Me, Logout, papeleras). Resultado: 40 de 40 requests en orden y 85 de 85 escenarios con el código del ejemplo. Victor la corrió además en Postman, con los scripts que guardan los ids, y funciona tal cual se entrega: la corrida de Postman del módulo 0 queda **cerrada**. `test(usuarios)` fija el orden de middlewares que sostiene la segunda barrera del binding de `usuario` (ver el reporte de rupturas).
+>
+> **Género en los mensajes de validación (`fix(base)`).** 22 mensajes de `lang/es/validation.php` llevaban un adjetivo que concordaba con `:Attribute`, y como cada atributo tiene su género, fallaban con la mitad de los campos («La contraseña es obligatorio»; mañana «La organización es requerido»). La regla: el adjetivo concuerda con un sustantivo que ponemos nosotros. Los mensajes dicen «El campo :attribute es obligatorio», «El valor elegido para el campo :attribute no es válido», «El formato del campo :attribute no es válido»; y los participios sobre `:other` y `:values` («está aceptado», «están presentes») concuerdan con «el campo» / «los campos». Consecuencia: los nombres del arreglo `attributes` van **sin artículo** («contraseña», no «la contraseña»), así que un atributo nuevo no necesita saber su género. Los mensajes propios de los Form Requests no se tocan: pisan al genérico. `MensajesEnEspanolTest` fija mensajes con atributo femenino y masculino, y vigila que ningún atributo lleve artículo ni ningún mensaje empiece con `:Attribute`. Una prueba de `organizaciones` dependía del mensaje genérico viejo y se actualizó.
+>
+> **Orden del Global Scope.** Ninguna tabla del módulo 0 tiene `id_organizacion` propio salvo `catalogo_tipos_evento`: `planes` y `plan_tarifas` son catálogos globales y `organizaciones` es el inquilino. Por eso el primer commit de `tipos-evento` (migración y modelo) va **antes** del Global Scope: así el scope nace con un sujeto real, `TipoEvento`, y la prueba de aislamiento tiene contra qué probar. La gestión de tipos de evento y su API van después, escritas una sola vez con el aislamiento ya en vigor.
+>
+> **Prueba de aislamiento.** Dos organizaciones, un usuario de cada una, y sin acceso cruzado ni por URL ni por API.
+>
+> **Revisión de pantallas (Victor).** Tres cambios con su requisito en el ERS antes de codificar. (1) `fix(organizaciones)`: un solo selector alimentado de `plan_tarifas`; el valor codifica el par y `prepareForValidation()` lo parte en `id_plan` e `id_modalidad`, así no cambian las reglas, las columnas ni la FK compuesta. «Gratuito · Gratuito» se lee «Gratuito»; la edición sigue ofreciendo el par actual aunque su tarifa esté en la papelera (RF-M0-04). (2) El menú por contexto va en la Fase 0.5 (RF-MT-15). (3) `feat(organizaciones)`: la organización se crea con su primer administrador en la misma transacción (RN-29), solo al crear. Reabren `organizaciones`, que ya estaba cerrada, y está bien.
+>
+> **Piso de disponibilidad del login (`fix(auth)`).** Al pasar el límite a `LoginRequest`, las rutas de login quedaron sin `throttle` de ruta: una petición con el cuerpo malformado recibe 422 antes de que el controlador llame a `asegurarSinLimite()` y nunca toca el contador, y `/api/login` no tiene CSRF que lo cubra. No es un hueco de credenciales (los intentos reales siguen limitados) sino de disponibilidad. El commit devuelve `throttle:30,1` a las dos rutas, que cuenta toda petición, válida o no. La lógica fina sigue fuera de `authorize()`: contar un intento sin usuario bajo la clave de usuario sería peor. Con prueba de que 30 cuerpos inválidos agotan el piso y de que no se mezcla con los contadores de usuario.
+> **RF-MT-03 por usuario y por IP.** El `throttle:6,1` de los dos logins cuenta solo por IP. El commit `feat(auth): limitar los intentos…` agrega un `RateLimiter` con clave compuesta de nombre de usuario e IP (como la de Breeze), además del tope por IP, con pruebas de los dos lados: agotar los intentos de un usuario no bloquea a otro desde la misma IP, y cambiar de IP no reinicia el contador de ese usuario.
+>
+> **Contraseña medida en bytes (`fix(usuarios)`).** bcrypt admite 72 *bytes* y `BcryptHasher::make()` lanza `InvalidArgumentException` con más; `max:72` del validador cuenta *caracteres*. En español, cada vocal acentuada y cada «ñ» pesan dos bytes: 37 caracteres acentuados pasan la validación y revientan al hashear (500, no 422). Afecta a los tres Form Requests que guardan una contraseña (`StoreUsuarioRequest`, `RestablecerPasswordRequest`, `Perfil/CambiarPasswordRequest`). El commit crea `App\Rules\PasswordCabeEnBcrypt` (mide con `strlen()`; el mensaje habla de caracteres, no de bytes) y la usa en los tres, para que el día que cambie el límite se toque un solo archivo. `LoginRequest` no se toca: el login compara, no hashea. La prueba usa una contraseña de 73 bytes hecha con caracteres acentuados: con ASCII los dos contadores coinciden y no probaría nada.
+> **RF-MT-14, cambio de contraseña propia.** `feat(perfil)`, en `PerfilController` (no es gestión de usuarios: lo usa cualquier usuario sobre sí mismo). Exige la contraseña actual, conserva la sesión desde la que se hace el cambio y revoca las demás sesiones y los demás tokens de ese usuario: lo contrario del restablecimiento por un administrador, donde se revoca todo.
+>
+> **Primera prueba unitaria.** `Organizacion::estado()` es una función pura de (`activa`, `fecha_vencimiento`, modalidad, hoy) y en el commit de RF-MT-06 gana su segundo consumidor (el badge del listado y el middleware). Ese commit estrena `tests/Unit` con las pruebas de sus casos de borde, sin HTTP ni base de datos. `tests/Unit` se conserva con un `.gitkeep` para que el testsuite `Unit` de `phpunit.xml` exista.
+>
+> **RF-MT-06 (`feat(auth): negar el acceso…`).** El middleware tiene que llamar al **mismo método** que resuelve el estado mostrado de una organización (`Organizacion::estado()`, RN-21): Inactiva y Vencida niegan el acceso; Activa y Plan por vencer lo permiten. Si reimplementara la comparación de fechas por su cuenta, el badge diría «Plan por vencer» mientras el middleware ya cerró la puerta. Misma regla, una sola implementación. Cubre web y API.
+
+> **Pasada de diseño al cerrar el módulo 0 (diseño congelado).** Victor congeló el diseño para avanzar con lo funcional; los retoques se hacen todos juntos al cerrar el módulo 0, no uno por uno. Pendientes, ya decididos en su intención:
+>
+> 1. **Alinear el encabezado con la tarjeta en F1 y F2.** Hoy el `h1`, las migas y el resumen de errores quedan a la izquierda de la columna y la tarjeta del formulario está centrada (`mx-auto`); el espacio de los lados se lee como descuido. Hay que alinearlos para que se lea como margen. Es una clase, no un rediseño. Incluye la tarjeta de detalle de `planes/show` (molde D1), que sigue a la izquierda por no ser un formulario; se decide en la misma pasada.
+> 2. **Molde propio para el campo de archivo.** Hoy `<input type="file">` se ve como el control nativo del navegador. Aplica a `organizaciones.logo_path`, `eventos.logo_path` y `pagos.comprobante_path`. Sigue siendo un `<input type="file">` real: todo funciona sin JavaScript.
+> 3. **Evaluar los diálogos cortos de confirmación como modales** (Eliminar, Suspender), **con la página como respaldo obligatorio** por la regla de que todo funciona sin JavaScript. Los formularios largos no son candidatos; eso ya está decidido. Es una evaluación, no un compromiso: puede terminar en «se quedan como páginas».
+>
+> Mientras tanto, nada de esto bloquea: no se hacen cambios de diseño fuera de esa pasada salvo defectos que impidan usar la pantalla.
+
+> **Notas de alcance del módulo 0**
+>
+> - **Sin commit de relaciones en `planes`.** Sus relaciones (`hasMany` a tarifas y a organizaciones) se declaran en los bloques de `tarifas` y `organizaciones`, cuando existen los modelos destino. El patrón de siete commits es una guía, no una cuota.
+> - **Siembra.** Los tres planes y las cuatro tarifas son los de la fase 7 de `docs/convoca_db_v2.sql`, con sus ids, límites y banderas. Solo la tarifa del plan Gratuito lleva precio (0); las otras tres quedan en `NULL` porque los precios se fijan según el costo del hosting (decisión de negocio pendiente). Sin estas filas no se puede crear una organización: la llave foránea compuesta a `plan_tarifas` lo impide.
+> - **Prueba de denegación pendiente.** En `feat(usuarios): agregar id_organizacion a users con su llave foránea` entra la prueba de denegación que cubre `planes`, `plan_tarifas` y `organizaciones` con usuarios de ambos tipos (Superadministrador y de organización). Antes de este commit, cualquier usuario creado por `UserFactory` cuenta como Superadministrador, porque ninguno tiene `id_organizacion`. En el entorno real eso no es problema, porque el único usuario sembrado es el Superadministrador. En pruebas significa que no hay forma de construir un sujeto a quien denegar, y por eso la prueba de denegación se difiere hasta acá. Se rompe a propósito (policy permisiva) y se confirma que falla.
+> - **`UserFactory` en ese mismo commit.** Tiene que fijar `id_organizacion` por omisión, apuntando a una organización real, con un estado explícito `->superadministrador()` para el caso `NULL`. Si no, al agregar la columna todos los usuarios de prueba siguen siendo Superadministradores y las pruebas de autorización y de aislamiento de las 25 entidades pasan sin probar nada: el mismo peligro del `NULL` por omisión, pero del lado de las pruebas, que es donde no se ve.
+> - **Seeders que eligen al Superadministrador por heurística.** `CatalogosSeeder`, `PlanesSeeder` y el de tarifas toman `User::orderBy('id')->first()` como actor: «el usuario con el id más bajo» no es lo mismo que «el Superadministrador». Funciona porque corren justo después de `SuperadministradorSeeder` sobre una base nueva. Cuando exista la columna, en ese mismo commit los tres pasan a `User::whereNull('id_organizacion')->first()`. Es el mismo hilo del `NULL`.
+> - **Peligro de `NULL` = Superadministrador.** Es un valor por omisión peligroso: quien cree un usuario sin fijar `id_organizacion` queda como Superadministrador en silencio. En `StoreUsuarioRequest`, `id_organizacion` es obligatorio salvo que se declare de forma explícita que se crea un Superadministrador. Nullable en la base, nunca opcional en la validación. Se prueba y se rompe a propósito.
+> - **Las tarifas de un plan borrado: sin cascada lógica.** Borrar un plan (borrado suave) no toca sus tarifas; restaurarlo no las toca tampoco. Las tarifas se alcanzan **siempre a través de su plan**: viven en el detalle del plan, no en un listado global. Un plan en la papelera no es alcanzable, así que sus tarifas tampoco, y restaurar el plan devuelve todo sin llevar la cuenta de cuáles tarifas ya estaban borradas de antes. La entidad `tarifas` **no crea un listado global**: su gestión cuelga de `planes/{plan}`.
+> - **Las tarifas llevan borrado y papelera** (CLAUDE.md §3.4), anidada en `/planes/{plan}/tarifas/papelera`: no hay listado global. No es un adorno: el UNIQUE `(id_plan, id_modalidad)` cuenta las filas borradas, así que sin restaurar, borrar una tarifa dejaría esa pareja quemada para siempre. Tarifas son siete commits, no seis.
+> - **Filtros en un listado de cuatro filas.** El listado de tarifas lleva búsqueda, filtro y paginación aunque tenga como máximo cuatro filas por plan. Acá la regla del curso (ninguna tabla de datos sin filtro, búsqueda ni paginación) y la buena experiencia de uso no coinciden, y se sigue la del curso a propósito: veinticinco tablas con la misma forma son en sí una propiedad de uso.
+> - **Baja de una tarifa que una organización usa.** Igual que la del plan: no hay regla en el ERS y se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
+> - **Baja de un plan con organizaciones asignadas.** No hay regla en el ERS. Se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
 
 ### Módulo 1 — Eventos (21 commits)
 
@@ -200,7 +283,7 @@ feat(actividades): agregar edición y borrado suave
 feat(actividades): exponer API protegida y documentar en Postman
 ```
 
-### Módulo 2 — Participantes (13 commits)
+### Módulo 2 — Participantes (14 commits)
 
 ```
 feat(participantes): crear migración y modelo con auditoría
@@ -213,12 +296,16 @@ feat(participantes): agregar historial de eventos del participante
 feat(participantes): validar límite de participantes del plan
 feat(participantes): exponer API protegida y documentar en Postman
 
+feat(organizaciones): completar el listado con los conteos de eventos y participantes del plan
+
 feat(usuarios): vincular usuario con participante
 
 feat(contactos): crear migración y modelo con auditoría
 feat(contactos): agregar gestión de contactos de emergencia
 feat(contactos): exponer API protegida y documentar en Postman
 ```
+
+> **RF-M0-06 queda abierto hasta ese commit.** El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
 
 ### Módulo 3 — Inscripciones y pagos (17 commits)
 
@@ -329,34 +416,63 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 147 commits** repartidos en 11 fases.
+**Total aproximado: 161 commits** repartidos en 11 fases.
 
 ---
 
 ## 6. Protocolo de revisión y autorización
 
-El estudiante revisa y autoriza. El agente prepara, muestra y espera.
+El estudiante revisa y autoriza. El agente prepara, commitea lo planificado y reporta.
 
-### Principio: la revisión vale más al principio
+### Principio: la revisión vale más donde un error se propaga
 
-La arquitectura se repite 25 veces. Un error de patrón detectado en la primera entidad se ahorra 24 veces; el mismo error detectado en el módulo 5 ya está replicado en 80 commits. Por eso la revisión es intensa al inicio y se relaja después, no al revés.
+La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad se ahorra en las siguientes; el mismo error detectado tarde ya está replicado en decenas de commits. Por eso se revisa por **entidad completa**, no por commit, y se para al cerrar cada una antes de abrir la siguiente.
 
-### Dos niveles
+### Modelo de revisión
 
-**Fase A — primera entidad (`sedes`): revisión commit por commit.**
-Siete commits, siete revisiones. No es burocracia: es validar el patrón que se va a repetir. Aquí se decide si el `XQuery`, el `_tabla.blade.php`, los nombres y la estructura son los que querés vivir 25 veces.
+**Por entidad (por omisión).**
+- Dentro de una entidad, el agente commitea los siete sin pedir autorización uno por uno, con el orden y los mensajes de este plan.
+- Al cerrar la entidad, **para y reporta** qué commiteó. No arranca la siguiente hasta tener el visto bueno.
 
-**Fase B — resto del proyecto: revisión por entidad.**
-Los siete commits se preparan uno por uno, pero la revisión a fondo es del conjunto: el diff completo de la entidad y la secuencia de mensajes, antes de fusionar la rama del módulo.
+**Módulo 0.**
+- El módulo 0 también va por entidad: `planes` fijó el patrón y no hace falta parar en cada commit para repetirlo.
+- **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders** (hecha: `users` ya no tiene ALTER, ver el refactor que lo plegó en su `create`). En esos dos se muestra mensaje y alcance antes de commitear y se espera el «sí».
 
-### Reglas de autorización
+**Qué se reporta, y cuándo se para.**
+- Dentro de una entidad el alcance de cada commit ya está en este plan: no se vuelve a proponer.
+- Se para solo ante algo que el plan no previó (el cast de dinero, las pestañas sin clases, la factory de un catálogo) y se pregunta antes de decidir.
+- Un solo reporte al cerrar la entidad, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
 
-1. **El agente nunca hace `git push`.** Lo hace el estudiante, después de revisar.
-2. Antes de cada commit, el agente muestra el **mensaje propuesto y el diff**, y espera autorización expresa.
-3. **No activar aprobación automática para comandos `git`.** Claude Code pide permiso por cada comando de consola; para `git` conviene dejarlo así todo el proyecto.
-4. **Toda migración se revisa, sin excepción y en cualquier fase.** Es donde un error cuesta datos: la skill edita la migración `create` original, y aplicar ese cambio obliga a reconstruir la base.
-5. Ningún commit se autoriza sin haber leído al menos el `--stat`, más el diff completo de las migraciones, los Form Requests y las Policies.
-6. Si un commit mezcla dos funcionalidades, se devuelve y se divide. El historial es parte de la entrega.
+**Rupturas deliberadas: contra qué se miden.**
+- El arnés vive en `tests/mutaciones/mutlib.sh` (su cabecera explica el lock, el respaldo por corrida, la restauración y la comprobación de hash). Por omisión mide contra la **suite completa**.
+- **«Sobrevivió, es equivalente» solo se escribe con un veredicto de suite completa** («ninguna prueba del proyecto la atrapa»). Si la corrida se recortó a una carpeta (`mut_iniciar tests/Feature/Area`, para iterar), el arnés imprime `SOBREVIVE (NO CONCLUYENTE)` y el reporte debe decir contra qué conjunto se midió: una mutación que sobrevive a una carpeta puede caer en otra. Pasó con `id_organizacion` asignable en masa: la prueba que la atrapa estaba en `Base/`, fuera de la carpeta medida.
+- Todo veredicto «equivalente» del reporte trae su razón (qué otra capa la cubre), no solo el hecho de que sobrevivió.
+- Nunca dos corridas a la vez ni una corrida con otra suite en marcha: comparten `convoca_test` y el árbol de trabajo.
+
+**Fuera de la secuencia.**
+- Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
+
+### Reglas
+
+1. **Nunca `git push`, merge a `main`, `rebase`, `amend` ni `reset`.** El push lo hace el estudiante, después de revisar. Mientras nada salga de la laptop, todo se deshace.
+2. **No activar aprobación automática para comandos `git`.** Claude Code pide permiso por cada comando de consola; para `git` conviene dejarlo así todo el proyecto.
+3. **Toda migración se revisa, sin excepción y en cualquier modelo de revisión.** Es donde un error cuesta datos.
+4. Si un commit mezcla dos funcionalidades, se devuelve y se divide. El historial es parte de la entrega.
+
+### Puntos que se revisan a fondo
+
+El resto es repetición mecánica del patrón; estos puntos no, y se revisan con detenimiento aunque la entidad esté en el modelo por entidad:
+
+- El **Global Scope** y la **prueba de aislamiento** entre organizaciones (módulo 0): commit a commit.
+- El **`ALTER` de `users`** (hecho; hoy es la `create` de `users`): el peligro del `NULL`, `UserFactory` y los tres seeders con la heurística del primer usuario (módulo 0): commit a commit.
+- La **máquina de estados del evento** (módulo 1).
+- **Inscripciones** (módulo 3): cupo, lista de espera, monto copiado y token QR.
+- **Pagos** (módulo 3): que la suma no supere el monto.
+- El **registro de entrada** (módulo 4): se mira en un teléfono real.
+- El **portal público** (módulo 6): única superficie abierta a internet.
+- Los **gafetes** (módulo 7): se mira el PDF y se imprime uno.
+- El **panel** (módulo 8): es visual.
+- La **primera pantalla de cada molde nuevo**: el detalle D1 y el panel P1.
 
 ### Cómo revisar en la práctica
 
@@ -367,10 +483,6 @@ git show <hash> -- database/migrations      # lo crítico
 git diff main..modulo/01-eventos --stat     # el módulo completo antes de fusionar
 php artisan route:list --path=api -v        # ninguna ruta pública duplicada
 ```
-
-### Qué pedirle al agente
-
-> Mostrame el diff y el mensaje propuesto antes de cada commit, y no lo hagas hasta que te lo apruebe. Un commit por funcionalidad.
 
 ### Ramas como red de seguridad
 

@@ -178,9 +178,16 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 │ VM Usuario   │ │                                               │
 │ «  Contraer  │ │                                               │
 └──────────────┘ └─────────────────────────────────────────────┘
-  240 px expandido · 88 px contraído        contenido hasta max-w-page (1152 px)
-  (tinta, sticky, rounded-card)             app completa hasta max-w-shell (1440 px)
+  240 px expandido · 88 px contraído        columna de contenido: todo el ancho que deja el riel
+  (tinta, sticky, rounded-card)             sin tope ni centrado; los listados se estiran
+  anclado a la izquierda del armazón        el armazón ocupa todo el ancho de la ventana
 ```
+
+**Armazón.** Ocupa el **ancho completo** de la ventana (`p-4`, `lg:flex-row`), sin `mx-auto` ni ancho máximo: el riel queda fijo a la izquierda, con 1 rem de margen hasta el borde, y en pantallas anchas no se corre hacia el centro. Nada del armazón se centra.
+
+**Columna de contenido.** Ocupa **todo el ancho que deja el riel**, sin tope y sin centrado (`flex-1 min-w-0`). Los **listados** (moldes L1, L2 y L3) llenan la columna completa: una tabla aguanta bien el ancho, las columnas solo quedan más holgadas. Los **formularios** (F1 y F2) no se estiran: su tarjeta conserva `max-w-form` (o `max-w-xl` en F2) y se **centra en la columna** con `mx-auto`; «que se alargue todo» aplica a los listados, no a los campos de texto. En una pantalla muy ancha la tarjeta queda con bastante gris a los dos lados, y es lo correcto: la alternativa sería estirar los campos. El `h1`, las migas y el resumen de errores quedan alineados a la izquierda de la columna, encima de la tarjeta. Los dos cambios (listados que se estiran, tarjetas centradas) son un solo estado final y llegan juntos. Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel.
+
+**Aviso de «actuando como» (`partials/actuando-como`).** Vive en el **layout**, no en una vista: aparece en todas las pantallas mientras el Superadministrador actúa dentro de una organización, y se perdería si estuviera en una. Va **dentro de la columna de contenido**, anclado a su tope con `.alert-pegado` (`sticky top-4`, mismo margen que el riel). Los `alert` son translúcidos (`bg-…/50`); pegado, el texto que pasa por debajo se vería a través, así que `.alert-pegado` pone un fondo opaco debajo del tono. Lleva el botón «Salir de esta organización». **Entrar no muestra mensaje propio**: el aviso permanente es la confirmación. **Salir sí**, porque ahí el aviso desaparece y no queda nada que confirme la acción.
 
 **Riel (`.rail`)**
 - Fondo tinta, `rounded-card`, fijo con `sticky` y alto de pantalla menos 2 rem. Arriba, el logo de la organización en un `org-logo` de 44 px **con fondo blanco**: así cualquier logo se ve sobre el riel oscuro, sea oscuro, claro o transparente. Esto resuelve el motivo por el que la v0.1 había descartado la barra oscura.
@@ -192,7 +199,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 - **El botón de contraer es un formulario** `POST` a una ruta de preferencias (p. ej. `preferencias/menu`) que invierte el valor guardado en sesión o en `users` y redirige a la misma página. Con JS, el cambio es instantáneo y se guarda igual. Funciona sin JS.
 - Por debajo de `lg`, el riel se oculta y aparece una tarjeta superior con logo y nombre que despliega el menú (`<details>` / `<summary>`, enlaces `.nav-link` en grilla de 2 columnas, activo en `accent-soft`). Funciona sin JS.
 - No hay barra superior aparte: las migas van encima del `h1` en formularios y detalle.
-- Contenido: `max-w-page` en listados, `max-w-form` en la columna del formulario, y la aplicación completa centrada hasta `max-w-shell`.
+- Contenido: la columna ocupa todo el ancho a la derecha del riel. Los listados se estiran; la tarjeta de los formularios se acota con `max-w-form` y se centra con `mx-auto`. Los tokens `max-w-page` (1152 px) y `max-w-shell` (1440 px) siguen en `app.css` pero ninguna vista los usa hoy.
 
 ## 4. Inventario de componentes
 
@@ -222,7 +229,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 | 17b | Menú móvil | `<details>` + `.nav-link` | actual (`accent-soft`) | Layout (< `lg`) |
 | 18 | Migas | `nav[aria-label="Migas"]`, `text-meta` | — | Encima del `h1` en formularios y detalle |
 | 19 | Encabezado de página | `h1.text-2xl.font-bold` + estado + acción primaria | con o sin acción | Todas |
-| 20 | Pestañas de detalle | enlaces con `aria-current="page"` | actual | Detalle de evento, participante y comité |
+| 20 | Pestañas de detalle | `nav.tabs` > `a.tab`; la actual con `aria-current="page"` | actual, hover, foco | Detalle de plan, evento, participante y comité |
 | 21 | Lista de definición | `<dl>` en grilla de 2 columnas | — | Páginas de detalle |
 | 22 | KPI | `.card` (o `.card-featured`, uno por pantalla) con `.kpi-label`, `.kpi-value` y `.kpi-sub`, más `.progress` | normal, destacado | Panel |
 | 24 | Barra de progreso | `.progress > span` (ancho en %) | sobre tarjeta, sobre KPI destacado | KPI, cupos, asistencia |
@@ -388,7 +395,7 @@ Vista propia en `resources/views/vendor/pagination/convoca.blade.php`, registrad
 Migas: Eventos / Nuevo evento
 h1  Nuevo evento
 ┌ x-ui.error-summary (solo si hay errores) ────────────────┐
-┌ form.card (max-w-form) ───────────────┐  ┌ aside (opcional) ┐
+┌ form.card (max-w-form, mx-auto) ──────┐  ┌ aside (opcional) ┐
 │ SECCIÓN                               │  │ Estado           │
 │ campo ancho completo                  │  │ Límite del plan  │
 │ campo | campo        (sm:grid-cols-2) │  └──────────────────┘
@@ -454,7 +461,7 @@ Borrar es suave (papelera), pero igual se confirma.
 
 ### 4.7 Mensajes flash
 
-`<x-ui.flash>` lee `session('ok')`, `session('error')` y `session('aviso')` y pinta un `alert` del tono correspondiente arriba del `h1`, con `role="status"` (ok y aviso) o `role="alert"` (error). Sin cierre automático por tiempo: se va con la siguiente navegación.
+`<x-ui.flash>` lee `session('ok')`, `session('error')` y `session('aviso')` y pinta un `alert` del tono correspondiente arriba del `h1`, con `role="status"` (ok y aviso) o `role="alert"` (error). Sin cierre automático por tiempo: se va con la siguiente navegación. Empieza donde empieza la columna de contenido (§3). **No se usa para confirmar un cambio de contexto que ya tiene aviso permanente**: entrar a una organización no lleva mensaje, porque el aviso de «actuando como» ya lo dice.
 
 ### 4.8 Logo de organización
 
@@ -480,6 +487,8 @@ Borrar es suave (papelera), pero igual se confirma.
 Evento, participante y comité tienen página de detalle con pestañas que son **enlaces a rutas** (`/eventos/5/inscripciones`, `/eventos/5/agenda`), no pestañas con JS. Cada pestaña que tiene lista usa el mismo contrato `data-list-form` / `data-list-region`, con su propio `data-region` e `id`.
 
 > **A verificar con la skill.** Si una página tiene dos listas, sus parámetros (`q`, `page`) chocan. Lo normal es una lista por pestaña. Si algún caso necesita dos, se resuelve en `isc305`, no en el diseño.
+
+**Clases de las pestañas.** `nav.tabs` con enlaces `.tab`; la pestaña actual lleva `aria-current="page"` y eso es lo que la subraya en índigo (no hay clase de «activa»). Son enlaces a rutas: sin JS. El encabezado completo del detalle (migas, `h1` con acciones y pestañas) está en `resources/views/planes/_encabezado.blade.php`; la pestaña que tiene lista (molde L2) va debajo, sin `h1` propio, con un `h2` y su acción primaria. Referencia: `planes/{plan}` (Datos) y `planes/{plan}/tarifas` (Tarifas). Las clases usan `flex-wrap` y no scroll horizontal, porque el scroll recortaría el subrayado.
 
 ### 4.10 Panel (dashboard)
 
@@ -534,13 +543,15 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 
 | Molde | Contenido | Ejemplos |
 |---|---|---|
-| **L1 · Listado estándar** | encabezado + filtros + región | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
-| **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
-| **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición | Auditoría, papelera, asistencias |
-| **F1 · Formulario estándar** | tarjeta `max-w-form` + `aside` opcional | Evento, participante, inscripción, pago, comité |
-| **F2 · Formulario de catálogo** | tarjeta `max-w-xl`, 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
+| **L1 · Listado estándar** | encabezado + filtros + región; llena la columna de contenido completa, sin tope | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
+| **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio; llena la columna completa, como L1 | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
+| **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición; llena la columna completa, como L1 | Auditoría, papelera, asistencias |
+| **F1 · Formulario estándar** | tarjeta `max-w-form` centrada con `mx-auto` + `aside` opcional | Evento, participante, inscripción, pago, comité |
+| **F2 · Formulario de catálogo** | tarjeta `max-w-xl` centrada con `mx-auto`, 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
 | **D1 · Detalle** | encabezado con estado + `dl` + pestañas | Evento, participante, comité, organización |
 | **P1 · Panel** | saludo + 3 KPI + gráfico + estado + columna condicional (sección 4.10) | Panel de la organización |
+
+**Implementación de referencia.** Los moldes L1 y F1 se copian de las pantallas reales de `planes`: `resources/views/planes/` (`index`, `_tabla`, `_filtros`, `create`, `edit`, `_form`) y su `PlanQuery`. L3 sale de la papelera de planes (`papelera`, `_tabla_papelera`). Quien construya sedes en el módulo 1 parte de ahí, no de este documento.
 
 ---
 
@@ -635,6 +646,8 @@ Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referenc
 | — | `.table-wrap` con `position: relative` | El `sr-only` de «Acciones» escapaba del scroll y ensanchaba la página en móvil (hallado en la vista previa) |
 | «Restaurar» en la fila de un evento cancelado | Solo en la papelera | Cancelado es un estado; borrado es otra cosa |
 | Estilos en línea | Clases `@layer components` | Lo que se repite 50 veces se define una vez |
+| Armazón centrado con ancho máximo (riel y contenido juntos) | Armazón a todo el ancho con el riel a la izquierda; columna de contenido sin tope | En pantallas anchas el riel se corría hacia el centro; el espacio sobrante se aprovecha con listados más anchos (§3) |
+| Aviso de «actuando como» a todo el ancho, sobre el riel | Aviso dentro de la columna de contenido, pegado a su tope | Que empiece donde empiezan los avisos flash (§3) |
 
 ## 10. Archivos y verificación
 

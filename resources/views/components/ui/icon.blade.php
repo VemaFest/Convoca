@@ -13,8 +13,17 @@
         @case('collapse')
             <path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" />
             @break
-        @case('catalog')
-            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+        @case('plans')
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" />
+            @break
+        @case('organizations')
+            <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16" /><path d="M14 10h5a1 1 0 0 1 1 1v10" /><path d="M3 21h18" /><path d="M8 8h2" /><path d="M8 12h2" /><path d="M8 16h2" />
+            @break
+        @case('users')
+            <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8" /><path d="M18 14a6.5 6.5 0 0 1 3.5 6" />
+            @break
+        @case('tags')
+            <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" /><circle cx="8" cy="8" r="1.4" />
             @break
         @case('menu')
             <path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" />

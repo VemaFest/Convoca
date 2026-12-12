@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\OrganizacionController;
+use App\Http\Controllers\Api\PerfilController;
+use App\Http\Controllers\Api\PlanController;
+use App\Http\Controllers\Api\PlanTarifaController;
+use App\Http\Controllers\Api\TipoEventoController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,9 +20,51 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
+// El límite fino (fallos por usuario y por IP) vive en LoginRequest (RF-MT-03); el throttle de ruta es
+// el piso grueso por IP, que cuenta toda petición, también la de cuerpo inválido.
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 
-Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'organizacion.activa', 'throttle:60,1'])->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    // Cuenta propia (RF-MT-14): sin inquilino, también el Superadministrador.
+    Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->name('api.perfil.password');
+
+    // Planes. «papelera» va antes del resource para no caer en planes/{plan}.
+    Route::get('/planes/papelera', [PlanController::class, 'papelera'])->name('api.planes.papelera');
+    Route::post('/planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('api.planes.restaurar');
+    Route::apiResource('planes', PlanController::class)->parameters(['planes' => 'plan'])->whereNumber('plan')->names('api.planes');
+
+    // Organizaciones. «papelera» va antes del resource para no caer en {organizacion}.
+    Route::get('/organizaciones/papelera', [OrganizacionController::class, 'papelera'])->name('api.organizaciones.papelera');
+    Route::post('/organizaciones/{organizacion}/restaurar', [OrganizacionController::class, 'restaurar'])
+        ->whereNumber('organizacion')->withTrashed()->name('api.organizaciones.restaurar');
+    Route::patch('/organizaciones/{organizacion}/estado', [OrganizacionController::class, 'estado'])
+        ->whereNumber('organizacion')->name('api.organizaciones.estado');
+    Route::apiResource('organizaciones', OrganizacionController::class)
+        ->parameters(['organizaciones' => 'organizacion'])->whereNumber('organizacion')->names('api.organizaciones');
+
+    // Usuarios de la organización del token. Sin DELETE ni papelera: `users` no tiene borrado suave.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::patch('/usuarios/{usuario}/password', [UsuarioController::class, 'restablecer'])
+            ->whereNumber('usuario')->name('api.usuarios.restablecer');
+        Route::apiResource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario'])
+            ->only(['index', 'show', 'store', 'update'])->whereNumber('usuario')->names('api.usuarios');
+    });
+
+    // Tipos de evento de la organización del token (RF-M0-09). «papelera» va antes del resource.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/tipos-evento/papelera', [TipoEventoController::class, 'papelera'])->name('api.tipos-evento.papelera');
+        Route::post('/tipos-evento/{tipo_evento}/restaurar', [TipoEventoController::class, 'restaurar'])
+            ->whereNumber('tipo_evento')->withTrashed()->name('api.tipos-evento.restaurar');
+        Route::apiResource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
+            ->whereNumber('tipo_evento')->names('api.tipos-evento');
+    });
+
+    // Tarifas de un plan: siempre anidadas, sin listado global.
+    Route::get('/planes/{plan}/tarifas/papelera', [PlanTarifaController::class, 'papelera'])->whereNumber('plan')->name('api.planes.tarifas.papelera');
+    Route::post('/planes/{plan}/tarifas/{tarifa}/restaurar', [PlanTarifaController::class, 'restaurar'])
+        ->whereNumber(['plan', 'tarifa'])->scopeBindings()->withTrashed()->name('api.planes.tarifas.restaurar');
+    Route::apiResource('planes.tarifas', PlanTarifaController::class)
+        ->parameters(['planes' => 'plan'])->whereNumber(['plan', 'tarifa'])->scoped()->names('api.planes.tarifas');
 });

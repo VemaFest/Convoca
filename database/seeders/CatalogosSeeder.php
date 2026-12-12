@@ -26,7 +26,7 @@ class CatalogosSeeder extends Seeder
     /**
      * @var array<class-string<ModelBase>, array<int, string>>
      */
-    private const CATALOGOS = [
+    public const CATALOGOS = [
         Sexo::class => [1 => 'Masculino', 2 => 'Femenino'],
         ModalidadCobro::class => [1 => 'Gratuito', 2 => 'Mensual', 3 => 'Anual', 4 => 'Por evento'],
         EstadoEvento::class => [1 => 'Borrador', 2 => 'Abierto', 3 => 'Cerrado', 4 => 'Finalizado', 5 => 'Cancelado'],
@@ -38,7 +38,7 @@ class CatalogosSeeder extends Seeder
 
     public function run(): void
     {
-        $actor = User::orderBy('id')->first()
+        $actor = User::whereNull('id_organizacion')->orderBy('id')->first()
             ?? throw new LogicException('Falta el Superadministrador: ejecuta SuperadministradorSeeder primero.');
 
         Auth::setUser($actor);

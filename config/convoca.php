@@ -11,6 +11,18 @@
  */
 return [
 
+    /*
+     * Días antes de `fecha_vencimiento` desde los que una organización cuenta
+     * como «Plan por vencer». Por modalidad de cobro, indexado por id: un solo
+     * umbral dejaría marcada a toda organización mensual o avisaría tarde en la
+     * anual. Gratuito (1) y Por evento (4) no vencen y no llevan umbral: sin
+     * entrada, nunca está por vencer.
+     */
+    'dias_por_vencer' => [
+        2 => 7,    // Mensual
+        3 => 30,   // Anual
+    ],
+
     'tonos' => [
         'estado_evento' => [
             1 => 'neutral',   // Borrador
