@@ -131,7 +131,7 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (30 commits)
+### Módulo 0 — Administración de la plataforma (29 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -163,7 +163,6 @@ feat(base): agregar global scope de organización y contexto de inquilino
 test(base): verificar aislamiento de datos entre organizaciones
 feat(usuarios): instalar Spatie con teams y definir los cinco roles
 feat(usuarios): agregar gestión de usuarios y asignación de roles
-feat(usuarios): vincular usuario con participante
 feat(usuarios): exponer API protegida y documentar en Postman
 
 feat(tipos-evento): crear migración y modelo con llave compuesta
@@ -199,7 +198,7 @@ feat(actividades): agregar edición y borrado suave
 feat(actividades): exponer API protegida y documentar en Postman
 ```
 
-### Módulo 2 — Participantes (12 commits)
+### Módulo 2 — Participantes (13 commits)
 
 ```
 feat(participantes): crear migración y modelo con auditoría
@@ -211,6 +210,8 @@ feat(participantes): agregar borrado suave y papelera
 feat(participantes): agregar historial de eventos del participante
 feat(participantes): validar límite de participantes del plan
 feat(participantes): exponer API protegida y documentar en Postman
+
+feat(usuarios): vincular usuario con participante
 
 feat(contactos): crear migración y modelo con auditoría
 feat(contactos): agregar gestión de contactos de emergencia
