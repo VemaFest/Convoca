@@ -14,9 +14,12 @@ use Illuminate\View\View;
  * ANDAMIO TEMPORAL de los moldes L1 y F1: pantallas con datos ficticios en memoria,
  * sin tocar la base, para ver el diseño antes de que exista una entidad real.
  * Existe solo hasta que el módulo 0 tenga el listado y el formulario reales de
- * planes; desde ese momento esas pantallas son la referencia y este controlador,
- * sus rutas (routes/web.php), el enlace del riel y resources/views/moldes se borran.
- * Las rutas solo se registran en el entorno local.
+ * planes; desde ese momento esas pantallas son la referencia y se borra todo esto:
+ * este controlador, routes/moldes.php y el `require` condicional de routes/web.php,
+ * el enlace «Catálogo de moldes» y su ícono, resources/views/moldes, CatalogoMoldesTest,
+ * MoldesSinJsTest y MarcadoAccesibleTest (antes, portar a la entidad real las
+ * pruebas que apliquen), y las dos líneas del README. Las rutas solo se registran
+ * en el entorno local.
  */
 class MoldesDemoController extends Controller
 {
