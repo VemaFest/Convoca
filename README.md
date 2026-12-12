@@ -1,3 +1,79 @@
+# Convoca
+
+Sistema web de gestión de eventos multi-organización. Laravel con Blade SSR y API protegida con Sanctum. Proyecto de Programación Web ISC305, UNAH.
+
+## Base ISC305
+
+Código base de la Fase 0. Las instrucciones del repositorio están en `CLAUDE.md` y el orden de trabajo en `docs/plan-commits.md`.
+
+### Versiones
+
+| Componente | Versión |
+|---|---|
+| PHP | 8.5 |
+| Laravel | 13.46 |
+| Laravel Sanctum | 4.5 |
+| Pest | 5.4 |
+| Tailwind CSS | 4 con `@tailwindcss/vite` y Vite 8 |
+| Base de datos | MySQL 8 (en desarrollo local se usó MariaDB 10.11) |
+
+### Puesta en marcha
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+```
+
+1. Crear las bases `convoca_db` y `convoca_test` (utf8mb4, `utf8mb4_unicode_ci`) y ajustar `DB_USERNAME` y `DB_PASSWORD` en `.env`.
+2. Aplicar el esquema y sembrar los datos maestros:
+
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+3. Compilar el frontend con `npm run build` (o `npm run dev` mientras se desarrolla).
+
+El seeder crea el Superadministrador y los siete catálogos. La contraseña sale de `SEED_ADMIN_PASSWORD`; si queda vacía se genera una al azar y se muestra una sola vez en la consola. No se siembran datos de prueba.
+
+La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` sin esa variable queda igual en esa zona.
+
+### Qué incluye
+
+- `ModelBase`: borrado suave y auditoría automática (`created_by`, `updated_by`, `deleted_by`). El actor sale de `Auth::id()`, nunca de la petición. `User` no hereda de ella.
+- Login web con sesión y CSRF (`/login`, `/logout`), límite de 6 intentos por minuto. El área privada está bajo `auth`.
+- API con Sanctum, bajo el prefijo `/api`:
+
+| Método | Ruta | Protección |
+|---|---|---|
+| `POST` | `/api/login` | Pública, 6 por minuto |
+| `GET` | `/api/me` | `auth:sanctum`, 60 por minuto |
+| `POST` | `/api/logout` | `auth:sanctum`, revoca solo el token actual |
+
+El token es de tipo Bearer y dura dos horas. Un usuario inicia sesión con `username`, no con correo.
+
+- Siete catálogos globales con sus migraciones y modelos: sexo, modalidades de cobro, estados de evento, estados de inscripción, métodos de pago, roles de comité y estados de tarea.
+
+### Pruebas
+
+```bash
+php artisan test
+```
+
+Las pruebas corren contra MySQL, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
+
+### Postman
+
+Importar `docs/postman/coleccion.json`. Define las variables `base_url` y `token`. La petición de login guarda el token en `token` y las demás lo envían como Bearer. No se guardan tokens ni contraseñas en la colección.
+
+### Historial
+
+La configuración inicial del proyecto (`.env.example` y metadatos de `composer.json`) quedó dentro del commit `f090aa3`, junto a los documentos, y no tiene un commit propio.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
