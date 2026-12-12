@@ -217,6 +217,14 @@ feat(tipos-evento): exponer API protegida y documentar en Postman
 >
 > **RF-MT-06 (`feat(auth): negar el acceso…`).** El middleware tiene que llamar al **mismo método** que resuelve el estado mostrado de una organización (`Organizacion::estado()`, RN-21): Inactiva y Vencida niegan el acceso; Activa y Plan por vencer lo permiten. Si reimplementara la comparación de fechas por su cuenta, el badge diría «Plan por vencer» mientras el middleware ya cerró la puerta. Misma regla, una sola implementación. Cubre web y API.
 
+> **Pasada de diseño al cerrar el módulo 0 (diseño congelado).** Victor congeló el diseño para avanzar con lo funcional; los retoques se hacen todos juntos al cerrar el módulo 0, no uno por uno. Pendientes, ya decididos en su intención:
+>
+> 1. **Alinear el encabezado con la tarjeta en F1 y F2.** Hoy el `h1`, las migas y el resumen de errores quedan a la izquierda de la columna y la tarjeta del formulario está centrada (`mx-auto`); el espacio de los lados se lee como descuido. Hay que alinearlos para que se lea como margen. Es una clase, no un rediseño. Incluye la tarjeta de detalle de `planes/show` (molde D1), que sigue a la izquierda por no ser un formulario; se decide en la misma pasada.
+> 2. **Molde propio para el campo de archivo.** Hoy `<input type="file">` se ve como el control nativo del navegador. Aplica a `organizaciones.logo_path`, `eventos.logo_path` y `pagos.comprobante_path`. Sigue siendo un `<input type="file">` real: todo funciona sin JavaScript.
+> 3. **Evaluar los diálogos cortos de confirmación como modales** (Eliminar, Suspender), **con la página como respaldo obligatorio** por la regla de que todo funciona sin JavaScript. Los formularios largos no son candidatos; eso ya está decidido. Es una evaluación, no un compromiso: puede terminar en «se quedan como páginas».
+>
+> Mientras tanto, nada de esto bloquea: no se hacen cambios de diseño fuera de esa pasada salvo defectos que impidan usar la pantalla.
+
 > **Notas de alcance del módulo 0**
 >
 > - **Sin commit de relaciones en `planes`.** Sus relaciones (`hasMany` a tarifas y a organizaciones) se declaran en los bloques de `tarifas` y `organizaciones`, cuando existen los modelos destino. El patrón de siete commits es una guía, no una cuota.
