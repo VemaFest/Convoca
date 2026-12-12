@@ -96,7 +96,7 @@ Fase 0 — Base
 
 ## 4. Commits por módulo
 
-### Fase 0 — Código base (8 commits)
+### Fase 0 — Código base (9 commits)
 
 ```
 chore(base): configurar proyecto, .env.example y dependencias
@@ -105,6 +105,7 @@ feat(auth): habilitar Sanctum y registrar rutas de API
 feat(auth): agregar login API con token de dos horas y límite de intentos
 feat(auth): agregar login y logout web con sesión y CSRF
 test(auth): cubrir login válido, inválido, límite, me y logout
+feat(base): crear las migraciones de los siete catálogos del sistema
 feat(base): sembrar los catálogos del sistema con actor autenticado
 docs(base): documentar la sección Base ISC305 en el README
 ```
@@ -113,11 +114,13 @@ docs(base): documentar la sección Base ISC305 en el README
 
 ### Fase 0.5 — Capa de interfaz (8 commits)
 
-Tiene que estar **antes de la primera vista**, porque el módulo 0 ya genera pantallas. Sale de `docs/diseno.md` v0.3.
+Tiene que estar **antes de la primera vista**, porque el módulo 0 ya genera pantallas. Sale de `docs/diseno.md` v0.4 (Tailwind 4).
+
+> El primer commit incluye correr `npm run build` y pasar las cuatro comprobaciones de la sección 10 de `docs/diseno.md`. El puerto a Tailwind 4 no se ha compilado todavía: si una utilidad con nombre (`min-h-control`, `max-w-page`, `text-meta`, `grid-cols-agenda`…) no se genera, la falla es silenciosa y aparece repartida en 50 pantallas.
 
 ```
-chore(ui): instalar Tailwind 3.4, @tailwindcss/forms e Inter
-feat(ui): agregar tokens y componentes base en app.css y tailwind.config.js
+chore(ui): instalar @tailwindcss/forms e Inter y quitar tailwind.config.js
+feat(ui): agregar tokens y componentes base en app.css con @theme de Tailwind 4
 feat(ui): agregar layout con riel de navegación contraíble y menú móvil
 feat(ui): agregar componentes Blade de campo, badge, logo, flash y resumen de errores
 feat(ui): agregar vista de paginación propia y registrarla en AppServiceProvider
@@ -321,7 +324,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 145 commits** repartidos en 11 fases.
+**Total aproximado: 146 commits** repartidos en 11 fases.
 
 ---
 

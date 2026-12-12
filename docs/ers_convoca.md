@@ -158,7 +158,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 
 | Id | Restricción |
 |---|---|
-| RD-01 | Backend en **Laravel 11** sobre **PHP 8.2 o superior**. |
+| RD-01 | Backend en **Laravel 13.46**, la versión instalada en el proyecto, sobre la versión de PHP que ese framework exige (confirmar con `php -v` y anotarla acá). El frontend usa **Tailwind 4** con `@tailwindcss/vite`; no hay `tailwind.config.js`. |
 | RD-02 | Interfaz interna y portal público en **Blade con renderizado del lado del servidor (SSR)**. |
 | RD-03 | **API REST en JSON** autenticada con **Laravel Sanctum** por tokens personales. |
 | RD-04 | Motor de base de datos **MySQL 8** con `utf8mb4_unicode_ci`. El esquema está en **tercera forma normal**. |

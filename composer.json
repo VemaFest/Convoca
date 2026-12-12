@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "convoca/convoca",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Convoca: gestión de eventos multi-organización (Laravel, Blade SSR y API Sanctum).",
     "keywords": [
         "laravel",
-        "framework"
+        "eventos",
+        "multi-organizacion"
     ],
     "license": "MIT",
     "require": {

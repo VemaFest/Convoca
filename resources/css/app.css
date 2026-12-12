@@ -1,56 +1,165 @@
 /* =============================================================================
-   Convoca — tokens y componentes base (v0.3)
+   Convoca — tokens y componentes base (v0.4 · Tailwind 4 · Laravel 13)
    Fuente de verdad del diseño: docs/diseno.md
-   Para calibrar con las referencias solo se tocan los valores de :root.
-   Los nombres de los tokens y de las clases no cambian.
+
+   DÓNDE CALIBRAR
+     * Colores → los valores de :root (--c-*). Igual que en v0.3.
+     * Forma, densidad y tipografía → los valores de @theme más abajo.
+   Los NOMBRES de los tokens y de las clases no cambian nunca.
+
+   v0.4: puerto a Tailwind 4. Cambios respecto a v0.3:
+     * Las tres directivas @tailwind pasan a @import 'tailwindcss'.
+     * tailwind.config.js se ELIMINA: Tailwind 4 no lo lee. Su contenido vive
+       en los bloques @theme de este archivo.
+     * El plugin de formularios se carga con @plugin, no desde el config.
+     * Los tokens con nombre pasan a los espacios de nombre de v4:
+       --color-*, --text-*, --radius-*, --container-*, --shadow-*, --spacing-*.
+     * La escala tipográfica se cierra con `--text-*: initial` antes de
+       redefinirla. En v3 eso lo hacía theme.fontSize por reemplazo; en v4
+       @theme es aditivo, así que sin esa línea `text-4xl` seguiría existiendo
+       y se perdería la garantía de escala cerrada de diseno.md §2.3.
+     * grid-cols-agenda pasa a @utility: v4 no tiene espacio de nombre para
+       grid-template-columns.
+     * El truco `rgb(var(--c-x) / <alpha-value>)` ya no hace falta: v4 resuelve
+       los modificadores de opacidad (bg-danger-bg/50) con color-mix().
+     * `rounded` pasa a `rounded-sm` por el renombrado de escalas de v4.
    ============================================================================= */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms' {
+  strategy: class;
+}
+
+/* Las clases de badge (badge-success, …) se arman en PHP: enums o config que
+   asignan un tono a cada estado de catálogo. Sin estas rutas Tailwind las purga. */
+@source '../../app/**/*.php';
+@source '../../config/convoca.php';
+
+/* -----------------------------------------------------------------------------
+   1. Colores: superficie de calibración. Canales RGB para poder escribir
+   rgb(var(--c-x) / 0.72) a mano en el riel.
+   -------------------------------------------------------------------------- */
+:root {
+  /* --- Neutros (slate, de la referencia) --- */
+  --c-canvas: 248 250 252;          /* #F8FAFC fondo de página */
+  --c-surface: 255 255 255;         /* #FFFFFF tarjetas, tabla, formulario */
+  --c-surface-muted: 248 250 252;   /* #F8FAFC encabezado y pie de tabla, fila hover */
+  --c-surface-sunken: 241 245 249;  /* #F1F5F9 prefijos de input. Sin texto ink-subtle encima */
+  --c-border: 226 232 240;          /* #E2E8F0 bordes decorativos (filas, separadores) */
+  --c-border-control: 125 136 154;  /* #7D889A borde de input/select: ≥3:1 sobre blanco y canvas */
+  --c-ink: 15 23 42;                /* #0F172A texto principal («tinta») */
+  --c-ink-muted: 71 85 105;         /* #475569 texto secundario, etiquetas: 7.6:1 */
+  --c-ink-subtle: 100 116 139;      /* #64748B metadatos, placeholder: 4.76:1, solo sobre blanco o canvas */
+
+  /* --- Acción y marca --- */
+  --c-primary: 15 23 42;            /* #0F172A botón primario, riel, KPI destacado: tinta */
+  --c-primary-hover: 51 65 85;      /* #334155 */
+  --c-on-primary: 255 255 255;
+  --c-accent: 79 70 229;            /* #4F46E5 índigo Convoca: enlaces, foco, selección: 6.3:1 */
+  --c-accent-soft: 224 231 255;     /* #E0E7FF fondo del ítem activo del menú móvil */
+  --c-accent-strong: 67 56 202;     /* #4338CA texto sobre accent-soft: 6.4:1 */
+  --c-focus: 79 70 229;             /* #4F46E5 anillo de foco: 6.0:1 sobre canvas */
+
+  /* --- Semánticos: fondo / texto / borde --- */
+  --c-success-bg: 220 252 231;  --c-success-fg: 22 101 52;   --c-success-border: 187 247 208;
+  --c-warning-bg: 254 243 199;  --c-warning-fg: 146 64 14;   --c-warning-border: 253 230 138;
+  --c-danger-bg: 254 226 226;   --c-danger-fg: 153 27 27;    --c-danger-border: 254 202 202;
+  --c-info-bg: 219 234 254;     --c-info-fg: 30 64 175;      --c-info-border: 191 219 254;
+  --c-neutral-bg: 241 245 249;  --c-neutral-fg: 51 65 85;    --c-neutral-border: 226 232 240;
+  --c-danger-solid: 185 28 28;  /* #B91C1C botón destructivo, borde de error */
+
+  /* --- Densidad: no son espacios de nombre de v4, se usan en CSS crudo --- */
+  --control-h: 2.75rem;       /* 44px alto mínimo de control (objetivo táctil) */
+  --row-py: 0.75rem;          /* 12px relleno vertical de celda */
+  --cell-px: 1rem;            /* 16px relleno horizontal de celda */
+}
+
+/* -----------------------------------------------------------------------------
+   2. Puente a las utilidades de Tailwind 4. `inline` hace que la utilidad use
+   la variable directamente, así un cambio en :root se propaga sin recompilar
+   la definición del token.
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --color-canvas: rgb(var(--c-canvas));
+  --color-surface: rgb(var(--c-surface));
+  --color-surface-muted: rgb(var(--c-surface-muted));
+  --color-surface-sunken: rgb(var(--c-surface-sunken));
+  --color-border: rgb(var(--c-border));
+  --color-border-control: rgb(var(--c-border-control));
+  --color-ink: rgb(var(--c-ink));
+  --color-ink-muted: rgb(var(--c-ink-muted));
+  --color-ink-subtle: rgb(var(--c-ink-subtle));
+
+  --color-primary: rgb(var(--c-primary));
+  --color-primary-hover: rgb(var(--c-primary-hover));
+  --color-on-primary: rgb(var(--c-on-primary));
+  --color-accent: rgb(var(--c-accent));
+  --color-accent-soft: rgb(var(--c-accent-soft));
+  --color-accent-strong: rgb(var(--c-accent-strong));
+  --color-focus: rgb(var(--c-focus));
+
+  --color-success-bg: rgb(var(--c-success-bg));
+  --color-success-fg: rgb(var(--c-success-fg));
+  --color-success-border: rgb(var(--c-success-border));
+  --color-warning-bg: rgb(var(--c-warning-bg));
+  --color-warning-fg: rgb(var(--c-warning-fg));
+  --color-warning-border: rgb(var(--c-warning-border));
+  --color-danger-bg: rgb(var(--c-danger-bg));
+  --color-danger-fg: rgb(var(--c-danger-fg));
+  --color-danger-border: rgb(var(--c-danger-border));
+  --color-danger-solid: rgb(var(--c-danger-solid));
+  --color-info-bg: rgb(var(--c-info-bg));
+  --color-info-fg: rgb(var(--c-info-fg));
+  --color-info-border: rgb(var(--c-info-border));
+  --color-neutral-bg: rgb(var(--c-neutral-bg));
+  --color-neutral-fg: rgb(var(--c-neutral-fg));
+  --color-neutral-border: rgb(var(--c-neutral-border));
+
+  /* min-h-control, h-control: v4 no tiene --min-height-*; min-h-* y h-* salen
+     del espacio de nombre de espaciado. */
+  --spacing-control: var(--control-h);
+}
+
+/* -----------------------------------------------------------------------------
+   3. Forma, tipografía y medidas. Estos SÍ se calibran acá (ver diseno.md §8).
+   -------------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Escala cerrada: `initial` borra la de Tailwind antes de redefinirla.
+     Sin esta línea text-4xl seguiría existiendo. Ver diseno.md §2.3. */
+  --text-*: initial;
+  --text-xs: 0.75rem;          --text-xs--line-height: 1rem;       /* 12 badges, ayudas, th */
+  --text-meta: 0.8125rem;      --text-meta--line-height: 1.125rem; /* 13 etiquetas, metadatos */
+  --text-sm: 0.875rem;         --text-sm--line-height: 1.25rem;    /* 14 cuerpo de la app */
+  --text-base: 1rem;           --text-base--line-height: 1.5rem;   /* 16 título de tarjeta, portal */
+  --text-lg: 1.125rem;         --text-lg--line-height: 1.75rem;    /* 18 título de sección */
+  --text-xl: 1.375rem;         --text-xl--line-height: 1.75rem;    /* 22 cifra de KPI */
+  --text-2xl: 1.75rem;         --text-2xl--line-height: 2.125rem;  /* 28 h1 de pantalla interna */
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 2.25rem;         --text-3xl--line-height: 2.5rem;    /* 36 portada del portal */
+  --text-3xl--letter-spacing: -0.02em;
+
+  --radius-control: 0.5rem;   /* 8px botones, inputs, paginación, chips */
+  --radius-card: 1rem;        /* 16px tarjetas, región de tabla, formulario, riel */
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.14);
+  --shadow-overlay: 0 10px 30px -10px rgb(0 0 0 / 0.20), 0 0 0 1px rgb(0 0 0 / 0.05);
+
+  --container-page: 72rem;    /* 1152px contenido de listados */
+  --container-form: 48rem;    /* 768px columna de formulario */
+  --container-shell: 90rem;   /* 1440px ancho máximo de la aplicación */
+
+  --spacing-aside: 21.25rem;  /* 340px columna derecha del panel (agenda / tareas) */
+}
+
+/* v4 no tiene espacio de nombre para grid-template-columns. */
+@utility grid-cols-agenda {
+  grid-template-columns: 3rem minmax(0, 1fr); /* hora + bloque en la agenda del panel */
+}
 
 @layer base {
-  :root {
-    /* --- Neutros (slate, de la referencia). Canales RGB para que funcione /<alpha-value> --- */
-    --c-canvas: 248 250 252;          /* #F8FAFC fondo de página */
-    --c-surface: 255 255 255;         /* #FFFFFF tarjetas, tabla, formulario */
-    --c-surface-muted: 248 250 252;   /* #F8FAFC encabezado y pie de tabla, fila hover */
-    --c-surface-sunken: 241 245 249;  /* #F1F5F9 nav activa, prefijos de input. Sin texto ink-subtle encima */
-    --c-border: 226 232 240;          /* #E2E8F0 bordes decorativos (tarjetas, filas) */
-    --c-border-control: 125 136 154;  /* #7D889A borde de input/select: ≥3:1 sobre blanco y canvas */
-    --c-ink: 15 23 42;                /* #0F172A texto principal («tinta») */
-    --c-ink-muted: 71 85 105;         /* #475569 texto secundario, etiquetas: 7.6:1 */
-    --c-ink-subtle: 100 116 139;      /* #64748B metadatos, placeholder: 4.76:1, solo sobre blanco o canvas */
-
-    /* --- Acción --- */
-    --c-primary: 15 23 42;            /* #0F172A botón primario: tinta, no un color de marca */
-    --c-primary-hover: 51 65 85;      /* #334155 */
-    --c-on-primary: 255 255 255;
-    --c-accent: 79 70 229;            /* #4F46E5 índigo Convoca: enlaces, foco, selección: 6.3:1 */
-    --c-accent-soft: 224 231 255;     /* #E0E7FF fondo del ítem activo del menú */
-    --c-accent-strong: 67 56 202;     /* #4338CA texto sobre accent-soft: 6.4:1 */
-    --c-focus: 79 70 229;             /* #4F46E5 anillo de foco: 6.0:1 sobre canvas */
-
-    /* --- Semánticos: fondo / texto / borde --- */
-    --c-success-bg: 220 252 231;  --c-success-fg: 22 101 52;   --c-success-border: 187 247 208;
-    --c-warning-bg: 254 243 199;  --c-warning-fg: 146 64 14;   --c-warning-border: 253 230 138;
-    --c-danger-bg: 254 226 226;   --c-danger-fg: 153 27 27;    --c-danger-border: 254 202 202;
-    --c-info-bg: 219 234 254;     --c-info-fg: 30 64 175;      --c-info-border: 191 219 254;
-    --c-neutral-bg: 241 245 249;  --c-neutral-fg: 51 65 85;    --c-neutral-border: 226 232 240;
-    --c-danger-solid: 185 28 28;  /* #B91C1C botón destructivo, borde de error */
-
-    /* --- Tipografía --- */
-    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-    /* --- Forma y densidad --- */
-    --radius-control: 0.5rem;   /* 8px botones, inputs, paginación */
-    --radius-card: 1rem;        /* 16px tarjetas, región de tabla, formulario, riel */
-    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.14);
-    --control-h: 2.75rem;       /* 44px alto mínimo de control (objetivo táctil) */
-    --row-py: 0.75rem;          /* 12px relleno vertical de celda */
-    --cell-px: 1rem;            /* 16px relleno horizontal de celda */
-  }
-
   html {
     font-family: var(--font-sans);
     font-feature-settings: 'cv11', 'ss01';
@@ -120,7 +229,7 @@
   .textarea[aria-invalid='true'] {
     @apply border-danger-solid bg-danger-bg/40 focus:border-danger-solid focus:ring-danger-solid;
   }
-  .checkbox { @apply form-checkbox rounded; }
+  .checkbox { @apply form-checkbox rounded-sm; }   /* v4: el antiguo `rounded` ahora es `rounded-sm` */
   .radio    { @apply form-radio; }
   .checkbox, .radio {
     @apply h-4 w-4 border-border-control text-primary focus:ring-focus;
@@ -133,7 +242,7 @@
 
   /* ---------------------------------------------------------------- Superficies */
   /* Sombra suave en lugar de borde. El borde transparente conserva el tamaño y aparece en modo de alto contraste */
-  .card         { @apply rounded-card border border-transparent bg-surface; box-shadow: var(--shadow-card); }
+  .card         { @apply rounded-card border border-transparent bg-surface shadow-card; }
   .card-body    { @apply p-6; }
   .section-title {
     @apply mb-5 border-b border-border pb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted;
@@ -169,17 +278,19 @@
     @apply flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-muted px-4 py-3;
   }
 
-  /* Mientras el JS de la lista pide la página nueva */
+  /* Mientras el JS de la lista pide la página nueva. Lo pone y lo quita listado-dinamico.js */
   [data-list-region][aria-busy='true'] { @apply pointer-events-none opacity-60 transition-opacity; }
 
   /* ---------------------------------------------------------------- Paginación */
   .pagination        { @apply flex flex-wrap items-center gap-1.5; }
+  /* v4: `border` sin color usa currentColor, así que cada hijo fija el suyo abajo */
   .pagination > *    { @apply inline-flex min-h-9 min-w-9 items-center justify-center rounded-control border px-3 text-meta no-underline; }
   .pagination a      { @apply border-border-control bg-surface text-ink hover:bg-surface-sunken hover:no-underline; }
   .pagination [aria-current='page'] { @apply border-primary bg-primary font-semibold text-on-primary; }
   .pagination [aria-disabled='true'] { @apply border-border bg-surface text-ink-subtle; }
 
   /* ---------------------------------------------------------------- Badges */
+  /* La clase se escribe completa en PHP (badge-success), nunca armada: ver diseno.md §4.3 */
   .badge         { @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
   .badge-neutral { @apply bg-neutral-bg text-neutral-fg; }
   .badge-success { @apply bg-success-bg text-success-fg; }
@@ -202,27 +313,54 @@
   .org-logo img      { @apply h-full w-full object-contain; }
   .org-logo-fallback { @apply bg-surface-sunken text-meta font-semibold text-ink-muted; }
 
-  /* ---------------------------------------------------------------- Navegación lateral */
+  /* ---------------------------------------------------------------- Menú móvil (< lg) */
   .nav-group  { @apply px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-ink-subtle; }
   .nav-link   { @apply flex min-h-10 items-center gap-3 rounded-control px-3 text-sm text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink hover:no-underline; }
   .nav-link[aria-current='page'] { @apply bg-accent-soft font-semibold text-accent-strong; }
 
-  /* ================================================================ v0.3: panel y navegación */
-
-  /* KPI destacado: uno por pantalla, en tinta */
+  /* ---------------------------------------------------------------- Panel (molde P1) */
+  /* KPI: uno destacado por pantalla, en tinta */
+  .kpi-label { @apply text-meta text-ink-muted; }
+  .kpi-value { @apply text-xl font-semibold text-ink; }
+  .kpi-sub   { @apply text-meta text-ink-subtle; }
   .card-featured { @apply bg-primary text-on-primary; }
-  .card-featured .kpi-label, .card-featured .kpi-sub { color: rgb(255 255 255 / 0.75); }
+  .card-featured .kpi-value { @apply text-on-primary; }
+  .card-featured .kpi-label,
+  .card-featured .kpi-sub { color: rgb(var(--c-on-primary) / 0.75); }
 
-  /* Riel de navegación oscuro (tinta). Dos estados:
-     expandido = ícono + nombre; contraído = solo ícono con tooltip.
-     El estado lo decide el servidor (data-collapsed en <nav>), así funciona sin JS. */
-  .rail { @apply sticky top-4 z-20 flex flex-col gap-1 rounded-card bg-primary px-3 py-4; width: 15rem; height: calc(100vh - 2rem); transition: width .2s; }
-  .rail[data-collapsed='true'] { width: 5.5rem; @apply items-center; }
+  /* Barra de progreso */
+  .progress        { @apply h-2 overflow-hidden rounded-full bg-surface-sunken; }
+  .progress > span { @apply block h-full rounded-full bg-accent; }
+  .card-featured .progress        { background: rgb(var(--c-on-primary) / 0.2); }
+  .card-featured .progress > span { @apply bg-white; }
+
+  /* Chip de fecha (agenda) */
+  .date-chip { @apply flex min-h-14 w-12 shrink-0 flex-col items-center justify-center rounded-control border border-border bg-surface text-ink no-underline; }
+  .date-chip:hover { @apply bg-surface-muted no-underline; }
+  .date-chip[aria-current='date'] { @apply border-accent bg-accent text-white; }
+
+  /* Bloque de agenda o tarea */
+  .slot      { @apply flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta text-ink no-underline; }
+  .slot:hover { @apply bg-surface-muted no-underline; }
+  .slot-past { @apply bg-surface-muted text-ink-subtle line-through; }
+  .slot-now  { @apply border-accent ring-1 ring-accent; }
+
+  /* ---------------------------------------------------------------- Riel de navegación (≥ lg) */
+  /* Fondo tinta. Dos estados: expandido = ícono + nombre; contraído = solo ícono
+     con tooltip. El estado lo decide el servidor (data-collapsed en <nav>), así
+     funciona sin JS. */
+  .rail {
+    @apply sticky top-4 z-20 flex flex-col gap-1 rounded-card bg-primary px-3 py-4;
+    width: 15rem;
+    height: calc(100vh - 2rem);
+    transition: width 0.2s;
+  }
+  .rail[data-collapsed='true'] { @apply items-center; width: 5.5rem; }
   .rail-link {
     @apply relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-sm no-underline;
-    color: rgb(255 255 255 / 0.72);
+    color: rgb(var(--c-on-primary) / 0.72);   /* 9.6:1 sobre tinta */
   }
-  .rail-link:hover { @apply no-underline; background: rgb(255 255 255 / 0.08); color: #fff; }
+  .rail-link:hover { @apply no-underline; background: rgb(var(--c-on-primary) / 0.08); color: rgb(var(--c-on-primary)); }
   .rail-link[aria-current='page'] { @apply bg-accent text-white; }
   .rail-link svg { @apply h-5 w-5 shrink-0; }
   .rail-label { @apply truncate; }
@@ -236,26 +374,10 @@
   /* Tooltip del estado contraído: con mouse y con teclado */
   .rail[data-collapsed='true'] .rail-link::after {
     content: attr(data-tip);
-    @apply pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-y-1/2 whitespace-nowrap rounded-control bg-primary px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-overlay;
+    @apply pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-y-1/2 whitespace-nowrap
+           rounded-control bg-primary px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-overlay;
   }
   .rail[data-collapsed='true'] .rail-link:hover::after,
   .rail[data-collapsed='true'] .rail-link:focus-visible::after { @apply opacity-100; }
   .rail[data-collapsed='true'] .rail-toggle svg { transform: rotate(180deg); }
-
-  /* Barra de progreso */
-  .progress      { @apply h-2 overflow-hidden rounded-full bg-surface-sunken; }
-  .progress > span { @apply block h-full rounded-full bg-accent; }
-  .card-featured .progress { background: rgb(255 255 255 / 0.2); }
-  .card-featured .progress > span { @apply bg-white; }
-
-  /* Chip de fecha (agenda) */
-  .date-chip { @apply flex min-h-14 w-12 shrink-0 flex-col items-center justify-center rounded-control border border-border bg-surface text-ink no-underline; }
-  .date-chip:hover { @apply no-underline bg-surface-muted; }
-  .date-chip[aria-current='date'] { @apply border-accent bg-accent text-white; }
-
-  /* Bloque de agenda */
-  .slot { @apply flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta no-underline text-ink; }
-  .slot:hover { @apply no-underline bg-surface-muted; }
-  .slot-past { @apply bg-surface-muted text-ink-subtle line-through; }
-  .slot-now  { @apply border-accent ring-1 ring-accent; }
 }

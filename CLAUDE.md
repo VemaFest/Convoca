@@ -92,9 +92,16 @@ El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la 
 
 La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
 
-### 3.5 Versión de Laravel
+### 3.5 Versiones — RESUELTO
 
-El ERS dice Laravel 11; las referencias de la skill citan la 13.x. **Manda la versión real del proyecto.** Inspeccionala en `composer.lock` y no la cambies. Si difiere del ERS, corregí el ERS, no el proyecto.
+El proyecto es **Laravel 13.46 con Tailwind 4**, `@tailwindcss/vite` y Vite 8. Esa es la versión que manda y **no se cambia**. El ERS decía Laravel 11 porque se escribió antes de que el proyecto existiera; ya está corregido (RD-01).
+
+Consecuencias que ya están aplicadas, no hay que rehacerlas:
+
+- **No hay `tailwind.config.js`.** Tailwind 4 no lo lee: toda la configuración vive en los bloques `@theme` de `resources/css/app.css`. Si aparece un `tailwind.config.js`, se borra.
+- `app.css` está en la **v0.4**, portada a Tailwind 4. El Anexo A de `docs/diseno.md` tiene la tabla de equivalencias v3 → v4 para depurar.
+- `vite.config.js` no se toca: el scaffold de Laravel 13 ya usa `@tailwindcss/vite`.
+- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están.
 
 ---
 
@@ -143,7 +150,9 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 
 ## 7. Diseño
 
-La fuente de verdad es **`docs/diseno.md` v0.3**, con `tailwind.config.js` en la raíz y `resources/css/app.css`. Manda sobre el mockup del canvas; su sección 9 explica cada diferencia. No lo resumas acá ni inventes un sistema paralelo.
+La fuente de verdad es **`docs/diseno.md` v0.4** y **`resources/css/app.css`**. Manda sobre el mockup del canvas; su sección 9 explica cada diferencia y el Anexo A, el puerto a Tailwind 4. No lo resumas acá ni inventes un sistema paralelo.
+
+**Antes de la primera vista**, corré `npm run build` y pasá las cuatro comprobaciones de la sección 10 de `docs/diseno.md`: el puerto a Tailwind 4 todavía no se ha compilado, y si una utilidad con nombre no se genera, la pantalla se rompe en silencio.
 
 Lo que no se negocia al escribir una vista:
 

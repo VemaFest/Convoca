@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.3 (calibrada con dos referencias; aprobada el 11 de diciembre de 2026) |
+| Versión | 0.4 (puerto a Tailwind 4; calibración de la v0.3 intacta) |
 | Fecha | 11 de diciembre de 2026 |
-| Stack | Laravel 11 · Blade SSR · Tailwind 3.4 · `@tailwindcss/forms` |
-| Archivos | `resources/css/app.css` (tokens + componentes) · `tailwind.config.js` |
+| Stack | **Laravel 13.46** · Blade SSR · **Tailwind 4** · `@tailwindcss/forms` · Vite 8 |
+| Archivos | `resources/css/app.css` (tokens + `@theme` + componentes). **No hay `tailwind.config.js`**: Tailwind 4 no lo lee |
 | Mockup base | Canvas «Convoca» — artboards *Listado de eventos* y *Formulario de evento* |
 | Vista previa | Artifact «Convoca: panel estilo referencia» (panel con riel, armado solo con `app.css` v0.3) |
 
@@ -25,7 +25,12 @@ Este documento manda sobre el mockup. Donde difieren, la sección 9 explica por 
 
 ## 2. Tokens
 
-Todos los tokens son variables CSS en `:root` (`resources/css/app.css`). `tailwind.config.js` solo los traduce a clases. **Calibrar = editar valores en `:root`.** Los nombres de las variables y de las clases no cambian (sección 8). La v0.3 ya incorpora la calibración con las referencias.
+Todo vive en `resources/css/app.css`. Hay dos superficies de calibración y ninguna otra:
+
+- **Colores → `:root`**, como variables `--c-*` en canales RGB. Un bloque `@theme inline` las traduce a utilidades (`--color-canvas`, `--color-ink`…), así que editar `:root` se propaga sin tocar el puente.
+- **Forma, tipografía y medidas → `@theme`**: `--text-*`, `--radius-*`, `--shadow-*`, `--container-*`, `--spacing-*`. En Tailwind 4 esos son espacios de nombre del propio framework, así que son a la vez el token y la variable CSS.
+
+Los nombres de las variables y de las clases no cambian (sección 8). La calibración con las referencias es la de la v0.3 y se conserva íntegra: el puerto a Tailwind 4 no cambió ni un valor.
 
 ### 2.1 Paleta
 
@@ -87,7 +92,7 @@ Los contrastes se calcularon con la fórmula de WCAG 2.1. Si se cambia un valor,
 
 **Familia:** Inter (400, 500, 600, 700), autohospedada con `@fontsource/inter` o servida por `fonts.bunny.net` (lo que Laravel trae por defecto). Respaldo: `system-ui`. Se escogió Inter por legibilidad a 13–14 px y por sus números tabulares.
 
-**Escala cerrada.** `tailwind.config.js` reemplaza la escala de Tailwind: `text-4xl` o `text-[15px]` no existen a propósito.
+**Escala cerrada.** `text-4xl` o `text-[15px]` no existen a propósito. En Tailwind 4 `@theme` es **aditivo**, así que la escala se cierra con `--text-*: initial;` antes de redefinirla; sin esa línea las clases de Tailwind seguirían existiendo y se perdería la garantía.
 
 | Clase | Tamaño / interlineado | Uso |
 |---|---|---|
@@ -219,7 +224,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 | 19 | Encabezado de página | `h1.text-2xl.font-bold` + estado + acción primaria | con o sin acción | Todas |
 | 20 | Pestañas de detalle | enlaces con `aria-current="page"` | actual | Detalle de evento, participante y comité |
 | 21 | Lista de definición | `<dl>` en grilla de 2 columnas | — | Páginas de detalle |
-| 22 | KPI | `.card` (o `.card-featured`, uno por pantalla) + cifra `text-2xl` + `.progress` | normal, destacado | Panel |
+| 22 | KPI | `.card` (o `.card-featured`, uno por pantalla) con `.kpi-label`, `.kpi-value` y `.kpi-sub`, más `.progress` | normal, destacado | Panel |
 | 24 | Barra de progreso | `.progress > span` (ancho en %) | sobre tarjeta, sobre KPI destacado | KPI, cupos, asistencia |
 | 25 | Chip de fecha | `.date-chip` | actual (`aria-current="date"`) | Días del evento en la agenda |
 | 26 | Bloque de agenda / tarea | `.slot` + `.slot-past` / `.slot-now` | pasado (tachado), en curso (borde índigo), normal | Columna derecha del panel |
@@ -505,6 +510,7 @@ Debajo de `xl`, la columna derecha baja debajo del centro; debajo de `lg`, todo 
 | Columna derecha | **Agenda**: chips por día del evento, bloques por actividad; pasadas tachadas, la actual con «Ahora» | **Tareas de comités** abiertas (sin Completada ni Cancelada), agrupadas en *Vencidas* (rojo), *Esta semana* y *Más adelante*; responsable o «Sin asignar» | `actividades_evento` · `tareas_comite` |
 
 **Reglas del panel**
+- **Las tres clases del KPI existen para los dos casos.** `.kpi-label` (`text-meta text-ink-muted`), `.kpi-value` (`text-xl font-semibold`) y `.kpi-sub` (`text-meta text-ink-subtle`), con sus variantes dentro de `.card-featured`. La cifra es **`text-xl` (22 px)**, como dice la §2.3: `text-2xl` es el tamaño del `h1` y un KPI no compite con el título de la pantalla.
 - **Nunca «entradas de hoy».** `asistencias_evento` tiene `UNIQUE (id_inscripcion)`: una entrada por inscripción y por evento, no por día.
 - **No existen «pagos por revisar».** Los pagos los registra el personal y quedan aplicados; lo que se muestra es saldo pendiente.
 - **Gráfico de línea:** una sola serie en `accent`, puntos en tinta, el valor máximo marcado con una etiqueta en tinta, y cuadrícula punteada en `border`. El SVG lo calcula PHP (coordenadas a partir de los 30 valores) y llega dibujado: sin JS. Cada punto lleva `<title>` con su valor (tooltip nativo) y el `<svg>` lleva `role="img"` con un `aria-label` que resume mínimo, máximo y promedio.
@@ -634,21 +640,36 @@ Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referenc
 
 **Instalación**
 
+Laravel 13 ya trae Tailwind 4, `@tailwindcss/vite` y Vite 8. Solo falta el plugin de formularios:
+
 ```bash
-npm i -D tailwindcss@3.4 @tailwindcss/forms@0.5
+npm i -D @tailwindcss/forms
 npm i @fontsource/inter        # si se autohospeda la fuente
+rm tailwind.config.js          # Tailwind 4 no lo lee
 ```
+
+`vite.config.js` no se toca: el scaffold de Laravel 13 ya usa `@tailwindcss/vite`.
 
 En `resources/js/app.js`: `import '@fontsource/inter/400.css'` (más 500, 600 y 700) si se usa fontsource.
 
-**`content` de Tailwind:** además de las vistas, incluye `app/**/*.php` y `config/convoca.php`, porque las clases de badge (`badge-success`, …) se arman en PHP. Si el tono vive en otro lugar, esa ruta se agrega a `content`; si no, Tailwind purga la clase y el badge sale sin color.
+**Rutas de escaneo:** `app.css` declara `@source '../../app/**/*.php'` y `@source '../../config/convoca.php'`, porque las clases de badge (`badge-success`, …) se arman en PHP. Si el tono vive en otro lugar, esa ruta se agrega como `@source`; si no, Tailwind purga la clase y el badge sale sin color.
 
-**Verificado en esta versión**
-- `app.css` + `tailwind.config.js` compilan con Tailwind 3.4.x y `@tailwindcss/forms` 0.5 sobre una vista de prueba con el contrato de lista completo.
+**Verificado en la v0.3 (Tailwind 3.4), sigue vigente**
+- Contrastes de la sección 2.1 calculados con la fórmula de WCAG 2.1. El puerto no cambió ningún valor de color.
+- El panel P1 completo (riel en ambos estados, KPI, gráfico, columna condicional) se armó solo con estos tokens, sin valores arbitrarios, y se revisó a 1440, 1100 y 390 px sin desbordes ni errores de consola.
 - Las reglas propias de `.input`, `.select` y `.textarea` quedan después de la normalización del plugin y la sobrescriben (borde, radio, relleno).
-- Contrastes de la sección 2.1 calculados con la fórmula de WCAG 2.1.
-- El panel P1 completo (riel en ambos estados, KPI, gráfico, columna condicional) se armó **solo con `app.css` v0.3 y este `tailwind.config.js`**, sin valores arbitrarios, y se revisó a 1440, 1100 y 390 px sin desbordes ni errores de consola.
-- `content` cubre las clases armadas en PHP; en la vista previa, una clase de badge armada (`badge-${tono}`) salió sin color, y por eso existe la regla de la sección 4.3.
+- Una clase de badge armada (`badge-${tono}`) salió sin color en la vista previa, y por eso existe la regla de la sección 4.3.
+
+**Pendiente de verificar en la v0.4 — hacerlo en el primer commit de la Fase 0.5**
+
+El puerto a Tailwind 4 **no se ha compilado todavía**. Antes de escribir la primera vista, correr `npm run build` y confirmar cuatro cosas, que son donde v4 se comporta distinto:
+
+1. **El plugin de formularios carga** con `@plugin '@tailwindcss/forms' { strategy: class; }` y las clases `form-input`, `form-select`, `form-textarea`, `form-checkbox` y `form-radio` existen.
+2. **Las utilidades con nombre se generan**: `min-h-control`, `h-control`, `w-aside`, `max-w-page`, `max-w-form`, `max-w-shell`, `text-meta`, `rounded-control`, `rounded-card`, `shadow-card`, `shadow-overlay`, `grid-cols-agenda`. Son las que cambiaron de espacio de nombre; si alguna no sale, la pantalla se rompe en silencio.
+3. **La escala quedó cerrada**: `text-4xl` **no** debe generar nada.
+4. **Los modificadores de opacidad funcionan** sobre los colores puenteados con `rgb(var(--c-*))`: `bg-danger-bg/40` y `bg-success-bg/50` deben resolverse con `color-mix()`.
+
+Si algo de eso falla, se arregla en `app.css` y no en las vistas.
 
 **Revisión al crear cada pantalla**
 - [ ] Usa un molde de la sección 5.
@@ -661,9 +682,33 @@ En `resources/js/app.js`: `import '@fontsource/inter/400.css'` (más 500, 600 y 
 
 ---
 
-## Anexo A. Si el proyecto trae Tailwind 4
+## Anexo A. Qué cambió en el puerto a Tailwind 4
 
-Laravel 12 instala Tailwind 4, que se configura en CSS y no usa `tailwind.config.js`. Las variables de `:root` son las mismas (salvo `--font-sans`, que en v4 se declara directo dentro de `@theme`); el puente cambia a `@theme` (fragmento):
+Ningún valor de diseño cambió: la paleta, la escala, los radios y la densidad son los de la v0.3. Lo que cambió es dónde se declaran y cómo se llaman los espacios de nombre. Esta tabla sirve para depurar si una utilidad no aparece.
+
+| Tailwind 3.4 (`tailwind.config.js`) | Tailwind 4 (`app.css`) |
+|---|---|
+| `@tailwind base/components/utilities` | `@import 'tailwindcss'` |
+| `plugins: [forms({ strategy: 'class' })]` | `@plugin '@tailwindcss/forms' { strategy: class; }` |
+| `content: [...]` | `@source '...'` (más la detección automática de v4) |
+| `theme.extend.colors.x` | `--color-x` en `@theme inline` |
+| `theme.fontSize` (reemplazaba la escala) | `--text-*: initial` y luego `--text-x` + `--text-x--line-height` |
+| `theme.extend.fontFamily.sans` | `--font-sans` |
+| `theme.extend.borderRadius.x` | `--radius-x` |
+| `theme.extend.boxShadow.x` | `--shadow-x` |
+| `theme.extend.maxWidth.x` | `--container-x` |
+| `theme.extend.minHeight.x` y `height.x` | `--spacing-x` (v4 no tiene espacio de nombre de `min-height`) |
+| `theme.extend.width.x` | `--spacing-x` |
+| `theme.extend.gridTemplateColumns.x` | `@utility grid-cols-x` (v4 no tiene ese espacio de nombre) |
+| `rgb(var(--c-x) / <alpha-value>)` | `rgb(var(--c-x))`; la opacidad la resuelve `color-mix()` |
+| `rounded` | `rounded-sm` (v4 corrió la escala de radios y de sombras) |
+| `border` sin color usaba `gray-200` | usa `currentColor`: todo borde fija su color |
+
+En v4, `@layer components` con `@apply` sigue funcionando. Las clases propias se declaran con `@utility` solo si deben aceptar variantes (`hover:`, `md:`); las de este archivo no las necesitan, salvo `grid-cols-agenda`.
+
+### Si alguna vez hay que volver a Tailwind 3.4
+
+El puente inverso, por si el proyecto se mueve a una versión anterior de Laravel:
 
 ```css
 @import 'tailwindcss';
@@ -683,4 +728,4 @@ Laravel 12 instala Tailwind 4, que se configura en CSS y no usa `tailwind.config
 }
 ```
 
-En v4, `@layer components` con `@apply` sigue funcionando, pero las clases propias se declaran con `@utility` si deben aceptar variantes (`hover:`, `md:`). Esta versión del documento asume Tailwind 3.4 (Laravel 11, RD-01 de la ERS).
+Esta versión del documento asume **Tailwind 4 con Laravel 13.46** (RD-01 de la ERS).
