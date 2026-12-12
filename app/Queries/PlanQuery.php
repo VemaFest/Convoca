@@ -3,6 +3,7 @@
 namespace App\Queries;
 
 use App\Models\Plan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -17,7 +18,28 @@ class PlanQuery
      */
     public function paginar(array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
-        return Plan::query()
+        return $this->filtrar(Plan::query(), $filtros)->orderBy('id_plan')->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * Planes en la papelera, con los mismos filtros que el listado.
+     *
+     * @param  array{q?: ?string, incluye_gafetes?: ?string, incluye_informes?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Plan>
+     */
+    public function paginarPapelera(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar(Plan::onlyTrashed(), $filtros)->orderBy('id_plan')->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * @param  Builder<Plan>  $consulta
+     * @param  array{q?: ?string, incluye_gafetes?: ?string, incluye_informes?: ?string}  $filtros
+     * @return Builder<Plan>
+     */
+    private function filtrar(Builder $consulta, array $filtros): Builder
+    {
+        return $consulta
             // filled(), no una prueba de verdad: buscar «0» tiene que filtrar.
             ->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {
                 // Agrupado: el OR de la búsqueda no puede escapar de los demás filtros.
@@ -30,10 +52,7 @@ class PlanQuery
             })
             ->when(($filtros['incluye_informes'] ?? null) !== null, function ($consulta) use ($filtros): void {
                 $consulta->where('incluye_informes', (bool) $filtros['incluye_informes']);
-            })
-            ->orderBy('id_plan')
-            ->paginate($porPagina)
-            ->withQueryString();
+            });
     }
 
     /**

@@ -18,7 +18,11 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update'])->whereNumber('plan');
+    // Antes del resource: «papelera» no debe caer en planes/{plan}.
+    Route::get('planes/papelera', [PlanController::class, 'papelera'])->name('planes.papelera');
+    Route::get('planes/{plan}/eliminar', [PlanController::class, 'eliminar'])->whereNumber('plan')->name('planes.eliminar');
+    Route::post('planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('planes.restaurar');
+    Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');
 });
 
 /*

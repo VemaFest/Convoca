@@ -27,6 +27,17 @@ class PlanController extends Controller
         return view('planes.index', ['planes' => $planes]);
     }
 
+    public function papelera(IndexPlanRequest $request, PlanQuery $consulta): View
+    {
+        $planes = $consulta->paginarPapelera($request->filtros(), $request->porPagina());
+
+        if ($request->ajax()) {
+            return view('planes._tabla_papelera', ['planes' => $planes]);
+        }
+
+        return view('planes.papelera', ['planes' => $planes]);
+    }
+
     public function show(Plan $plan): View
     {
         Gate::authorize('view', $plan);
@@ -64,5 +75,38 @@ class PlanController extends Controller
         return redirect()
             ->route('planes.index')
             ->with('ok', "Plan «{$plan->nombre_plan}» creado.");
+    }
+
+    public function eliminar(Plan $plan): View
+    {
+        Gate::authorize('delete', $plan);
+
+        return view('planes.eliminar', ['plan' => $plan]);
+    }
+
+    public function destroy(Plan $plan, PlanService $planes): RedirectResponse
+    {
+        Gate::authorize('delete', $plan);
+
+        $planes->eliminar($plan);
+
+        return redirect()
+            ->route('planes.index')
+            ->with('ok', "Plan «{$plan->nombre_plan}» enviado a la papelera. Podés restaurarlo desde ahí.");
+    }
+
+    public function restaurar(Plan $plan, PlanService $planes): RedirectResponse
+    {
+        Gate::authorize('restore', $plan);
+
+        if (! $plan->trashed()) {
+            return redirect()->route('planes.show', $plan)->with('aviso', 'Ese plan ya estaba activo.');
+        }
+
+        $planes->restaurar($plan);
+
+        return redirect()
+            ->route('planes.show', $plan)
+            ->with('ok', "Plan «{$plan->nombre_plan}» restaurado.");
     }
 }

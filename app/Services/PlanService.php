@@ -28,4 +28,21 @@ class PlanService
 
         return $plan;
     }
+
+    /**
+     * Manda el plan a la papelera. No toca nada más: las tarifas se alcanzan
+     * siempre a través de su plan, así que un plan borrado las lleva consigo y
+     * restaurarlo las devuelve, sin cascada lógica.
+     */
+    public function eliminar(Plan $plan): void
+    {
+        $plan->delete();
+    }
+
+    public function restaurar(Plan $plan): Plan
+    {
+        $plan->restore();
+
+        return $plan;
+    }
 }

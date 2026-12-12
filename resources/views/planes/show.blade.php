@@ -8,9 +8,14 @@
     </nav>
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <h1 class="text-2xl font-bold">{{ $plan->nombre_plan }}</h1>
-        @can('update', $plan)
-            <a href="{{ route('planes.edit', $plan) }}" class="btn btn-secondary">Editar</a>
-        @endcan
+        <div class="flex flex-wrap items-center gap-3">
+            @can('delete', $plan)
+                <a href="{{ route('planes.eliminar', $plan) }}" class="btn btn-secondary">Eliminar</a>
+            @endcan
+            @can('update', $plan)
+                <a href="{{ route('planes.edit', $plan) }}" class="btn btn-secondary">Editar</a>
+            @endcan
+        </div>
     </div>
 
     <section class="card card-body max-w-form" aria-labelledby="datos-plan">
