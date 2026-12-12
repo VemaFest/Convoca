@@ -39,7 +39,7 @@ php artisan storage:link
 
 3. Compilar el frontend con `npm run build` (o `npm run dev` mientras se desarrolla).
 
-El seeder crea el Superadministrador y los siete catálogos. La contraseña sale de `SEED_ADMIN_PASSWORD`; si queda vacía se genera una al azar y se muestra una sola vez en la consola. No se siembran datos de prueba.
+**El seeder no es opcional.** `php artisan db:seed` (o `migrate --seed`) crea los **cinco roles** (Superadministrador, Administrador de organización, Organizador, Registro de entrada y Participante), el Superadministrador, los siete catálogos y los planes con sus tarifas. Sin los roles, crear una organización falla con `RoleDoesNotExist`, porque nace con su primer Administrador de organización (RN-29) y no hay rol que otorgarle; tampoco se puede dar acceso a nadie. Corré el seeder en todo entorno nuevo, antes de usar la aplicación. La contraseña sale de `SEED_ADMIN_PASSWORD`; si queda vacía se genera una al azar y se muestra una sola vez en la consola. No se siembran datos de prueba.
 
 La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` sin esa variable queda igual en esa zona.
 
