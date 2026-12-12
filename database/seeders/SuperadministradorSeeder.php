@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Rol;
 use App\Models\User;
+use App\Support\EquipoDePermisos;
+use App\Support\Inquilino;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -13,11 +16,23 @@ use Illuminate\Support\Str;
  */
 class SuperadministradorSeeder extends Seeder
 {
+    /**
+     * El Superadministrador recibe su rol en el equipo de la plataforma (0). Requiere RolesSeeder.
+     */
+    private function asignarRol(User $usuario): void
+    {
+        Inquilino::como(EquipoDePermisos::PLATAFORMA, fn () => $usuario->assignRole(Rol::Superadministrador->value));
+    }
+
     public function run(): void
     {
         $username = (string) env('SEED_ADMIN_USERNAME', 'superadmin');
 
-        if (User::where('username', $username)->exists()) {
+        $existente = User::where('username', $username)->first();
+
+        if ($existente !== null) {
+            $this->asignarRol($existente);
+
             return;
         }
 
@@ -28,11 +43,11 @@ class SuperadministradorSeeder extends Seeder
             $password = Str::random(20);
         }
 
-        User::create([
+        $this->asignarRol(User::create([
             'name' => 'Superadministrador',
             'username' => $username,
             'password' => $password,
-        ]);
+        ]));
 
         $this->command?->info("Superadministrador creado: {$username}");
 

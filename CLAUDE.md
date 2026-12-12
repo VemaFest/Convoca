@@ -115,7 +115,23 @@ Por lo tanto el primer commit de la Fase 0.5 se reduce a Inter y a las plantilla
 Reglas que valen desde ahora:
 
 - `vite.config.js` no se toca: el scaffold de Laravel 13 ya usa `@tailwindcss/vite`.
-- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están. La única dependencia que se agrega en la Fase 0 es Sanctum.
+- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están.
+
+**Dependencias ya aprobadas** (sacadas del ERS; se instalan sin volver a preguntar, cuando llega el commit que las necesita):
+
+| Dependencia | Origen | Para qué |
+|---|---|---|
+| `laravel/sanctum` | RD-03 | API con tokens. Ya instalada |
+| `spatie/laravel-permission` | RD-05 | Roles con *teams* ligados a `id_organizacion`. Ya instalada |
+| `spatie/laravel-activitylog` | RD-06 | Historial de cambios (RF-MT-09) |
+| Una librería de códigos QR | módulo 7 | Token del gafete |
+| Una librería de PDF | módulos 3 y 7 | Recibos de pago y gafetes |
+| `maatwebsite/excel` | ERS §6.10, módulo 8 | Exportación de informes |
+| `@tailwindcss/forms` | diseño | Estilos de formulario. Ya instalada |
+
+Cualquier otra dependencia se pregunta antes de instalarla. La versión se fija al instalar y no se actualiza después.
+
+Instalar una dependencia puede correr `boost:update`, que reescribe las guías de Laravel Boost al final de este archivo. Se revisa el diff de `CLAUDE.md` y se descarta lo que no se pidió.
 
 ### 3.6 Base de datos: MySQL 8, nunca SQLite
 

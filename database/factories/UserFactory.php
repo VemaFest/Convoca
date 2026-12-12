@@ -2,8 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Enums\Rol;
 use App\Models\Organizacion;
 use App\Models\User;
+use App\Support\EquipoDePermisos;
+use App\Support\Inquilino;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -44,6 +47,17 @@ class UserFactory extends Factory
     }
 
     /** Usuario de una organización que ya existe. */
+    /**
+     * Asigna el rol dentro de la organización del usuario (o en la plataforma, si es Superadministrador).
+     * Requiere que los roles existan: `$this->seed(RolesSeeder::class)`.
+     */
+    public function conRol(Rol $rol): static
+    {
+        return $this->afterCreating(function (User $usuario) use ($rol) {
+            Inquilino::como($usuario->id_organizacion ?? EquipoDePermisos::PLATAFORMA, fn () => $usuario->assignRole($rol->value));
+        });
+    }
+
     public function deOrganizacion(Organizacion $organizacion): static
     {
         return $this->state(['id_organizacion' => $organizacion->id_organizacion]);

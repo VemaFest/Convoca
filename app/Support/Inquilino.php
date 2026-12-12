@@ -63,11 +63,13 @@ class Inquilino
     {
         $inquilino = self::actual();
         $inquilino->fijados[] = $organizacion instanceof Organizacion ? $organizacion->getKey() : $organizacion;
+        self::olvidarRolesCargados();
 
         try {
             return $cierre();
         } finally {
             array_pop($inquilino->fijados);
+            self::olvidarRolesCargados();
         }
     }
 
@@ -127,6 +129,7 @@ class Inquilino
 
         session()->put(self::SESION, $organizacion->getKey());
         self::actual()->memoActuando = null;
+        self::olvidarRolesCargados();
 
         Auditoria::registrar('inquilino.entrar', $usuario, $organizacion);
     }
@@ -138,9 +141,23 @@ class Inquilino
 
         session()->forget(self::SESION);
         self::actual()->memoActuando = null;
+        self::olvidarRolesCargados();
 
         if ($organizacion !== null && $usuario !== null) {
             Auditoria::registrar('inquilino.salir', $usuario, $organizacion);
+        }
+    }
+
+    /**
+     * Los roles y permisos que Spatie dejó cargados en el usuario son de UN equipo.
+     * Al cambiar de inquilino se descartan para que se vuelvan a resolver en el nuevo.
+     */
+    private static function olvidarRolesCargados(): void
+    {
+        $usuario = Auth::user();
+
+        if ($usuario instanceof User) {
+            $usuario->unsetRelation('roles')->unsetRelation('permissions');
         }
     }
 
