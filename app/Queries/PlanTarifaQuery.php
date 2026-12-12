@@ -4,6 +4,8 @@ namespace App\Queries;
 
 use App\Models\Plan;
 use App\Models\PlanTarifa;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -17,7 +19,27 @@ class PlanTarifaQuery
      */
     public function paginar(Plan $plan, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
-        return $plan->tarifas()
+        return $this->filtrar($plan->tarifas(), $filtros)->orderBy('id_tarifa')->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * Tarifas de la papelera del plan, con los mismos filtros que el listado.
+     *
+     * @param  array{q?: ?string, con_precio?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, PlanTarifa>
+     */
+    public function paginarPapelera(Plan $plan, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar($plan->tarifas()->onlyTrashed(), $filtros)->orderBy('id_tarifa')->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * @param  Builder<PlanTarifa>|HasMany<PlanTarifa, Plan>  $consulta
+     * @param  array{q?: ?string, con_precio?: ?string}  $filtros
+     */
+    private function filtrar(Builder|HasMany $consulta, array $filtros): Builder|HasMany
+    {
+        return $consulta
             ->with('modalidad')
             // filled(), no una prueba de verdad: buscar «0» tiene que filtrar.
             ->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {
@@ -30,10 +52,7 @@ class PlanTarifaQuery
                 $filtros['con_precio'] === '1'
                     ? $consulta->whereNotNull('precio')
                     : $consulta->whereNull('precio');
-            })
-            ->orderBy('id_tarifa')
-            ->paginate($porPagina)
-            ->withQueryString();
+            });
     }
 
     /**

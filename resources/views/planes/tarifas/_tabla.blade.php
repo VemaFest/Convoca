@@ -34,6 +34,9 @@
                             @can('update', $tarifa)
                                 <a href="{{ route('planes.tarifas.edit', [$plan, $tarifa]) }}" class="btn-link">Editar</a>
                             @endcan
+                            @can('delete', $tarifa)
+                                <a href="{{ route('planes.tarifas.eliminar', [$plan, $tarifa]) }}" class="btn-link">Eliminar</a>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

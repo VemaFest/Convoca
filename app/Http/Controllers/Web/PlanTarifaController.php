@@ -37,6 +37,17 @@ class PlanTarifaController extends Controller
         ]);
     }
 
+    public function papelera(IndexPlanTarifaRequest $request, Plan $plan, PlanTarifaQuery $consulta): View
+    {
+        $tarifas = $consulta->paginarPapelera($plan, $request->filtros(), $request->porPagina());
+
+        if ($request->ajax()) {
+            return view('planes.tarifas._tabla_papelera', ['plan' => $plan, 'tarifas' => $tarifas]);
+        }
+
+        return view('planes.tarifas.papelera', ['plan' => $plan, 'tarifas' => $tarifas]);
+    }
+
     public function create(Plan $plan): View
     {
         Gate::authorize('create', PlanTarifa::class);
@@ -71,6 +82,39 @@ class PlanTarifaController extends Controller
         return redirect()
             ->route('planes.tarifas.index', $plan)
             ->with('ok', "Tarifa «{$tarifa->modalidad->nombre_modalidad}» actualizada.");
+    }
+
+    public function eliminar(Plan $plan, PlanTarifa $tarifa): View
+    {
+        Gate::authorize('delete', $tarifa);
+
+        return view('planes.tarifas.eliminar', ['plan' => $plan, 'tarifa' => $tarifa->load('modalidad')]);
+    }
+
+    public function destroy(Plan $plan, PlanTarifa $tarifa, PlanTarifaService $tarifas): RedirectResponse
+    {
+        Gate::authorize('delete', $tarifa);
+
+        $tarifas->eliminar($tarifa);
+
+        return redirect()
+            ->route('planes.tarifas.index', $plan)
+            ->with('ok', "Tarifa «{$tarifa->modalidad->nombre_modalidad}» enviada a la papelera. Podés restaurarla desde ahí.");
+    }
+
+    public function restaurar(Plan $plan, PlanTarifa $tarifa, PlanTarifaService $tarifas): RedirectResponse
+    {
+        Gate::authorize('restore', $tarifa);
+
+        if (! $tarifa->trashed()) {
+            return redirect()->route('planes.tarifas.index', $plan)->with('aviso', 'Esa tarifa ya estaba activa.');
+        }
+
+        $tarifas->restaurar($tarifa);
+
+        return redirect()
+            ->route('planes.tarifas.index', $plan)
+            ->with('ok', "Tarifa «{$tarifa->modalidad->nombre_modalidad}» restaurada.");
     }
 
     /**

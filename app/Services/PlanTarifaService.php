@@ -22,6 +22,22 @@ class PlanTarifaService
     }
 
     /**
+     * Manda la tarifa a la papelera. La pareja (plan, modalidad) sigue ocupada
+     * para el UNIQUE: se libera restaurando, no creando otra.
+     */
+    public function eliminar(PlanTarifa $tarifa): void
+    {
+        $tarifa->delete();
+    }
+
+    public function restaurar(PlanTarifa $tarifa): PlanTarifa
+    {
+        $tarifa->restore();
+
+        return $tarifa;
+    }
+
+    /**
      * Cambia el precio. El plan y la modalidad no se tocan.
      *
      * @param  array{precio?: ?string}  $datos

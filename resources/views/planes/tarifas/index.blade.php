@@ -8,11 +8,14 @@
     {{-- Molde L2: un listado dentro de una pestaña, sin h1 propio. --}}
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-lg font-semibold">Tarifas por modalidad de cobro</h2>
-        @can('create', App\Models\PlanTarifa::class)
-            @if ($hayModalidadesLibres)
-                <a href="{{ route('planes.tarifas.create', $plan) }}" class="btn btn-primary">Nueva tarifa</a>
-            @endif
-        @endcan
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('planes.tarifas.papelera', $plan) }}" class="btn btn-secondary">Papelera</a>
+            @can('create', App\Models\PlanTarifa::class)
+                @if ($hayModalidadesLibres)
+                    <a href="{{ route('planes.tarifas.create', $plan) }}" class="btn btn-primary">Nueva tarifa</a>
+                @endif
+            @endcan
+        </div>
     </div>
 
     @include('planes.tarifas._filtros', ['region' => 'lista-tarifas', 'limpiar' => route('planes.tarifas.index', $plan)])

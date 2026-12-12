@@ -24,9 +24,16 @@ Route::middleware('auth')->group(function (): void {
     Route::get('planes/{plan}/eliminar', [PlanController::class, 'eliminar'])->whereNumber('plan')->name('planes.eliminar');
     Route::post('planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('planes.restaurar');
     // Las tarifas se alcanzan siempre a través de su plan: no hay listado global.
+    // «papelera» va antes del resource para no caer en planes/{plan}/tarifas/{tarifa}.
+    Route::get('planes/{plan}/tarifas/papelera', [PlanTarifaController::class, 'papelera'])
+        ->whereNumber('plan')->name('planes.tarifas.papelera');
+    Route::get('planes/{plan}/tarifas/{tarifa}/eliminar', [PlanTarifaController::class, 'eliminar'])
+        ->whereNumber(['plan', 'tarifa'])->scopeBindings()->name('planes.tarifas.eliminar');
+    Route::post('planes/{plan}/tarifas/{tarifa}/restaurar', [PlanTarifaController::class, 'restaurar'])
+        ->whereNumber(['plan', 'tarifa'])->scopeBindings()->withTrashed()->name('planes.tarifas.restaurar');
     Route::resource('planes.tarifas', PlanTarifaController::class)
         ->parameters(['planes' => 'plan'])
-        ->only(['index', 'create', 'store', 'edit', 'update'])
+        ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
         ->whereNumber(['plan', 'tarifa'])
         ->scoped();
     Route::resource('planes', PlanController::class)->parameters(['planes' => 'plan'])->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('plan');

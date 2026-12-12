@@ -133,7 +133,7 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (31 commits)
+### Módulo 0 — Administración de la plataforma (32 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -151,6 +151,7 @@ feat(tarifas): sembrar las tarifas del esquema
 feat(tarifas): definir relación con planes y modalidades de cobro
 feat(tarifas): agregar gestión de tarifas por plan y modalidad
 feat(tarifas): validar unicidad de la combinación plan y modalidad
+feat(tarifas): agregar borrado y papelera
 feat(tarifas): exponer API protegida y documentar en Postman
 
 feat(organizaciones): crear migración y modelo con auditoría
@@ -184,6 +185,9 @@ feat(tipos-evento): exponer API protegida y documentar en Postman
 > - **Seeders que eligen al Superadministrador por heurística.** `CatalogosSeeder`, `PlanesSeeder` y el de tarifas toman `User::orderBy('id')->first()` como actor: «el usuario con el id más bajo» no es lo mismo que «el Superadministrador». Funciona porque corren justo después de `SuperadministradorSeeder` sobre una base nueva. Cuando exista la columna, en ese mismo commit los tres pasan a `User::whereNull('id_organizacion')->first()`. Es el mismo hilo del `NULL`.
 > - **Peligro de `NULL` = Superadministrador.** Es un valor por omisión peligroso: quien cree un usuario sin fijar `id_organizacion` queda como Superadministrador en silencio. En `StoreUsuarioRequest`, `id_organizacion` es obligatorio salvo que se declare de forma explícita que se crea un Superadministrador. Nullable en la base, nunca opcional en la validación. Se prueba y se rompe a propósito.
 > - **Las tarifas de un plan borrado: sin cascada lógica.** Borrar un plan (borrado suave) no toca sus tarifas; restaurarlo no las toca tampoco. Las tarifas se alcanzan **siempre a través de su plan**: viven en el detalle del plan, no en un listado global. Un plan en la papelera no es alcanzable, así que sus tarifas tampoco, y restaurar el plan devuelve todo sin llevar la cuenta de cuáles tarifas ya estaban borradas de antes. La entidad `tarifas` **no crea un listado global**: su gestión cuelga de `planes/{plan}`.
+> - **Las tarifas llevan borrado y papelera** (CLAUDE.md §3.4), anidada en `/planes/{plan}/tarifas/papelera`: no hay listado global. No es un adorno: el UNIQUE `(id_plan, id_modalidad)` cuenta las filas borradas, así que sin restaurar, borrar una tarifa dejaría esa pareja quemada para siempre. Tarifas son siete commits, no seis.
+> - **Filtros en un listado de cuatro filas.** El listado de tarifas lleva búsqueda, filtro y paginación aunque tenga como máximo cuatro filas por plan. Acá la regla del curso (ninguna tabla de datos sin filtro, búsqueda ni paginación) y la buena experiencia de uso no coinciden, y se sigue la del curso a propósito: veinticinco tablas con la misma forma son en sí una propiedad de uso.
+> - **Baja de una tarifa que una organización usa.** Igual que la del plan: no hay regla en el ERS y se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
 > - **Baja de un plan con organizaciones asignadas.** No hay regla en el ERS. Se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
 
 ### Módulo 1 — Eventos (21 commits)
@@ -343,7 +347,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 148 commits** repartidos en 11 fases.
+**Total aproximado: 149 commits** repartidos en 11 fases.
 
 ---
 
