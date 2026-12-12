@@ -96,12 +96,18 @@ La skill exige que toda tabla de datos, papelera incluida, tenga paginación de 
 
 El proyecto es **Laravel 13.46 con Tailwind 4**, `@tailwindcss/vite` y Vite 8. Esa es la versión que manda y **no se cambia**. El ERS decía Laravel 11 porque se escribió antes de que el proyecto existiera; ya está corregido (RD-01).
 
-Consecuencias que ya están aplicadas, no hay que rehacerlas:
+**El puerto del frontend a Tailwind 4 se aplica en la Fase 0.5, no antes.** Hasta ese momento el repositorio todavía tiene el `resources/css/app.css` y el `tailwind.config.js` del scaffold de Laravel, y eso es correcto: en la Fase 0 no se toca el frontend. Lo que `docs/diseno.md` describe es el estado objetivo.
 
-- **No hay `tailwind.config.js`.** Tailwind 4 no lo lee: toda la configuración vive en los bloques `@theme` de `resources/css/app.css`. Si aparece un `tailwind.config.js`, se borra.
-- `app.css` está en la **v0.4**, portada a Tailwind 4. El Anexo A de `docs/diseno.md` tiene la tabla de equivalencias v3 → v4 para depurar.
+Lo que la Fase 0.5 aplica, en su primer commit:
+
+- **Borrar `tailwind.config.js`.** Tailwind 4 no lo lee: toda la configuración pasa a los bloques `@theme` de `resources/css/app.css`.
+- Reemplazar `app.css` por la **v0.4** portada a Tailwind 4. El Anexo A de `docs/diseno.md` tiene la tabla de equivalencias v3 → v4 para depurar.
+- Instalar `@tailwindcss/forms`, que es lo único que falta.
+
+Reglas que sí valen desde ahora:
+
 - `vite.config.js` no se toca: el scaffold de Laravel 13 ya usa `@tailwindcss/vite`.
-- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están.
+- Ninguna versión se actualiza ni se baja «por costumbre». Se trabaja con el `composer.lock` y el `package-lock.json` que están. La única dependencia que se agrega en la Fase 0 es Sanctum.
 
 ---
 
