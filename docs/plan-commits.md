@@ -361,9 +361,14 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - Dentro de una entidad, el agente commitea los siete sin pedir autorización uno por uno, con el orden y los mensajes de este plan.
 - Al cerrar la entidad, **para y reporta** qué commiteó. No arranca la siguiente hasta tener el visto bueno.
 
-**Commit a commit (módulo 0).**
-- El módulo 0 es la excepción: se muestra mensaje y alcance antes de cada commit y se espera el «sí», porque ahí vive el aislamiento entre organizaciones.
-- Al cerrar `tarifas`, el agente pregunta si se pasa ya al modelo por entidad.
+**Módulo 0.**
+- El módulo 0 también va por entidad: `planes` fijó el patrón y no hace falta parar en cada commit para repetirlo.
+- **Dos excepciones siguen commit a commit**, porque un error ahí no es un commit mal escrito: el **Global Scope con su prueba de aislamiento**, y el **`ALTER` de `users` con `UserFactory` y los tres seeders**. En esos dos se muestra mensaje y alcance antes de commitear y se espera el «sí».
+
+**Qué se reporta, y cuándo se para.**
+- Dentro de una entidad el alcance de cada commit ya está en este plan: no se vuelve a proponer.
+- Se para solo ante algo que el plan no previó (el cast de dinero, las pestañas sin clases, la factory de un catálogo) y se pregunta antes de decidir.
+- Un solo reporte al cerrar la entidad, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
 
 **Fuera de la secuencia.**
 - Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
@@ -379,8 +384,8 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 
 El resto es repetición mecánica del patrón; estos puntos no, y se revisan con detenimiento aunque la entidad esté en el modelo por entidad:
 
-- El **Global Scope** y la **prueba de aislamiento** entre organizaciones (módulo 0).
-- El **`ALTER` de `users`**: el peligro del `NULL`, `UserFactory` y los tres seeders con la heurística del primer usuario (módulo 0).
+- El **Global Scope** y la **prueba de aislamiento** entre organizaciones (módulo 0): commit a commit.
+- El **`ALTER` de `users`**: el peligro del `NULL`, `UserFactory` y los tres seeders con la heurística del primer usuario (módulo 0): commit a commit.
 - La **máquina de estados del evento** (módulo 1).
 - **Inscripciones** (módulo 3): cupo, lista de espera, monto copiado y token QR.
 - **Pagos** (módulo 3): que la suma no supere el monto.
