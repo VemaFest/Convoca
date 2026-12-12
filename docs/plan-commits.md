@@ -131,7 +131,7 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (29 commits)
+### Módulo 0 — Administración de la plataforma (30 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -158,6 +158,8 @@ feat(organizaciones): agregar edición
 feat(organizaciones): agregar activación y suspensión
 feat(organizaciones): agregar borrado suave y papelera
 feat(organizaciones): exponer API protegida y documentar en Postman
+
+feat(usuarios): agregar id_organizacion a users con su llave foránea
 
 feat(base): agregar global scope de organización y contexto de inquilino
 test(base): verificar aislamiento de datos entre organizaciones

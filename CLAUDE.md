@@ -41,9 +41,10 @@ No adelantes un módulo sin su predecesor: las llaves foráneas lo impiden.
 catálogos (sexo, modalidades_cobro, estados_evento, estados_inscripcion,
            metodos_pago, roles_comite, estados_tarea)
   → planes → plan_tarifas → organizaciones
+  → users (ALTER: agregar id_organizacion)
   → catalogo_tipos_evento → sedes → eventos → actividades_evento
   → participantes → contactos_emergencia
-  → users (alterar: agregar id_organizacion e id_participante)
+  → users (ALTER: agregar id_participante)
   → inscripciones → pagos → asistencias_evento
   → comites_evento → comite_miembros → tareas_comite
 ```
