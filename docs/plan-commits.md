@@ -201,11 +201,14 @@ feat(tipos-evento): agregar gestión con búsqueda y paginación
 feat(tipos-evento): exponer API protegida y documentar en Postman
 test(tipos-evento): cubrir el update contra el cambio de organización
 refactor(base): unificar el conjunto de métodos de toda policy
+test(base): guardar el arnés de rupturas deliberadas en el repositorio
 ```
 
 > **Cierre de `tipos-evento` (dos commits fuera de secuencia, pedidos en la revisión).**
 > - `test(tipos-evento)`: la mutación «`id_organizacion` asignable en masa» había sobrevivido porque la corrida solo incluía `tests/Feature/TiposEvento`; la prueba que la atrapa (`TipoEventoModeloTest`) cubría la creación y no el `update`. El commit agrega las pruebas del `update` (modelo, web y API) y deja documentadas las tres capas que impiden mover un registro a otra organización: `validated()` en el Form Request, el `#[Fillable]` del modelo y el guard `updating` de `PerteneceAOrganizacion`. Las siete rupturas (cada capa sola y combinadas) están en el reporte; solo la capa de la petición sola sobrevive, y es defensa en profundidad, no un hueco.
 > - `refactor(base)`: las cinco policies existentes tenían tres formas distintas de decir lo mismo (`viewTrash` solo en `TipoEvento`; `view` ausente ahí; `delete`/`restore` ausentes en `User`). Se fija el conjunto de siete métodos (CLAUDE.md §3.8), se alinean las cinco, las acciones `papelera` de planes, tarifas y organizaciones pasan a autorizar `viewTrash` (antes `viewAny`) y se agrega la prueba estructural `PoliticasTest`.
+>
+> **Arnés de rupturas en el repositorio (`test(base)`).** El arnés vivía en `/tmp` y se perdía entre sesiones, y su primera versión (respaldo en una ruta fija, sin lock) casi cuesta trabajo real al correrse dos veces a la vez. Pasa a `tests/mutaciones/mutlib.sh`: lock atómico, respaldo propio por corrida, restauración garantizada (también tras `kill -9`), comprobación de hash, suite completa por omisión y un veredicto que siempre declara contra qué se midió. No es una testsuite: `phpunit.xml` solo lee `tests/Unit` y `tests/Feature`.
 >
 > **Orden del Global Scope.** Ninguna tabla del módulo 0 tiene `id_organizacion` propio salvo `catalogo_tipos_evento`: `planes` y `plan_tarifas` son catálogos globales y `organizaciones` es el inquilino. Por eso el primer commit de `tipos-evento` (migración y modelo) va **antes** del Global Scope: así el scope nace con un sujeto real, `TipoEvento`, y la prueba de aislamiento tiene contra qué probar. La gestión de tipos de evento y su API van después, escritas una sola vez con el aislamiento ya en vigor.
 >
@@ -432,6 +435,12 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - Dentro de una entidad el alcance de cada commit ya está en este plan: no se vuelve a proponer.
 - Se para solo ante algo que el plan no previó (el cast de dinero, las pestañas sin clases, la factory de un catálogo) y se pregunta antes de decidir.
 - Un solo reporte al cerrar la entidad, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
+
+**Rupturas deliberadas: contra qué se miden.**
+- El arnés vive en `tests/mutaciones/mutlib.sh` (su cabecera explica el lock, el respaldo por corrida, la restauración y la comprobación de hash). Por omisión mide contra la **suite completa**.
+- **«Sobrevivió, es equivalente» solo se escribe con un veredicto de suite completa** («ninguna prueba del proyecto la atrapa»). Si la corrida se recortó a una carpeta (`mut_iniciar tests/Feature/Area`, para iterar), el arnés imprime `SOBREVIVE (NO CONCLUYENTE)` y el reporte debe decir contra qué conjunto se midió: una mutación que sobrevive a una carpeta puede caer en otra. Pasó con `id_organizacion` asignable en masa: la prueba que la atrapa estaba en `Base/`, fuera de la carpeta medida.
+- Todo veredicto «equivalente» del reporte trae su razón (qué otra capa la cubre), no solo el hecho de que sobrevivió.
+- Nunca dos corridas a la vez ni una corrida con otra suite en marcha: comparten `convoca_test` y el árbol de trabajo.
 
 **Fuera de la secuencia.**
 - Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
