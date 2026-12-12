@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PlanController;
+use App\Http\Controllers\Api\PlanTarifaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,4 +26,11 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function (): void {
     Route::get('/planes/papelera', [PlanController::class, 'papelera'])->name('api.planes.papelera');
     Route::post('/planes/{plan}/restaurar', [PlanController::class, 'restaurar'])->whereNumber('plan')->withTrashed()->name('api.planes.restaurar');
     Route::apiResource('planes', PlanController::class)->parameters(['planes' => 'plan'])->whereNumber('plan')->names('api.planes');
+
+    // Tarifas de un plan: siempre anidadas, sin listado global.
+    Route::get('/planes/{plan}/tarifas/papelera', [PlanTarifaController::class, 'papelera'])->whereNumber('plan')->name('api.planes.tarifas.papelera');
+    Route::post('/planes/{plan}/tarifas/{tarifa}/restaurar', [PlanTarifaController::class, 'restaurar'])
+        ->whereNumber(['plan', 'tarifa'])->scopeBindings()->withTrashed()->name('api.planes.tarifas.restaurar');
+    Route::apiResource('planes.tarifas', PlanTarifaController::class)
+        ->parameters(['planes' => 'plan'])->whereNumber(['plan', 'tarifa'])->scoped()->names('api.planes.tarifas');
 });

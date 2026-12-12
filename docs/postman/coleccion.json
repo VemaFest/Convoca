@@ -976,6 +976,929 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Tarifas",
+      "description": "Tarifas de un plan, una por modalidad de cobro. Siempre anidadas en /planes/{plan}: no hay listado global. Solo el Superadministrador. El precio viaja como texto decimal («0.00» es gratis) y null significa «por definir»: no es lo mismo. Requiere haber hecho Login.",
+      "item": [
+        {
+          "name": "Listar tarifas del plan",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas?q=&con_precio=1&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "con_precio",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Paginado de 15 por omisión. Filtros: q (modalidad), con_precio (1 con precio, incluido 0; 0 por definir), per_page (10, 15, 25 o 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 · listado",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas?q=&con_precio=1&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "con_precio",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Paginado de 15 por omisión. Filtros: q (modalidad), con_precio (1 con precio, incluido 0; 0 por definir), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_tarifa\": 2,\n      \"id_plan\": 2,\n      \"id_modalidad\": 2,\n      \"modalidad\": \"Mensual\",\n      \"precio\": \"49.90\",\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    },\n    {\n      \"id_tarifa\": 3,\n      \"id_plan\": 2,\n      \"id_modalidad\": 3,\n      \"modalidad\": \"Anual\",\n      \"precio\": null,\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n      \"deleted_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 2\n  }\n}"
+            },
+            {
+              "name": "404 · plan inexistente o borrado",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas?q=&con_precio=1&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "con_precio",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Paginado de 15 por omisión. Filtros: q (modalidad), con_precio (1 con precio, incluido 0; 0 por definir), per_page (10, 15, 25 o 50) y page."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Plan] 99\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver tarifa",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas",
+                "2"
+              ]
+            },
+            "description": "Una tarifa activa de ese plan. Si es de otro plan o está en la papelera, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2"
+                  ]
+                },
+                "description": "Una tarifa activa de ese plan. Si es de otro plan o está en la papelera, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tarifa\": 2,\n    \"id_plan\": 2,\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"precio\": \"49.90\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2"
+                  ]
+                },
+                "description": "Una tarifa activa de ese plan. Si es de otro plan o está en la papelera, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear tarifa",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas"
+              ]
+            },
+            "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas"
+                  ]
+                },
+                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tarifa\": 2,\n    \"id_plan\": 2,\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"precio\": \"49.90\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · pareja repetida",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas"
+                  ]
+                },
+                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Este plan ya tiene una tarifa en esa modalidad.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"Este plan ya tiene una tarifa en esa modalidad.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 · en la papelera",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas"
+                  ]
+                },
+                "description": "id_modalidad obligatoria (1 Gratuito, 2 Mensual, 3 Anual, 4 Por evento). precio vacío o ausente = por definir; 0 = gratis; hasta 2 decimales. El plan sale de la URL.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id_modalidad\": 2,\n  \"precio\": \"49.90\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Este plan ya tuvo una tarifa en esa modalidad y está en la papelera; restauralo en vez de crear otra.\",\n  \"errors\": {\n    \"id_modalidad\": [\n      \"Este plan ya tuvo una tarifa en esa modalidad y está en la papelera; restauralo en vez de crear otra.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar precio",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas",
+                "2"
+              ]
+            },
+            "description": "Solo se edita el precio: el plan y la modalidad son la identidad de la tarifa. precio vacío la devuelve a por definir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": \"59.90\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2"
+                  ]
+                },
+                "description": "Solo se edita el precio: el plan y la modalidad son la identidad de la tarifa. precio vacío la devuelve a por definir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"precio\": \"59.90\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tarifa\": 2,\n    \"id_plan\": 2,\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"precio\": \"59.90\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "422 · precio negativo",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2"
+                  ]
+                },
+                "description": "Solo se edita el precio: el plan y la modalidad son la identidad de la tarifa. precio vacío la devuelve a por definir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"precio\": \"59.90\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"El precio no puede ser negativo; dejalo vacío si todavía no está definido.\",\n  \"errors\": {\n    \"precio\": [\n      \"El precio no puede ser negativo; dejalo vacío si todavía no está definido.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar tarifa",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas/2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas",
+                "2"
+              ]
+            },
+            "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2"
+                  ]
+                },
+                "description": "Borrado suave: pasa a la papelera y se puede restaurar. Responde 204 sin cuerpo."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            }
+          ]
+        },
+        {
+          "name": "Listar papelera de tarifas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas/papelera?q=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Tarifas borradas de ese plan, con los mismos filtros y paginación."
+          }
+        },
+        {
+          "name": "Restaurar tarifa",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/planes/2/tarifas/2/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "planes",
+                "2",
+                "tarifas",
+                "2",
+                "restaurar"
+              ]
+            },
+            "description": "Devuelve la tarifa de la papelera. Si no estaba borrada, 404."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve la tarifa de la papelera. Si no estaba borrada, 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_tarifa\": 2,\n    \"id_plan\": 2,\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"precio\": \"49.90\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+            },
+            {
+              "name": "404 · no estaba borrada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/planes/2/tarifas/2/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "planes",
+                    "2",
+                    "tarifas",
+                    "2",
+                    "restaurar"
+                  ]
+                },
+                "description": "Devuelve la tarifa de la papelera. Si no estaba borrada, 404."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
