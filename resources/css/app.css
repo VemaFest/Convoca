@@ -148,7 +148,7 @@
   --shadow-overlay: 0 10px 30px -10px rgb(0 0 0 / 0.20), 0 0 0 1px rgb(0 0 0 / 0.05);
 
   --container-page: 72rem;    /* 1152px contenido de listados */
-  --container-form: 48rem;    /* 768px columna de formulario */
+  --container-form: 48rem;    /* 768px tope de la rejilla de campos dentro de la tarjeta (la tarjeta no lo tiene) */
   --container-shell: 90rem;   /* 1440px ancho máximo de la aplicación */
 
   --spacing-aside: 21.25rem;  /* 340px columna derecha del panel (agenda / tareas) */
@@ -234,6 +234,15 @@
   .checkbox, .radio {
     @apply h-4 w-4 border-border-control text-primary focus:ring-focus;
   }
+
+  /* Rejilla de campos de formularios y detalles (moldes F1, F2 y D1). La TARJETA llena la columna, como la tabla de un
+     listado; la REJILLA tiene su propio tope (max-w-form) y se queda a la izquierda: el espacio que sobra queda dentro de
+     la tarjeta, a la derecha, y el campo nunca se estira. Una columna en teléfono (< sm), dos desde sm.
+     Regla: los campos llenan las columnas en orden, y un campo que pertenece a otra idea empieza fila nueva (.field-row).
+     .field-wide ocupa las dos columnas: solo para bloques que contienen su propia rejilla o texto largo. */
+  .field-grid { @apply grid max-w-form gap-x-6 gap-y-4 sm:grid-cols-2; }
+  .field-row  { @apply sm:col-start-1; }
+  .field-wide { @apply sm:col-span-2; }
 
   /* Prefijo de moneda u otra unidad: L 500.00 */
   .input-group           { @apply flex items-stretch; }

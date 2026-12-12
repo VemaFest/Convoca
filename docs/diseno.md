@@ -185,7 +185,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 
 **Armazón.** Ocupa el **ancho completo** de la ventana (`p-4`, `lg:flex-row`), sin `mx-auto` ni ancho máximo: el riel queda fijo a la izquierda, con 1 rem de margen hasta el borde, y en pantallas anchas no se corre hacia el centro. Nada del armazón se centra.
 
-**Columna de contenido.** Ocupa **todo el ancho que deja el riel**, sin tope y sin centrado (`flex-1 min-w-0`). Los **listados** (moldes L1, L2 y L3) llenan la columna completa: una tabla aguanta bien el ancho, las columnas solo quedan más holgadas. Los **formularios** (F1 y F2) no se estiran: su tarjeta conserva `max-w-form` (o `max-w-xl` en F2) y se **centra en la columna** con `mx-auto`; «que se alargue todo» aplica a los listados, no a los campos de texto. En una pantalla muy ancha la tarjeta queda con bastante gris a los dos lados, y es lo correcto: la alternativa sería estirar los campos. El `h1`, las migas y el resumen de errores quedan alineados a la izquierda de la columna, encima de la tarjeta. Los dos cambios (listados que se estiran, tarjetas centradas) son un solo estado final y llegan juntos. Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel.
+**Columna de contenido.** Ocupa **todo el ancho que deja el riel**, sin tope y sin centrado (`flex-1 min-w-0`). Los **listados** (moldes L1, L2 y L3) llenan la columna completa: una tabla aguanta bien el ancho, las columnas solo quedan más holgadas. Los **formularios** (F1 y F2) y el **detalle** (D1) toman la misma forma que los listados: su **tarjeta llena la columna**, sin `mx-auto` ni `max-w-*`, y el `h1`, las migas y el resumen de errores quedan a la izquierda, encima de ella. Lo que se ensancha es la tarjeta; **el campo nunca**: los campos viven dentro de una rejilla (`.field-grid`) con su propio tope (`max-w-form`, 768 px) que se queda a la izquierda, y el espacio que sobra queda dentro de la tarjeta, a la derecha (§4.5). Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel.
 
 **Aviso de «actuando como» (`partials/actuando-como`).** Vive en el **layout**, no en una vista: aparece en todas las pantallas mientras el Superadministrador actúa dentro de una organización, y se perdería si estuviera en una. Va **dentro de la columna de contenido**, anclado a su tope con `.alert-pegado` (`sticky top-4`, mismo margen que el riel). Los `alert` son translúcidos (`bg-…/50`); pegado, el texto que pasa por debajo se vería a través, así que `.alert-pegado` pone un fondo opaco debajo del tono. Lleva el botón «Salir de esta organización». **Entrar no muestra mensaje propio**: el aviso permanente es la confirmación. **Salir sí**, porque ahí el aviso desaparece y no queda nada que confirme la acción.
 
@@ -199,7 +199,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 - **El botón de contraer es un formulario** `POST` a una ruta de preferencias (p. ej. `preferencias/menu`) que invierte el valor guardado en sesión o en `users` y redirige a la misma página. Con JS, el cambio es instantáneo y se guarda igual. Funciona sin JS.
 - Por debajo de `lg`, el riel se oculta y aparece una tarjeta superior con logo y nombre que despliega el menú (`<details>` / `<summary>`, enlaces `.nav-link` en grilla de 2 columnas, activo en `accent-soft`). Funciona sin JS.
 - No hay barra superior aparte: las migas van encima del `h1` en formularios y detalle.
-- Contenido: la columna ocupa todo el ancho a la derecha del riel. Los listados se estiran; la tarjeta de los formularios se acota con `max-w-form` y se centra con `mx-auto`. Los tokens `max-w-page` (1152 px) y `max-w-shell` (1440 px) siguen en `app.css` pero ninguna vista los usa hoy.
+- Contenido: la columna ocupa todo el ancho a la derecha del riel. Los listados, y las tarjetas de formulario y de detalle, la llenan; el tope de ancho vive en la rejilla de campos de dentro de la tarjeta (`.field-grid`, §4.5). Los tokens `max-w-page` (1152 px) y `max-w-shell` (1440 px) siguen en `app.css` pero ninguna vista los usa hoy.
 
 ## 4. Inventario de componentes
 
@@ -395,24 +395,27 @@ Vista propia en `resources/views/vendor/pagination/convoca.blade.php`, registrad
 Migas: Eventos / Nuevo evento
 h1  Nuevo evento
 ┌ x-ui.error-summary (solo si hay errores) ────────────────┐
-┌ form.card (max-w-form, mx-auto) ──────┐  ┌ aside (opcional) ┐
-│ SECCIÓN                               │  │ Estado           │
-│ campo ancho completo                  │  │ Límite del plan  │
-│ campo | campo        (sm:grid-cols-2) │  └──────────────────┘
-│ …                                     │
-│ ─────────────────────────────────────  │
-│            Cancelar  [Secundario] [Primario] │
-└───────────────────────────────────────┘
+┌ form.card (llena la columna, sin max-w) ───────────────────────────────┐  ┌ aside ┐
+│ ┌ .field-grid (max-w-form, a la izquierda) ┐                           │  │(opc.) │
+│ │ campo           | campo        (2 col.)  │   ← espacio sobrante      │  └───────┘
+│ │ campo           | campo                  │     dentro de la tarjeta   │
+│ │ campo (otra idea, fila nueva)            │                           │
+│ └──────────────────────────────────────────┘                           │
+│ ──────────────────────────────────────────────────────────────────────  │
+│                                    Cancelar  [Secundario] [Primario]   │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
 **Reglas**
-- **Una columna** por defecto. Dos campos comparten fila (`grid gap-4 sm:grid-cols-2`) solo si son pareja natural: inicio/fin, cupo/costo, nombres/apellidos.
+- **La rejilla de campos (`.field-grid`).** Los campos no van estirados ni apilados a mano: van en una rejilla de dos columnas desde `sm` y de **una sola columna en teléfono** (a 375 px dos campos serían dos campos apretados). La regla del molde, en dos frases: **los campos llenan las columnas en orden, y un campo que pertenece a otra idea empieza fila nueva** (`.field-row`). Un bloque con su propia rejilla o texto largo ocupa las dos columnas (`.field-wide`). No se decide caso por caso: se aplica la regla.
+- **El tope de la rejilla es propio.** La tarjeta llena la columna a cualquier ancho, pero la rejilla lleva `max-w-form` (768 px, `--container-form`) y se queda a la izquierda; el espacio sobrante queda dentro de la tarjeta, a la derecha. Sin ese tope, dos columnas sobre una tarjeta de 2400 px medirían 1200 px por campo. El mecanismo es un `max-width` en la rejilla, no un `mx-auto`: la rejilla nunca se centra.
+- **Los huecos son deliberados.** Una fila a medias (un campo solo, con el espacio de al lado vacío) es la regla funcionando, no un descuido. El caso a recordar es `perfil/password` («Cambiar mi contraseña»): «Contraseña actual» va **sola** en su fila, y «Nueva» con «Repetir» van emparejadas debajo, con un hueco arriba a la derecha. La alternativa, poner la contraseña actual al lado de la nueva, es el «arreglo» que **no** se hace: es el único formulario donde equivocarse de casilla cuesta caro.
 - Secciones con `section-title` cuando el formulario pasa de 6 campos.
 - **Barra de acciones** al final, alineada a la derecha, separada con `border-t border-border pt-5`: `Cancelar` (enlace `btn-ghost`) · secundario · **primario a la derecha**. Un solo primario por formulario.
 - Las acciones destructivas no van en esta barra.
 - Obligatorio: asterisco visible `*` en `text-danger-fg` con `aria-hidden="true"`, más el atributo `required`. Debajo del título va la leyenda «Los campos con * son obligatorios».
 - Ayuda (`help`) debajo del control, en una sola línea («Vacío = sin límite de cupo»).
-- `aside` solo para contexto que cambia la decisión: estado actual, límite del plan, ayuda del flujo. En formularios de catálogo (tipo de evento, método de pago) no hay `aside` y la tarjeta usa `max-w-xl`.
+- `aside` solo para contexto que cambia la decisión: estado actual, límite del plan, ayuda del flujo. En formularios de catálogo (tipo de evento, método de pago) no hay `aside`; llevan la misma rejilla, con uno a tres campos.
 
 **`<x-ui.field>`**: cablea etiqueta, ayuda, error y atributos ARIA:
 
@@ -546,9 +549,9 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 | **L1 · Listado estándar** | encabezado + filtros + región; llena la columna de contenido completa, sin tope | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
 | **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio; llena la columna completa, como L1 | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
 | **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición; llena la columna completa, como L1 | Auditoría, papelera, asistencias |
-| **F1 · Formulario estándar** | tarjeta `max-w-form` centrada con `mx-auto` + `aside` opcional | Evento, participante, inscripción, pago, comité |
-| **F2 · Formulario de catálogo** | tarjeta `max-w-xl` centrada con `mx-auto`, 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
-| **D1 · Detalle** | encabezado con estado + `dl` + pestañas | Evento, participante, comité, organización |
+| **F1 · Formulario estándar** | encabezado a la izquierda + tarjeta que **llena la columna** (sin `mx-auto` ni `max-w-*`) con una `.field-grid` dentro (dos columnas desde `sm`, una en teléfono, tope `max-w-form` a la izquierda) + `aside` opcional. Los campos llenan las columnas en orden y un campo que pertenece a otra idea empieza fila nueva; un hueco a la derecha es deliberado (`perfil/password`) | Evento, participante, inscripción, pago, comité |
+| **F2 · Formulario de catálogo** | igual que F1 (tarjeta que llena la columna, `.field-grid` dentro), 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
+| **D1 · Detalle** | encabezado a la izquierda con estado + pestañas + tarjeta que **llena la columna** con el `dl` en una `.field-grid` (misma regla y mismo tope que F1) | Evento, participante, comité, organización |
 | **P1 · Panel** | saludo + 3 KPI + gráfico + estado + columna condicional (sección 4.10) | Panel de la organización |
 
 **Implementación de referencia.** Los moldes L1 y F1 se copian de las pantallas reales de `planes`: `resources/views/planes/` (`index`, `_tabla`, `_filtros`, `create`, `edit`, `_form`) y su `PlanQuery`. L3 sale de la papelera de planes (`papelera`, `_tabla_papelera`). Quien construya sedes en el módulo 1 parte de ahí, no de este documento.
@@ -646,6 +649,7 @@ Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referenc
 | — | `.table-wrap` con `position: relative` | El `sr-only` de «Acciones» escapaba del scroll y ensanchaba la página en móvil (hallado en la vista previa) |
 | «Restaurar» en la fila de un evento cancelado | Solo en la papelera | Cancelado es un estado; borrado es otra cosa |
 | Estilos en línea | Clases `@layer components` | Lo que se repite 50 veces se define una vez |
+| Formulario angosto y centrado (`max-w-form` + `mx-auto`) | Tarjeta que llena la columna, con una rejilla de campos de tope propio dentro | Los formularios toman la forma de los listados; lo que se ensancha es la tarjeta, nunca el campo (§4.5) |
 | Armazón centrado con ancho máximo (riel y contenido juntos) | Armazón a todo el ancho con el riel a la izquierda; columna de contenido sin tope | En pantallas anchas el riel se corría hacia el centro; el espacio sobrante se aprovecha con listados más anchos (§3) |
 | Aviso de «actuando como» a todo el ancho, sobre el riel | Aviso dentro de la columna de contenido, pegado a su tope | Que empiece donde empiezan los avisos flash (§3) |
 

@@ -150,38 +150,76 @@ describe('el armazón del layout', function () {
     });
 });
 
-describe('la tarjeta del formulario', function () {
-    it('va centrada en la columna: toda tarjeta de formulario lleva mx-auto', function () {
-        $sinCentrar = [];
+describe('la tarjeta del formulario y del detalle', function () {
+    /*
+     * Moldes F1, F2 y D1: la TARJETA llena la columna, como la tabla de un listado; el tope vive en la REJILLA de
+     * campos (`.field-grid`), no en la tarjeta. Una tarjeta con `mx-auto` o con `max-w-form`/`max-w-xl` vuelve al
+     * formulario angosto y centrado que se reemplazó. Los diálogos de confirmación (`max-w-md`) no son formularios.
+     */
+    it('ninguna tarjeta de formulario o detalle se centra ni lleva tope de ancho', function () {
+        $conTope = [];
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $archivo) {
             if (! str_ends_with($archivo->getFilename(), '.blade.php') || $archivo->getFilename() === 'welcome.blade.php') {
                 continue;
             }
             foreach (file($archivo->getPathname()) as $n => $linea) {
-                $esTarjeta = preg_match('#class="card card-body[^"]*\bmax-w-(form|xl)\b[^"]*"#', $linea);
-                // `planes/show` es una tarjeta de detalle (D1), no un formulario.
-                if ($esTarjeta && ! str_contains($linea, 'mx-auto') && ! str_contains($archivo->getPathname(), 'show.blade.php')) {
-                    $sinCentrar[] = basename(dirname($archivo->getPathname())).'/'.$archivo->getFilename().':'.($n + 1);
+                if (preg_match('#class="card card-body[^"]*\b(mx-auto|max-w-form|max-w-xl)\b[^"]*"#', $linea)) {
+                    $conTope[] = basename(dirname($archivo->getPathname())).'/'.$archivo->getFilename().':'.($n + 1);
                 }
             }
         }
 
-        expect($sinCentrar)->toBe([]);
+        expect($conTope)->toBe([]);
     });
 
-    it('lo mismo en las pantallas renderizadas', function (string $ruta, array $parametros) {
+    it('la tarjeta llena la columna y los campos van en la rejilla, en las pantallas renderizadas', function (string $ruta, array $parametros) {
         $this->actingAs($this->superadmin);
         if (str_starts_with($ruta, 'usuarios')) {
             entrarALaOrganizacion();
         }
+        $html = $this->get(route($ruta, $parametros))->assertOk()->getContent();
 
-        expect($this->get(route($ruta, $parametros))->assertOk()->getContent())->toMatch('#<form[^>]*class="card card-body mx-auto w-full max-w-(form|xl)"#');
+        expect($html)->toMatch('#<form[^>]*class="card card-body w-full"#')
+            ->and($html)->toContain('class="field-grid"');
     })->with([
         'plan nuevo' => ['planes.create', []],
         'organización nueva' => ['organizaciones.create', []],
         'usuario nuevo' => ['usuarios.create', []],
         'mi contraseña' => ['perfil.password', []],
     ]);
+
+    it('el detalle del plan (D1) llena la columna y sus datos van en la rejilla', function () {
+        $plan = Plan::factory()->create();
+        $this->actingAs($this->superadmin);
+
+        $html = $this->get(route('planes.show', $plan))->assertOk()->getContent();
+
+        expect($html)->toContain('<section class="card card-body" aria-labelledby="datos-plan">')
+            ->and($html)->toContain('<dl class="field-grid">');
+    });
+
+    /*
+     * Las dos restricciones técnicas de la rejilla, fijadas en la fuente del CSS: en teléfono es UNA columna (las dos
+     * columnas solo desde `sm`) y a pantalla muy ancha tiene su propio tope. Sin el tope, dos columnas sobre una tarjeta
+     * de 2400 px medirían 1200 px cada campo; sin el prefijo `sm:`, a 375 px quedan dos campos apretados.
+     */
+    it('la rejilla es de una columna en teléfono y tiene su propio tope de ancho', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+        preg_match('#\.field-grid\s*\{\s*@apply ([^;]+);#', $css, $regla);
+
+        expect($regla)->not->toBeEmpty();
+        $utilidades = preg_split('#\s+#', trim($regla[1]));
+        expect($utilidades)->toContain('max-w-form')
+            ->and($utilidades)->toContain('sm:grid-cols-2')
+            ->and($utilidades)->not->toContain('grid-cols-2');
+    });
+
+    it('un campo que empieza fila nueva y uno de dos columnas se declaran como utilidades de la rejilla', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        expect($css)->toMatch('#\.field-row\s*\{\s*@apply sm:col-start-1;#')
+            ->and($css)->toMatch('#\.field-wide\s*\{\s*@apply sm:col-span-2;#');
+    });
 });
 
 describe('entrar y salir', function () {

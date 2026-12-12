@@ -11,7 +11,7 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('planes.store') }}" class="card card-body mx-auto w-full max-w-form" novalidate>
+    <form method="POST" action="{{ route('planes.store') }}" class="card card-body w-full" novalidate>
         @csrf
 
         @include('planes._form')

@@ -11,11 +11,11 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('usuarios.restablecer', $usuario) }}" class="card card-body mx-auto w-full max-w-form" novalidate>
+    <form method="POST" action="{{ route('usuarios.restablecer', $usuario) }}" class="card card-body w-full" novalidate>
         @csrf
         @method('PATCH')
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="field-grid">
             <x-ui.field name="password" label="Nueva contraseña" required help="Mínimo 8 caracteres.">
                 <input id="password" name="password" type="password" class="input" maxlength="72" required autocomplete="new-password"
                        aria-describedby="password-ayuda @error('password') password-error @enderror"

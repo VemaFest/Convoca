@@ -12,7 +12,7 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('organizaciones.update', $organizacion) }}" enctype="multipart/form-data" class="card card-body mx-auto w-full max-w-form" novalidate>
+    <form method="POST" action="{{ route('organizaciones.update', $organizacion) }}" enctype="multipart/form-data" class="card card-body w-full" novalidate>
         @csrf
         @method('PUT')
 

@@ -84,8 +84,8 @@
                 </nav>
             </aside>
 
-            {{-- Columna de contenido: todo el ancho que deja el riel, sin tope ni centrado. Los listados se estiran; los
-                 formularios se acotan solos con `max-w-form`. El aviso de «actuando como» vive en el
+            {{-- Columna de contenido: todo el ancho que deja el riel, sin tope ni centrado. Los listados y las tarjetas de
+                 formulario y detalle la llenan; solo la rejilla de campos de dentro lleva tope (`.field-grid`). El aviso de «actuando como» vive en el
                  layout, anclado al tope de ESTA columna (no sobre el riel), y aparece en todas las pantallas. --}}
             <div class="flex min-w-0 flex-1 flex-col gap-4">
                 @include('partials.actuando-como')

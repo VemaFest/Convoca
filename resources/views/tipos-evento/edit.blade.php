@@ -11,7 +11,7 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('tipos-evento.update', $tipo) }}" class="card card-body mx-auto w-full max-w-xl" novalidate>
+    <form method="POST" action="{{ route('tipos-evento.update', $tipo) }}" class="card card-body w-full" novalidate>
         @csrf
         @method('PUT')
 

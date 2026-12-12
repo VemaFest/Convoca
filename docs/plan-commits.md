@@ -208,6 +208,13 @@ fix(base): hacer que los mensajes de validación concuerden con «campo» y no c
 docs(base): afinar la regla de rupturas deliberadas
 ```
 
+**Fase 05 · Interfaz** (rama `fase/05-interfaz`, sale del módulo 0 ya integrado en `main`):
+
+```
+refactor(ui): llenar la columna con la tarjeta y poner los campos en una rejilla con tope
+feat(ui): molde propio para el campo de archivo
+```
+
 > **Cierre de `tipos-evento` (dos commits fuera de secuencia, pedidos en la revisión).**
 > - `test(tipos-evento)`: la mutación «`id_organizacion` asignable en masa» había sobrevivido porque la corrida solo incluía `tests/Feature/TiposEvento`; la prueba que la atrapa (`TipoEventoModeloTest`) cubría la creación y no el `update`. El commit agrega las pruebas del `update` (modelo, web y API) y deja documentadas las tres capas que impiden mover un registro a otra organización: `validated()` en el Form Request, el `#[Fillable]` del modelo y el guard `updating` de `PerteneceAOrganizacion`. Las siete rupturas (cada capa sola y combinadas) están en el reporte; solo la capa de la petición sola sobrevive, y es defensa en profundidad, no un hueco.
 > - `refactor(base)`: las cinco policies existentes tenían tres formas distintas de decir lo mismo (`viewTrash` solo en `TipoEvento`; `view` ausente ahí; `delete`/`restore` ausentes en `User`). Se fija el conjunto de siete métodos (CLAUDE.md §3.8), se alinean las cinco, las acciones `papelera` de planes, tarifas y organizaciones pasan a autorizar `viewTrash` (antes `viewAny`) y se agrega la prueba estructural `PoliticasTest`.
@@ -234,6 +241,8 @@ docs(base): afinar la regla de rupturas deliberadas
 >
 > **RF-MT-06 (`feat(auth): negar el acceso…`).** El middleware tiene que llamar al **mismo método** que resuelve el estado mostrado de una organización (`Organizacion::estado()`, RN-21): Inactiva y Vencida niegan el acceso; Activa y Plan por vencer lo permiten. Si reimplementara la comparación de fechas por su cuenta, el badge diría «Plan por vencer» mientras el middleware ya cerró la puerta. Misma regla, una sola implementación. Cubre web y API.
 
+> **Pasada de diseño (fase 05, dos puntos).** El punto 3 de la lista de abajo (diálogos de confirmación) pasó al bloque del modal: es el mismo mecanismo. Quedan dos. **Punto 1 (`refactor(ui)`):** Victor decidió, viendo los tres moldes juntos, que los formularios toman la forma de los listados: el encabezado se queda a la izquierda y la tarjeta (F1, F2 y D1) pierde `mx-auto` y `max-w-*` y llena la columna; dentro, los campos van en una rejilla `.field-grid` (dos columnas desde `sm`, una en teléfono) con su propio tope `max-w-form` y a la izquierda, de modo que lo que se ensancha es la tarjeta y el campo nunca. Regla del molde: los campos llenan las columnas en orden y un campo de otra idea empieza fila nueva. El hueco de `perfil/password` es deliberado y está escrito en el molde y en la vista. Sustituye a «Tarjeta de formulario centrada» (arriba), cuya prueba (`mx-auto` obligatorio) pasa a exigir lo contrario. **Punto 2 (`feat(ui)`):** `.input-file`.
+>
 > **Pasada de diseño al cerrar el módulo 0 (diseño congelado).** Victor congeló el diseño para avanzar con lo funcional; los retoques se hacen todos juntos al cerrar el módulo 0, no uno por uno. Pendientes, ya decididos en su intención:
 >
 > 1. **Alinear el encabezado con la tarjeta en F1 y F2.** Hoy el `h1`, las migas y el resumen de errores quedan a la izquierda de la columna y la tarjeta del formulario está centrada (`mx-auto`); el espacio de los lados se lee como descuido. Hay que alinearlos para que se lea como margen. Es una clase, no un rediseño. Incluye la tarjeta de detalle de `planes/show` (molde D1), que sigue a la izquierda por no ser un formulario; se decide en la misma pasada.

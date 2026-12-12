@@ -5,10 +5,10 @@
 @section('contenido')
     @include('planes._encabezado', ['plan' => $plan, 'pestana' => 'datos'])
 
-    <section class="card card-body max-w-form" aria-labelledby="datos-plan">
+    <section class="card card-body" aria-labelledby="datos-plan">
         <h2 id="datos-plan" class="section-title">Datos del plan</h2>
 
-        <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        <dl class="field-grid">
             <div>
                 <dt class="label">Máximo de eventos</dt>
                 <dd class="{{ $plan->max_eventos === null ? 'cell-empty' : '' }}">{{ $plan->max_eventos ?? 'Sin límite' }}</dd>
