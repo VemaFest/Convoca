@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             SuperadministradorSeeder::class,
             CatalogosSeeder::class,
             PlanesSeeder::class,
+            PlanTarifasSeeder::class,
         ]);
     }
 }
