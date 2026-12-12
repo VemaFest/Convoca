@@ -203,7 +203,7 @@ Confirmado del mismo archivo, sin cambios necesarios: `data-region` tiene que se
 |---|---|
 | `docs/convoca_db_v2.sql` | Esquema de referencia. **No se ejecuta**: se traduce a migraciones |
 | `docs/ers_convoca.md` | ERS completa, por módulo. Leé solo la sección que estés trabajando |
-| `docs/plan-commits.md` | 132 commits y el protocolo de revisión |
+| `docs/plan-commits.md` | la secuencia de commits y el protocolo de revisión |
 | `docs/diseno.md` | Tokens y componentes (pendiente) |
 | `docs/postman/coleccion.json` | Colección Postman v2.1. Obligatoria para el curso |
 | `.claude/skills/isc305/` | Skill del curso: arquitectura y contrato de listados |
