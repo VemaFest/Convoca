@@ -133,7 +133,7 @@ test(ui): verificar los moldes sin JS, con teclado y a 375 px
 
 > La preferencia de riel contraído se guarda en sesión o en `users` y se cambia con un `POST`, así que si se elige `users` esa columna entra en el commit de instalación de tokens, no después.
 
-### Módulo 0 — Administración de la plataforma (32 commits)
+### Módulo 0 — Administración de la plataforma (34 commits)
 
 ```
 feat(planes): crear migración y modelo con auditoría
@@ -162,6 +162,9 @@ feat(organizaciones): agregar edición
 feat(organizaciones): agregar activación y suspensión
 feat(organizaciones): agregar borrado suave y papelera
 feat(organizaciones): exponer API protegida y documentar en Postman
+
+refactor(base): extraer la clase base de los IndexXRequest
+docs(ers): agregar la regla del estado mostrado de una organización
 
 feat(usuarios): agregar id_organizacion a users con su llave foránea
 
@@ -218,7 +221,7 @@ feat(actividades): agregar edición y borrado suave
 feat(actividades): exponer API protegida y documentar en Postman
 ```
 
-### Módulo 2 — Participantes (13 commits)
+### Módulo 2 — Participantes (14 commits)
 
 ```
 feat(participantes): crear migración y modelo con auditoría
@@ -231,12 +234,16 @@ feat(participantes): agregar historial de eventos del participante
 feat(participantes): validar límite de participantes del plan
 feat(participantes): exponer API protegida y documentar en Postman
 
+feat(organizaciones): completar el listado con los conteos de eventos y participantes del plan
+
 feat(usuarios): vincular usuario con participante
 
 feat(contactos): crear migración y modelo con auditoría
 feat(contactos): agregar gestión de contactos de emergencia
 feat(contactos): exponer API protegida y documentar en Postman
 ```
+
+> **RF-M0-06 queda abierto hasta ese commit.** El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
 
 ### Módulo 3 — Inscripciones y pagos (17 commits)
 
@@ -347,7 +354,7 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
-**Total aproximado: 149 commits** repartidos en 11 fases.
+**Total aproximado: 152 commits** repartidos en 11 fases.
 
 ---
 
