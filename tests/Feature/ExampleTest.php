@@ -1,7 +1,7 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
+test('un visitante sin sesión es enviado al login', function () {
+    $this->get('/')->assertRedirect('/inicio');
 
-    $response->assertStatus(200);
+    $this->get('/inicio')->assertRedirect(route('login'));
 });
