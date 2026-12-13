@@ -24,7 +24,9 @@ beforeEach(function () {
     $this->evento = Evento::factory()->deOrganizacion($org)->enEstado(EstadoEvento::ABIERTO)->create(['cupo' => 5]);
     $otroEvento = Evento::factory()->deOrganizacion($org)->create();
     $crear = function (string $nombre, int $estado, string $fecha, float $monto, ?Evento $evento = null) use ($org): Inscripcion {
-        $participante = Participante::factory()->deOrganizacion($org)->create(['nombres' => $nombre, 'apellidos' => 'Prueba']);
+        // La búsqueda mira también identidad y correo: con los de la fábrica, al azar, «Dani» a veces aparecía en un correo.
+        $participante = Participante::factory()->deOrganizacion($org)->create(['nombres' => $nombre, 'apellidos' => 'Prueba',
+            'correo_electronico' => strtolower($nombre).'@prueba.test', 'identidad' => str_pad((string) crc32($nombre), 13, '0', STR_PAD_LEFT)]);
         $inscripcion = Inscripcion::factory()->deEvento($evento ?? $this->evento)->deParticipante($participante)->enEstado($estado)->create(['fecha_inscripcion' => $fecha]);
         DB::table('inscripciones')->where('id_inscripcion', $inscripcion->getKey())->update(['monto' => $monto]);
 

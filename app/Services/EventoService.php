@@ -12,6 +12,7 @@ use App\Support\Bloqueo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -106,6 +107,108 @@ class EventoService
         }
 
         return $evento;
+    }
+
+    /**
+     * Una copia en Borrador y sin inscripciones, con la agenda, los comités, su gente y sus tareas (RF-M1-14). Se
+     * puede duplicar en cualquier estado. Las tareas nacen Pendientes y sin fecha límite; las fechas del evento y de
+     * la agenda se copian, para que se ajusten en el Borrador.
+     *
+     * @throws ReglaDeNegocio si el plan no admite otro evento (RN-08), o su tipo o su sede están en la papelera
+     */
+    public function duplicar(Evento $origen): Evento
+    {
+        $logo = null;
+
+        try {
+            return DB::transaction(function () use ($origen, &$logo): Evento {
+                // El límite va primero: su bloqueo es el primero del orden de Bloqueo.
+                if (($aviso = $this->limite->avisoDeEventos(bloquear: true)) !== null) {
+                    throw new ReglaDeNegocio("No se puede duplicar. {$aviso}");
+                }
+
+                $origen = Bloqueo::vigente(Evento::query()->whereKey($origen->getKey()))
+                    ?? throw new ReglaDeNegocio('Ese evento ya no está: fue enviado a la papelera.');
+
+                if (Bloqueo::vigente(TipoEvento::query()->whereKey($origen->id_tipo_evento)) === null) {
+                    throw new ReglaDeNegocio('No se puede duplicar: su tipo está en la papelera. Restauralo primero.');
+                }
+
+                if ($origen->id_sede !== null && Bloqueo::vigente(Sede::query()->whereKey($origen->id_sede)) === null) {
+                    throw new ReglaDeNegocio('No se puede duplicar: su sede está en la papelera. Restaurala primero.');
+                }
+
+                $copia = new Evento($origen->only(['id_tipo_evento', 'id_sede', 'descripcion', 'fecha_inicio', 'fecha_fin', 'cupo', 'costo']));
+                $sufijo = ' (copia)';
+                $copia->nombre_evento = mb_substr($origen->nombre_evento, 0, 150 - mb_strlen($sufijo)).$sufijo;
+                $copia->logo_path = $logo = $this->copiarLogo($origen->logo_path);
+                $copia->save();
+
+                foreach ($origen->actividades()->orderBy('id_actividad')->get() as $actividad) {
+                    $copia->actividades()->create($actividad->only(['titulo', 'expositor', 'lugar', 'fecha_hora_inicio', 'fecha_hora_fin']));
+                }
+
+                $this->copiarComites($origen, $copia);
+
+                return $copia;
+            });
+        } catch (Throwable $error) {
+            if ($logo !== null) {
+                Storage::disk('public')->delete($logo);
+            }
+
+            throw $error;
+        }
+    }
+
+    /**
+     * La copia tiene su propio archivo: cambiar o quitar el logo de un evento borra el anterior.
+     */
+    private function copiarLogo(?string $ruta): ?string
+    {
+        if ($ruta === null || ! Storage::disk('public')->exists($ruta)) {
+            return null;
+        }
+
+        $copia = self::CARPETA_LOGOS.'/'.Str::random(40).'.'.pathinfo($ruta, PATHINFO_EXTENSION);
+
+        return Storage::disk('public')->copy($ruta, $copia) ? $copia : null;
+    }
+
+    /**
+     * Quien ya no está entre los participantes no pasa a la copia, y sus tareas quedan sin responsable.
+     */
+    private function copiarComites(Evento $origen, Evento $copia): void
+    {
+        $comites = $origen->comites()->with(['miembros', 'tareas'])->orderBy('id_comite')->get();
+
+        // Bloqueados: quien elimina un participante toma el mismo bloqueo, y nadie eliminado puede quedar en el
+        // equipo de un evento sin terminar.
+        $vigentes = Participante::query()
+            ->whereKey($comites->flatMap->miembros->pluck('id_participante')->unique())
+            ->lockForUpdate()
+            ->pluck('id_participante')
+            ->flip();
+
+        foreach ($comites as $comite) {
+            $nuevo = $copia->comites()->create($comite->only(['nombre_comite', 'descripcion']));
+            $equipo = [];
+
+            foreach ($comite->miembros->sortBy('id_miembro') as $miembro) {
+                if ($vigentes->has($miembro->id_participante)) {
+                    $copiado = $nuevo->miembros()->make(['id_rol_comite' => $miembro->id_rol_comite]);
+                    $copiado->id_participante = $miembro->id_participante;
+                    $copiado->save();
+                    $equipo[$miembro->getKey()] = $copiado->getKey();
+                }
+            }
+
+            foreach ($comite->tareas->sortBy('id_tarea') as $tarea) {
+                $copiada = $nuevo->tareas()->make($tarea->only(['titulo', 'descripcion']));
+                $copiada->id_miembro = $equipo[$tarea->id_miembro] ?? null;
+                $copiada->save();
+            }
+        }
     }
 
     /**

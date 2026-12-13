@@ -89,4 +89,14 @@ class Participante extends ModelBase
     {
         return $this->hasMany(Inscripcion::class, 'id_participante', 'id_participante');
     }
+
+    /**
+     * Los comités en los que está (RF-M5-04).
+     *
+     * @return HasMany<ComiteMiembro, $this>
+     */
+    public function membresias(): HasMany
+    {
+        return $this->hasMany(ComiteMiembro::class, 'id_participante', 'id_participante');
+    }
 }

@@ -188,8 +188,16 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 - Integración con la API del sistema Membresía Jóvenes FIHNEC para importar jóvenes como participantes.
 - Pasarela de pago en línea y conciliación automática.
 - Certificados de participación generados a partir de la asistencia.
-- Notificaciones automáticas por correo (confirmación de inscripción, recordatorio del evento).
 - Registro de salida y asistencia por actividad de la agenda, no solo la entrada al evento.
+
+## 2.7 Alcance agregado a v1.0: notificación por correo
+
+Aprobado por Victor el 13 de diciembre de 2026; deja de ser un requerimiento futuro. **Todavía no se implementa.**
+
+- Va **después del módulo 7**, en su propio bloque: el correo lleva el enlace del gafete, y el gafete nace ahí.
+- Envío por **SMTP de Gmail con una contraseña de aplicación**, que vive solo en el `.env` de Victor. `.env.example` conserva marcadores.
+- Durante el desarrollo, `MAIL_MAILER=log`.
+- Si el envío va en cola o sincrónico se decide al empezar el bloque, y ahí se numeran sus requisitos. Vale RNF-23: una falla de envío no impide la operación principal.
 
 ---
 

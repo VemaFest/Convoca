@@ -88,6 +88,22 @@
     {
       "key": "asistencia_id",
       "value": ""
+    },
+    {
+      "key": "comite_id",
+      "value": ""
+    },
+    {
+      "key": "miembro_id",
+      "value": ""
+    },
+    {
+      "key": "token_responsable",
+      "value": ""
+    },
+    {
+      "key": "tarea_id",
+      "value": ""
     }
   ],
   "item": [
@@ -10669,6 +10685,742 @@
       ]
     },
     {
+      "name": "Comités",
+      "description": "Comités de un evento (RF-M5-01). Los de un evento Finalizado o Cancelado son de solo lectura (422).",
+      "item": [
+        {
+          "name": "Crear comité",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/comites",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "comites"
+              ]
+            },
+            "description": "nombre_comite es obligatorio y único en el evento (la papelera cuenta); descripcion es opcional. En un evento Finalizado o Cancelado responde 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre_comite\": \"Logística\",\n    \"descripcion\": \"Sillas, sonido y refrigerios\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites"
+                  ]
+                },
+                "description": "nombre_comite es obligatorio y único en el evento (la papelera cuenta); descripcion es opcional. En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"nombre_comite\": \"Logística\",\n    \"descripcion\": \"Sillas, sonido y refrigerios\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_comite\": 1,\n        \"id_evento\": 1,\n        \"nombre_comite\": \"Logística\",\n        \"descripcion\": \"Sillas, sonido y refrigerios\",\n        \"created_at\": \"2026-12-13T13:05:49-06:00\",\n        \"updated_at\": \"2026-12-13T13:05:49-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 · nombre repetido",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites"
+                  ]
+                },
+                "description": "nombre_comite es obligatorio y único en el evento (la papelera cuenta); descripcion es opcional. En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"nombre_comite\": \"Logística\",\n    \"descripcion\": \"Sillas, sonido y refrigerios\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"Ya existe un comité con ese nombre en este evento.\",\n    \"errors\": {\n        \"nombre_comite\": [\n            \"Ya existe un comité con ese nombre en este evento.\"\n        ]\n    }\n}"
+            },
+            {
+              "name": "403 · sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites"
+                  ]
+                },
+                "description": "nombre_comite es obligatorio y único en el evento (la papelera cuenta); descripcion es opcional. En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"nombre_comite\": \"Logística\",\n    \"descripcion\": \"Sillas, sonido y refrigerios\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('comite_id', pm.response.json().data.id_comite);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar comités",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/comites",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "comites"
+              ]
+            },
+            "description": "Filtros opcionales: q (nombre o descripción), desde y hasta (fecha de creación), per_page (10, 15, 25, 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 · comités",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites"
+                  ]
+                },
+                "description": "Filtros opcionales: q (nombre o descripción), desde y hasta (fecha de creación), per_page (10, 15, 25, 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_comite\": 1,\n            \"id_evento\": 1,\n            \"nombre_comite\": \"Logística\",\n            \"descripcion\": \"Sillas, sonido y refrigerios\",\n            \"created_at\": \"2026-12-13T13:05:49-06:00\",\n            \"updated_at\": \"2026-12-13T13:05:49-06:00\",\n            \"deleted_at\": null\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/eventos/1/comites?page=1\",\n        \"last\": \"{{base_url}}/eventos/1/comites?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/eventos/1/comites?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/eventos/1/comites\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver comité",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}"
+              ]
+            },
+            "description": "Un comité de otra organización responde 404."
+          },
+          "response": [
+            {
+              "name": "200 · detalle",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}"
+                  ]
+                },
+                "description": "Un comité de otra organización responde 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_comite\": 1,\n        \"id_evento\": 1,\n        \"nombre_comite\": \"Logística\",\n        \"descripcion\": \"Sillas, sonido y refrigerios\",\n        \"created_at\": \"2026-12-13T13:05:49-06:00\",\n        \"updated_at\": \"2026-12-13T13:05:49-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar comité",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}"
+              ]
+            },
+            "description": "Las mismas reglas que al crear.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre_comite\": \"Logística y montaje\",\n    \"descripcion\": \"Sillas y sonido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 · actualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}"
+                  ]
+                },
+                "description": "Las mismas reglas que al crear.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"nombre_comite\": \"Logística y montaje\",\n    \"descripcion\": \"Sillas y sonido\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_comite\": 1,\n        \"id_evento\": 1,\n        \"nombre_comite\": \"Logística y montaje\",\n        \"descripcion\": \"Sillas y sonido\",\n        \"created_at\": \"2026-12-13T13:05:49-06:00\",\n        \"updated_at\": \"2026-12-13T13:05:49-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar comité",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}"
+              ]
+            },
+            "description": "Borrado suave."
+          },
+          "response": [
+            {
+              "name": "204 · enviado a la papelera",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}"
+                  ]
+                },
+                "description": "Borrado suave."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Papelera de comités",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/comites/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "comites",
+                "papelera"
+              ]
+            },
+            "description": "Solo el Administrador. desde y hasta miden la fecha de eliminación."
+          },
+          "response": [
+            {
+              "name": "200 · papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites/papelera",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites",
+                    "papelera"
+                  ]
+                },
+                "description": "Solo el Administrador. desde y hasta miden la fecha de eliminación."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_comite\": 1,\n            \"id_evento\": 1,\n            \"nombre_comite\": \"Logística y montaje\",\n            \"descripcion\": \"Sillas y sonido\",\n            \"created_at\": \"2026-12-13T13:05:49-06:00\",\n            \"updated_at\": \"2026-12-13T13:05:49-06:00\",\n            \"deleted_at\": \"2026-12-13T13:05:49-06:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/eventos/1/comites/papelera?page=1\",\n        \"last\": \"{{base_url}}/eventos/1/comites/papelera?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/eventos/1/comites/papelera?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/eventos/1/comites/papelera\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar comité",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Solo el Administrador. Uno que no está en la papelera responde 404."
+          },
+          "response": [
+            {
+              "name": "200 · restaurado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Solo el Administrador. Uno que no está en la papelera responde 404."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_comite\": 1,\n        \"id_evento\": 1,\n        \"nombre_comite\": \"Logística y montaje\",\n        \"descripcion\": \"Sillas y sonido\",\n        \"created_at\": \"2026-12-13T13:05:49-06:00\",\n        \"updated_at\": \"2026-12-13T13:05:49-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Participantes",
       "description": "Participantes de la organización del token. Los gestionan su Administrador y su Organizador (eliminar y la papelera, solo el Administrador); Registro de entrada solo busca.",
       "item": [
@@ -16757,6 +17509,2151 @@
                 }
               ],
               "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\AsistenciaEvento] 1\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Miembros de comité",
+      "description": "El equipo de un comité (RF-M5-02). Va después de Participantes porque necesita uno.",
+      "item": [
+        {
+          "name": "Sumar miembro",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/miembros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "miembros"
+              ]
+            },
+            "description": "id_participante (de la organización, que no esté ya en el comité ni en su papelera) e id_rol_comite (1 Coordinador, 2 Miembro). En un evento Finalizado o Cancelado responde 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id_participante\": {{participante_id}},\n    \"id_rol_comite\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 · sumado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/miembros",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "miembros"
+                  ]
+                },
+                "description": "id_participante (de la organización, que no esté ya en el comité ni en su papelera) e id_rol_comite (1 Coordinador, 2 Miembro). En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_participante\": {{participante_id}},\n    \"id_rol_comite\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_miembro\": 1,\n        \"id_comite\": 1,\n        \"id_participante\": 1,\n        \"nombre\": \"María José Cruz\",\n        \"id_rol_comite\": 2,\n        \"rol\": \"Miembro\",\n        \"created_at\": \"2026-12-13T14:55:08-06:00\",\n        \"updated_at\": \"2026-12-13T14:55:08-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 · ya está en el comité",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/miembros",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "miembros"
+                  ]
+                },
+                "description": "id_participante (de la organización, que no esté ya en el comité ni en su papelera) e id_rol_comite (1 Coordinador, 2 Miembro). En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_participante\": {{participante_id}},\n    \"id_rol_comite\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"Esa persona ya está en este comité.\",\n    \"errors\": {\n        \"id_participante\": [\n            \"Esa persona ya está en este comité.\"\n        ]\n    }\n}"
+            },
+            {
+              "name": "403 · sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/miembros",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "miembros"
+                  ]
+                },
+                "description": "id_participante (de la organización, que no esté ya en el comité ni en su papelera) e id_rol_comite (1 Coordinador, 2 Miembro). En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_participante\": {{participante_id}},\n    \"id_rol_comite\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('miembro_id', pm.response.json().data.id_miembro);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar miembros",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/miembros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "miembros"
+              ]
+            },
+            "description": "Filtros opcionales: q (nombre, identidad o correo), rol, per_page (10, 15, 25, 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 · equipo",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/miembros",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "miembros"
+                  ]
+                },
+                "description": "Filtros opcionales: q (nombre, identidad o correo), rol, per_page (10, 15, 25, 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_miembro\": 1,\n            \"id_comite\": 1,\n            \"id_participante\": 1,\n            \"nombre\": \"María José Cruz\",\n            \"id_rol_comite\": 2,\n            \"rol\": \"Miembro\",\n            \"created_at\": \"2026-12-13T14:55:08-06:00\",\n            \"updated_at\": \"2026-12-13T14:55:08-06:00\",\n            \"deleted_at\": null\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/comites/1/miembros?page=1\",\n        \"last\": \"{{base_url}}/comites/1/miembros?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/comites/1/miembros?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/comites/1/miembros\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar rol",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/miembros/{{miembro_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "miembros",
+                "{{miembro_id}}"
+              ]
+            },
+            "description": "Solo cambia el rol.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id_rol_comite\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 · actualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/miembros/{{miembro_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "miembros",
+                    "{{miembro_id}}"
+                  ]
+                },
+                "description": "Solo cambia el rol.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_rol_comite\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_miembro\": 1,\n        \"id_comite\": 1,\n        \"id_participante\": 1,\n        \"nombre\": \"María José Cruz\",\n        \"id_rol_comite\": 1,\n        \"rol\": \"Coordinador\",\n        \"created_at\": \"2026-12-13T14:55:08-06:00\",\n        \"updated_at\": \"2026-12-13T14:55:08-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Quitar miembro",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/miembros/{{miembro_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "miembros",
+                "{{miembro_id}}"
+              ]
+            },
+            "description": "Borrado suave: sale del comité y sigue entre los participantes."
+          },
+          "response": [
+            {
+              "name": "204 · quitado",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/miembros/{{miembro_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "miembros",
+                    "{{miembro_id}}"
+                  ]
+                },
+                "description": "Borrado suave: sale del comité y sigue entre los participantes."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Papelera del equipo",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/miembros/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "miembros",
+                "papelera"
+              ]
+            },
+            "description": "Solo el Administrador."
+          },
+          "response": [
+            {
+              "name": "200 · papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/miembros/papelera",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "miembros",
+                    "papelera"
+                  ]
+                },
+                "description": "Solo el Administrador."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_miembro\": 1,\n            \"id_comite\": 1,\n            \"id_participante\": 1,\n            \"nombre\": \"María José Cruz\",\n            \"id_rol_comite\": 1,\n            \"rol\": \"Coordinador\",\n            \"created_at\": \"2026-12-13T14:55:08-06:00\",\n            \"updated_at\": \"2026-12-13T14:55:08-06:00\",\n            \"deleted_at\": \"2026-12-13T14:55:08-06:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/comites/1/miembros/papelera?page=1\",\n        \"last\": \"{{base_url}}/comites/1/miembros/papelera?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/comites/1/miembros/papelera?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/comites/1/miembros/papelera\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar miembro",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/miembros/{{miembro_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "miembros",
+                "{{miembro_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Solo el Administrador. Si la persona se eliminó como participante, responde 422."
+          },
+          "response": [
+            {
+              "name": "200 · restaurado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/miembros/{{miembro_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "miembros",
+                    "{{miembro_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Solo el Administrador. Si la persona se eliminó como participante, responde 422."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_miembro\": 1,\n        \"id_comite\": 1,\n        \"id_participante\": 1,\n        \"nombre\": \"María José Cruz\",\n        \"id_rol_comite\": 1,\n        \"rol\": \"Coordinador\",\n        \"created_at\": \"2026-12-13T14:55:08-06:00\",\n        \"updated_at\": \"2026-12-13T14:55:08-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tareas de comité",
+      "description": "RF-M5-05 a 11. Va después de «Miembros de comité» porque usa miembro_id.",
+      "item": [
+        {
+          "name": "Crear tarea",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/tareas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "tareas"
+              ]
+            },
+            "description": "titulo obligatorio; descripcion, fecha_limite (AAAA-MM-DD) e id_miembro (del equipo de ese comité) opcionales. Nace Pendiente. En un evento Finalizado o Cancelado responde 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"titulo\": \"Alquilar sillas\",\n    \"descripcion\": \"Cien sillas plegables\",\n    \"fecha_limite\": \"2027-03-01\",\n    \"id_miembro\": {{miembro_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/tareas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "tareas"
+                  ]
+                },
+                "description": "titulo obligatorio; descripcion, fecha_limite (AAAA-MM-DD) e id_miembro (del equipo de ese comité) opcionales. Nace Pendiente. En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"titulo\": \"Alquilar sillas\",\n    \"descripcion\": \"Cien sillas plegables\",\n    \"fecha_limite\": \"2027-03-01\",\n    \"id_miembro\": {{miembro_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_tarea\": 1,\n        \"id_comite\": 1,\n        \"comite\": \"Logística\",\n        \"id_evento\": 1,\n        \"titulo\": \"Alquilar sillas\",\n        \"descripcion\": \"Cien sillas plegables\",\n        \"fecha_limite\": \"2027-03-01\",\n        \"id_estado_tarea\": 1,\n        \"estado\": \"Pendiente\",\n        \"vencida\": false,\n        \"id_miembro\": 1,\n        \"responsable\": \"María José Cruz\",\n        \"created_at\": \"2026-12-13T15:59:12-06:00\",\n        \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 · datos inválidos",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/tareas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "tareas"
+                  ]
+                },
+                "description": "titulo obligatorio; descripcion, fecha_limite (AAAA-MM-DD) e id_miembro (del equipo de ese comité) opcionales. Nace Pendiente. En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"titulo\": \"Alquilar sillas\",\n    \"descripcion\": \"Cien sillas plegables\",\n    \"fecha_limite\": \"2027-03-01\",\n    \"id_miembro\": {{miembro_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"El campo título es obligatorio. (and 1 more error)\",\n    \"errors\": {\n        \"titulo\": [\n            \"El campo título es obligatorio.\"\n        ],\n        \"id_miembro\": [\n            \"Elegí a alguien del equipo de este comité.\"\n        ]\n    }\n}"
+            },
+            {
+              "name": "403 · sin permiso",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/tareas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "tareas"
+                  ]
+                },
+                "description": "titulo obligatorio; descripcion, fecha_limite (AAAA-MM-DD) e id_miembro (del equipo de ese comité) opcionales. Nace Pendiente. En un evento Finalizado o Cancelado responde 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"titulo\": \"Alquilar sillas\",\n    \"descripcion\": \"Cien sillas plegables\",\n    \"fecha_limite\": \"2027-03-01\",\n    \"id_miembro\": {{miembro_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('tarea_id', pm.response.json().data.id_tarea);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar tareas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/tareas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "tareas"
+              ]
+            },
+            "description": "Agrupadas por estado y, dentro, por fecha límite. Filtros opcionales: q, estado (1 a 4), vencidas (1), per_page (10, 15, 25, 50) y page."
+          },
+          "response": [
+            {
+              "name": "200 · tablero",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/tareas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "tareas"
+                  ]
+                },
+                "description": "Agrupadas por estado y, dentro, por fecha límite. Filtros opcionales: q, estado (1 a 4), vencidas (1), per_page (10, 15, 25, 50) y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_tarea\": 1,\n            \"id_comite\": 1,\n            \"comite\": \"Logística\",\n            \"id_evento\": 1,\n            \"titulo\": \"Alquilar sillas\",\n            \"descripcion\": \"Cien sillas plegables\",\n            \"fecha_limite\": \"2027-03-01\",\n            \"id_estado_tarea\": 1,\n            \"estado\": \"Pendiente\",\n            \"vencida\": false,\n            \"id_miembro\": 1,\n            \"responsable\": \"María José Cruz\",\n            \"created_at\": \"2026-12-13T15:59:12-06:00\",\n            \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n            \"deleted_at\": null\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/comites/1/tareas?page=1\",\n        \"last\": \"{{base_url}}/comites/1/tareas?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/comites/1/tareas?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/comites/1/tareas\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver tarea",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tareas/{{tarea_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tareas",
+                "{{tarea_id}}"
+              ]
+            },
+            "description": "Para quien gestiona el comité."
+          },
+          "response": [
+            {
+              "name": "200 · tarea",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tareas/{{tarea_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tareas",
+                    "{{tarea_id}}"
+                  ]
+                },
+                "description": "Para quien gestiona el comité."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_tarea\": 1,\n        \"id_comite\": 1,\n        \"comite\": \"Logística\",\n        \"id_evento\": 1,\n        \"titulo\": \"Alquilar sillas\",\n        \"descripcion\": \"Cien sillas plegables\",\n        \"fecha_limite\": \"2027-03-01\",\n        \"id_estado_tarea\": 1,\n        \"estado\": \"Pendiente\",\n        \"vencida\": false,\n        \"id_miembro\": 1,\n        \"responsable\": \"María José Cruz\",\n        \"created_at\": \"2026-12-13T15:59:12-06:00\",\n        \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar tarea",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tareas/{{tarea_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tareas",
+                "{{tarea_id}}"
+              ]
+            },
+            "description": "Reemplaza los datos: sin id_miembro la tarea queda sin asignar. El estado no se cambia acá.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"titulo\": \"Alquilar 120 sillas\",\n    \"descripcion\": \"Cien sillas plegables\",\n    \"fecha_limite\": \"2027-03-01\",\n    \"id_miembro\": {{miembro_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 · actualizada",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tareas/{{tarea_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tareas",
+                    "{{tarea_id}}"
+                  ]
+                },
+                "description": "Reemplaza los datos: sin id_miembro la tarea queda sin asignar. El estado no se cambia acá.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"titulo\": \"Alquilar 120 sillas\",\n    \"descripcion\": \"Cien sillas plegables\",\n    \"fecha_limite\": \"2027-03-01\",\n    \"id_miembro\": {{miembro_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_tarea\": 1,\n        \"id_comite\": 1,\n        \"comite\": \"Logística\",\n        \"id_evento\": 1,\n        \"titulo\": \"Alquilar 120 sillas\",\n        \"descripcion\": \"Cien sillas plegables\",\n        \"fecha_limite\": \"2027-03-01\",\n        \"id_estado_tarea\": 1,\n        \"estado\": \"Pendiente\",\n        \"vencida\": false,\n        \"id_miembro\": 1,\n        \"responsable\": \"María José Cruz\",\n        \"created_at\": \"2026-12-13T15:59:12-06:00\",\n        \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar estado",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tareas/{{tarea_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tareas",
+                "{{tarea_id}}",
+                "estado"
+              ]
+            },
+            "description": "id_estado_tarea: 2 En proceso, 3 Completada, 4 Cancelada. Pendiente → En proceso → Completada; cualquiera → Cancelada. Lo puede hacer también el responsable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id_estado_tarea\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 · en proceso",
+              "originalRequest": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tareas/{{tarea_id}}/estado",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tareas",
+                    "{{tarea_id}}",
+                    "estado"
+                  ]
+                },
+                "description": "id_estado_tarea: 2 En proceso, 3 Completada, 4 Cancelada. Pendiente → En proceso → Completada; cualquiera → Cancelada. Lo puede hacer también el responsable.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_estado_tarea\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_tarea\": 1,\n        \"id_comite\": 1,\n        \"comite\": \"Logística\",\n        \"id_evento\": 1,\n        \"titulo\": \"Alquilar 120 sillas\",\n        \"descripcion\": \"Cien sillas plegables\",\n        \"fecha_limite\": \"2027-03-01\",\n        \"id_estado_tarea\": 2,\n        \"estado\": \"En proceso\",\n        \"vencida\": false,\n        \"id_miembro\": 1,\n        \"responsable\": \"María José Cruz\",\n        \"created_at\": \"2026-12-13T15:59:12-06:00\",\n        \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 · transición no permitida",
+              "originalRequest": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tareas/{{tarea_id}}/estado",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tareas",
+                    "{{tarea_id}}",
+                    "estado"
+                  ]
+                },
+                "description": "id_estado_tarea: 2 En proceso, 3 Completada, 4 Cancelada. Pendiente → En proceso → Completada; cualquiera → Cancelada. Lo puede hacer también el responsable.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_estado_tarea\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"Una tarea En proceso no puede pasar a Pendiente.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear la cuenta del responsable",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "La cuenta con la que la persona del equipo entra a ver sus tareas: rol Participante, vinculada a su participante.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"María José Cruz\",\n    \"username\": \"maria.x\",\n    \"password\": \"clave-segura-1\",\n    \"password_confirmation\": \"clave-segura-1\",\n    \"roles\": [\n        \"Participante\"\n    ],\n    \"id_participante\": {{participante_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 · creada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/usuarios",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                },
+                "description": "La cuenta con la que la persona del equipo entra a ver sus tareas: rol Participante, vinculada a su participante.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"María José Cruz\",\n    \"username\": \"maria.x\",\n    \"password\": \"clave-segura-1\",\n    \"password_confirmation\": \"clave-segura-1\",\n    \"roles\": [\n        \"Participante\"\n    ],\n    \"id_participante\": {{participante_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"id_organizacion\": 1,\n        \"name\": \"María José Cruz\",\n        \"username\": \"maria.x\",\n        \"id_participante\": null,\n        \"roles\": [\n            \"Participante\"\n        ],\n        \"created_at\": \"2026-12-12T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login como responsable",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Guarda el token aparte: el del administrador sigue siendo el de la colección.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"maria.x\",\n    \"password\": \"clave-segura-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 · sesión",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "description": "Guarda el token aparte: el del administrador sigue siendo el de la colección.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"username\": \"maria.x\",\n    \"password\": \"clave-segura-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"token\": \"1|Xk3pQ9aLmN2vB7sT…\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": \"2026-12-12T12:00:00-06:00\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('token_responsable', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar la contraseña inicial del responsable",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_responsable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perfil/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                "password"
+              ]
+            },
+            "description": "La contraseña que puso el administrador hay que cambiarla al entrar. Para correr la colección otra vez, usá otro username.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"clave-segura-1\",\n    \"password\": \"clave-responsable-2\",\n    \"password_confirmation\": \"clave-responsable-2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "204 · cambiada",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_responsable}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "La contraseña que puso el administrador hay que cambiarla al entrar. Para correr la colección otra vez, usá otro username.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"clave-segura-1\",\n    \"password\": \"clave-responsable-2\",\n    \"password_confirmation\": \"clave-responsable-2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Mis tareas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_responsable}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mis-tareas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mis-tareas"
+              ]
+            },
+            "description": "Las tareas a cargo de quien pregunta. Necesita el token de un usuario con rol Participante vinculado a un participante. Mismos filtros que el tablero."
+          },
+          "response": [
+            {
+              "name": "200 · propias",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_responsable}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/mis-tareas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "mis-tareas"
+                  ]
+                },
+                "description": "Las tareas a cargo de quien pregunta. Necesita el token de un usuario con rol Participante vinculado a un participante. Mismos filtros que el tablero."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_tarea\": 1,\n            \"id_comite\": 1,\n            \"comite\": \"Logística\",\n            \"id_evento\": 1,\n            \"titulo\": \"Alquilar 120 sillas\",\n            \"descripcion\": \"Cien sillas plegables\",\n            \"fecha_limite\": \"2027-03-01\",\n            \"id_estado_tarea\": 2,\n            \"estado\": \"En proceso\",\n            \"vencida\": false,\n            \"id_miembro\": 1,\n            \"responsable\": \"María José Cruz\",\n            \"created_at\": \"2026-12-13T15:59:12-06:00\",\n            \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n            \"deleted_at\": null\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/mis-tareas?page=1\",\n        \"last\": \"{{base_url}}/mis-tareas?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/mis-tareas?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/mis-tareas\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            },
+            {
+              "name": "403 · sin el rol Participante",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_responsable}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/mis-tareas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "mis-tareas"
+                  ]
+                },
+                "description": "Las tareas a cargo de quien pregunta. Necesita el token de un usuario con rol Participante vinculado a un participante. Mismos filtros que el tablero."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar tarea",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tareas/{{tarea_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tareas",
+                "{{tarea_id}}"
+              ]
+            },
+            "description": "Borrado suave."
+          },
+          "response": [
+            {
+              "name": "204 · eliminada",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tareas/{{tarea_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tareas",
+                    "{{tarea_id}}"
+                  ]
+                },
+                "description": "Borrado suave."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Papelera de tareas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comites/{{comite_id}}/tareas/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comites",
+                "{{comite_id}}",
+                "tareas",
+                "papelera"
+              ]
+            },
+            "description": "Solo el Administrador."
+          },
+          "response": [
+            {
+              "name": "200 · papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comites/{{comite_id}}/tareas/papelera",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comites",
+                    "{{comite_id}}",
+                    "tareas",
+                    "papelera"
+                  ]
+                },
+                "description": "Solo el Administrador."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_tarea\": 1,\n            \"id_comite\": 1,\n            \"comite\": \"Logística\",\n            \"id_evento\": 1,\n            \"titulo\": \"Alquilar 120 sillas\",\n            \"descripcion\": \"Cien sillas plegables\",\n            \"fecha_limite\": \"2027-03-01\",\n            \"id_estado_tarea\": 2,\n            \"estado\": \"En proceso\",\n            \"vencida\": false,\n            \"id_miembro\": 1,\n            \"responsable\": \"María José Cruz\",\n            \"created_at\": \"2026-12-13T15:59:12-06:00\",\n            \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n            \"deleted_at\": \"2026-12-13T15:59:12-06:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/comites/1/tareas/papelera?page=1\",\n        \"last\": \"{{base_url}}/comites/1/tareas/papelera?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/comites/1/tareas/papelera?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/comites/1/tareas/papelera\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar tarea",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tareas/{{tarea_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tareas",
+                "{{tarea_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Solo el Administrador."
+          },
+          "response": [
+            {
+              "name": "200 · restaurada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tareas/{{tarea_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tareas",
+                    "{{tarea_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Solo el Administrador."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_tarea\": 1,\n        \"id_comite\": 1,\n        \"comite\": \"Logística\",\n        \"id_evento\": 1,\n        \"titulo\": \"Alquilar 120 sillas\",\n        \"descripcion\": \"Cien sillas plegables\",\n        \"fecha_limite\": \"2027-03-01\",\n        \"id_estado_tarea\": 2,\n        \"estado\": \"En proceso\",\n        \"vencida\": false,\n        \"id_miembro\": 1,\n        \"responsable\": \"María José Cruz\",\n        \"created_at\": \"2026-12-13T15:59:12-06:00\",\n        \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Avance por comité",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/comites/avance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "comites",
+                "avance"
+              ]
+            },
+            "description": "Tareas totales, completadas, pendientes (incluye las que están en proceso) y vencidas de cada comité. Filtros: q, vencidas (1), per_page y page."
+          },
+          "response": [
+            {
+              "name": "200 · avance",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites/avance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites",
+                    "avance"
+                  ]
+                },
+                "description": "Tareas totales, completadas, pendientes (incluye las que están en proceso) y vencidas de cada comité. Filtros: q, vencidas (1), per_page y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_comite\": 1,\n            \"comite\": \"Logística\",\n            \"total\": 2,\n            \"completadas\": 1,\n            \"pendientes\": 1,\n            \"vencidas\": 1\n        },\n        {\n            \"id_comite\": 2,\n            \"comite\": \"Programa\",\n            \"total\": 1,\n            \"completadas\": 0,\n            \"pendientes\": 1,\n            \"vencidas\": 0\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/eventos/1/comites/avance?page=1\",\n        \"last\": \"{{base_url}}/eventos/1/comites/avance?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/eventos/1/comites/avance?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/eventos/1/comites/avance\",\n        \"per_page\": 15,\n        \"to\": 2,\n        \"total\": 2\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Duplicar evento",
+      "description": "RF-M1-14. Va después de comités y tareas para que la copia tenga qué llevarse.",
+      "item": [
+        {
+          "name": "Duplicar evento",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/duplicar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "duplicar"
+              ]
+            },
+            "description": "Crea una copia en Borrador con la agenda, los comités, su gente y sus tareas (Pendientes y sin fecha límite), sin inscripciones. Cuenta para el límite de eventos del plan; si no cabe, o su tipo o su sede están en la papelera, responde 422."
+          },
+          "response": [
+            {
+              "name": "201 · duplicado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/duplicar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "duplicar"
+                  ]
+                },
+                "description": "Crea una copia en Borrador con la agenda, los comités, su gente y sus tareas (Pendientes y sin fecha límite), sin inscripciones. Cuenta para el límite de eventos del plan; si no cabe, o su tipo o su sede están en la papelera, responde 422."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_evento\": 2,\n        \"id_organizacion\": 1,\n        \"id_tipo_evento\": 1,\n        \"tipo\": \"hic numquam\",\n        \"tipo_eliminado\": false,\n        \"id_sede\": null,\n        \"sede\": null,\n        \"sede_eliminada\": false,\n        \"id_estado_evento\": 1,\n        \"estado\": \"Borrador\",\n        \"nombre_evento\": \"Retiro anual (copia)\",\n        \"descripcion\": \"Ut accusamus nemo temporibus cupiditate cupiditate aut veritatis.\",\n        \"fecha_inicio\": \"2026-12-20 16:00\",\n        \"fecha_fin\": \"2026-12-20 19:00\",\n        \"cupo\": null,\n        \"costo\": \"0.00\",\n        \"logo_url\": null,\n        \"created_at\": \"2026-12-13T16:24:06-06:00\",\n        \"updated_at\": \"2026-12-13T16:24:06-06:00\",\n        \"deleted_at\": null\n    }\n}"
             }
           ]
         }

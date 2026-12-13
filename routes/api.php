@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AsistenciaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ComiteController;
+use App\Http\Controllers\Api\ComiteMiembroController;
 use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\InscripcionController;
@@ -14,6 +16,8 @@ use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
 use App\Http\Controllers\Api\SedeController;
+use App\Http\Controllers\Api\TableroComiteController;
+use App\Http\Controllers\Api\TareaComiteController;
 use App\Http\Controllers\Api\TipoEventoController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -75,9 +79,42 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::get('/eventos/papelera', [EventoController::class, 'papelera'])->name('api.eventos.papelera');
         Route::post('/eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
             ->whereNumber('evento')->withTrashed()->name('api.eventos.restaurar');
+        Route::post('/eventos/{evento}/duplicar', [EventoController::class, 'duplicar'])->whereNumber('evento')->name('api.eventos.duplicar');
         Route::patch('/eventos/{evento}/estado', [EventoController::class, 'estado'])->whereNumber('evento')->name('api.eventos.estado');
         Route::apiResource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
             ->whereNumber('evento')->names('api.eventos');
+    });
+
+    // Comités (RF-M5-01): se listan y se crean en su evento; después, por su id.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/eventos/{evento}/comites', [ComiteController::class, 'index'])->whereNumber('evento')->name('api.eventos.comites.index');
+        Route::post('/eventos/{evento}/comites', [ComiteController::class, 'store'])->whereNumber('evento')->name('api.eventos.comites.store');
+        Route::get('/eventos/{evento}/comites/papelera', [ComiteController::class, 'papelera'])->whereNumber('evento')->name('api.eventos.comites.papelera');
+        Route::get('/comites/{comite}', [ComiteController::class, 'show'])->whereNumber('comite')->name('api.comites.show');
+        Route::put('/comites/{comite}', [ComiteController::class, 'update'])->whereNumber('comite')->name('api.comites.update');
+        Route::delete('/comites/{comite}', [ComiteController::class, 'destroy'])->whereNumber('comite')->name('api.comites.destroy');
+        Route::post('/comites/{comite}/restaurar', [ComiteController::class, 'restaurar'])->whereNumber('comite')->withTrashed()->name('api.comites.restaurar');
+
+        // Su equipo (RF-M5-02).
+        Route::get('/comites/{comite}/miembros', [ComiteMiembroController::class, 'index'])->whereNumber('comite')->name('api.comites.miembros.index');
+        Route::post('/comites/{comite}/miembros', [ComiteMiembroController::class, 'store'])->whereNumber('comite')->name('api.comites.miembros.store');
+        Route::get('/comites/{comite}/miembros/papelera', [ComiteMiembroController::class, 'papelera'])->whereNumber('comite')->name('api.comites.miembros.papelera');
+        Route::put('/miembros/{miembro}', [ComiteMiembroController::class, 'update'])->whereNumber('miembro')->name('api.miembros.update');
+        Route::delete('/miembros/{miembro}', [ComiteMiembroController::class, 'destroy'])->whereNumber('miembro')->name('api.miembros.destroy');
+        Route::post('/miembros/{miembro}/restaurar', [ComiteMiembroController::class, 'restaurar'])->whereNumber('miembro')->withTrashed()->name('api.miembros.restaurar');
+
+        Route::get('/eventos/{evento}/comites/avance', [TableroComiteController::class, 'avance'])->whereNumber('evento')->name('api.eventos.comites.avance');
+
+        // Las tareas (RF-M5-05 a 11) y las propias de quien pregunta (RF-M5-08).
+        Route::get('/comites/{comite}/tareas', [TareaComiteController::class, 'index'])->whereNumber('comite')->name('api.comites.tareas.index');
+        Route::post('/comites/{comite}/tareas', [TareaComiteController::class, 'store'])->whereNumber('comite')->name('api.comites.tareas.store');
+        Route::get('/comites/{comite}/tareas/papelera', [TareaComiteController::class, 'papelera'])->whereNumber('comite')->name('api.comites.tareas.papelera');
+        Route::get('/tareas/{tarea}', [TareaComiteController::class, 'show'])->whereNumber('tarea')->name('api.tareas.show');
+        Route::put('/tareas/{tarea}', [TareaComiteController::class, 'update'])->whereNumber('tarea')->name('api.tareas.update');
+        Route::patch('/tareas/{tarea}/estado', [TareaComiteController::class, 'estado'])->whereNumber('tarea')->name('api.tareas.estado');
+        Route::delete('/tareas/{tarea}', [TareaComiteController::class, 'destroy'])->whereNumber('tarea')->name('api.tareas.destroy');
+        Route::post('/tareas/{tarea}/restaurar', [TareaComiteController::class, 'restaurar'])->whereNumber('tarea')->withTrashed()->name('api.tareas.restaurar');
+        Route::get('/mis-tareas', [TareaComiteController::class, 'mias'])->name('api.mis-tareas');
     });
 
     // Agenda de un evento (RF-M1-11), siempre anidada. «papelera» va antes del resource.

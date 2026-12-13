@@ -66,6 +66,17 @@ class ParticipanteService
                 throw new ReglaDeNegocio("No se puede eliminar a {$participante->nombreCompleto()}: tiene {$cuantas} en eventos sin terminar. {$hacer} a la papelera primero.");
             }
 
+            // Los de un comité o un evento en la papelera no cuentan: los deja fuera el scope del miembro.
+            $comites = $participante->membresias()
+                ->whereHas('comite.evento', fn ($evento) => $evento->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES))
+                ->count();
+
+            if ($comites > 0) {
+                $cuantos = $comites === 1 ? '1 comité' : "{$comites} comités";
+
+                throw new ReglaDeNegocio("No se puede eliminar a {$participante->nombreCompleto()}: está en {$cuantos} de eventos sin terminar. Sacá a esa persona del equipo primero.");
+            }
+
             $participante->delete();
         });
     }

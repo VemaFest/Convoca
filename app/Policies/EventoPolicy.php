@@ -51,6 +51,12 @@ class EventoPolicy
         return $user->hasRole(Rol::AdministradorOrganizacion->value);
     }
 
+    /** RF-M1-14: duplicar es crear uno nuevo a partir de este. */
+    public function duplicar(User $user, Evento $evento): bool
+    {
+        return $this->create($user);
+    }
+
     /** Verbo propio del dominio (RF-M1-08): quien gestiona el evento lo mueve en su ciclo. */
     public function cambiarEstado(User $user, Evento $evento): bool
     {

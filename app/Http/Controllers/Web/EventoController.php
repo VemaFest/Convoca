@@ -40,6 +40,22 @@ class EventoController extends Controller
         ]);
     }
 
+    public function confirmarDuplicado(Evento $evento): View
+    {
+        Gate::authorize('duplicar', $evento);
+
+        return view('eventos.duplicar', ['evento' => $evento]);
+    }
+
+    public function duplicar(Evento $evento, EventoService $eventos): RedirectResponse
+    {
+        Gate::authorize('duplicar', $evento);
+
+        $copia = $eventos->duplicar($evento);
+
+        return redirect()->route('eventos.show', $copia)->with('ok', "Evento duplicado como «{$copia->nombre_evento}», en Borrador. Revisá las fechas.");
+    }
+
     public function papelera(IndexEventoRequest $request, EventoQuery $consulta): View
     {
         Gate::authorize('viewTrash', Evento::class);

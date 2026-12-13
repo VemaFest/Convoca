@@ -4,6 +4,8 @@ use App\Http\Controllers\Web\ActividadController;
 use App\Http\Controllers\Web\AsistenciaController;
 use App\Http\Controllers\Web\AsistenciaEventoController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\ComiteController;
+use App\Http\Controllers\Web\ComiteMiembroController;
 use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
@@ -19,6 +21,9 @@ use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
+use App\Http\Controllers\Web\TableroComiteController;
+use App\Http\Controllers\Web\TareaComiteController;
+use App\Http\Controllers\Web\TareaEstadoController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -124,6 +129,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         // «papelera» va antes del resource para no caer en eventos/{evento}.
         Route::get('eventos/papelera', [EventoController::class, 'papelera'])->name('eventos.papelera');
         Route::get('eventos/{evento}/eliminar', [EventoController::class, 'eliminar'])->whereNumber('evento')->name('eventos.eliminar');
+        Route::get('eventos/{evento}/duplicar', [EventoController::class, 'confirmarDuplicado'])->whereNumber('evento')->name('eventos.duplicar');
+        Route::post('eventos/{evento}/duplicar', [EventoController::class, 'duplicar'])->whereNumber('evento')->name('eventos.duplicar.store');
         Route::post('eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
             ->whereNumber('evento')->withTrashed()->name('eventos.restaurar');
         Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
@@ -143,6 +150,45 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->whereNumber(['evento', 'actividad'])
             ->scoped();
+    });
+
+    // Comités (RF-M5-01): se listan y se crean en su evento; después tienen su propia dirección.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('eventos/{evento}/comites', [ComiteController::class, 'index'])->whereNumber('evento')->name('eventos.comites.index');
+        Route::get('eventos/{evento}/comites/create', [ComiteController::class, 'create'])->whereNumber('evento')->name('eventos.comites.create');
+        Route::post('eventos/{evento}/comites', [ComiteController::class, 'store'])->whereNumber('evento')->name('eventos.comites.store');
+        Route::get('eventos/{evento}/comites/avance', [TableroComiteController::class, 'avance'])->whereNumber('evento')->name('eventos.comites.avance');
+        Route::get('eventos/{evento}/comites/papelera', [ComiteController::class, 'papelera'])->whereNumber('evento')->name('eventos.comites.papelera');
+        Route::get('comites/{comite}', [ComiteController::class, 'show'])->whereNumber('comite')->name('comites.show');
+        Route::get('comites/{comite}/edit', [ComiteController::class, 'edit'])->whereNumber('comite')->name('comites.edit');
+        Route::put('comites/{comite}', [ComiteController::class, 'update'])->whereNumber('comite')->name('comites.update');
+        Route::get('comites/{comite}/eliminar', [ComiteController::class, 'eliminar'])->whereNumber('comite')->name('comites.eliminar');
+        Route::delete('comites/{comite}', [ComiteController::class, 'destroy'])->whereNumber('comite')->name('comites.destroy');
+        Route::post('comites/{comite}/restaurar', [ComiteController::class, 'restaurar'])->whereNumber('comite')->withTrashed()->name('comites.restaurar');
+
+        // Su equipo (RF-M5-02): el listado está en la pantalla del comité.
+        Route::get('comites/{comite}/miembros/create', [ComiteMiembroController::class, 'create'])->whereNumber('comite')->name('comites.miembros.create');
+        Route::post('comites/{comite}/miembros', [ComiteMiembroController::class, 'store'])->whereNumber('comite')->name('comites.miembros.store');
+        Route::get('miembros/{miembro}/edit', [ComiteMiembroController::class, 'edit'])->whereNumber('miembro')->name('miembros.edit');
+        Route::put('miembros/{miembro}', [ComiteMiembroController::class, 'update'])->whereNumber('miembro')->name('miembros.update');
+        Route::get('comites/{comite}/miembros/papelera', [ComiteMiembroController::class, 'papelera'])->whereNumber('comite')->name('comites.miembros.papelera');
+        Route::get('miembros/{miembro}/eliminar', [ComiteMiembroController::class, 'eliminar'])->whereNumber('miembro')->name('miembros.eliminar');
+        Route::delete('miembros/{miembro}', [ComiteMiembroController::class, 'destroy'])->whereNumber('miembro')->name('miembros.destroy');
+        Route::post('miembros/{miembro}/restaurar', [ComiteMiembroController::class, 'restaurar'])->whereNumber('miembro')->withTrashed()->name('miembros.restaurar');
+
+        // Sus tareas (RF-M5-05).
+        Route::get('comites/{comite}/tareas', [TareaComiteController::class, 'index'])->whereNumber('comite')->name('comites.tareas.index');
+        Route::get('comites/{comite}/tareas/create', [TareaComiteController::class, 'create'])->whereNumber('comite')->name('comites.tareas.create');
+        Route::post('comites/{comite}/tareas', [TareaComiteController::class, 'store'])->whereNumber('comite')->name('comites.tareas.store');
+        Route::get('tareas/{tarea}/edit', [TareaComiteController::class, 'edit'])->whereNumber('tarea')->name('tareas.edit');
+        Route::put('tareas/{tarea}', [TareaComiteController::class, 'update'])->whereNumber('tarea')->name('tareas.update');
+        Route::get('tareas/{tarea}/cancelar', [TareaEstadoController::class, 'confirmarCancelacion'])->whereNumber('tarea')->name('tareas.cancelar');
+        Route::patch('tareas/{tarea}/estado', [TareaEstadoController::class, 'update'])->whereNumber('tarea')->name('tareas.estado');
+        Route::get('comites/{comite}/tareas/papelera', [TareaComiteController::class, 'papelera'])->whereNumber('comite')->name('comites.tareas.papelera');
+        Route::get('tareas/{tarea}/eliminar', [TareaComiteController::class, 'eliminar'])->whereNumber('tarea')->name('tareas.eliminar');
+        Route::delete('tareas/{tarea}', [TareaComiteController::class, 'destroy'])->whereNumber('tarea')->name('tareas.destroy');
+        Route::post('tareas/{tarea}/restaurar', [TareaComiteController::class, 'restaurar'])->whereNumber('tarea')->withTrashed()->name('tareas.restaurar');
+        Route::get('mis-tareas', [TareaEstadoController::class, 'mias'])->name('mis-tareas');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.
