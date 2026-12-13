@@ -33,6 +33,9 @@
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\TipoEvento::class)) {
         $navegacion[] = ['nombre' => 'Tipos de evento', 'icono' => 'tags', 'ruta' => 'tipos-evento.index', 'activa' => 'tipos-evento.*'];
     }
+    if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\AsistenciaEvento::class)) {
+        $navegacion[] = ['nombre' => 'Registro de entrada', 'icono' => 'scan', 'ruta' => 'registro-entrada.index', 'activa' => 'registro-entrada.*'];
+    }
     $nombreDelContexto = $actuandoComo?->nombre_organizacion ?? config('app.name');
     $contraido = (bool) session('menu_contraido', false);
 @endphp

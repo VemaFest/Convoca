@@ -31,6 +31,9 @@
         @case('tags')
             <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" /><circle cx="8" cy="8" r="1.4" />
             @break
+        @case('scan')
+            <path d="M4 8V5a1 1 0 0 1 1-1h3" /><path d="M16 4h3a1 1 0 0 1 1 1v3" /><path d="M20 16v3a1 1 0 0 1-1 1h-3" /><path d="M8 20H5a1 1 0 0 1-1-1v-3" /><path d="M4 12h16" />
+            @break
         @case('menu')
             <path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" />
             @break

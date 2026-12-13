@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Web\ActividadController;
+use App\Http\Controllers\Web\AsistenciaController;
+use App\Http\Controllers\Web\AsistenciaEventoController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
@@ -181,6 +184,21 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->name('inscripciones.exonerar.formulario');
         Route::post('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])
             ->whereNumber('inscripcion')->name('inscripciones.exonerar');
+    });
+
+    // Registro de entrada (RF-M4-01).
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('registro-entrada', [RegistroEntradaController::class, 'index'])->name('registro-entrada.index');
+        Route::get('registro-entrada/{evento}', [RegistroEntradaController::class, 'show'])
+            ->whereNumber('evento')->name('registro-entrada.show');
+        Route::post('registro-entrada/{evento}', [RegistroEntradaController::class, 'store'])
+            ->whereNumber('evento')->name('registro-entrada.store');
+        Route::get('eventos/{evento}/asistencia', [AsistenciaEventoController::class, 'index'])
+            ->whereNumber('evento')->name('eventos.asistencia');
+        Route::get('asistencias/{asistencia}/eliminar', [AsistenciaController::class, 'eliminar'])
+            ->whereNumber('asistencia')->name('asistencias.eliminar');
+        Route::delete('asistencias/{asistencia}', [AsistenciaController::class, 'destroy'])
+            ->whereNumber('asistencia')->name('asistencias.destroy');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

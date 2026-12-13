@@ -533,7 +533,7 @@ Debajo de `xl`, la columna derecha baja debajo del centro; debajo de `lg`, todo 
 
 | Pantalla | Diferencia |
 |---|---|
-| **Registro de entrada (QR)** | Pensada para teléfono. Sin riel. Resultado de la lectura en un bloque grande `alert` de ancho completo (`success` «Entrada registrada», `warning` «Ya registró entrada a las 8:12 a. m.», `danger` «Código no válido»), nombre en `text-2xl`. Siempre existe la entrada manual del código como formulario normal: la cámara es la mejora progresiva. |
+| **Registro de entrada (QR)** | Pensada primero para teléfono, en una columna y con el menú plegado. En computadora (≥ lg) lleva el riel y dos columnas: a la izquierda el resultado, la cámara y el código; a la derecha la búsqueda por nombre (13 dic 2026: se usaba sin riel a cualquier ancho y en computadora quedaba como un teléfono). Resultado de la lectura en un bloque grande `alert` de ancho completo (`success` «Entrada registrada», `warning` «Ya registró entrada a las 8:12 a. m.», `danger` «Código no válido»), nombre en `text-2xl`. Siempre existe la entrada manual del código como formulario normal: la cámara es la mejora progresiva. |
 | **Portal público** | Sin riel. Encabezado blanco con `org-logo` de 96 px y nombre de la organización. Cuerpo en `text-base`, `max-w-3xl`. Mismos componentes de formulario. |
 | **Gafete PDF** | DomPDF no ejecuta Tailwind. Plantilla propia con CSS en línea que **copia los valores** de los tokens (tinta `#0F172A`, índigo `#4F46E5`, borde `#E2E8F0`, Inter o DejaVu Sans). Si cambia un token, se actualiza aquí a mano. |
 | **Inicio de sesión** | Tarjeta `max-w-sm` centrada sobre `canvas`, con el logo de Convoca, no el de una organización. |

@@ -83,6 +83,11 @@ class Evento extends ModelBase
     }
 
     /** RN-41: en Abierto y Cerrado sus inscripciones todavía cambian; en Finalizado y Cancelado, no. */
+    public function admiteRegistroDeEntrada(): bool
+    {
+        return in_array($this->id_estado_evento, [EstadoEvento::ABIERTO, EstadoEvento::CERRADO], true);
+    }
+
     public function permiteCambiarInscripciones(): bool
     {
         return in_array($this->id_estado_evento, [EstadoEvento::ABIERTO, EstadoEvento::CERRADO], true);

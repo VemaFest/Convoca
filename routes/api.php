@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ActividadController;
+use App\Http\Controllers\Api\AsistenciaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
@@ -143,6 +144,18 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::post('/inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])->whereNumber('inscripcion')->name('api.inscripciones.exonerar');
         Route::post('/inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
             ->whereNumber('inscripcion')->withTrashed()->name('api.inscripciones.restaurar');
+    });
+
+    // Asistencia (ERS §6.6): escanear, buscar en la puerta, listar y anular.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::post('/asistencias/escanear', [AsistenciaController::class, 'escanear'])->name('api.asistencias.escanear');
+        Route::get('/inscripciones/buscar', [AsistenciaController::class, 'buscar'])->name('api.inscripciones.buscar');
+        Route::get('/eventos/{evento}/asistencia', [AsistenciaController::class, 'index'])
+            ->whereNumber('evento')->name('api.eventos.asistencia.index');
+        Route::get('/eventos/{evento}/asistencia/totales', [AsistenciaController::class, 'totales'])
+            ->whereNumber('evento')->name('api.eventos.asistencia.totales');
+        Route::delete('/asistencias/{asistencia}', [AsistenciaController::class, 'destroy'])
+            ->whereNumber('asistencia')->name('api.asistencias.destroy');
     });
 
     // Pagos (ERS §6.5): se listan y registran bajo la inscripción; lo demás, por su id.
