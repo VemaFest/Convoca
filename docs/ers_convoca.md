@@ -516,6 +516,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-42 | **Con pagos registrados** (sin contar los anulados) una inscripción no se exonera ni se elimina: se cancela. Eliminar, ver la papelera y restaurar inscripciones son del Administrador de organización. | `InscripcionService`, `InscripcionPolicy` |
 | RN-43 | El cupo de un evento no se puede bajar por debajo de sus inscripciones Confirmadas. | `EventoService` |
 | RN-44 | **Anular un pago** es borrarlo de forma suave, atribuido a quien lo anula (`deleted_by`); solo el Administrador. Un pago anulado **no cuenta en ningún total**: ni en lo pagado, el saldo y el estado de pago (`vista_inscripciones_saldo`), ni en lo recaudado del evento (`vista_eventos_resumen`), ni en el tope de RN-05. Se ve en la papelera y se restaura solo si todavía cabe en el monto y RN-41 lo permite. | Vistas, `PagoService` |
+| RN-45 | **El token del gafete es una credencial**: quien lo tenga puede registrar esa entrada o consultar esa inscripción. Sale de un generador criptográficamente seguro (`Str::random(64)`, sobre `random_bytes`): 64 caracteres alfanuméricos, único en toda la plataforma (`UNIQUE` sobre `codigo_qr`). No se deriva del id, la fecha ni dato alguno, no se acorta ni se reemplaza por un formato legible, no se acepta del cliente y no sale en listados ni en la API: solo en el gafete y en su enlace de consulta (RF-M6-10). Regenerarlo (RF-M7-07) usa el mismo generador (RNF-07). | `Inscripcion`, `QrService` |
 
 ---
 
