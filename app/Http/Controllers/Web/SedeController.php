@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Sede\StoreSedeRequest;
+use App\Models\Sede;
+use App\Services\SedeService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Sedes de la organización en la que se actúa (`/sedes`). Va bajo el middleware `inquilino`: sin
+ * organización no hay pantalla. Una sede de otra organización responde 404.
+ */
+class SedeController extends Controller
+{
+    public function create(): View
+    {
+        Gate::authorize('create', Sede::class);
+
+        return view('sedes.create', ['sede' => new Sede]);
+    }
+
+    public function store(StoreSedeRequest $request, SedeService $sedes): RedirectResponse
+    {
+        $sede = $sedes->crear($request->validated());
+
+        return redirect()->route('sedes.create')->with('ok', "Sede «{$sede->nombre_sede}» creada.");
+    }
+}
