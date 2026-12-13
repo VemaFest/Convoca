@@ -476,7 +476,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-02 | El participante de una inscripción, de un miembro de comité o de una tarea debe pertenecer a la misma organización que el evento. | Form Request (comparación `eventos.id_organizacion` vs `participantes.id_organizacion`) |
 | RN-03 | No se puede confirmar una inscripción por encima del cupo del evento; el excedente pasa a Lista de espera. | Form Request + servicio de inscripción |
 | RN-04 | Solo las inscripciones Confirmadas ocupan cupo. | Vista `vista_eventos_resumen` + servicio |
-| RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | Form Request |
+| RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | `PagoService`, con el evento bloqueado |
 | RN-06 | `inscripciones.monto` es el precio acordado al inscribirse, no un dato derivado del costo actual del evento. | Servicio de inscripción (copia al crear) |
 | RN-07 | El estado de pago no se almacena: se calcula como *Sin costo*, *Pagado*, *Parcial* o *Pendiente*. | Vista `vista_inscripciones_saldo` |
 | RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. Para `max_eventos` cuentan todos los eventos fuera de la papelera, en cualquier estado; para `max_participantes`, todos los participantes fuera de la papelera. No se restaura uno que no quepa. | Form Request + servicio de plan |

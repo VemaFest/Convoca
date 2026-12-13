@@ -11,6 +11,7 @@ use App\Models\Pago;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Throwable;
 
@@ -33,6 +34,7 @@ class PagoService
      * @param  array{id_metodo_pago: int|string, monto: string, fecha_pago: string, referencia?: ?string}  $datos
      *
      * @throws ReglaDeNegocio si no se le puede cobrar (RN-46)
+     * @throws ValidationException si el monto supera el saldo (RN-05)
      */
     public function registrar(Inscripcion $inscripcion, array $datos, ?UploadedFile $comprobante = null): Pago
     {
@@ -51,6 +53,7 @@ class PagoService
             return DB::transaction(function () use ($inscripcion, $evento, $datos, $ruta): Pago {
                 $this->cupo->bloquear($evento);
                 $this->exigirCobrable($inscripcion, $evento->refresh());
+                $this->exigirQueQuepa($inscripcion, (string) $datos['monto']);
 
                 $pago = new Pago([
                     'id_metodo_pago' => $datos['id_metodo_pago'],
@@ -71,6 +74,28 @@ class PagoService
 
             throw $error;
         }
+    }
+
+    /**
+     * RN-05: la suma de los pagos no supera el monto. Se compara en la base contra el saldo de la vista, que no
+     * cuenta los anulados (RN-44), con DECIMAL y no con floats. Va con el evento ya bloqueado, para que dos pagos a
+     * la vez no se repartan el mismo saldo. Como error de validación, para que el formulario conserve lo escrito.
+     *
+     * @throws ValidationException
+     */
+    private function exigirQueQuepa(Inscripcion $inscripcion, string $monto): void
+    {
+        $saldo = fn () => Inscripcion::query()
+            ->join('vista_inscripciones_saldo as v', 'v.id_inscripcion', '=', 'inscripciones.id_inscripcion')
+            ->whereKey($inscripcion->getKey());
+
+        if ($saldo()->whereRaw('v.saldo >= CAST(? AS DECIMAL(10,2))', [$monto])->exists()) {
+            return;
+        }
+
+        $queda = number_format((float) $saldo()->value('v.saldo'), 2); // solo para mostrarlo
+
+        throw ValidationException::withMessages(['monto' => "El saldo es de L {$queda}: el pago no puede superarlo."]);
     }
 
     /**

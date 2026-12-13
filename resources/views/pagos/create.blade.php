@@ -8,6 +8,8 @@
     </nav>
     <h1 class="mb-6 text-2xl font-bold">Registrar pago de {{ $inscripcion->participante->nombreCompleto() }}</h1>
 
+    <p class="mb-4 text-ink-muted">Saldo pendiente: L {{ number_format((float) $saldo, 2) }}</p>
+
     <x-ui.error-summary />
 
     <div class="card card-body w-full max-w-form">

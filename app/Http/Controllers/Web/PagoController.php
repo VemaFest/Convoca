@@ -7,6 +7,7 @@ use App\Http\Requests\Pago\StorePagoRequest;
 use App\Models\Inscripcion;
 use App\Models\MetodoPago;
 use App\Models\Pago;
+use App\Queries\InscripcionQuery;
 use App\Services\PagoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,13 +21,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PagoController extends Controller
 {
-    public function create(Inscripcion $inscripcion, PagoService $pagos): View
+    public function create(Inscripcion $inscripcion, PagoService $pagos, InscripcionQuery $inscripciones): View
     {
         Gate::authorize('create', Pago::class);
         $pagos->exigirCobrable($inscripcion, $inscripcion->evento);
 
         return view('pagos.create', [
             'inscripcion' => $inscripcion->load(['participante', 'evento']),
+            'saldo' => $inscripciones->conSaldo($inscripcion)->saldo,
             'metodos' => MetodoPago::orderBy('id_metodo_pago')->pluck('nombre_metodo_pago', 'id_metodo_pago'),
         ]);
     }
