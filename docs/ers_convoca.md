@@ -233,6 +233,11 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RF-M1-13 | El sistema permitirá filtrar y buscar eventos por nombre, tipo, estado y rango de fechas, con resultados paginados. | Media | Todos los internos |
 | RF-M1-14 | El sistema permitirá **duplicar un evento** con su agenda y sus comités, generándolo en estado Borrador y sin inscripciones. | Baja | Admin org, Organizador |
 
+**Listado de eventos (RF-M1-13): decisiones.**
+
+- **Rango de fechas:** entran los eventos que **se solapan** con el rango, no solo los que empiezan dentro: un campamento del 28 de marzo al 3 de abril aparece al filtrar abril. Difiere a propósito de los demás listados, que filtran por fecha de creación: un evento es algo que ocurre durante un lapso y se busca por cuándo pasa. En la papelera el rango mide la fecha de eliminación, como en las otras entidades.
+- **Orden:** por fecha de inicio, del más reciente al más antiguo, con el id de desempate.
+
 **Criterios de aceptación del módulo.** Un evento en Borrador no aparece en el portal público ni acepta inscripciones. Al cambiar un evento a Cerrado, el formulario público devuelve un mensaje de inscripciones cerradas. Al seleccionar la sede en el formulario de evento, la lista solo contiene sedes de la organización del usuario autenticado.
 
 ## 3.2 Módulo 2 — Gestión de participantes

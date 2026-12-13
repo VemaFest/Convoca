@@ -15,6 +15,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
  *
  * El cupo y lo cobrado por evento salen de `vista_eventos_resumen` (CLAUDE.md §3.2), que depende de las
  * inscripciones: se une al listado en el módulo 3.
+ *
+ * Orden: la fecha de inicio, del más reciente al más antiguo, con el id de desempate (también en la papelera).
  */
 class EventoQuery
 {
@@ -28,7 +30,8 @@ class EventoQuery
             ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate('fecha_fin', '>=', $filtros['desde']))
             ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate('fecha_inicio', '<=', $filtros['hasta']))
             ->with(['tipoEvento', 'estado'])
-            ->orderBy('id_evento')
+            ->orderByDesc('fecha_inicio')
+            ->orderByDesc('id_evento')
             ->paginate($porPagina)
             ->withQueryString();
     }
@@ -45,7 +48,8 @@ class EventoQuery
             ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate('deleted_at', '>=', $filtros['desde']))
             ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate('deleted_at', '<=', $filtros['hasta']))
             ->with(['tipoEvento', 'estado'])
-            ->orderBy('id_evento')
+            ->orderByDesc('fecha_inicio')
+            ->orderByDesc('id_evento')
             ->paginate($porPagina)
             ->withQueryString();
     }

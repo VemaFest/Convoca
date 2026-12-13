@@ -215,12 +215,23 @@ describe('listado', function () {
         'parte del nombre' => ['líderes', ['Curso de líderes']],
         'porcentaje' => ['100%', ['Retiro 100% joven']],
         'guion bajo' => ['_', []],
-        'cero' => ['0', ['Retiro 100% joven', 'Convención 0']],
+        'cero' => ['0', ['Convención 0', 'Retiro 100% joven']],
     ]);
+
+    it('ordena por fecha de inicio, del más reciente al más antiguo, y desempata por id', function () {
+        // El último creado es el más antiguo, y hay otro que empata con abril: ni el orden de alta ni el id bastan.
+        $this->actingAs($this->superadmin);
+        $de = Evento::factory()->deOrganizacion($this->orgA);
+        $de->create(['nombre_evento' => 'Empate de abril', 'fecha_inicio' => '2027-04-05 08:00', 'fecha_fin' => '2027-04-05 09:00']);
+        $de->create(['nombre_evento' => 'Enero', 'fecha_inicio' => '2027-01-10 08:00', 'fecha_fin' => '2027-01-10 09:00']);
+        $this->actingAs($this->adminA);
+
+        expect(eventosListados())->toBe(['Convención 0', 'Empate de abril', 'Curso de líderes', 'Retiro 100% joven', 'Enero']);
+    });
 
     it('filtra por estado y por tipo', function () {
         expect(eventosListados(['estado' => EstadoEvento::ABIERTO]))->toBe(['Curso de líderes'])
-            ->and(eventosListados(['estado' => EstadoEvento::BORRADOR]))->toBe(['Retiro 100% joven', 'Convención 0'])
+            ->and(eventosListados(['estado' => EstadoEvento::BORRADOR]))->toBe(['Convención 0', 'Retiro 100% joven'])
             ->and(eventosListados(['tipo' => $this->capacitacionA->getKey()]))->toBe(['Curso de líderes'])
             ->and(eventosListados(['tipo' => $this->retiroB->getKey()]))->toBe([]);
     });
@@ -244,7 +255,7 @@ describe('listado', function () {
         'por página' => [['per_page' => 1000]],
     ]);
 
-    it('pagina, ordena por id y conserva los filtros', function () {
+    it('pagina, ordena del más reciente al más antiguo y conserva los filtros', function () {
         Evento::factory()->deOrganizacion($this->orgA)->count(12)->create(['nombre_evento' => 'Serie']);
         DB::enableQueryLog();
 
@@ -252,7 +263,7 @@ describe('listado', function () {
 
         expect($respuesta->viewData('eventos')->total())->toBe(12)
             ->and($respuesta->viewData('eventos')->url(2))->toContain('q=Serie')
-            ->and(collect(DB::getQueryLog())->pluck('query')->first(fn ($sql) => str_contains($sql, 'from `eventos`') && str_contains($sql, 'limit')))->toContain('order by `id_evento` asc');
+            ->and(collect(DB::getQueryLog())->pluck('query')->first(fn ($sql) => str_contains($sql, 'from `eventos`') && str_contains($sql, 'limit')))->toContain('order by `fecha_inicio` desc, `id_evento` desc');
     });
 
     it('no consulta el tipo ni el estado evento por evento', function () {
@@ -539,7 +550,7 @@ describe('eliminar y papelera', function () {
         assertEnLista($this->get(route('eventos.papelera')), 'Retiro anual', 'Retiro', route('eventos.restaurar', $this->evento))
             ->assertOk()->assertDontSee('Sigue activo')->assertSee('Mostrando 1–1 de 1');
 
-        expect(collect(DB::getQueryLog())->pluck('query')->first(fn ($sql) => str_contains($sql, 'from `eventos`') && str_contains($sql, 'limit')))->toContain('order by `id_evento` asc');
+        expect(collect(DB::getQueryLog())->pluck('query')->first(fn ($sql) => str_contains($sql, 'from `eventos`') && str_contains($sql, 'limit')))->toContain('order by `fecha_inicio` desc, `id_evento` desc');
 
         $hoy = now()->format('Y-m-d');
         foreach ([['q' => 'retiro'], ['desde' => $hoy, 'hasta' => $hoy], ['tipo' => $this->retiroA->getKey()]] as $filtro) {

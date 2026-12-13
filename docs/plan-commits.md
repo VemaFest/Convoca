@@ -473,7 +473,7 @@ feat(asistencias): agregar listado de presentes y ausentes con filtros
 feat(asistencias): exponer API de escaneo protegida y documentar en Postman
 ```
 
-### Módulo 5 — Comités y tareas (18 commits)
+### Módulo 5 — Comités y tareas (19 commits)
 
 ```
 feat(comites): crear migración y modelo con auditoría
@@ -496,7 +496,13 @@ feat(tareas): agregar tablero por estado y marcado de vencidas
 feat(tareas): agregar cambio de estado por el responsable
 feat(tareas): agregar borrado suave y papelera
 feat(tareas): exponer API protegida y documentar en Postman
+
+feat(eventos): duplicar un evento con su agenda y sus comités
 ```
+
+> **RF-M1-14 (duplicar un evento, prioridad Baja) se hace acá y no en el módulo 1** (decidido el 13 dic 2026): copia la
+> agenda **y los comités**, que no existen hasta este módulo. Se implementa completo una sola vez: el duplicado nace en
+> Borrador y sin inscripciones, por la web y la API, y respeta el límite del plan (RN-08).
 
 ### Módulo 6 — Portal público (7 commits)
 
@@ -598,6 +604,11 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - **Preguntas agrupadas**, una sola vez por bloque, no una tarjeta por decisión.
 - **No se propone alcance nuevo.** Lo que valdría la pena se anota en este plan en una línea y se sigue.
 - La revisión no cambia: entidad por entidad, con su reporte al cerrar.
+
+**Límites conocidos de la suite** (lo que ninguna prueba cubre, aceptado):
+- **Altas simultáneas y el límite del plan:** quitar el `lockForUpdate` de `LimiteDelPlan` no hace caer ninguna prueba; con una sola conexión no se puede simular.
+- **El JavaScript** no tiene prueba automática: se comprueba a mano con las listas de cada pantalla.
+- **Lo que depende del host** es invisible: el cliente de pruebas usa `localhost`.
 
 **Fuera de la secuencia.**
 - Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
