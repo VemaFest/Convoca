@@ -91,7 +91,7 @@ describe('el panel en la web', function () {
         $creada = $respuesta->viewData('creada');
 
         $respuesta->assertSee('<main id="contenido">', false)->assertSee('iglesia-central-admin')->assertSee($creada->password)
-            ->assertSee('se muestra una sola vez')->assertSessionMissing('ok')->assertHeaderMissing('X-Dialogo-Panel');
+            ->assertSee('se muestra una sola vez')->assertSee('Restablecer contraseña')->assertSessionMissing('ok')->assertHeaderMissing('X-Dialogo-Panel');
         expect($respuesta->headers->get('Cache-Control'))->toContain('no-store');
     });
 
