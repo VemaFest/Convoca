@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\ParticipanteController;
@@ -84,6 +85,21 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::apiResource('eventos.actividades', ActividadController::class)
             ->parameters(['eventos' => 'evento', 'actividades' => 'actividad'])
             ->whereNumber(['evento', 'actividad'])->scoped()->names('api.eventos.actividades');
+    });
+
+    // Contactos de emergencia (RF-M2-04): se listan y crean bajo el participante; lo demás, por su id.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/participantes/{participante}/contactos/papelera', [ContactoController::class, 'papelera'])
+            ->whereNumber('participante')->name('api.participantes.contactos.papelera');
+        Route::get('/participantes/{participante}/contactos', [ContactoController::class, 'index'])
+            ->whereNumber('participante')->name('api.participantes.contactos.index');
+        Route::post('/participantes/{participante}/contactos', [ContactoController::class, 'store'])
+            ->whereNumber('participante')->name('api.participantes.contactos.store');
+        Route::get('/contactos/{contacto}', [ContactoController::class, 'show'])->whereNumber('contacto')->name('api.contactos.show');
+        Route::put('/contactos/{contacto}', [ContactoController::class, 'update'])->whereNumber('contacto')->name('api.contactos.update');
+        Route::delete('/contactos/{contacto}', [ContactoController::class, 'destroy'])->whereNumber('contacto')->name('api.contactos.destroy');
+        Route::post('/contactos/{contacto}/restaurar', [ContactoController::class, 'restaurar'])
+            ->whereNumber('contacto')->withTrashed()->name('api.contactos.restaurar');
     });
 
     // Participantes de la organización del token (RF-M2-01). «papelera» y «buscar» van antes del resource.
