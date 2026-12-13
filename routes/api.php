@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AsistenciaController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ComiteController;
 use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\InscripcionController;
@@ -78,6 +79,17 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::patch('/eventos/{evento}/estado', [EventoController::class, 'estado'])->whereNumber('evento')->name('api.eventos.estado');
         Route::apiResource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
             ->whereNumber('evento')->names('api.eventos');
+    });
+
+    // Comités (RF-M5-01): se listan y se crean en su evento; después, por su id.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/eventos/{evento}/comites', [ComiteController::class, 'index'])->whereNumber('evento')->name('api.eventos.comites.index');
+        Route::post('/eventos/{evento}/comites', [ComiteController::class, 'store'])->whereNumber('evento')->name('api.eventos.comites.store');
+        Route::get('/eventos/{evento}/comites/papelera', [ComiteController::class, 'papelera'])->whereNumber('evento')->name('api.eventos.comites.papelera');
+        Route::get('/comites/{comite}', [ComiteController::class, 'show'])->whereNumber('comite')->name('api.comites.show');
+        Route::put('/comites/{comite}', [ComiteController::class, 'update'])->whereNumber('comite')->name('api.comites.update');
+        Route::delete('/comites/{comite}', [ComiteController::class, 'destroy'])->whereNumber('comite')->name('api.comites.destroy');
+        Route::post('/comites/{comite}/restaurar', [ComiteController::class, 'restaurar'])->whereNumber('comite')->withTrashed()->name('api.comites.restaurar');
     });
 
     // Agenda de un evento (RF-M1-11), siempre anidada. «papelera» va antes del resource.
