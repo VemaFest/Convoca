@@ -44,7 +44,7 @@ class IndexCarteleraRequest extends IndexRequest
      */
     protected function failedValidation(Validator $validator): void
     {
-        if (! $this->ajax() && ! $this->expectsJson()) {
+        if (! $this->ajax() && ! $this->expectsJson() && ! $this->is('api/*')) {
             throw new HttpResponseException(redirect()->route('portal.cartelera', $this->route('slug')));
         }
 

@@ -23,7 +23,7 @@
 
         <x-ui.error-summary />
 
-        <form method="post" action="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="card card-body">
+        <form method="post" action="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="card card-body w-full max-w-form">
             @csrf
 
             {{-- Campo trampa: ni se ve, ni recibe foco, ni lo lee un lector de pantalla. --}}

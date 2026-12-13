@@ -10,18 +10,18 @@
     </head>
     <body class="bg-canvas text-ink">
         <header class="border-b border-border bg-surface">
-            <div class="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 py-4">
+            <div class="mx-auto flex w-full max-w-form items-center gap-3 px-4 py-4">
                 <x-ui.org-logo :path="$organizacion->logo_path" :nombre="$organizacion->nombre_organizacion" :size="44" />
                 <a href="{{ route('portal.cartelera', $organizacion->slug) }}" class="text-lg font-bold">{{ $organizacion->nombre_organizacion }}</a>
             </div>
         </header>
 
-        <main class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-8">
+        <main class="mx-auto flex w-full max-w-form flex-col gap-6 px-4 py-8">
             <x-ui.flash />
             @yield('contenido')
         </main>
 
-        <footer class="mx-auto w-full max-w-4xl px-4 pb-8 text-meta text-ink-muted">
+        <footer class="mx-auto w-full max-w-form px-4 pb-8 text-meta text-ink-muted">
             Inscripciones gestionadas con {{ config('app.name') }}.
         </footer>
     </body>

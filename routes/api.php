@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\ParticipanteHistorialController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
+use App\Http\Controllers\Api\PortalController;
 use App\Http\Controllers\Api\SedeController;
 use App\Http\Controllers\Api\TableroComiteController;
 use App\Http\Controllers\Api\TareaComiteController;
@@ -28,14 +29,24 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Las rutas de negocio van dentro del grupo protegido por Sanctum y con
-| límite de solicitudes. Las únicas rutas públicas son el login y, más
-| adelante, el portal público. Ninguna entidad se registra fuera del grupo.
+| límite de solicitudes. Las únicas rutas públicas son el login y el portal
+| público. Ninguna otra entidad se registra fuera del grupo.
 |
 */
 
 // El límite fino (fallos por usuario y por IP) vive en LoginRequest (RF-MT-03); el throttle de ruta es
 // el piso grueso por IP, que cuenta toda petición, también la de cuerpo inválido.
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
+
+// Portal público (módulo 6, ERS §6.8): sin token. `portal` fija la organización desde el slug o, en la consulta,
+// desde el código; `throttle` limita por IP.
+Route::prefix('publico')->middleware(['throttle:portal', 'portal'])->group(function (): void {
+    Route::get('inscripcion/{codigo}', [PortalController::class, 'consulta'])->where('codigo', '[A-Za-z0-9]{64}');
+    Route::get('{slug}/eventos', [PortalController::class, 'eventos'])->where('slug', '[a-z0-9-]+');
+    Route::get('{slug}/eventos/{evento}', [PortalController::class, 'evento'])->where('slug', '[a-z0-9-]+')->whereNumber('evento');
+    Route::post('{slug}/eventos/{evento}/inscripcion', [PortalController::class, 'inscribir'])->where('slug', '[a-z0-9-]+')
+        ->whereNumber('evento')->middleware('throttle:inscripcion-publica');
+});
 
 Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', 'throttle:60,1'])->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
