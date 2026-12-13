@@ -150,38 +150,80 @@ describe('el armazón del layout', function () {
     });
 });
 
-describe('la tarjeta del formulario', function () {
-    it('va centrada en la columna: toda tarjeta de formulario lleva mx-auto', function () {
-        $sinCentrar = [];
+describe('la tarjeta del formulario y del detalle', function () {
+    /*
+     * Moldes F1, F2 y D1: la tarjeta mide lo que mide su contenido (`max-w-form`, el mismo tope de la rejilla de campos) y
+     * se queda a la izquierda, con su encabezado. Si llenara la columna, a 1920 px quedaría un vacío blanco dentro de la
+     * tarjeta, que no se lee como margen sino como error. Nunca se centra (`mx-auto`) ni usa `max-w-xl`. Los listados sí
+     * llenan la columna. Los diálogos de confirmación (`max-w-md`) y el inicio de sesión (`auth/`) no son estos moldes.
+     */
+    it('toda tarjeta de formulario o detalle lleva max-w-form y ninguna se centra', function () {
+        $mal = [];
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('views'))) as $archivo) {
-            if (! str_ends_with($archivo->getFilename(), '.blade.php') || $archivo->getFilename() === 'welcome.blade.php') {
+            $ruta = str_replace('\\', '/', $archivo->getPathname());
+            if (! str_ends_with($ruta, '.blade.php') || str_contains($ruta, '/auth/') || str_contains($ruta, '/vendor/') || str_ends_with($ruta, 'welcome.blade.php')) {
                 continue;
             }
             foreach (file($archivo->getPathname()) as $n => $linea) {
-                $esTarjeta = preg_match('#class="card card-body[^"]*\bmax-w-(form|xl)\b[^"]*"#', $linea);
-                // `planes/show` es una tarjeta de detalle (D1), no un formulario.
-                if ($esTarjeta && ! str_contains($linea, 'mx-auto') && ! str_contains($archivo->getPathname(), 'show.blade.php')) {
-                    $sinCentrar[] = basename(dirname($archivo->getPathname())).'/'.$archivo->getFilename().':'.($n + 1);
+                $esTarjeta = str_contains($linea, 'class="card card-body');
+                $esFormularioODetalle = str_contains($linea, '<form') || str_contains($linea, 'max-w-form');
+                if ($esTarjeta && $esFormularioODetalle && (preg_match('#\\bmx-auto\\b|\\bmax-w-xl\\b#', $linea) || ! str_contains($linea, 'max-w-form'))) {
+                    $mal[] = basename(dirname($ruta)).'/'.basename($ruta).':'.($n + 1);
                 }
             }
         }
 
-        expect($sinCentrar)->toBe([]);
+        expect($mal)->toBe([]);
     });
 
-    it('lo mismo en las pantallas renderizadas', function (string $ruta, array $parametros) {
+    it('la tarjeta mide lo de la rejilla y los campos van dentro, en las pantallas renderizadas', function (string $ruta, array $parametros) {
         $this->actingAs($this->superadmin);
         if (str_starts_with($ruta, 'usuarios')) {
             entrarALaOrganizacion();
         }
+        $html = $this->get(route($ruta, $parametros))->assertOk()->getContent();
 
-        expect($this->get(route($ruta, $parametros))->assertOk()->getContent())->toMatch('#<form[^>]*class="card card-body mx-auto w-full max-w-(form|xl)"#');
+        expect($html)->toContain('class="card card-body w-full max-w-form"')
+            ->and($html)->toContain('class="field-grid"');
     })->with([
         'plan nuevo' => ['planes.create', []],
         'organización nueva' => ['organizaciones.create', []],
         'usuario nuevo' => ['usuarios.create', []],
         'mi contraseña' => ['perfil.password', []],
     ]);
+
+    it('el detalle del plan (D1) mide lo de la rejilla y sus datos van dentro', function () {
+        $plan = Plan::factory()->create();
+        $this->actingAs($this->superadmin);
+
+        $html = $this->get(route('planes.show', $plan))->assertOk()->getContent();
+
+        expect($html)->toContain('<section class="card card-body max-w-form" aria-labelledby="datos-plan">')
+            ->and($html)->toContain('<dl class="field-grid">');
+    });
+
+    /*
+     * Las dos restricciones técnicas de la rejilla, fijadas en la fuente del CSS: en teléfono es UNA columna (las dos
+     * columnas solo desde `sm`) y a pantalla muy ancha tiene su propio tope. Sin el tope, dos columnas sobre una tarjeta
+     * de 2400 px medirían 1200 px cada campo; sin el prefijo `sm:`, a 375 px quedan dos campos apretados.
+     */
+    it('la rejilla es de una columna en teléfono y tiene su propio tope de ancho', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+        preg_match('#\.field-grid\s*\{\s*@apply ([^;]+);#', $css, $regla);
+
+        expect($regla)->not->toBeEmpty();
+        $utilidades = preg_split('#\s+#', trim($regla[1]));
+        expect($utilidades)->toContain('max-w-form')
+            ->and($utilidades)->toContain('sm:grid-cols-2')
+            ->and($utilidades)->not->toContain('grid-cols-2');
+    });
+
+    it('un campo que empieza fila nueva y uno de dos columnas se declaran como utilidades de la rejilla', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        expect($css)->toMatch('#\.field-row\s*\{\s*@apply sm:col-start-1;#')
+            ->and($css)->toMatch('#\.field-wide\s*\{\s*@apply sm:col-span-2;#');
+    });
 });
 
 describe('entrar y salir', function () {
@@ -270,5 +312,29 @@ describe('cambia el menú, no la autoridad', function () {
     it('al Administrador de una organización la ruta de plataforma le sigue respondiendo 403', function () {
         $this->actingAs($this->admin)->get(route('planes.index'))->assertForbidden();
         $this->actingAs($this->admin)->get(route('organizaciones.index'))->assertForbidden();
+    });
+});
+
+describe('el campo de archivo', function () {
+    it('es un input type="file" real con la clase .input-file, no el control nativo sin estilo', function () {
+        $this->actingAs($this->superadmin);
+        $html = $this->get(route('organizaciones.create'))->assertOk()->getContent();
+
+        expect($html)->toMatch('#<input id="logo" name="logo" type="file" class="input-file"#');
+    });
+
+    /*
+     * La clase solo existe si el CSS la define con la variante `file:` (el botón nativo) y la altura táctil; si alguien
+     * la borra del CSS, la vista sigue diciendo `input-file` pero el control vuelve a verse nativo, en silencio.
+     */
+    it('el CSS define el botón del archivo y la altura táctil', function () {
+        $css = file_get_contents(resource_path('css/app.css'));
+        preg_match('#\.input-file\s*\{\s*@apply ([^;]+);#', $css, $regla);
+
+        expect($regla)->not->toBeEmpty();
+        $utilidades = preg_split('#\s+#', trim($regla[1]));
+        expect($utilidades)->toContain('min-h-control')
+            ->and($utilidades)->toContain('file:h-control')
+            ->and($utilidades)->toContain('file:bg-surface-sunken');
     });
 });

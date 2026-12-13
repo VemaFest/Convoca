@@ -148,7 +148,7 @@
   --shadow-overlay: 0 10px 30px -10px rgb(0 0 0 / 0.20), 0 0 0 1px rgb(0 0 0 / 0.05);
 
   --container-page: 72rem;    /* 1152px contenido de listados */
-  --container-form: 48rem;    /* 768px columna de formulario */
+  --container-form: 48rem;    /* 768px tope de la rejilla de campos dentro de la tarjeta (la tarjeta no lo tiene) */
   --container-shell: 90rem;   /* 1440px ancho máximo de la aplicación */
 
   --spacing-aside: 21.25rem;  /* 340px columna derecha del panel (agenda / tareas) */
@@ -210,6 +210,7 @@
   .label    { @apply mb-1.5 block text-meta font-semibold text-ink-muted; }
   .help     { @apply mt-1.5 text-xs text-ink-muted; }
   .field-error { @apply mt-1.5 text-xs font-medium text-danger-fg; }
+  .field-aviso { @apply mt-1.5 text-xs font-medium text-warning-fg; }
 
   /* Primero la normalización del plugin de formularios; las reglas propias van después y la sobrescriben */
   .input    { @apply form-input; }
@@ -235,6 +236,28 @@
     @apply h-4 w-4 border-border-control text-primary focus:ring-focus;
   }
 
+  /* Rejilla de campos de formularios y detalles (moldes F1, F2 y D1). La TARJETA mide lo que su contenido (max-w-form, el
+     mismo tope que la rejilla) y se queda a la izquierda con su encabezado; el campo nunca se estira. Los listados sí
+     llenan la columna. Una columna en teléfono (< sm), dos desde sm.
+     Regla: los campos llenan las columnas en orden, y un campo que pertenece a otra idea empieza fila nueva (.field-row).
+     .field-wide ocupa las dos columnas: solo para bloques que contienen su propia rejilla o texto largo. */
+  .field-grid { @apply grid max-w-form gap-x-6 gap-y-4 sm:grid-cols-2; }
+  .field-row  { @apply sm:col-start-1; }
+  .field-wide { @apply sm:col-span-2; }
+
+  /* Campo de archivo (logo, comprobante). Sigue siendo un <input type="file"> real: sin JavaScript, el botón nativo se
+     estiliza con la variante `file:` y el nombre del archivo elegido lo escribe el navegador. La caja mide lo que un .input
+     (44 px mínimo, táctil) y el botón queda dentro, a la izquierda, con el aspecto de .btn-secondary. */
+  .input-file {
+    @apply block w-full min-h-control cursor-pointer overflow-hidden rounded-control border border-border-control bg-surface
+           text-sm text-ink-muted focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus
+           file:mr-3 file:h-control file:cursor-pointer file:border-0 file:border-r file:border-border-control
+           file:bg-surface-sunken file:px-4 file:text-sm file:font-semibold file:text-ink hover:file:bg-surface-muted;
+  }
+  .input-file[aria-invalid='true'] {
+    @apply border-danger-solid bg-danger-bg/40 focus:border-danger-solid focus:ring-danger-solid;
+  }
+
   /* Prefijo de moneda u otra unidad: L 500.00 */
   .input-group           { @apply flex items-stretch; }
   .input-group .addon    { @apply flex items-center rounded-l-control border border-r-0 border-border-control bg-surface-sunken px-3 text-sm text-ink-muted; }
@@ -244,6 +267,17 @@
   /* Sombra suave en lugar de borde. El borde transparente conserva el tamaño y aparece en modo de alto contraste */
   .card         { @apply rounded-card border border-transparent bg-surface shadow-card; }
   .card-body    { @apply p-6; }
+
+  /* Diálogo de formularios y confirmaciones (resources/js/dialogo.js). Un <dialog> nativo con su propio ancho, del orden
+     de la rejilla de campos, centrado sobre el listado: ahí desaparece la pregunta del espacio sobrante. El ancho deja
+     1 rem de margen a cada lado en teléfono, y la altura se acota con scroll interno si el formulario es largo. */
+  .dialogo {
+    @apply m-auto overflow-y-auto rounded-card bg-surface p-6 text-ink shadow-overlay backdrop:bg-ink/40;
+    width: min(var(--container-form), calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+  }
+  /* Con el diálogo abierto la página de atrás no se desplaza. */
+  body:has(dialog.dialogo[open]) { @apply overflow-hidden; }
   .section-title {
     @apply mb-5 border-b border-border pb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted;
   }

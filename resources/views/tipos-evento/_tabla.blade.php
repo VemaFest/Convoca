@@ -8,7 +8,7 @@
             <p class="text-base font-semibold">Todavía no hay tipos de evento</p>
             <p class="mt-1 text-ink-muted">Creá el primero (retiro, capacitación, convención…) para poder clasificar tus eventos.</p>
             @can('create', App\Models\TipoEvento::class)
-                <a href="{{ route('tipos-evento.create') }}" class="btn btn-primary mt-4">Nuevo tipo</a>
+                <a href="{{ route('tipos-evento.create') }}" class="btn btn-primary mt-4" data-dialogo>Nuevo tipo</a>
             @endcan
         @endif
     </div>
@@ -32,10 +32,10 @@
                         <td class="hidden md:table-cell">{{ $tipo->created_at->format('d/m/Y') }}</td>
                         <td class="cell-actions">
                             @can('update', $tipo)
-                                <a href="{{ route('tipos-evento.edit', $tipo) }}" class="btn-link">Editar</a>
+                                <a href="{{ route('tipos-evento.edit', $tipo) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('delete', $tipo)
-                                <a href="{{ route('tipos-evento.eliminar', $tipo) }}" class="btn-link">Eliminar</a>
+                                <a href="{{ route('tipos-evento.eliminar', $tipo) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

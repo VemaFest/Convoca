@@ -8,7 +8,7 @@
             <p class="text-base font-semibold">Todavía no hay usuarios en esta organización</p>
             <p class="mt-1 text-ink-muted">Creá el primero y dale un rol.</p>
             @can('create', App\Models\User::class)
-                <a href="{{ route('usuarios.create') }}" class="btn btn-primary mt-4">Nuevo usuario</a>
+                <a href="{{ route('usuarios.create') }}" class="btn btn-primary mt-4" data-dialogo>Nuevo usuario</a>
             @endcan
         @endif
     </div>
@@ -39,10 +39,10 @@
                         </td>
                         <td class="cell-actions">
                             @can('update', $usuario)
-                                <a href="{{ route('usuarios.edit', $usuario) }}" class="btn-link">Editar</a>
+                                <a href="{{ route('usuarios.edit', $usuario) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('restablecerPassword', $usuario)
-                                <a href="{{ route('usuarios.password', $usuario) }}" class="btn-link">Restablecer contraseña</a>
+                                <a href="{{ route('usuarios.password', $usuario) }}" class="btn-link" data-dialogo>Restablecer contraseña</a>
                             @endcan
                         </td>
                     </tr>

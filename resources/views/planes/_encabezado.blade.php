@@ -7,7 +7,7 @@
     <h1 class="text-2xl font-bold">{{ $plan->nombre_plan }}</h1>
     <div class="flex flex-wrap items-center gap-3">
         @can('delete', $plan)
-            <a href="{{ route('planes.eliminar', $plan) }}" class="btn btn-secondary">Eliminar</a>
+            <a href="{{ route('planes.eliminar', $plan) }}" class="btn btn-secondary" data-dialogo>Eliminar</a>
         @endcan
         @can('update', $plan)
             <a href="{{ route('planes.edit', $plan) }}" class="btn btn-secondary">Editar</a>

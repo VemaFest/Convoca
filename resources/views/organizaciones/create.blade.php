@@ -1,4 +1,8 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
+
+@php
+    $formulario = ['accion' => route('organizaciones.store'), 'metodo' => 'POST', 'cancelar' => route('organizaciones.index'), 'boton' => 'Guardar organización'];
+@endphp
 
 @section('titulo', 'Nueva organización')
 
@@ -11,14 +15,13 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('organizaciones.store') }}" enctype="multipart/form-data" class="card card-body mx-auto w-full max-w-form" novalidate>
-        @csrf
+    <div class="card card-body w-full max-w-form">
+        @include('organizaciones._formulario', $formulario)
+    </div>
+@endsection
 
-        @include('organizaciones._form')
-
-        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('organizaciones.index') }}" class="btn btn-ghost">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Guardar organización</button>
-        </div>
-    </form>
+@section('dialogo')
+    <x-ui.dialogo titulo="Nueva organización">
+        @include('organizaciones._formulario', $formulario)
+    </x-ui.dialogo>
 @endsection

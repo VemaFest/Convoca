@@ -1,4 +1,8 @@
-@extends('layouts.app')
+@extends(App\Support\Dialogo::layout())
+
+@php
+    $formulario = ['plan' => $plan, 'accion' => route('planes.store'), 'metodo' => 'POST', 'cancelar' => route('planes.index'), 'boton' => 'Guardar plan'];
+@endphp
 
 @section('titulo', 'Nuevo plan')
 
@@ -11,14 +15,13 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('planes.store') }}" class="card card-body mx-auto w-full max-w-form" novalidate>
-        @csrf
+    <div class="card card-body w-full max-w-form">
+        @include('planes._formulario', $formulario)
+    </div>
+@endsection
 
-        @include('planes._form')
-
-        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
-            <a href="{{ route('inicio') }}" class="btn btn-ghost">Cancelar</a>
-            <button type="submit" class="btn btn-primary">Guardar plan</button>
-        </div>
-    </form>
+@section('dialogo')
+    <x-ui.dialogo titulo="Nuevo plan">
+        @include('planes._formulario', $formulario)
+    </x-ui.dialogo>
 @endsection

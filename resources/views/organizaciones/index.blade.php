@@ -8,7 +8,7 @@
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('organizaciones.papelera') }}" class="btn btn-secondary">Papelera</a>
             @can('create', App\Models\Organizacion::class)
-                <a href="{{ route('organizaciones.create') }}" class="btn btn-primary">Nueva organización</a>
+                <a href="{{ route('organizaciones.create') }}" class="btn btn-primary" data-dialogo>Nueva organización</a>
             @endcan
         </div>
     </div>

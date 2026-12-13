@@ -10,7 +10,7 @@
                 <a href="{{ route('tipos-evento.papelera') }}" class="btn btn-secondary">Papelera</a>
             @endcan
             @can('create', App\Models\TipoEvento::class)
-                <a href="{{ route('tipos-evento.create') }}" class="btn btn-primary">Nuevo tipo</a>
+                <a href="{{ route('tipos-evento.create') }}" class="btn btn-primary" data-dialogo>Nuevo tipo</a>
             @endcan
         </div>
     </div>

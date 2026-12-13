@@ -1,5 +1,5 @@
 {{-- Campos de la tarifa, compartidos por create y edit. Molde F2. --}}
-<div class="grid gap-4">
+<div class="field-grid">
     @if ($tarifa->exists)
         <div>
             <p class="label">Modalidad de cobro</p>

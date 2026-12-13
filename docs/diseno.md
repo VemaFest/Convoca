@@ -185,7 +185,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 
 **Armazón.** Ocupa el **ancho completo** de la ventana (`p-4`, `lg:flex-row`), sin `mx-auto` ni ancho máximo: el riel queda fijo a la izquierda, con 1 rem de margen hasta el borde, y en pantallas anchas no se corre hacia el centro. Nada del armazón se centra.
 
-**Columna de contenido.** Ocupa **todo el ancho que deja el riel**, sin tope y sin centrado (`flex-1 min-w-0`). Los **listados** (moldes L1, L2 y L3) llenan la columna completa: una tabla aguanta bien el ancho, las columnas solo quedan más holgadas. Los **formularios** (F1 y F2) no se estiran: su tarjeta conserva `max-w-form` (o `max-w-xl` en F2) y se **centra en la columna** con `mx-auto`; «que se alargue todo» aplica a los listados, no a los campos de texto. En una pantalla muy ancha la tarjeta queda con bastante gris a los dos lados, y es lo correcto: la alternativa sería estirar los campos. El `h1`, las migas y el resumen de errores quedan alineados a la izquierda de la columna, encima de la tarjeta. Los dos cambios (listados que se estiran, tarjetas centradas) son un solo estado final y llegan juntos. Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel.
+**Columna de contenido.** Ocupa **todo el ancho que deja el riel**, sin tope y sin centrado (`flex-1 min-w-0`). Los **listados** (moldes L1, L2 y L3) llenan la columna completa: una tabla aguanta bien el ancho, las columnas solo quedan más holgadas. Los **formularios** (F1 y F2) y el **detalle** (D1) **no se estiran**: su **tarjeta mide lo que mide su contenido** (`max-w-form`, 768 px) y se queda **a la izquierda**, debajo del `h1`, las migas y el resumen de errores, que van en el mismo borde. Nunca se centra con `mx-auto`. La alternativa probada y descartada fue una tarjeta que llena la columna con la rejilla topada dentro: a 1920 px quedaba un vacío blanco de unos 800 px dentro de la tarjeta, y blanco sobre blanco no se lee como margen sino como error. Los listados sí llenan la columna: una tabla aprovecha el ancho (§4.1). Los formularios «de verdad» viven en un diálogo (§6), que lleva su propio ancho y se centra sobre el listado; la tarjeta de la página es su respaldo sin JavaScript. Contiene, en este orden: el aviso de «actuando como» (si aplica), la tarjeta del menú móvil (< `lg`) y `<main id="contenido">`. Los avisos flash y el aviso de contexto empiezan donde empieza esta columna, no sobre el riel.
 
 **Aviso de «actuando como» (`partials/actuando-como`).** Vive en el **layout**, no en una vista: aparece en todas las pantallas mientras el Superadministrador actúa dentro de una organización, y se perdería si estuviera en una. Va **dentro de la columna de contenido**, anclado a su tope con `.alert-pegado` (`sticky top-4`, mismo margen que el riel). Los `alert` son translúcidos (`bg-…/50`); pegado, el texto que pasa por debajo se vería a través, así que `.alert-pegado` pone un fondo opaco debajo del tono. Lleva el botón «Salir de esta organización». **Entrar no muestra mensaje propio**: el aviso permanente es la confirmación. **Salir sí**, porque ahí el aviso desaparece y no queda nada que confirme la acción.
 
@@ -199,7 +199,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 - **El botón de contraer es un formulario** `POST` a una ruta de preferencias (p. ej. `preferencias/menu`) que invierte el valor guardado en sesión o en `users` y redirige a la misma página. Con JS, el cambio es instantáneo y se guarda igual. Funciona sin JS.
 - Por debajo de `lg`, el riel se oculta y aparece una tarjeta superior con logo y nombre que despliega el menú (`<details>` / `<summary>`, enlaces `.nav-link` en grilla de 2 columnas, activo en `accent-soft`). Funciona sin JS.
 - No hay barra superior aparte: las migas van encima del `h1` en formularios y detalle.
-- Contenido: la columna ocupa todo el ancho a la derecha del riel. Los listados se estiran; la tarjeta de los formularios se acota con `max-w-form` y se centra con `mx-auto`. Los tokens `max-w-page` (1152 px) y `max-w-shell` (1440 px) siguen en `app.css` pero ninguna vista los usa hoy.
+- Contenido: la columna ocupa todo el ancho a la derecha del riel. Los listados la llenan; las tarjetas de formulario y de detalle miden `max-w-form` y se quedan a la izquierda (§4.5). Los tokens `max-w-page` (1152 px) y `max-w-shell` (1440 px) siguen en `app.css` pero ninguna vista los usa hoy.
 
 ## 4. Inventario de componentes
 
@@ -395,24 +395,28 @@ Vista propia en `resources/views/vendor/pagination/convoca.blade.php`, registrad
 Migas: Eventos / Nuevo evento
 h1  Nuevo evento
 ┌ x-ui.error-summary (solo si hay errores) ────────────────┐
-┌ form.card (max-w-form, mx-auto) ──────┐  ┌ aside (opcional) ┐
-│ SECCIÓN                               │  │ Estado           │
-│ campo ancho completo                  │  │ Límite del plan  │
-│ campo | campo        (sm:grid-cols-2) │  └──────────────────┘
-│ …                                     │
-│ ─────────────────────────────────────  │
-│            Cancelar  [Secundario] [Primario] │
-└───────────────────────────────────────┘
+┌ form.card (max-w-form, a la izquierda; nunca mx-auto) ┐  ┌ aside ┐
+│ ┌ .field-grid (2 col. desde sm, 1 en teléfono) ──────┐ │  │(opc.) │
+│ │ campo           | campo                             │ │  └───────┘
+│ │ campo (otra idea, fila nueva)                       │ │
+│ │ bloque ancho (.field-wide: las dos columnas)        │ │
+│ └─────────────────────────────────────────────────────┘ │
+│ ─────────────────────────────────────────────────────── │
+│                      Cancelar  [Secundario] [Primario]   │
+└──────────────────────────────────────────────────────────┘
 ```
 
 **Reglas**
-- **Una columna** por defecto. Dos campos comparten fila (`grid gap-4 sm:grid-cols-2`) solo si son pareja natural: inicio/fin, cupo/costo, nombres/apellidos.
+- **La rejilla de campos (`.field-grid`).** Los campos no van estirados ni apilados a mano: van en una rejilla de dos columnas desde `sm` y de **una sola columna en teléfono** (a 375 px dos campos serían dos campos apretados). La regla del molde, en dos frases: **los campos llenan las columnas en orden, y un campo que pertenece a otra idea empieza fila nueva** (`.field-row`). Un bloque con su propia rejilla o texto largo ocupa las dos columnas (`.field-wide`). No se decide caso por caso: se aplica la regla.
+- **Ancho: la tarjeta mide lo que su contenido.** La tarjeta lleva `max-w-form` (768 px, `--container-form`) y la rejilla de dentro lleva el mismo tope, así que a cualquier ancho de pantalla los campos no crecen y no queda un vacío blanco dentro de la tarjeta. Ambas se quedan a la izquierda, con el encabezado; ninguna se centra. Sin tope, dos columnas sobre una tarjeta de 2400 px medirían 1200 px por campo. Los bloques que necesitan aire (un logo con su control de archivo, un fieldset con su propia rejilla) ocupan las dos columnas con `.field-wide`.
+- **La tarjeta de la página es el respaldo.** Con JavaScript, un formulario F1 o F2 que se abre desde un listado se muestra en un `<dialog>` (ancho propio, centrado sobre el listado, con la misma parcial de campos y la misma rejilla); la página con su tarjeta `max-w-form` es lo que ve quien llega sin JavaScript, quien recarga con la URL del formulario o quien comparte el enlace. Tiene que verse sana aunque casi nadie la vea. El mecanismo está en «Formularios en diálogo».
+- **Los huecos son deliberados.** Una fila a medias (un campo solo, con el espacio de al lado vacío) es la regla funcionando, no un descuido. El caso a recordar es `perfil/password` («Cambiar mi contraseña»): «Contraseña actual» va **sola** en su fila, y «Nueva» con «Repetir» van emparejadas debajo, con un hueco arriba a la derecha. La alternativa, poner la contraseña actual al lado de la nueva, es el «arreglo» que **no** se hace: es el único formulario donde equivocarse de casilla cuesta caro.
 - Secciones con `section-title` cuando el formulario pasa de 6 campos.
 - **Barra de acciones** al final, alineada a la derecha, separada con `border-t border-border pt-5`: `Cancelar` (enlace `btn-ghost`) · secundario · **primario a la derecha**. Un solo primario por formulario.
 - Las acciones destructivas no van en esta barra.
 - Obligatorio: asterisco visible `*` en `text-danger-fg` con `aria-hidden="true"`, más el atributo `required`. Debajo del título va la leyenda «Los campos con * son obligatorios».
 - Ayuda (`help`) debajo del control, en una sola línea («Vacío = sin límite de cupo»).
-- `aside` solo para contexto que cambia la decisión: estado actual, límite del plan, ayuda del flujo. En formularios de catálogo (tipo de evento, método de pago) no hay `aside` y la tarjeta usa `max-w-xl`.
+- `aside` solo para contexto que cambia la decisión: estado actual, límite del plan, ayuda del flujo. En formularios de catálogo (tipo de evento, método de pago) no hay `aside`; llevan la misma rejilla, con uno a tres campos.
 
 **`<x-ui.field>`**: cablea etiqueta, ayuda, error y atributos ARIA:
 
@@ -449,7 +453,7 @@ Uso:
 3. Todo campo conserva su valor con `old()`, incluidos los selects.
 4. Archivo (logo, comprobante): si falla otra validación, el archivo se pierde. Lo dice la ayuda del campo («Si hay errores, volvé a seleccionar el archivo»).
 
-**Logo y comprobante:** `input type="file"` con clase `input` (el plugin lo normaliza). En edición, se muestra la imagen actual en un `org-logo` de 64 px a la izquierda del control, con un checkbox «Quitar logo».
+**Logo y comprobante:** `<input type="file" class="input-file">`. Es el control nativo (todo funciona sin JavaScript y el nombre del archivo lo escribe el navegador), con la caja de un `.input` (44 px mínimo) y el botón «Seleccionar archivo» dentro, a la izquierda, con el aspecto de `.btn-secondary`; se estiliza con la variante `file:` de Tailwind 4, sin ocultar el input ni reemplazarlo. Con `aria-invalid` toma el borde de error como los demás controles. Se usa en `organizaciones.logo_path`, `eventos.logo_path` y `pagos.comprobante_path`. En edición, se muestra la imagen actual en un `org-logo` de 64 px a la izquierda del control, con un checkbox «Quitar logo».
 
 ### 4.6 Confirmación de borrado
 
@@ -546,9 +550,9 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 | **L1 · Listado estándar** | encabezado + filtros + región; llena la columna de contenido completa, sin tope | Eventos, participantes, inscripciones, pagos, sedes, usuarios, organizaciones |
 | **L2 · Listado anidado** | L1 dentro de una pestaña de detalle, sin `h1` propio; llena la columna completa, como L1 | Agenda de un evento, inscripciones de un evento, miembros y tareas de un comité, contactos de emergencia |
 | **L3 · Listado de solo lectura** | L1 sin acción primaria ni edición; llena la columna completa, como L1 | Auditoría, papelera, asistencias |
-| **F1 · Formulario estándar** | tarjeta `max-w-form` centrada con `mx-auto` + `aside` opcional | Evento, participante, inscripción, pago, comité |
-| **F2 · Formulario de catálogo** | tarjeta `max-w-xl` centrada con `mx-auto`, 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
-| **D1 · Detalle** | encabezado con estado + `dl` + pestañas | Evento, participante, comité, organización |
+| **F1 · Formulario estándar** | encabezado a la izquierda + tarjeta `max-w-form` a la izquierda (nunca `mx-auto`) con una `.field-grid` dentro (dos columnas desde `sm`, una en teléfono) + `aside` opcional. Los campos llenan las columnas en orden y un campo que pertenece a otra idea empieza fila nueva; un hueco a la derecha es deliberado (`perfil/password`) | Evento, participante, inscripción, pago, comité |
+| **F2 · Formulario de catálogo** | igual que F1 (tarjeta `max-w-form`, `.field-grid` dentro), 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
+| **D1 · Detalle** | encabezado a la izquierda con estado + pestañas + tarjeta `max-w-form` a la izquierda con el `dl` en una `.field-grid` (misma regla y mismo tope que F1) | Evento, participante, comité, organización |
 | **P1 · Panel** | saludo + 3 KPI + gráfico + estado + columna condicional (sección 4.10) | Panel de la organización |
 
 **Implementación de referencia.** Los moldes L1 y F1 se copian de las pantallas reales de `planes`: `resources/views/planes/` (`index`, `_tabla`, `_filtros`, `create`, `edit`, `_form`) y su `PlanQuery`. L3 sale de la papelera de planes (`papelera`, `_tabla_papelera`). Quien construya sedes en el módulo 1 parte de ahí, no de este documento.
@@ -567,11 +571,25 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 | Contraer el riel | Formulario `POST` que guarda la preferencia y recarga | Cambio instantáneo y se guarda igual |
 | Tooltip del riel contraído | CSS (`:hover` y `:focus-visible`) | igual |
 | Gráfico del panel | SVG calculado en el servidor, `<title>` por punto | igual |
-| Borrar | Página de confirmación | `<dialog>` con la misma tarjeta |
+| Crear y editar (F1, F2) | Página con su formulario (la tarjeta `max-w-form`) | El mismo formulario en un `<dialog>` sobre el listado; la URL real de la página queda en la barra de direcciones (§ «Formularios en diálogo») |
+| Borrar y suspender | Página de confirmación | `<dialog>` con la misma tarjeta |
 | Registro QR | Código escrito a mano | Lectura con cámara |
 | «Más filtros» | `<details>` | igual |
 
 El JS de diseño no agrega más que esto. El de listas es de `isc305` y no se duplica.
+
+### Formularios en diálogo
+
+Es el mismo patrón de mejora progresiva que la skill ya usa en los listados: **el servidor dibuja todo y el JS solo lo mueve de sitio.** Sin librería: un `<dialog>` nativo, `fetch` y `resources/js/dialogo.js` (unas 200 líneas). Sin JavaScript, el mismo enlace navega a la página de siempre, que sigue siendo el respaldo.
+
+- **Una parcial alimenta página y diálogo.** Cada pantalla de formulario o de confirmación tiene su parcial (`_formulario`, `_eliminar`, `_suspender`) y dos secciones: `contenido` (la página, con migas, `h1` y tarjeta) y `dialogo` (el fragmento, con `<x-ui.dialogo>`). La vista extiende `App\Support\Dialogo::layout()`: `layouts.app` normalmente y `layouts.dialogo` (solo el fragmento) cuando llega la cabecera `X-Dialogo`, cuyo valor es la ruta de esa misma pantalla.
+- **Abrir.** Un enlace con `data-dialogo` conserva su `href` real. El JS pide ese `href` con `X-Dialogo`, muestra el fragmento con `showModal()` (foco atrapado, Esc cierra, el resto inerte) y empuja la ruta real a la barra de direcciones con `history.pushState`: recargar muestra la página sana, el enlace se comparte y «atrás» cierra el diálogo. El clic en el fondo **no** cierra (un formulario a medio llenar no se pierde); Esc y «Cancelar» sí. Al cerrar, el foco vuelve al enlace que lo abrió.
+- **Validación del servidor: 422 con el fragmento ya dibujado.** Un envío con errores no redirige (el JS de `isc305` toma toda redirección por una sesión expirada): el manejador de excepciones vuelve a ejecutar la acción `create`/`edit`/`password` del **mismo controlador y con el mismo middleware**, con los errores y los valores escritos, y responde ese fragmento con código 422. Los campos de contraseña nunca se devuelven escritos.
+- **Éxito: 204.** Sin cuerpo; el mensaje viaja en `X-Dialogo-Mensaje` (con `X-Dialogo-Tipo`: `ok`, `aviso` o `error`) y se saca de la sesión para que no reaparezca. El JS cierra el diálogo, muestra el mensaje con las clases del aviso flash de siempre y refresca la región del listado pidiendo su URL actual (con su página y sus filtros): lo hace el propio listado de `isc305`, al que se le avisa con un `popstate`. Si el servidor rechaza una confirmación por una regla de negocio (borrar lo que algo usa), el mismo 204 lleva el mensaje en rojo.
+- **Página sin lista.** Donde no hay región que refrescar (eliminar un plan desde su propio detalle) el JS lo avisa con `X-Dialogo-Sin-Lista`; el 204 trae entonces `X-Dialogo-Destino` y deja el mensaje en la sesión, y el JS navega allá: el aviso sale como siempre.
+- **Lo que no se devuelve se avisa.** Los campos de contraseña nunca vuelven escritos (`NO_REFLEJAR`), y es correcto; pero si nada lo dice, quien corrige los campos que ve arriba y guarda de nuevo choca otra vez con la contraseña vacía, con el formulario redibujado igual: se ve como un botón que no responde. Por eso `<x-ui.field>` pone junto a cada campo vaciado «Por seguridad este campo se vació. Volvé a escribirlo.» (`.field-aviso`), además de la lista de errores. Es una consecuencia directa del contrato del 422 (y vale también sin diálogo, porque el formulario de la página tampoco refleja contraseñas): **cualquier formulario con contraseña lo hereda**, sin hacer nada, siempre que use `<x-ui.field>`. Para que el primer error se vea, el JS lleva el foco al primer campo con `aria-invalid` y lo centra en el diálogo (`scrollIntoView`).
+- **Cualquier otra respuesta** (redirección, 401, 419, error) se resuelve navegando a la página, que sabe qué hacer. Una pantalla sin sección `dialogo` también cae ahí.
+- **Qué no tiene prueba automática.** El contrato del servidor se prueba con Pest (fragmento, 422, 204, aislamiento, orden de middleware). El JS no: no hay navegador ni se instaló un ejecutor de JavaScript. La lista de comprobaciones a mano está en `docs/plan-commits.md` (bloque del diálogo).
 
 ---
 
@@ -646,6 +664,7 @@ Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referenc
 | — | `.table-wrap` con `position: relative` | El `sr-only` de «Acciones» escapaba del scroll y ensanchaba la página en móvil (hallado en la vista previa) |
 | «Restaurar» en la fila de un evento cancelado | Solo en la papelera | Cancelado es un estado; borrado es otra cosa |
 | Estilos en línea | Clases `@layer components` | Lo que se repite 50 veces se define una vez |
+| Formulario angosto y centrado (`max-w-form` + `mx-auto`) | Tarjeta `max-w-form` a la izquierda, con su encabezado, y una rejilla de campos dentro | El centrado dejaba el encabezado y la tarjeta desalineados; llenar la columna dejaba un vacío blanco dentro de la tarjeta a 1920 px (§4.5) |
 | Armazón centrado con ancho máximo (riel y contenido juntos) | Armazón a todo el ancho con el riel a la izquierda; columna de contenido sin tope | En pantallas anchas el riel se corría hacia el centro; el espacio sobrante se aprovecha con listados más anchos (§3) |
 | Aviso de «actuando como» a todo el ancho, sobre el riel | Aviso dentro de la columna de contenido, pegado a su tope | Que empiece donde empiezan los avisos flash (§3) |
 

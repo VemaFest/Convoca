@@ -11,18 +11,18 @@
 
     <x-ui.error-summary />
 
-    <form method="POST" action="{{ route('perfil.password.cambiar') }}" class="card card-body mx-auto w-full max-w-form" novalidate>
+    <form method="POST" action="{{ route('perfil.password.cambiar') }}" class="card card-body w-full max-w-form" novalidate>
         @csrf
         @method('PUT')
 
-        <div class="grid gap-4">
+        {{-- El hueco arriba a la derecha es DELIBERADO, no un descuido: la contraseña actual es otra idea y va sola en su fila.
+             Ponerla al lado de la nueva es el «arreglo» que NO se hace: en este formulario equivocarse de casilla cuesta caro. --}}
+        <div class="field-grid">
             <x-ui.field name="current_password" label="Contraseña actual" required>
                 <input id="current_password" name="current_password" type="password" class="input" maxlength="255" required autocomplete="current-password"
                        @error('current_password') aria-describedby="current_password-error" aria-invalid="true" @enderror>
             </x-ui.field>
-        </div>
-        <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            <x-ui.field name="password" label="Nueva contraseña" required help="Mínimo 8 caracteres.">
+            <x-ui.field name="password" label="Nueva contraseña" required help="Mínimo 8 caracteres." class="field-row">
                 <input id="password" name="password" type="password" class="input" maxlength="72" required autocomplete="new-password"
                        aria-describedby="password-ayuda @error('password') password-error @enderror"
                        @error('password') aria-invalid="true" @enderror>
