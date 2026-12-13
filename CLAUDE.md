@@ -103,11 +103,13 @@ $table->foreign(['id_organizacion', 'id_sede'])
 
 El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la FK en la hija. Mismo caso en `tareas_comite` con `(id_comite, id_miembro)`, que es lo que obliga a que el responsable de una tarea sea miembro de ese comité.
 
-**Tipo de las llaves.** El `.sql` usa `INT` a secas (con signo); las migraciones usan `INT UNSIGNED`. La diferencia es deliberada y vale para las 25 tablas, porque mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
+**Tipo de las llaves.** El `.sql` y las migraciones usan `INT UNSIGNED` en todas las llaves primarias y foráneas (el `.sql` decía `INT` a secas hasta el 12 dic 2026, cuando dejó de estar congelado). Mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
 
 - Toda llave primaria de negocio es `increments('id_x')` (`INT UNSIGNED`), como ya son los siete catálogos.
 - Toda columna que sea llave foránea es `unsignedInteger('id_x')`. **Nunca `foreignId()`**, que crea `BIGINT UNSIGNED` y no coincide. Incluye `users.id_organizacion` e `users.id_participante`. `users.id` es también `increments('id')` (`INT UNSIGNED`), como dice el `.sql`: `asistencias.id_registrador` lo referencia y una llave foránea entre `INT` y `BIGINT` no compila. Las columnas que guardan un id de usuario sin llave foránea (`sessions.user_id`, el `tokenable_id` de Sanctum, el `model_id` de Spatie) son `BIGINT` y comparan bien contra él.
 - `created_by`, `updated_by` y `deleted_by` son `integer` sin llave foránea, como en los catálogos.
+
+**Diferencia deliberada con el `.sql`, que no se «arregla» en ninguno de los dos lados:** el `.sql` pone `DEFAULT CURRENT_TIMESTAMP` (y `ON UPDATE`) en `created_at` y `updated_at`, y las migraciones no. Laravel pone las marcas de tiempo desde PHP; el `.sql` tiene que poder correrse solo.
 
 ### 3.4 Papelera por entidad
 
