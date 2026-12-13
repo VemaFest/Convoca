@@ -328,6 +328,7 @@ feat(usuarios): cambio de contraseña obligatorio al primer ingreso (users.passw
 > - Ruptura deliberada: quitar el middleware, dejar pasar otra ruta, no anular al restablecer.
 > - **El Superadministrador sembrado (regla decidida tras la primera versión).** `SuperadministradorSeeder` llena la columna cuando la contraseña vino de `SEED_ADMIN_PASSWORD` (la eligió quien opera: no hay nada que forzar) y la deja nula cuando la generó él. Sin esto, la colección Postman le cambiaba la contraseña al Superadministrador y quien la corriera se quedaba sin poder entrar con la que había puesto.
 > - **Lo que van a ver al probar, y no es un defecto.** Con `SEED_ADMIN_PASSWORD` vacía, el Superadministrador tiene que cambiar la generada la primera vez. Los dos administradores de `OrganizacionesDemoSeeder` también lo piden siempre. Es RN-33 funcionando.
+> - **Es una página, no un diálogo, a propósito.** Un diálogo se puede cerrar, y la idea es que no haya salida hasta cambiar la contraseña (salvo cerrar sesión). Vale también para «Mi contraseña» desde el menú: `perfil/password` no lleva `data-dialogo`.
 > - **Orden de middlewares:** organización activa, cambio de contraseña, inquilino, binding. Las rutas exentas lo declaran con `withoutMiddleware` en `routes/`, así que una ruta nueva nace cubierta (lo vigila una prueba sobre la tabla de rutas).
 > - **La colección Postman** lleva el paso de cambio de contraseña solo después del login del administrador de organización que ella misma crea (contraseña generada, cuenta desechable). No toca la del Superadministrador; por eso presupone `SEED_ADMIN_PASSWORD` definida, o que la generada ya se haya cambiado por la web.
 
@@ -454,6 +455,12 @@ feat(portal): agregar límite por IP y campo trampa contra envíos automáticos
 feat(portal): agregar página de confirmación y consulta por código
 feat(portal): exponer API pública limitada y documentar en Postman
 ```
+
+> **Anotado para este módulo, sin implementar (pedido por Victor).**
+> - **Página de presentación del proyecto en `/`**, con su enlace al inicio de sesión (hoy `/` redirige a `/inicio`), y **rediseño de la pantalla de login**.
+> - **Por qué acá y no antes:** el portal público es la única superficie abierta a internet y ya está marcado para revisión a fondo (§6). La presentación y el login son esa misma superficie: diseñarlos ahora sería inventar dos veces el lenguaje visual público. Además, con el portal habrá eventos públicos reales que mostrar en la presentación en lugar de una descripción abstracta del sistema.
+> - Victor quiere apoyarse en la skill **impeccable**. Hoy **no está** en `.claude/skills/` del proyecto.
+> - **A resolver al empezar (detectado al anotar esto):** la cartelera es `GET /{slug}` y hoy ningún slug está reservado. Una organización con el slug `login`, `inicio`, `planes`, `usuarios`, `organizaciones`, `configuracion`, `perfil`, `up`, `storage` o `api` chocaría con las rutas de la aplicación, y el slug no se puede cambiar después.
 
 ### Módulo 7 — Gafetes (6 commits)
 
