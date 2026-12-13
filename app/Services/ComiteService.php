@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\ReglaDeNegocio;
+use App\Models\ComiteEvento;
+use App\Models\Evento;
+use App\Support\Bloqueo;
+use Closure;
+
+/**
+ * Escrituras de los comités, compartidas por la web y la API. Los de un evento Finalizado o Cancelado son de solo
+ * lectura. El nombre repetido lo garantiza el UNIQUE de la base.
+ */
+class ComiteService
+{
+    /**
+     * @param  array<string, mixed>  $datos
+     */
+    public function crear(Evento $evento, array $datos): ComiteEvento
+    {
+        return $this->enEventoEditable($evento, fn (): ComiteEvento => $evento->comites()->create($datos));
+    }
+
+    public function exigirEditable(Evento $evento): void
+    {
+        if ($evento->esSoloLectura()) {
+            throw new ReglaDeNegocio("Los comités de un evento {$evento->estado->nombre_estado_evento} son de solo lectura.");
+        }
+    }
+
+    /**
+     * @template T
+     *
+     * @param  Closure(): T  $accion
+     * @return T
+     */
+    private function enEventoEditable(Evento $evento, Closure $accion): mixed
+    {
+        return Bloqueo::sobre([$evento], function () use ($evento, $accion): mixed {
+            $this->exigirEditable($evento);
+
+            return $accion();
+        });
+    }
+}

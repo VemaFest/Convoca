@@ -23,6 +23,9 @@
             @can('viewAny', App\Models\ActividadEvento::class)
                 <a href="{{ route('eventos.actividades.index', $evento) }}" class="btn btn-secondary">Agenda</a>
             @endcan
+            @can('viewAny', App\Models\ComiteEvento::class)
+                <a href="{{ route('eventos.comites.index', $evento) }}" class="btn btn-secondary">Comités</a>
+            @endcan
             @can('create', App\Models\Inscripcion::class)
                 @if ($evento->admiteInscripciones())
                     <a href="{{ route('eventos.inscripciones.create', $evento) }}" class="btn btn-primary">Inscribir participante</a>

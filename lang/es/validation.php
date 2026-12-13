@@ -261,6 +261,7 @@ return [
         'id_modalidad' => 'modalidad de cobro',
         'activa' => 'estado',
         'fecha_vencimiento' => 'fecha de vencimiento',
+        'nombre_comite' => 'nombre del comité',
     ],
 
 ];

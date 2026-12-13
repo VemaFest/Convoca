@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\ActividadController;
 use App\Http\Controllers\Web\AsistenciaController;
 use App\Http\Controllers\Web\AsistenciaEventoController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\ComiteController;
 use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
@@ -143,6 +144,14 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->whereNumber(['evento', 'actividad'])
             ->scoped();
+    });
+
+    // Comités (RF-M5-01): se listan y se crean en su evento; después tienen su propia dirección.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('eventos/{evento}/comites', [ComiteController::class, 'index'])->whereNumber('evento')->name('eventos.comites.index');
+        Route::get('eventos/{evento}/comites/create', [ComiteController::class, 'create'])->whereNumber('evento')->name('eventos.comites.create');
+        Route::post('eventos/{evento}/comites', [ComiteController::class, 'store'])->whereNumber('evento')->name('eventos.comites.store');
+        Route::get('comites/{comite}', [ComiteController::class, 'show'])->whereNumber('comite')->name('comites.show');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.
