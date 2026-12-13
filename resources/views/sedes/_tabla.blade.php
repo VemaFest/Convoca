@@ -36,6 +36,9 @@
                             @can('view', $sede)
                                 <a href="{{ route('sedes.show', $sede) }}" class="btn-link">Ver</a>
                             @endcan
+                            @can('update', $sede)
+                                <a href="{{ route('sedes.edit', $sede) }}" class="btn-link" data-dialogo>Editar</a>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

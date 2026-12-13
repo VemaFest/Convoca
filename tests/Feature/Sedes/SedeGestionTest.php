@@ -189,3 +189,48 @@ describe('detalle y mapa (RF-M1-03)', function () {
         $this->actingAs($this->registroA)->get(route('sedes.index'))->assertForbidden();
     });
 });
+
+describe('editar', function () {
+    it('el Organizador edita y queda como último editor', function () {
+        $this->actingAs($this->organizadorA);
+
+        $this->get(route('sedes.edit', $this->salonA))->assertOk()->assertSee('value="14.081700"', false);
+        $this->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Salón renovado']))->assertRedirect(route('sedes.index'));
+
+        $fila = filaDeSede('Salón renovado');
+        expect($fila->id_sede)->toBe($this->salonA->id_sede)->and($fila->updated_by)->toBe($this->organizadorA->id);
+    });
+
+    it('guardar sin cambiar el nombre no choca consigo misma', function () {
+        $this->actingAs($this->adminA)->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Salón central']))
+            ->assertSessionHasNoErrors();
+    });
+
+    it('se pueden quitar las dos coordenadas a la vez, nunca una sola', function () {
+        $this->actingAs($this->adminA);
+
+        $this->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Salón central', 'longitud' => '']))->assertSessionHasErrors('longitud');
+        expect(filaDeSede('Salón central')->longitud)->toBe('-87.206800');
+
+        $this->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Salón central', 'latitud' => '', 'longitud' => '']))->assertSessionHasNoErrors();
+        $fila = filaDeSede('Salón central');
+        expect($fila->latitud)->toBeNull()->and($fila->longitud)->toBeNull();
+    });
+
+    it('no toma el nombre de otra sede de la organización', function () {
+        sedeEn($this->orgA, ['nombre_sede' => 'Anexo']);
+
+        $this->actingAs($this->adminA)->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Anexo']))
+            ->assertSessionHasErrors('nombre_sede');
+    });
+
+    it('la sede de otra organización da 404 y no cambia; un rol sin permiso, 403', function () {
+        $this->actingAs($this->adminA);
+        $this->get(route('sedes.edit', $this->salonB))->assertNotFound();
+        $this->put(route('sedes.update', $this->salonB), sedeValida())->assertNotFound();
+
+        $this->actingAs($this->registroA)->put(route('sedes.update', $this->salonA), sedeValida())->assertForbidden();
+
+        expect(filaDeSede('Salón de B')->updated_by)->toBeNull()->and(filaDeSede('Auditorio'))->toBeNull();
+    });
+});

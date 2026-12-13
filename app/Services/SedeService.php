@@ -17,4 +17,14 @@ class SedeService
     {
         return Sede::create($datos);
     }
+
+    /**
+     * @param  array{nombre_sede: string, direccion?: ?string, latitud?: ?string, longitud?: ?string}  $datos
+     */
+    public function actualizar(Sede $sede, array $datos): Sede
+    {
+        $sede->update($datos);
+
+        return $sede;
+    }
 }

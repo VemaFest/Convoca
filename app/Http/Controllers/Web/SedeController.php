@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sede\IndexSedeRequest;
 use App\Http\Requests\Sede\StoreSedeRequest;
+use App\Http\Requests\Sede\UpdateSedeRequest;
 use App\Models\Sede;
 use App\Queries\SedeQuery;
 use App\Services\SedeService;
@@ -49,5 +50,19 @@ class SedeController extends Controller
         $sede = $sedes->crear($request->validated());
 
         return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» creada.");
+    }
+
+    public function edit(Sede $sede): View
+    {
+        Gate::authorize('update', $sede);
+
+        return view('sedes.edit', ['sede' => $sede]);
+    }
+
+    public function update(UpdateSedeRequest $request, Sede $sede, SedeService $sedes): RedirectResponse
+    {
+        $sedes->actualizar($sede, $request->validated());
+
+        return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» actualizada.");
     }
 }
