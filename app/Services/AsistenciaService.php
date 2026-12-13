@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ResultadoEntrada;
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\AsistenciaEvento;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
@@ -71,6 +72,26 @@ class AsistenciaService
             $asistencia->trashed() ? $asistencia->restore() : $asistencia->save();
 
             return new Entrada(ResultadoEntrada::Ok, $inscripcion, $asistencia, aviso: $this->avisoDeSaldo($inscripcion));
+        });
+    }
+
+    /**
+     * Anular una entrada registrada por error (RF-M4-08): borrado suave. Solo mientras se pueda volver a registrar;
+     * con el evento terminado no habría cómo deshacerlo.
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function anular(AsistenciaEvento $asistencia): void
+    {
+        $evento = $asistencia->inscripcion->evento;
+
+        Bloqueo::sobre([$evento], function () use ($asistencia, $evento): void {
+            if (! $evento->admiteRegistroDeEntrada()) {
+                throw new ReglaDeNegocio("No se anula: en un evento {$evento->estado->nombre_estado_evento} no se podría volver a registrar.");
+            }
+
+            // Ya anulada por otra petición: no se le cambia quién la anuló.
+            Bloqueo::vigente(AsistenciaEvento::query()->whereKey($asistencia->getKey()))?->delete();
         });
     }
 

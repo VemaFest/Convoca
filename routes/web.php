@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Web\ActividadController;
+use App\Http\Controllers\Web\AsistenciaController;
+use App\Http\Controllers\Web\AsistenciaEventoController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
@@ -191,6 +193,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('evento')->name('registro-entrada.show');
         Route::post('registro-entrada/{evento}', [RegistroEntradaController::class, 'store'])
             ->whereNumber('evento')->name('registro-entrada.store');
+        Route::get('eventos/{evento}/asistencia', [AsistenciaEventoController::class, 'index'])
+            ->whereNumber('evento')->name('eventos.asistencia');
+        Route::get('asistencias/{asistencia}/eliminar', [AsistenciaController::class, 'eliminar'])
+            ->whereNumber('asistencia')->name('asistencias.eliminar');
+        Route::delete('asistencias/{asistencia}', [AsistenciaController::class, 'destroy'])
+            ->whereNumber('asistencia')->name('asistencias.destroy');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

@@ -37,6 +37,15 @@
                 <button type="submit" class="btn btn-primary mt-3 w-full">Registrar entrada</button>
             </form>
         </div>
+
+        <div class="mt-4 flex items-center justify-between gap-3">
+            <h2 class="text-base font-semibold">Sin gafete: buscar por nombre</h2>
+            <a href="{{ route('eventos.asistencia', $evento) }}" class="btn-link">Ver asistencia</a>
+        </div>
+        @include('asistencias._filtros', ['limpiar' => route('registro-entrada.show', $evento)])
+        <div data-list-region id="lista-asistencia" class="card overflow-hidden">
+            @include('registro-entrada._asistentes', ['inscripciones' => $asistentes])
+        </div>
         @endif
     </div>
 @endsection

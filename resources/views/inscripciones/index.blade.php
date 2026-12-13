@@ -15,6 +15,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('eventos.inscripciones.index', ['evento' => $evento, 'estado' => App\Models\EstadoInscripcion::LISTA_ESPERA]) }}" class="btn btn-secondary">Lista de espera</a>
+            <a href="{{ route('eventos.asistencia', $evento) }}" class="btn btn-secondary">Asistencia</a>
             @can('viewTrash', App\Models\Inscripcion::class)
                 <a href="{{ route('eventos.inscripciones.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>
             @endcan
@@ -46,6 +47,15 @@
                 <option value="">Todos</option>
                 @foreach (App\Http\Requests\Inscripcion\IndexInscripcionRequest::ESTADOS_DE_PAGO as $opcion)
                     <option value="{{ $opcion }}" @selected(request('pago') === $opcion)>{{ $opcion }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="filter-item">
+            <label for="asistencia" class="label">Asistencia</label>
+            <select id="asistencia" name="asistencia" class="select">
+                <option value="">Todas</option>
+                @foreach (App\Http\Requests\Asistencia\IndexAsistenciaRequest::ASISTENCIAS as $opcion)
+                    <option value="{{ $opcion }}" @selected(request('asistencia') === $opcion)>{{ $opcion }}</option>
                 @endforeach
             </select>
         </div>

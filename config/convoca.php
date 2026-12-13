@@ -68,6 +68,9 @@ return [
             'Pendiente' => 'danger',
         ],
 
+        // Texto que entrega vista_asistencia_evento.
+        'asistencia' => ['Presente' => 'success', 'Ausente' => 'neutral'],
+
         'estado_organizacion' => [
             'Inactiva' => 'neutral',
             'Activa' => 'success',

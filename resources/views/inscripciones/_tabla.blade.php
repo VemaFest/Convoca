@@ -1,6 +1,6 @@
 @if ($inscripciones->isEmpty())
     <div class="px-6 py-12 text-center">
-        @if (request()->hasAny(['q', 'estado', 'pago']))
+        @if (request()->hasAny(['q', 'estado', 'pago', 'asistencia']))
             <p class="text-base font-semibold">Ninguna inscripción coincide con la búsqueda</p>
             <p class="mt-1 text-ink-muted">Probá con otro texto o quitá los filtros.</p>
             <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="btn btn-secondary mt-4">Limpiar filtros</a>

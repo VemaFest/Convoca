@@ -3,6 +3,8 @@
 namespace App\Queries;
 
 use App\Models\Evento;
+use App\Models\Inscripcion;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Presentes y ausentes salen de `vista_asistencia_evento` (CLAUDE.md §3.2), unida a una consulta del modelo para que
@@ -10,6 +12,28 @@ use App\Models\Evento;
  */
 class AsistenciaQuery
 {
+    public function __construct(private InscripcionQuery $inscripciones) {}
+
+    /**
+     * Las Confirmadas del evento con `asistencia_texto` (RF-M4-09), en orden de inscripción.
+     *
+     * @param  array{q?: ?string, asistencia?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Inscripcion>
+     */
+    public function paginar(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        $consulta = $evento->inscripciones()->getQuery()
+            ->join('vista_asistencia_evento as v', 'v.id_inscripcion', '=', 'inscripciones.id_inscripcion')
+            ->select('inscripciones.*', 'v.asistencia as asistencia_texto');
+
+        return $this->inscripciones->porParticipante($consulta, $filtros['q'] ?? null)
+            ->when(filled($filtros['asistencia'] ?? null), fn ($consulta) => $consulta->where('v.asistencia', $filtros['asistencia']))
+            ->with(['participante', 'asistencia.registrador'])
+            ->orderBy('inscripciones.id_inscripcion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
     /**
      * Ingresos frente a inscripciones Confirmadas (RF-M4-10).
      *

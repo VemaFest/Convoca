@@ -6,7 +6,7 @@ use App\Models\AsistenciaEvento;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * El código escaneado o escrito. Que exista y sirva no es validación del formulario: es el resultado de la lectura.
+ * El código escaneado o escrito, o la inscripción elegida al buscar por nombre (RF-M4-11). Que exista y sirva no es validación del formulario: es el resultado de la lectura.
  */
 class EscanearRequest extends FormRequest
 {
@@ -20,6 +20,9 @@ class EscanearRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['codigo_qr' => ['required', 'string', 'max:64']];
+        return [
+            'codigo_qr' => ['required_without:id_inscripcion', 'string', 'max:64'],
+            'id_inscripcion' => ['nullable', 'integer'],
+        ];
     }
 }

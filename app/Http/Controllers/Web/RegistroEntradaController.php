@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Asistencia\EscanearRequest;
+use App\Http\Requests\Asistencia\IndexAsistenciaRequest;
 use App\Http\Requests\Asistencia\IndexRegistroEntradaRequest;
 use App\Models\AsistenciaEvento;
 use App\Models\Evento;
@@ -32,12 +33,20 @@ class RegistroEntradaController extends Controller
             : view('registro-entrada.index', compact('eventos'));
     }
 
-    public function show(Evento $evento, InscripcionQuery $inscripciones, AsistenciaQuery $asistencia): View
+    public function show(IndexAsistenciaRequest $request, Evento $evento, InscripcionQuery $inscripciones, AsistenciaQuery $asistencia): View
     {
         Gate::authorize('create', AsistenciaEvento::class);
+        $asistentes = $asistencia->paginar($evento, $request->filtros(), $request->porPagina());
+
+        // Petición AJAX del listado dinámico: solo la parcial.
+        if ($request->ajax()) {
+            return view('registro-entrada._asistentes', ['evento' => $evento, 'inscripciones' => $asistentes]);
+        }
+
         $entrada = session('entrada');
 
         return view('registro-entrada.show', [
+            'asistentes' => $asistentes,
             'evento' => $evento,
             'entrada' => $entrada,
             'totales' => $asistencia->totales($evento),
@@ -49,7 +58,10 @@ class RegistroEntradaController extends Controller
 
     public function store(EscanearRequest $request, Evento $evento, AsistenciaService $asistencias): RedirectResponse
     {
-        $entrada = $asistencias->registrar($asistencias->buscar($request->validated('codigo_qr')), $evento);
+        $inscripcion = $request->filled('id_inscripcion')
+            ? Inscripcion::find($request->integer('id_inscripcion'))
+            : $asistencias->buscar($request->validated('codigo_qr'));
+        $entrada = $asistencias->registrar($inscripcion, $evento);
 
         return redirect()->route('registro-entrada.show', $evento)->with('entrada', [
             'tono' => $entrada->resultado->tono(),

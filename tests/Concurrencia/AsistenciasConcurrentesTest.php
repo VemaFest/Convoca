@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Rol;
+use App\Models\AsistenciaEvento;
 use App\Models\EstadoEvento;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
@@ -63,3 +64,12 @@ it('quitarle el derecho mientras otra petición registra', function (string $cam
 
     expect(DB::table('asistencias_evento')->count())->toBe(0);
 })->with(['cancelar la inscripción', 'cancelar el evento']);
+
+it('anular y volver a leer a la vez dejan una sola fila', function () {
+    ($this->registrar)();
+    $anular = fn () => app(AsistenciaService::class)->anular(AsistenciaEvento::findOrFail(DB::table('asistencias_evento')->value('id_asistencia')));
+
+    mientrasOtraPeticion($this->registrar, $anular);
+
+    expect(DB::table('asistencias_evento')->count())->toBe(1);
+});
