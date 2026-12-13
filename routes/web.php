@@ -162,7 +162,13 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::post('inscripciones/{inscripcion}/pagos', [PagoController::class, 'store'])
             ->whereNumber('inscripcion')->name('inscripciones.pagos.store');
         Route::get('pagos/{pago}/comprobante', [PagoController::class, 'comprobante'])
-            ->whereNumber('pago')->name('pagos.comprobante');
+            ->whereNumber('pago')->withTrashed()->name('pagos.comprobante');
+        Route::get('inscripciones/{inscripcion}/pagos/papelera', [PagoController::class, 'papelera'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.papelera');
+        Route::get('pagos/{pago}/anular', [PagoController::class, 'anular'])->whereNumber('pago')->name('pagos.anular');
+        Route::delete('pagos/{pago}', [PagoController::class, 'destroy'])->whereNumber('pago')->name('pagos.destroy');
+        Route::post('pagos/{pago}/restaurar', [PagoController::class, 'restaurar'])
+            ->whereNumber('pago')->withTrashed()->name('pagos.restaurar');
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.show');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])

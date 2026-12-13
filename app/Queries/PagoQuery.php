@@ -24,6 +24,17 @@ class PagoQuery
     }
 
     /**
+     * Los anulados. El rango mide cuándo se anularon.
+     *
+     * @param  array{q?: ?string, metodo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Pago>
+     */
+    public function paginarPapelera(Inscripcion $inscripcion, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->ordenarYPaginar($this->filtrar($inscripcion->pagos()->getQuery()->onlyTrashed(), $filtros, 'deleted_at'), $porPagina);
+    }
+
+    /**
      * @param  Builder<Pago>  $consulta
      * @param  array{q?: ?string, metodo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
      * @return Builder<Pago>

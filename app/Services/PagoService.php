@@ -53,7 +53,12 @@ class PagoService
             return DB::transaction(function () use ($inscripcion, $evento, $datos, $ruta): Pago {
                 $this->cupo->bloquear($evento);
                 $this->exigirCobrable($inscripcion, $evento->refresh());
-                $this->exigirQueQuepa($inscripcion, (string) $datos['monto']);
+                // Como error de validación, para que el formulario conserve lo escrito.
+                $saldo = $this->saldoSiExcede($inscripcion, (string) $datos['monto']);
+
+                if ($saldo !== null) {
+                    throw ValidationException::withMessages(['monto' => "El saldo es de L {$saldo}: el pago no puede superarlo."]);
+                }
 
                 $pago = new Pago([
                     'id_metodo_pago' => $datos['id_metodo_pago'],
@@ -79,23 +84,59 @@ class PagoService
     /**
      * RN-05: la suma de los pagos no supera el monto. Se compara en la base contra el saldo de la vista, que no
      * cuenta los anulados (RN-44), con DECIMAL y no con floats. Va con el evento ya bloqueado, para que dos pagos a
-     * la vez no se repartan el mismo saldo. Como error de validación, para que el formulario conserve lo escrito.
+     * la vez no se repartan el mismo saldo.
      *
-     * @throws ValidationException
+     * @return string|null el saldo, escrito para mostrarlo, si el monto no cabe
      */
-    private function exigirQueQuepa(Inscripcion $inscripcion, string $monto): void
+    private function saldoSiExcede(Inscripcion $inscripcion, string $monto): ?string
     {
         $saldo = fn () => Inscripcion::query()
             ->join('vista_inscripciones_saldo as v', 'v.id_inscripcion', '=', 'inscripciones.id_inscripcion')
             ->whereKey($inscripcion->getKey());
 
         if ($saldo()->whereRaw('v.saldo >= CAST(? AS DECIMAL(10,2))', [$monto])->exists()) {
-            return;
+            return null;
         }
 
-        $queda = number_format((float) $saldo()->value('v.saldo'), 2); // solo para mostrarlo
+        return number_format((float) $saldo()->value('v.saldo'), 2); // solo para mostrarlo
+    }
 
-        throw ValidationException::withMessages(['monto' => "El saldo es de L {$queda}: el pago no puede superarlo."]);
+    /**
+     * Anular es borrar de forma suave (RN-44). Se permite en cualquier estado del evento y de la inscripción: es
+     * corregir un error (RN-41).
+     */
+    public function anular(Pago $pago): void
+    {
+        $evento = $pago->inscripcion->evento;
+
+        DB::transaction(function () use ($pago, $evento): void {
+            $this->cupo->bloquear($evento);
+            $pago->delete();
+        });
+    }
+
+    /**
+     * Restaurar cuenta como registrar (RN-44, RN-46): tiene que poder cobrarse y caber en el saldo.
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function restaurar(Pago $pago): void
+    {
+        $inscripcion = $pago->inscripcion;
+        $evento = $inscripcion->evento;
+
+        DB::transaction(function () use ($pago, $inscripcion, $evento): void {
+            $this->cupo->bloquear($evento);
+            $this->exigirCobrable($inscripcion, $evento->refresh());
+
+            $saldo = $this->saldoSiExcede($inscripcion, (string) $pago->monto);
+
+            if ($saldo !== null) {
+                throw new ReglaDeNegocio("No se puede restaurar: el saldo es de L {$saldo} y el pago no cabe.");
+            }
+
+            $pago->restore();
+        });
     }
 
     /**

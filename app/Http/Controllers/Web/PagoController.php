@@ -57,13 +57,53 @@ class PagoController extends Controller
         return redirect()->route('inscripciones.pagos.index', $inscripcion)->with('ok', 'Pago de L '.number_format((float) $pago->monto, 2).' registrado.');
     }
 
+    public function anular(Pago $pago): View
+    {
+        Gate::authorize('delete', $pago);
+
+        return view('pagos.anular', ['pago' => $pago]);
+    }
+
+    public function destroy(Pago $pago, PagoService $pagos): RedirectResponse
+    {
+        Gate::authorize('delete', $pago);
+        $pagos->anular($pago);
+
+        return redirect()->route('inscripciones.pagos.index', $pago->id_inscripcion)->with('ok', 'Pago anulado.');
+    }
+
+    public function papelera(IndexPagoRequest $request, Inscripcion $inscripcion, PagoQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', Pago::class);
+        $datos = ['inscripcion' => $inscripcion, 'pagos' => $consulta->paginarPapelera($inscripcion, $request->filtros(), $request->porPagina())];
+
+        return $request->ajax()
+            ? view('pagos._tabla_papelera', $datos)
+            : view('pagos.papelera', ['metodos' => $this->metodos()] + $datos);
+    }
+
+    public function restaurar(Pago $pago, PagoService $pagos): RedirectResponse
+    {
+        Gate::authorize('restore', $pago);
+        $destino = redirect()->route('inscripciones.pagos.index', $pago->id_inscripcion);
+
+        if (! $pago->trashed()) {
+            return $destino->with('aviso', 'Ese pago no estaba anulado.');
+        }
+
+        $pagos->restaurar($pago);
+
+        return $destino->with('ok', 'Pago restaurado.');
+    }
+
     /**
      * El archivo solo sale por acá (RNF-12): la inscripción ajena ya dio 404 en el enlace del modelo y la policy
      * decide quién lo ve. Se muestra en el navegador; con `?descargar=1` se baja.
      */
     public function comprobante(Request $request, Pago $pago): StreamedResponse
     {
-        Gate::authorize('view', $pago);
+        // El de un pago anulado está en la papelera: lo ve quien ve la papelera.
+        $pago->trashed() ? Gate::authorize('viewTrash', Pago::class) : Gate::authorize('view', $pago);
 
         $disco = Storage::disk(PagoService::DISCO);
         $ruta = $pago->comprobante_path;

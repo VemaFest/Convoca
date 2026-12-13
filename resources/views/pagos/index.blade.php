@@ -20,42 +20,13 @@
                     <a href="{{ route('inscripciones.pagos.create', $inscripcion) }}" class="btn btn-primary">Registrar pago</a>
                 @endif
             @endcan
+            @can('viewTrash', App\Models\Pago::class)
+                <a href="{{ route('inscripciones.pagos.papelera', $inscripcion) }}" class="btn btn-secondary">Papelera</a>
+            @endcan
         </div>
     </div>
 
-    <form data-list-form data-region="lista-pagos" method="get" class="list-filters">
-        <div class="filter-search">
-            <label for="q" class="label">Buscar</label>
-            <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="80" placeholder="Referencia">
-        </div>
-        <div class="filter-item">
-            <label for="metodo" class="label">Método</label>
-            <select id="metodo" name="metodo" class="select">
-                <option value="">Todos</option>
-                @foreach ($metodos as $id => $nombre)
-                    <option value="{{ $id }}" @selected(request('metodo') === (string) $id)>{{ $nombre }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="filter-item">
-            <label for="desde" class="label">Desde</label>
-            <input id="desde" type="date" name="desde" value="{{ request('desde') }}" class="input">
-        </div>
-        <div class="filter-item">
-            <label for="hasta" class="label">Hasta</label>
-            <input id="hasta" type="date" name="hasta" value="{{ request('hasta') }}" class="input">
-        </div>
-        <div class="filter-item-sm">
-            <label for="per_page" class="label">Por página</label>
-            <select id="per_page" name="per_page" class="select">
-                @foreach (App\Http\Requests\Pago\IndexPagoRequest::POR_PAGINA as $opcion)
-                    <option value="{{ $opcion }}" @selected((int) request('per_page', 15) === $opcion)>{{ $opcion }}</option>
-                @endforeach
-            </select>
-        </div>
-        <button type="submit" class="btn btn-primary">Aplicar</button>
-        <a href="{{ route('inscripciones.pagos.index', $inscripcion) }}" class="btn btn-secondary">Limpiar</a>
-    </form>
+    @include('pagos._filtros', ['region' => 'lista-pagos', 'limpiar' => route('inscripciones.pagos.index', $inscripcion)])
 
     {{-- Canal de avisos de isc305: fuera de la región, sin contenido propio. --}}
     <p data-list-status aria-live="polite" class="mb-3 text-meta text-ink-muted empty:hidden"></p>
