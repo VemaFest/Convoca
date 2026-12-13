@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AsistenciaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComiteController;
+use App\Http\Controllers\Api\ComiteMiembroController;
 use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\InscripcionController;
@@ -90,6 +91,14 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::put('/comites/{comite}', [ComiteController::class, 'update'])->whereNumber('comite')->name('api.comites.update');
         Route::delete('/comites/{comite}', [ComiteController::class, 'destroy'])->whereNumber('comite')->name('api.comites.destroy');
         Route::post('/comites/{comite}/restaurar', [ComiteController::class, 'restaurar'])->whereNumber('comite')->withTrashed()->name('api.comites.restaurar');
+
+        // Su equipo (RF-M5-02).
+        Route::get('/comites/{comite}/miembros', [ComiteMiembroController::class, 'index'])->whereNumber('comite')->name('api.comites.miembros.index');
+        Route::post('/comites/{comite}/miembros', [ComiteMiembroController::class, 'store'])->whereNumber('comite')->name('api.comites.miembros.store');
+        Route::get('/comites/{comite}/miembros/papelera', [ComiteMiembroController::class, 'papelera'])->whereNumber('comite')->name('api.comites.miembros.papelera');
+        Route::put('/miembros/{miembro}', [ComiteMiembroController::class, 'update'])->whereNumber('miembro')->name('api.miembros.update');
+        Route::delete('/miembros/{miembro}', [ComiteMiembroController::class, 'destroy'])->whereNumber('miembro')->name('api.miembros.destroy');
+        Route::post('/miembros/{miembro}/restaurar', [ComiteMiembroController::class, 'restaurar'])->whereNumber('miembro')->withTrashed()->name('api.miembros.restaurar');
     });
 
     // Agenda de un evento (RF-M1-11), siempre anidada. «papelera» va antes del resource.
