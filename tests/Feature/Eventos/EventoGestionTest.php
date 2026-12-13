@@ -605,3 +605,73 @@ describe('eliminar y papelera', function () {
         ['tipos-evento.destroy', 'retiroA', 'No se puede restaurar: su tipo «Retiro» está en la papelera. Restauralo primero.'],
     ]);
 });
+
+describe('límite de eventos del plan (RN-08)', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->orgA->plan->update(['max_eventos' => 2, 'nombre_plan' => 'Básico']);
+        $this->primero = Evento::factory()->deOrganizacion($this->orgA)->create(['nombre_evento' => 'Uno']);
+        Evento::factory()->deOrganizacion($this->orgB)->count(3)->create();
+        $this->actingAs($this->adminA);
+    });
+
+    function segundoEvento(int $estado = EstadoEvento::BORRADOR): Evento
+    {
+        test()->actingAs(test()->superadmin);
+        $evento = Evento::factory()->deOrganizacion(test()->orgA)->enEstado($estado)->create(['nombre_evento' => 'Dos']);
+        test()->actingAs(test()->adminA);
+
+        return $evento;
+    }
+
+    it('deja crear hasta el límite, sin contar los de otra organización', function () {
+        $this->post(route('eventos.store'), eventoValido())->assertSessionHasNoErrors();
+
+        expect(filaDeEvento())->not->toBeNull();
+    });
+
+    it('rechaza el que se pasa, dice por qué, conserva lo escrito y no guarda el logo', function (int $estado) {
+        segundoEvento($estado);
+
+        $this->from(route('eventos.create'))
+            ->post(route('eventos.store'), eventoValido(['logo' => UploadedFile::fake()->image('a.png')]))
+            ->assertSessionHasErrors('plan');
+
+        expect(filaDeEvento())->toBeNull()->and(Storage::disk('public')->allFiles())->toBe([]);
+        $this->get(route('eventos.create'))
+            ->assertSee('Tu plan «Básico» permite hasta 2 evento(s)')->assertSee('value="Retiro anual"', false);
+    })->with(['en Borrador' => [EstadoEvento::BORRADOR], 'un Cancelado también cuenta' => [EstadoEvento::CANCELADO]]);
+
+    it('el formulario avisa antes de llenarlo, y sin límite no avisa', function () {
+        $this->get(route('eventos.create'))->assertOk()->assertDontSee('permite hasta');
+
+        segundoEvento();
+        $this->get(route('eventos.create'))->assertOk()->assertSee('permite hasta 2 evento(s)');
+
+        $this->actingAs($this->superadmin);
+        $this->orgA->plan->update(['max_eventos' => null]);
+        $this->actingAs($this->adminA);
+        $this->get(route('eventos.create'))->assertDontSee('permite hasta');
+        $this->post(route('eventos.store'), eventoValido())->assertSessionHasNoErrors();
+    });
+
+    it('lo de la papelera no cuenta, y no se restaura lo que no cabe', function () {
+        $segundo = segundoEvento();
+        $this->delete(route('eventos.destroy', $segundo));
+        $this->post(route('eventos.store'), eventoValido())->assertSessionHasNoErrors();
+
+        $this->from(route('eventos.papelera'))->post(route('eventos.restaurar', $segundo))->assertSessionHas('error');
+        expect(filaDeEvento('Dos')->deleted_at)->not->toBeNull();
+
+        $this->delete(route('eventos.destroy', $this->primero));
+        $this->post(route('eventos.restaurar', $segundo))->assertSessionHas('ok');
+    });
+
+    it('en el diálogo el rechazo vuelve como 422 con el aviso', function () {
+        segundoEvento();
+        $ruta = '/eventos/create';
+
+        $this->withHeaders(['X-Dialogo' => $ruta])->post(route('eventos.store'), eventoValido())
+            ->assertStatus(422)->assertSee('permite hasta 2 evento(s)')->assertSee('data-dialogo-contenido', false);
+    });
+});

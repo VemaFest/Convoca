@@ -13,6 +13,7 @@ use App\Models\TipoEvento;
 use App\Queries\EventoQuery;
 use App\Services\EventoEstadoService;
 use App\Services\EventoService;
+use App\Services\LimiteDelPlan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -59,11 +60,12 @@ class EventoController extends Controller
         return view('eventos.show', ['evento' => $evento->load(['tipoEvento', 'sede', 'estado']), 'siguientes' => $estados->siguientes($evento)]);
     }
 
-    public function create(): View
+    public function create(LimiteDelPlan $limite): View
     {
         Gate::authorize('create', Evento::class);
 
-        return view('eventos.create', ['evento' => new Evento] + $this->opciones());
+        // Se avisa antes de llenar el formulario; quien lo hace cumplir es el servicio al guardar.
+        return view('eventos.create', ['evento' => new Evento, 'avisoDelPlan' => $limite->avisoDeEventos()] + $this->opciones());
     }
 
     public function store(StoreEventoRequest $request, EventoService $eventos): RedirectResponse

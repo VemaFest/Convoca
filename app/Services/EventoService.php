@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Evento;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -17,8 +19,15 @@ class EventoService
     /** Carpeta de los logos de evento en el disco `public`. */
     public const CARPETA_LOGOS = 'logos-eventos';
 
+    public function __construct(private LimiteDelPlan $limite) {}
+
     /**
+     * El límite del plan se comprueba acá, en la misma transacción que guarda. Se informa como error de
+     * validación, y no como `ReglaDeNegocio`, para que el formulario conserve lo escrito (también en el diálogo).
+     *
      * @param  array<string, mixed>  $datos  lo validado, sin el archivo
+     *
+     * @throws ValidationException si el plan no admite otro evento (RN-08)
      */
     public function crear(array $datos, ?UploadedFile $logo = null): Evento
     {
@@ -29,7 +38,15 @@ class EventoService
         $evento->logo_path = $ruta ?: null;
 
         try {
-            $evento->save();
+            DB::transaction(function () use ($evento): void {
+                $aviso = $this->limite->avisoDeEventos(bloquear: true);
+
+                if ($aviso !== null) {
+                    throw ValidationException::withMessages(['plan' => $aviso]);
+                }
+
+                $evento->save();
+            });
         } catch (Throwable $error) {
             // Sin evento, el archivo quedaría huérfano.
             if ($ruta) {
@@ -88,7 +105,7 @@ class EventoService
     }
 
     /**
-     * RN-36: no vuelve un evento cuyo tipo o cuya sede están en la papelera.
+     * RN-36: no vuelve un evento cuyo tipo o cuya sede están en la papelera. RN-08: ni uno que no quepa en el plan.
      *
      * @throws ReglaDeNegocio
      */
@@ -102,7 +119,15 @@ class EventoService
             throw new ReglaDeNegocio("No se puede restaurar: su sede «{$evento->sede->nombre_sede}» está en la papelera. Restaurala primero.");
         }
 
-        $evento->restore();
+        DB::transaction(function () use ($evento): void {
+            $aviso = $this->limite->avisoDeEventos(bloquear: true);
+
+            if ($aviso !== null) {
+                throw new ReglaDeNegocio("No se puede restaurar. {$aviso}");
+            }
+
+            $evento->restore();
+        });
 
         return $evento;
     }

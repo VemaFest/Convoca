@@ -474,7 +474,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | Form Request |
 | RN-06 | `inscripciones.monto` es el precio acordado al inscribirse, no un dato derivado del costo actual del evento. | Servicio de inscripción (copia al crear) |
 | RN-07 | El estado de pago no se almacena: se calcula como *Sin costo*, *Pagado*, *Parcial* o *Pendiente*. | Vista `vista_inscripciones_saldo` |
-| RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. | Form Request + servicio de plan |
+| RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. Para `max_eventos` cuentan todos los eventos fuera de la papelera, en cualquier estado, y no se restaura uno que no quepa. | Form Request + servicio de plan |
 | RN-09 | Una organización no puede tener un plan en una modalidad de cobro para la que no exista tarifa. | Llave foránea compuesta a `plan_tarifas` |
 | RN-10 | `users.id_organizacion` debe coincidir con la organización del participante vinculado, si lo hay. | Form Request |
 | RN-11 | Un usuario con `id_organizacion` nulo es Superadministrador. | Lógica de autorización |

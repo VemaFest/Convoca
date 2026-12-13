@@ -4,6 +4,13 @@
     $paraCampo = fn (string $campo) => str_replace(' ', 'T', (string) old($campo, $evento->{$campo}?->format('Y-m-d H:i')));
 @endphp
 
+{{-- Ancla del resumen de errores para el límite del plan (RN-08), que no es de ningún campo. --}}
+<div id="plan">
+    @if ($errors->has('plan') || ($avisoDelPlan ?? null) !== null)
+        <div class="alert alert-warning mb-4"><p>{{ $errors->first('plan') ?: $avisoDelPlan }}</p></div>
+    @endif
+</div>
+
 <div class="field-grid">
     <x-ui.field name="nombre_evento" label="Nombre" required class="field-wide">
         <input id="nombre_evento" name="nombre_evento" type="text" class="input" maxlength="150" required
