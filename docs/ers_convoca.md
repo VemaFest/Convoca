@@ -171,7 +171,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RD-11 | Los valores de dominio cerrado viven en **tablas de catálogo**, no en `ENUM`. |
 | RD-12 | Los datos derivados **no se almacenan**: el estado de pago y los cupos disponibles se calculan en vistas SQL. |
 | RD-13 | Idioma de la interfaz: **español**. Moneda: **lempira (HNL)**. Zona horaria: **America/Tegucigalpa**. |
-| RD-14 | Los archivos (logos, comprobantes) se guardan en el disco `public` de Laravel; la base de datos almacena únicamente la ruta. |
+| RD-14 | Los archivos se guardan en disco y la base de datos almacena únicamente la ruta. **Los logos van en el disco `public`; los comprobantes de pago, en el disco privado `local`**, que se nombra explícitamente en el código y no depende de `FILESYSTEM_DISK`. Se sirven solo por una ruta que verifica la policy y la organización (RNF-12). La razón: un comprobante suele ser la foto de una transferencia, con nombres, números de cuenta y montos, y un enlace público se filtra solo (historial, registros del servidor, un reenvío). |
 | RD-15 | **`users.password_changed_at`** (`TIMESTAMP NULL`) para el cambio de contraseña obligatorio (RN-33, RF-MT-16). Forma parte del esquema (`docs/convoca_db_v2.sql`, incorporada el 12 de diciembre de 2026). Va en el `create` de `users` (sin `add_*`). Como `users` no hereda de `ModelBase`, la columna no lleva auditoría. |
 
 ## 2.5 Suposiciones y dependencias
@@ -517,6 +517,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-43 | El cupo de un evento no se puede bajar por debajo de sus inscripciones Confirmadas. | `EventoService` |
 | RN-44 | **Anular un pago** es borrarlo de forma suave, atribuido a quien lo anula (`deleted_by`); solo el Administrador. Un pago anulado **no cuenta en ningún total**: ni en lo pagado, el saldo y el estado de pago (`vista_inscripciones_saldo`), ni en lo recaudado del evento (`vista_eventos_resumen`), ni en el tope de RN-05. Se ve en la papelera y se restaura solo si todavía cabe en el monto y RN-41 lo permite. | Vistas, `PagoService` |
 | RN-45 | **El token del gafete es una credencial**: quien lo tenga puede registrar esa entrada o consultar esa inscripción. Sale de un generador criptográficamente seguro (`Str::random(64)`, sobre `random_bytes`): 64 caracteres alfanuméricos, único en toda la plataforma (`UNIQUE` sobre `codigo_qr`). No se deriva del id, la fecha ni dato alguno, no se acorta ni se reemplaza por un formato legible, no se acepta del cliente y no sale en listados ni en la API: solo en el gafete y en su enlace de consulta (RF-M6-10). Regenerarlo (RF-M7-07) usa el mismo generador (RNF-07). | `Inscripcion`, `QrService` |
+| RN-46 | **Cuándo se registra un pago:** solo si **a la vez** el evento no está Cancelado **y** la inscripción está Pendiente o Confirmada. En un evento Finalizado se sigue cobrando deuda, con esos mismos dos estados. En Lista de espera no hay lugar y no existen reembolsos; una Cancelada no se cobra. Los pagos que la inscripción ya tuviera se conservan. Restaurar un pago anulado cuenta como registrarlo. | `PagoService` |
 
 ---
 
