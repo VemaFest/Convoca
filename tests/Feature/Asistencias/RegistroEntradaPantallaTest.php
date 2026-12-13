@@ -53,10 +53,10 @@ it('el evento de otra organización no existe', function () {
     $this->post(route('registro-entrada.store', $this->evento), ['codigo_qr' => $this->inscripcion->codigo_qr])->assertNotFound();
 });
 
-it('siempre se puede escribir el código, sin riel y sin mostrar el de nadie (RN-45)', function () {
+it('siempre se puede escribir el código, sin mostrar el de nadie (RN-45)', function () {
     $this->get(route('registro-entrada.show', $this->evento))->assertOk()
         ->assertSee('name="codigo_qr"', false)->assertSee('data-lector-qr hidden', false)
-        ->assertDontSee('class="rail"', false)->assertDontSee($this->inscripcion->codigo_qr);
+        ->assertDontSee($this->inscripcion->codigo_qr);
 });
 
 it('al leer el código muestra nombre, evento y saldo (RF-M4-05)', function () {
@@ -79,6 +79,12 @@ it('un código inexistente y el de otra organización dan el mismo rechazo', fun
 it('pide el código y no acepta uno más largo que un token', function (string $codigo) {
     $this->post(route('registro-entrada.store', $this->evento), ['codigo_qr' => $codigo])->assertSessionHasErrors('codigo_qr');
 })->with(['', str_repeat('a', 65)]);
+
+it('en computadora lleva el riel y dos columnas; en el teléfono, una (diseño §4.11)', function () {
+    $this->get(route('registro-entrada.show', $this->evento))
+        ->assertSee('class="rail"', false)->assertSee('lg:grid-cols-5', false)
+        ->assertSeeInOrder(['name="codigo_qr"', 'Sin gafete: buscar por nombre'], false);
+});
 
 it('el menú lo ofrece a quien puede registrar', function () {
     $this->get(route('inicio'))->assertSee(route('registro-entrada.index'), false);

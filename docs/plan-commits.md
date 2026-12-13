@@ -513,6 +513,8 @@ feat(asistencias): agregar listado de presentes y ausentes con filtros
 feat(asistencias): exponer API de escaneo protegida y documentar en Postman
 ```
 
+> **Pendiente de UI/UX (Victor, 13 dic 2026, tras probar el módulo 4).** Es engorroso: para hacer una acción hay que ir pasando entre pantallas. Se revisa en la pasada de interfaz, mirando los recorridos completos (inscribir, confirmar, cobrar y registrar la entrada) y no pantalla por pantalla.
+
 ### Módulo 5 — Comités y tareas (19 commits)
 
 ```

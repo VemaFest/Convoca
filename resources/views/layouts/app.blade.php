@@ -36,8 +36,6 @@
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\AsistenciaEvento::class)) {
         $navegacion[] = ['nombre' => 'Registro de entrada', 'icono' => 'scan', 'ruta' => 'registro-entrada.index', 'activa' => 'registro-entrada.*'];
     }
-    // Una pantalla puede pedir ir sin riel (la de la puerta): el menú queda plegado arriba en cualquier ancho.
-    $sinRiel = $__env->hasSection('sin_riel');
     $nombreDelContexto = $actuandoComo?->nombre_organizacion ?? config('app.name');
     $contraido = (bool) session('menu_contraido', false);
 @endphp
@@ -56,7 +54,6 @@
         {{-- Armazón a todo el ancho con el riel fijo a la izquierda. El ancho máximo vive en la columna de contenido. --}}
         <div class="flex flex-col gap-4 p-4 lg:flex-row">
             {{-- Riel (≥ lg). El servidor decide si va contraído. --}}
-            @unless ($sinRiel)
             <aside class="hidden lg:block">
                 <nav class="rail" aria-label="Principal" data-collapsed="{{ $contraido ? 'true' : 'false' }}">
                     <div class="rail-head">
@@ -98,7 +95,6 @@
                     </div>
                 </nav>
             </aside>
-            @endunless
 
             {{-- Columna de contenido: todo el ancho que deja el riel, sin tope ni centrado. Los listados y las tarjetas de
                  formulario y detalle la llenan; solo la rejilla de campos de dentro lleva tope (`.field-grid`). El aviso de «actuando como» vive en el
@@ -107,7 +103,7 @@
                 @include('partials.actuando-como')
 
                 {{-- Menú móvil (< lg): funciona sin JS con details/summary. --}}
-                <details @class(['card', 'lg:hidden' => ! $sinRiel])>
+                <details class="card lg:hidden">
                     <summary class="card-body flex cursor-pointer items-center gap-3 font-semibold">
                         <x-ui.org-logo :nombre="$nombreDelContexto" :size="32" />
                         {{ $nombreDelContexto }}
