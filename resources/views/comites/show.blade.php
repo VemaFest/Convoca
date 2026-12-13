@@ -17,9 +17,11 @@
 
     <p class="mb-6 {{ $comite->descripcion === null ? 'cell-empty' : 'text-ink-muted' }}">{{ $comite->descripcion ?? 'Sin descripción' }}</p>
 
+    @include('comites._pestanas')
+
     <section aria-labelledby="equipo">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="equipo" class="section-title">Equipo</h2>
+        <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
+            <h2 id="equipo" class="sr-only">Equipo</h2>
             <div class="flex flex-wrap items-center gap-3">
                 @can('viewTrash', App\Models\ComiteMiembro::class)
                     <a href="{{ route('comites.miembros.papelera', $comite) }}" class="btn btn-secondary">Papelera</a>

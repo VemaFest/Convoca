@@ -3,6 +3,7 @@
 use App\Enums\Rol;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\ComiteEvento;
+use App\Models\ComiteMiembro;
 use App\Models\EstadoEvento;
 use App\Models\Evento;
 use App\Models\Organizacion;
@@ -13,7 +14,9 @@ use App\Services\ComiteMiembroService;
 use App\Services\ComiteService;
 use App\Services\EventoEstadoService;
 use App\Services\ParticipanteService;
+use App\Services\TareaService;
 use Database\Factories\ComiteMiembroFactory;
+use Database\Factories\TareaComiteFactory;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -87,3 +90,19 @@ it('miembros: no queda en un comité alguien que se elimina a la vez', function 
     $eliminada = DB::table('participantes')->where('id_participante', $persona->getKey())->value('deleted_at') !== null;
     expect($eliminada && DB::table('comite_miembros')->whereNull('deleted_at')->count() > 0)->toBeFalse();
 })->with(['sumar', 'eliminar']);
+
+it('tareas: no queda a cargo de alguien a quien se quita a la vez', function (string $primero) {
+    ComiteMiembroFactory::asegurarRol(RolComite::MIEMBRO);
+    TareaComiteFactory::asegurarEstado(1);
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $miembro = app(ComiteMiembroService::class)->agregar($comite, Participante::factory()->deOrganizacion($this->org)->create()->getKey(), RolComite::MIEMBRO);
+    $crear = fn () => app(TareaService::class)->crear(ComiteEvento::findOrFail($comite->getKey()), ['titulo' => 'X'], $miembro->getKey());
+    $quitar = fn () => app(ComiteMiembroService::class)->eliminar(ComiteMiembro::findOrFail($miembro->getKey()));
+
+    $primero === 'crear'
+        ? mientrasOtraPeticion($quitar, $crear, 'from `comite_miembros`')
+        : mientrasOtraPeticion($crear, $quitar, 'from `tareas_comite`');
+
+    $quitado = DB::table('comite_miembros')->where('id_miembro', $miembro->getKey())->value('deleted_at') !== null;
+    expect($quitado && DB::table('tareas_comite')->whereNotNull('id_miembro')->count() > 0)->toBeFalse();
+})->with(['crear', 'quitar']);

@@ -21,6 +21,7 @@ use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
+use App\Http\Controllers\Web\TareaComiteController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -169,6 +170,13 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::get('miembros/{miembro}/eliminar', [ComiteMiembroController::class, 'eliminar'])->whereNumber('miembro')->name('miembros.eliminar');
         Route::delete('miembros/{miembro}', [ComiteMiembroController::class, 'destroy'])->whereNumber('miembro')->name('miembros.destroy');
         Route::post('miembros/{miembro}/restaurar', [ComiteMiembroController::class, 'restaurar'])->whereNumber('miembro')->withTrashed()->name('miembros.restaurar');
+
+        // Sus tareas (RF-M5-05).
+        Route::get('comites/{comite}/tareas', [TareaComiteController::class, 'index'])->whereNumber('comite')->name('comites.tareas.index');
+        Route::get('comites/{comite}/tareas/create', [TareaComiteController::class, 'create'])->whereNumber('comite')->name('comites.tareas.create');
+        Route::post('comites/{comite}/tareas', [TareaComiteController::class, 'store'])->whereNumber('comite')->name('comites.tareas.store');
+        Route::get('tareas/{tarea}/edit', [TareaComiteController::class, 'edit'])->whereNumber('tarea')->name('tareas.edit');
+        Route::put('tareas/{tarea}', [TareaComiteController::class, 'update'])->whereNumber('tarea')->name('tareas.update');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.
