@@ -11,8 +11,17 @@ return new class extends Migration
      * Sedes de cada organización: un lugar que varios eventos pueden reutilizar.
      * Tiene `id_organizacion` propio, así que es de las entidades con dueño.
      *
-     * El nombre es único dentro de cada organización y el UNIQUE cuenta también
-     * las filas borradas (borrado suave).
+     * LOS DOS UNIQUE SON NECESARIOS, aunque uno parezca redundante:
+     *
+     * - `uq_sede_nombre (id_organizacion, nombre_sede)`: el nombre es único dentro
+     *   de cada organización.
+     * - `uq_sede_org (id_organizacion, id_sede)`: parece un índice inútil sobre la
+     *   llave primaria y NO LO ES. `eventos` referencia este par con una llave
+     *   foránea compuesta, para que un evento no pueda tomar la sede de otra
+     *   organización (RN-01), y MySQL exige un índice sobre exactamente esas
+     *   columnas. No se borra en una limpieza.
+     *
+     * Ambos UNIQUE cuentan también las filas borradas (borrado suave).
      *
      * Las coordenadas van las dos o ninguna (RN-17). El CHECK exige IS NOT NULL en
      * la segunda rama: sin eso, con una sola coordenada la expresión da NULL y
@@ -34,6 +43,7 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->foreign('id_organizacion')->references('id_organizacion')->on('organizaciones');
+            $table->unique(['id_organizacion', 'id_sede'], 'uq_sede_org');
             $table->unique(['id_organizacion', 'nombre_sede'], 'uq_sede_nombre');
         });
 

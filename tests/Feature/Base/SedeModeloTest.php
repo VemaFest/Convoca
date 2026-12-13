@@ -112,3 +112,24 @@ test('borrar es suave y queda atribuido al actor', function () {
         expect(Sede::count())->toBe(0)->and(Sede::withTrashed()->find($sede->getKey())->deleted_by)->toBe($this->actor->id);
     });
 });
+
+test('uq_sede_org existe: es el índice que referenciará la llave compuesta de eventos', function () {
+    $columnas = collect(DB::select("SHOW INDEX FROM sedes WHERE Key_name = 'uq_sede_org'"))->sortBy('Seq_in_index');
+
+    expect($columnas->pluck('Column_name')->values()->all())->toBe(['id_organizacion', 'id_sede'])
+        ->and((int) $columnas->first()->Non_unique)->toBe(0);
+});
+
+test('la sede conoce su organización y la organización sus sedes, sin cruzar de inquilino', function () {
+    $propia = Organizacion::factory()->create();
+    $ajena = Organizacion::factory()->create();
+    $sede = Sede::factory()->deOrganizacion($propia)->create();
+    Sede::factory()->deOrganizacion($ajena)->create();
+
+    Inquilino::como($propia, function () use ($propia, $ajena, $sede) {
+        expect($sede->organizacion->is($propia))->toBeTrue()
+            ->and($propia->sedes()->pluck('id_sede')->all())->toBe([$sede->getKey()])
+            // El scope sigue puesto a través de la relación: desde A no se ven las sedes de B.
+            ->and($ajena->sedes()->count())->toBe(0);
+    });
+});

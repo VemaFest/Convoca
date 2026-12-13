@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Organización: el inquilino de la plataforma. No pertenece a otra
@@ -45,6 +46,17 @@ class Organizacion extends ModelBase
     public function modalidad(): BelongsTo
     {
         return $this->belongsTo(ModalidadCobro::class, 'id_modalidad', 'id_modalidad')->withTrashed();
+    }
+
+    /**
+     * Las sedes de la organización. El Global Scope de `Sede` sigue puesto: solo
+     * devuelve filas si el inquilino es esta misma organización.
+     *
+     * @return HasMany<Sede, $this>
+     */
+    public function sedes(): HasMany
+    {
+        return $this->hasMany(Sede::class, 'id_organizacion', 'id_organizacion');
     }
 
     /**

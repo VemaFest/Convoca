@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\PerteneceAOrganizacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Sede de una organización: un lugar que varios eventos pueden reutilizar.
@@ -21,6 +22,14 @@ class Sede extends ModelBase
     protected $table = 'sedes';
 
     protected $primaryKey = 'id_sede';
+
+    /**
+     * @return BelongsTo<Organizacion, $this>
+     */
+    public function organizacion(): BelongsTo
+    {
+        return $this->belongsTo(Organizacion::class, 'id_organizacion', 'id_organizacion')->withTrashed();
+    }
 
     /**
      * DECIMAL(9,6): Laravel las devuelve como string, sin error de redondeo.
