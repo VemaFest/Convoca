@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\ActividadController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
@@ -84,6 +85,19 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('participante')->withTrashed()->name('participantes.restaurar');
         Route::resource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
             ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('participante');
+
+        // Contactos de emergencia: siempre a través del participante.
+        Route::get('participantes/{participante}/contactos/papelera', [ContactoController::class, 'papelera'])
+            ->whereNumber('participante')->name('participantes.contactos.papelera');
+        Route::get('participantes/{participante}/contactos/{contacto}/eliminar', [ContactoController::class, 'eliminar'])
+            ->whereNumber(['participante', 'contacto'])->scopeBindings()->name('participantes.contactos.eliminar');
+        Route::post('participantes/{participante}/contactos/{contacto}/restaurar', [ContactoController::class, 'restaurar'])
+            ->whereNumber(['participante', 'contacto'])->scopeBindings()->withTrashed()->name('participantes.contactos.restaurar');
+        Route::resource('participantes.contactos', ContactoController::class)
+            ->parameters(['participantes' => 'participante', 'contactos' => 'contacto'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+            ->whereNumber(['participante', 'contacto'])
+            ->scoped();
     });
 
     // Sedes de la organización en la que se actúa (RF-M1-01).

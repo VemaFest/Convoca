@@ -209,6 +209,8 @@ return [
         'fecha_nacimiento' => 'fecha de nacimiento',
         'id_sexo' => 'sexo',
         'id_participante' => 'participante',
+        'nombre_contacto' => 'nombre del contacto',
+        'parentesco' => 'parentesco',
         'sexo' => 'sexo',
         'fecha_hora_inicio' => 'inicio',
         'fecha_hora_fin' => 'fin',
