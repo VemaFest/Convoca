@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PagoController;
 use App\Http\Controllers\Web\ParticipanteController;
+use App\Http\Controllers\Web\ParticipanteHistorialController;
 use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
@@ -85,6 +86,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('participante')->name('participantes.eliminar');
         Route::post('participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
             ->whereNumber('participante')->withTrashed()->name('participantes.restaurar');
+        Route::get('participantes/{participante}/historial', [ParticipanteHistorialController::class, 'index'])
+            ->whereNumber('participante')->name('participantes.historial');
         Route::resource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
             ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('participante');
 

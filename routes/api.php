@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PagoController;
 use App\Http\Controllers\Api\ParticipanteController;
+use App\Http\Controllers\Api\ParticipanteHistorialController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
@@ -110,6 +111,8 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::get('/participantes/buscar', [ParticipanteController::class, 'index'])->name('api.participantes.buscar');
         Route::post('/participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
             ->whereNumber('participante')->withTrashed()->name('api.participantes.restaurar');
+        Route::get('/participantes/{participante}/historial', [ParticipanteHistorialController::class, 'index'])
+            ->whereNumber('participante')->name('api.participantes.historial');
         Route::apiResource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
             ->whereNumber('participante')->names('api.participantes');
     });

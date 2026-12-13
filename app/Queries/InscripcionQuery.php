@@ -4,6 +4,7 @@ namespace App\Queries;
 
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use App\Models\Participante;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -30,6 +31,28 @@ class InscripcionQuery
             ->with(['participante', 'estado'])
             ->orderBy('fecha_inscripcion')
             ->orderBy('inscripciones.id_inscripcion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * Las inscripciones de un participante (RF-M2-06), por fecha del evento, la más reciente primero. La asistencia
+     * se agrega en el módulo 4, con su vista.
+     *
+     * @param  array{q?: ?string, estado?: ?string}  $filtros  `q` busca en el nombre del evento
+     * @return LengthAwarePaginator<int, Inscripcion>
+     */
+    public function historial(Participante $participante, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->unirSaldo($participante->inscripciones()->getQuery())
+            ->join('eventos as e', 'e.id_evento', '=', 'inscripciones.id_evento')
+            ->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {
+                $consulta->where('e.nombre_evento', 'like', '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filtros['q']).'%');
+            })
+            ->when(filled($filtros['estado'] ?? null), fn ($consulta) => $consulta->where('id_estado_inscripcion', (int) $filtros['estado']))
+            ->with(['evento', 'estado', 'participante'])
+            ->orderByDesc('e.fecha_inicio')
+            ->orderByDesc('inscripciones.id_inscripcion')
             ->paginate($porPagina)
             ->withQueryString();
     }

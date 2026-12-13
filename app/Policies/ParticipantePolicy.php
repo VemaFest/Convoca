@@ -46,4 +46,10 @@ class ParticipantePolicy
     {
         return $this->viewTrash($user);
     }
+
+    /** Saldos y estados de sus inscripciones (RF-M2-06): quien gestiona participantes, no el Registro de entrada. */
+    public function verHistorial(User $user, Participante $participante): bool
+    {
+        return $this->view($user, $participante);
+    }
 }
