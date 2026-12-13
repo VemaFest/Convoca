@@ -1,0 +1,40 @@
+@extends('layouts.app')
+
+@section('titulo', 'Inscripción de '.$inscripcion->participante->nombreCompleto())
+
+@section('contenido')
+    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
+        <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $inscripcion->evento) }}">{{ $inscripcion->evento->nombre_evento }}</a> / <span aria-current="page">Inscripción</span>
+    </nav>
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">{{ $inscripcion->participante->nombreCompleto() }}</h1>
+        <p class="mt-1"><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></p>
+    </div>
+
+    <section class="card card-body w-full max-w-form" aria-labelledby="datos-inscripcion">
+        <h2 id="datos-inscripcion" class="section-title">Datos de la inscripción</h2>
+
+        <dl class="field-grid">
+            <div>
+                <dt class="label">Fecha</dt>
+                <dd>{{ $inscripcion->fecha_inscripcion->format('d/m/Y') }}</dd>
+            </div>
+            <div>
+                <dt class="label">Monto</dt>
+                <dd>L {{ number_format((float) $inscripcion->monto, 2) }}</dd>
+            </div>
+            <div>
+                <dt class="label">Pagado</dt>
+                <dd>L {{ number_format((float) $inscripcion->total_pagado, 2) }}</dd>
+            </div>
+            <div>
+                <dt class="label">Saldo</dt>
+                <dd>L {{ number_format((float) $inscripcion->saldo, 2) }} <x-ui.badge :tono="config('convoca.tonos.estado_pago.'.$inscripcion->estado_pago, 'neutral')">{{ $inscripcion->estado_pago }}</x-ui.badge></dd>
+            </div>
+            <div class="field-wide">
+                <dt class="label">Observaciones</dt>
+                <dd class="{{ $inscripcion->observaciones === null ? 'cell-empty' : '' }}">{{ $inscripcion->observaciones ?? 'Sin observaciones' }}</dd>
+            </div>
+        </dl>
+    </section>
+@endsection

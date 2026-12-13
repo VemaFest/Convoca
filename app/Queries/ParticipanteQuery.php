@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Models\Evento;
 use App\Models\Participante;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -21,6 +22,20 @@ class ParticipanteQuery
     public function paginar(array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
         return $this->ordenarYPaginar($this->filtrar(Participante::query(), $filtros, 'created_at'), $porPagina);
+    }
+
+    /**
+     * Los que se pueden inscribir en el evento: sin inscripción en él, contando las canceladas y las de la papelera
+     * (RN-12).
+     *
+     * @param  array{q?: ?string, sexo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Participante>
+     */
+    public function paginarSinInscripcion(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        $consulta = Participante::query()->whereDoesntHave('inscripciones', fn ($inscripciones) => $inscripciones->withTrashed()->where('id_evento', $evento->getKey()));
+
+        return $this->ordenarYPaginar($this->filtrar($consulta, $filtros, 'created_at'), $porPagina);
     }
 
     /**

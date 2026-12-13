@@ -20,6 +20,11 @@
             @can('viewAny', App\Models\ActividadEvento::class)
                 <a href="{{ route('eventos.actividades.index', $evento) }}" class="btn btn-secondary">Agenda</a>
             @endcan
+            @can('create', App\Models\Inscripcion::class)
+                @if ($evento->admiteInscripciones())
+                    <a href="{{ route('eventos.inscripciones.create', $evento) }}" class="btn btn-primary">Inscribir participante</a>
+                @endif
+            @endcan
             @can('cambiarEstado', $evento)
                 @foreach ($siguientes as $estado)
                     <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => $estado]) }}" class="btn btn-secondary" data-dialogo>{{ config('convoca.cambios_de_estado_evento.'.$estado.'.accion') }}</a>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
+use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\ParticipanteController;
 use App\Http\Controllers\Web\PerfilController;
@@ -135,6 +136,16 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->whereNumber(['evento', 'actividad'])
             ->scoped();
+    });
+
+    // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('eventos/{evento}/inscripciones/crear', [InscripcionController::class, 'create'])
+            ->whereNumber('evento')->name('eventos.inscripciones.create');
+        Route::post('eventos/{evento}/inscripciones', [InscripcionController::class, 'store'])
+            ->whereNumber('evento')->name('eventos.inscripciones.store');
+        Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
+            ->whereNumber('inscripcion')->name('inscripciones.show');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

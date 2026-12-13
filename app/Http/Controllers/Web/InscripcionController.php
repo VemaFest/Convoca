@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Inscripcion\StoreInscripcionRequest;
+use App\Http\Requests\Participante\IndexParticipanteRequest;
+use App\Models\Evento;
+use App\Models\Inscripcion;
+use App\Models\Participante;
+use App\Models\Sexo;
+use App\Queries\InscripcionQuery;
+use App\Queries\ParticipanteQuery;
+use App\Services\InscripcionService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Inscripciones (RF-M3-01). Se crean a través del evento (`/eventos/{evento}/inscripciones`); una ya creada tiene
+ * su propia dirección (`/inscripciones/{inscripcion}`).
+ */
+class InscripcionController extends Controller
+{
+    /**
+     * Dos pasos, sin JS: primero se busca y elige al participante (un listado con su búsqueda y paginación, que
+     * aguanta miles) y después se confirman los datos de la inscripción.
+     */
+    public function create(IndexParticipanteRequest $request, Evento $evento, ParticipanteQuery $consulta, InscripcionService $inscripciones): View
+    {
+        Gate::authorize('create', Inscripcion::class);
+        $inscripciones->exigirAbierto($evento);
+
+        if ($request->filled('participante')) {
+            return view('inscripciones.confirmar', ['evento' => $evento, 'participante' => Participante::findOrFail($request->integer('participante'))]);
+        }
+
+        $datos = ['evento' => $evento, 'participantes' => $consulta->paginarSinInscripcion($evento, $request->filtros(), $request->porPagina())];
+
+        // Petición AJAX del listado dinámico: solo la parcial.
+        return $request->ajax()
+            ? view('inscripciones._candidatos', $datos)
+            : view('inscripciones.create', $datos + ['sexos' => Sexo::orderBy('id_sexo')->pluck('nombre_sexo', 'id_sexo')]);
+    }
+
+    public function store(StoreInscripcionRequest $request, Evento $evento, InscripcionService $inscripciones): RedirectResponse
+    {
+        $participante = Participante::findOrFail($request->validated('id_participante'));
+        $inscripcion = $inscripciones->inscribir($evento, $participante, $request->validated());
+
+        return redirect()->route('inscripciones.show', $inscripcion)->with('ok', "{$participante->nombreCompleto()} quedó inscrito en «{$evento->nombre_evento}».");
+    }
+
+    public function show(Inscripcion $inscripcion, InscripcionQuery $consulta): View
+    {
+        Gate::authorize('view', $inscripcion);
+
+        return view('inscripciones.show', ['inscripcion' => $consulta->conSaldo($inscripcion)->load(['evento.estado', 'participante', 'estado'])]);
+    }
+}

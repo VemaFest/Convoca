@@ -76,6 +76,12 @@ class Evento extends ModelBase
         return in_array($this->id_estado_evento, EstadoEvento::TERMINALES, true);
     }
 
+    /** RN-16: solo un evento Abierto recibe inscripciones. */
+    public function admiteInscripciones(): bool
+    {
+        return $this->id_estado_evento === EstadoEvento::ABIERTO;
+    }
+
     /**
      * El costo como se muestra: cero es un evento gratuito (RF-M1-06), no un dato que falte.
      */
