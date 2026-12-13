@@ -440,7 +440,7 @@ feat(contactos): agregar gestión de contactos de emergencia
 feat(contactos): exponer API protegida y documentar en Postman
 ```
 
-> **RF-M0-06 queda abierto hasta ese commit.** El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
+> **RF-M0-06 quedó cerrado con ese commit** (13 dic 2026). Lo que se anotó mientras estaba abierto: El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
 
 > **Movido fuera del módulo 2** (decidido el 13 dic 2026):
 > - **Historial de eventos del participante (RF-M2-06) y el bloqueo de borrado con inscripciones activas (RF-M2-09)** van al

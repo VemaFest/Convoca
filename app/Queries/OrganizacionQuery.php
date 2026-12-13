@@ -3,6 +3,7 @@
 namespace App\Queries;
 
 use App\Models\Organizacion;
+use App\Support\Inquilino;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -10,6 +11,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * Consulta compartida del listado de organizaciones (web y API). La
  * organización es el inquilino: no lleva Global Scope, y quién la ve lo decide
  * la policy antes de llegar acá.
+ *
+ * El listado cuenta eventos y participantes de cada una (RF-M0-06): son tablas con dueño, así que va por
+ * `Inquilino::entreOrganizaciones()`, que solo abre un Superadministrador. Sin eso, los conteos saldrían en cero, o
+ * solo con los de la organización en la que esté actuando.
  */
 class OrganizacionQuery
 {
@@ -19,10 +24,11 @@ class OrganizacionQuery
      */
     public function paginar(array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
-        return $this->filtrar(Organizacion::query()->with(['plan', 'modalidad']), $filtros)
+        // `withCount` aplica los scopes al armarse, no al ejecutarse: tiene que ir adentro del cierre.
+        return Inquilino::entreOrganizaciones(fn () => $this->filtrar(Organizacion::query()->with(['plan', 'modalidad'])->withCount(['eventos', 'participantes']), $filtros)
             ->orderBy('id_organizacion')
             ->paginate($porPagina)
-            ->withQueryString();
+            ->withQueryString());
     }
 
     /**
