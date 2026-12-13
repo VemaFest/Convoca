@@ -40,7 +40,7 @@ class PublicoInscripcionController extends Controller
                 ->withInput()->with('aviso', $error->getMessage());
         }
 
-        return redirect()->route('portal.evento', [$slug, $evento->id_evento])
-            ->with('ok', 'Tu inscripción quedó registrada como '.$inscripcion->estado->nombre_estado_inscripcion.'.');
+        return redirect()->route('portal.consulta', [$slug, $inscripcion->codigo_qr])
+            ->with('ok', 'Tu inscripción quedó registrada como '.$inscripcion->estado->nombre_estado_inscripcion.'. Guardá tu enlace antes de cerrar esta página.');
     }
 }

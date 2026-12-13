@@ -81,7 +81,7 @@ test('con el cupo lleno de confirmadas nace en Lista de espera', function () {
         Inscripcion::factory()->deEvento($this->evento)->create(['id_estado_inscripcion' => EstadoInscripcion::CONFIRMADA]);
     });
 
-    ($this->enviar)()->assertSessionHas('ok', 'Tu inscripción quedó registrada como Lista de espera.');
+    ($this->enviar)()->assertSessionHas('ok', 'Tu inscripción quedó registrada como Lista de espera. Guardá tu enlace antes de cerrar esta página.');
 });
 
 test('reutiliza por identidad, aunque venga con otro formato, y completa solo lo que falta', function () {
