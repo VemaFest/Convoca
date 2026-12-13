@@ -154,3 +154,79 @@ describe('listado y detalle', function () {
         $this->actingAs($this->adminA)->get(route('comites.show', $this->ajeno))->assertNotFound();
     });
 });
+
+describe('editar, eliminar y papelera', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->comite = ComiteEvento::factory()->deEvento($this->eventoA)->create(['nombre_comite' => 'Logística']);
+        $this->otro = ComiteEvento::factory()->deEvento($this->eventoA)->create(['nombre_comite' => 'Alabanza']);
+        $this->viejo = ComiteEvento::factory()->deEvento($this->cancelado)->create(['nombre_comite' => 'Viejo']);
+        $this->ajeno = ComiteEvento::factory()->deEvento($this->eventoB)->create(['nombre_comite' => 'De B']);
+        $this->actingAs($this->adminA);
+    });
+
+    it('edita conservando su nombre, sin poder tomar el de otro', function () {
+        $this->get(route('comites.edit', $this->comite))->assertOk()->assertSee('value="Logística"', false);
+        $this->put(route('comites.update', $this->comite), datosDeComite(['descripcion' => 'Nueva']))->assertSessionHas('ok', 'Comité «Logística» actualizado.');
+        $this->put(route('comites.update', $this->comite), datosDeComite(['nombre_comite' => 'Alabanza']))->assertSessionHasErrors('nombre_comite');
+
+        $fila = DB::table('comites_evento')->where('id_comite', $this->comite->getKey())->first();
+        expect($fila->nombre_comite)->toBe('Logística')->and($fila->descripcion)->toBe('Nueva')->and($fila->updated_by)->toBe($this->adminA->id);
+    });
+
+    it('elimina con borrado suave, lo muestra en la papelera y lo restaura', function () {
+        $this->get(route('comites.eliminar', $this->comite))->assertOk();
+        $this->delete(route('comites.destroy', $this->comite))->assertSessionHas('ok');
+
+        expect(DB::table('comites_evento')->where('id_comite', $this->comite->getKey())->value('deleted_by'))->toBe($this->adminA->id);
+        $this->get(route('comites.show', $this->comite))->assertNotFound();
+        assertEnLista($this->get(route('eventos.comites.papelera', $this->eventoA)), 'Logística')->assertSee('Mostrando 1–1 de 1');
+
+        $this->post(route('comites.restaurar', $this->comite))->assertSessionHas('ok', 'Comité «Logística» restaurado.');
+        $this->post(route('comites.restaurar', $this->comite))->assertSessionHas('aviso');
+        expect(DB::table('comites_evento')->where('id_comite', $this->comite->getKey())->value('deleted_at'))->toBeNull();
+    });
+
+    it('la papelera filtra por la fecha de eliminación y ordena por id', function () {
+        DB::table('comites_evento')->where('id_comite', $this->comite->getKey())->update(['deleted_at' => '2026-02-01 08:00']);
+        DB::table('comites_evento')->where('id_comite', $this->otro->getKey())->update(['deleted_at' => '2026-03-01 08:00']);
+        $nombres = fn (array $filtros = []) => $this->get(route('eventos.comites.papelera', [$this->eventoA] + $filtros))->assertOk()->viewData('comites')->pluck('nombre_comite')->all();
+
+        DB::enableQueryLog();
+        expect($nombres())->toBe(['Logística', 'Alabanza']);
+        expect(collect(DB::getQueryLog())->pluck('query')->implode(' '))->toContain('order by `id_comite` asc');
+        expect($nombres(['desde' => '2026-03-01']))->toBe(['Alabanza'])->and($nombres(['q' => 'logi']))->toBe(['Logística']);
+    });
+
+    it('en un evento terminado no se edita, borra ni restaura', function () {
+        $mensaje = 'Los comités de un evento Cancelado son de solo lectura.';
+        $this->get(route('comites.edit', $this->viejo))->assertSessionHas('error', $mensaje);
+        $this->put(route('comites.update', $this->viejo), datosDeComite())->assertSessionHas('error', $mensaje);
+        $this->delete(route('comites.destroy', $this->viejo))->assertSessionHas('error', $mensaje);
+        DB::table('comites_evento')->where('id_comite', $this->viejo->getKey())->update(['deleted_at' => now()]);
+        $this->post(route('comites.restaurar', $this->viejo))->assertSessionHas('error', $mensaje);
+
+        $fila = DB::table('comites_evento')->where('id_comite', $this->viejo->getKey())->first();
+        expect($fila->nombre_comite)->toBe('Viejo')->and($fila->deleted_at)->not->toBeNull();
+    });
+
+    it('lo de otra organización es 404', function () {
+        $this->get(route('comites.edit', $this->ajeno))->assertNotFound();
+        $this->put(route('comites.update', $this->ajeno), datosDeComite())->assertNotFound();
+        $this->delete(route('comites.destroy', $this->ajeno))->assertNotFound();
+        $this->post(route('comites.restaurar', $this->ajeno))->assertNotFound();
+        $this->get(route('eventos.comites.papelera', $this->eventoB))->assertNotFound();
+
+        expect(DB::table('comites_evento')->where('id_comite', $this->ajeno->getKey())->value('deleted_at'))->toBeNull();
+    });
+
+    it('la papelera y restaurar son solo del Administrador; Registro no toca nada', function () {
+        $this->delete(route('comites.destroy', $this->comite));
+
+        $this->actingAs($this->organizadorA)->get(route('eventos.comites.papelera', $this->eventoA))->assertForbidden();
+        $this->actingAs($this->organizadorA)->post(route('comites.restaurar', $this->comite))->assertForbidden();
+        $this->actingAs($this->registroA)->get(route('comites.edit', $this->otro))->assertForbidden();
+        $this->actingAs($this->registroA)->put(route('comites.update', $this->otro), datosDeComite(['nombre_comite' => 'X']))->assertForbidden();
+        $this->actingAs($this->registroA)->delete(route('comites.destroy', $this->otro))->assertForbidden();
+    });
+});

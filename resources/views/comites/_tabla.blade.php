@@ -27,6 +27,14 @@
                         <td class="hidden md:table-cell {{ $comite->descripcion === null ? 'cell-empty' : '' }}">{{ $comite->descripcion ?? 'Sin descripción' }}</td>
                         <td class="cell-actions">
                             <a href="{{ route('comites.show', $comite) }}" class="btn-link">Ver</a>
+                            @unless ($evento->esSoloLectura())
+                                @can('update', $comite)
+                                    <a href="{{ route('comites.edit', $comite) }}" class="btn-link" data-dialogo>Editar</a>
+                                @endcan
+                                @can('delete', $comite)
+                                    <a href="{{ route('comites.eliminar', $comite) }}" class="btn-link" data-dialogo>Eliminar</a>
+                                @endcan
+                            @endunless
                         </td>
                     </tr>
                 @endforeach

@@ -38,3 +38,13 @@ it('comités: el evento no se cancela entre que se comprueba y se crea', functio
     expect(DB::table('comites_evento')->count())->toBe(1)
         ->and(DB::table('eventos')->where('id_evento', $this->evento->getKey())->value('id_estado_evento'))->toBe(EstadoEvento::ABIERTO);
 });
+
+it('comités: no se edita ni se borra en un evento que otra petición ya canceló', function (string $verbo) {
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $comite->load('evento');
+    app(EventoEstadoService::class)->cambiar(Evento::findOrFail($this->evento->getKey()), EstadoEvento::CANCELADO);
+    $servicio = app(ComiteService::class);
+
+    expect(fn () => $verbo === 'editar' ? $servicio->actualizar($comite, ['nombre_comite' => 'Tarde']) : $servicio->eliminar($comite))->toThrow(ReglaDeNegocio::class)
+        ->and(DB::table('comites_evento')->where('nombre_comite', 'Original')->whereNull('deleted_at')->count())->toBe(1);
+})->with(['editar', 'borrar']);

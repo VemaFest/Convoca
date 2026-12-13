@@ -28,6 +28,20 @@ class ComiteQuery
     }
 
     /**
+     * En la papelera el rango mide la fecha de eliminación.
+     *
+     * @param  array{q?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, ComiteEvento>
+     */
+    public function paginarPapelera(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar($evento->comites()->onlyTrashed(), $filtros, 'deleted_at')
+            ->orderBy('id_comite')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
      * @param  Builder<ComiteEvento>|HasMany<ComiteEvento, Evento>  $consulta
      * @param  array{q?: ?string, desde?: ?string, hasta?: ?string}  $filtros
      * @return Builder<ComiteEvento>|HasMany<ComiteEvento, Evento>

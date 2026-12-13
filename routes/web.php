@@ -151,7 +151,13 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::get('eventos/{evento}/comites', [ComiteController::class, 'index'])->whereNumber('evento')->name('eventos.comites.index');
         Route::get('eventos/{evento}/comites/create', [ComiteController::class, 'create'])->whereNumber('evento')->name('eventos.comites.create');
         Route::post('eventos/{evento}/comites', [ComiteController::class, 'store'])->whereNumber('evento')->name('eventos.comites.store');
+        Route::get('eventos/{evento}/comites/papelera', [ComiteController::class, 'papelera'])->whereNumber('evento')->name('eventos.comites.papelera');
         Route::get('comites/{comite}', [ComiteController::class, 'show'])->whereNumber('comite')->name('comites.show');
+        Route::get('comites/{comite}/edit', [ComiteController::class, 'edit'])->whereNumber('comite')->name('comites.edit');
+        Route::put('comites/{comite}', [ComiteController::class, 'update'])->whereNumber('comite')->name('comites.update');
+        Route::get('comites/{comite}/eliminar', [ComiteController::class, 'eliminar'])->whereNumber('comite')->name('comites.eliminar');
+        Route::delete('comites/{comite}', [ComiteController::class, 'destroy'])->whereNumber('comite')->name('comites.destroy');
+        Route::post('comites/{comite}/restaurar', [ComiteController::class, 'restaurar'])->whereNumber('comite')->withTrashed()->name('comites.restaurar');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.

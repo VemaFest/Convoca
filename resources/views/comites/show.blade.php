@@ -8,6 +8,11 @@
     </nav>
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <h1 class="text-2xl font-bold">{{ $comite->nombre_comite }}</h1>
+        @can('update', $comite)
+            @unless ($evento->esSoloLectura())
+                <a href="{{ route('comites.edit', $comite) }}" class="btn btn-secondary" data-dialogo>Editar</a>
+            @endunless
+        @endcan
     </div>
 
     <section class="card card-body w-full max-w-form" aria-labelledby="datos-comite">

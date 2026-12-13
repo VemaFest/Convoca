@@ -22,6 +22,32 @@ class ComiteService
         return $this->enEventoEditable($evento, fn (): ComiteEvento => $evento->comites()->create($datos));
     }
 
+    /**
+     * @param  array<string, mixed>  $datos
+     */
+    public function actualizar(ComiteEvento $comite, array $datos): ComiteEvento
+    {
+        return $this->enEventoEditable($comite->evento, function () use ($comite, $datos): ComiteEvento {
+            $comite->update($datos);
+
+            return $comite;
+        });
+    }
+
+    public function eliminar(ComiteEvento $comite): void
+    {
+        $this->enEventoEditable($comite->evento, fn () => $comite->delete());
+    }
+
+    public function restaurar(ComiteEvento $comite): ComiteEvento
+    {
+        return $this->enEventoEditable($comite->evento, function () use ($comite): ComiteEvento {
+            $comite->restore();
+
+            return $comite;
+        });
+    }
+
     public function exigirEditable(Evento $evento): void
     {
         if ($evento->esSoloLectura()) {

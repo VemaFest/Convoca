@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Comite\IndexComiteRequest;
 use App\Http\Requests\Comite\StoreComiteRequest;
+use App\Http\Requests\Comite\UpdateComiteRequest;
 use App\Models\ComiteEvento;
 use App\Models\Evento;
 use App\Queries\ComiteQuery;
@@ -47,5 +48,59 @@ class ComiteController extends Controller
         Gate::authorize('view', $comite);
 
         return view('comites.show', ['comite' => $comite, 'evento' => $comite->evento]);
+    }
+
+    public function edit(ComiteEvento $comite, ComiteService $comites): View
+    {
+        Gate::authorize('update', $comite);
+        $comites->exigirEditable($comite->evento);
+
+        return view('comites.edit', ['comite' => $comite, 'evento' => $comite->evento]);
+    }
+
+    public function update(UpdateComiteRequest $request, ComiteEvento $comite, ComiteService $comites): RedirectResponse
+    {
+        $comites->actualizar($comite, $request->validated());
+
+        return redirect()->route('eventos.comites.index', $comite->evento)->with('ok', "Comité «{$comite->nombre_comite}» actualizado.");
+    }
+
+    public function eliminar(ComiteEvento $comite, ComiteService $comites): View
+    {
+        Gate::authorize('delete', $comite);
+        $comites->exigirEditable($comite->evento);
+
+        return view('comites.eliminar', ['comite' => $comite, 'evento' => $comite->evento]);
+    }
+
+    public function destroy(ComiteEvento $comite, ComiteService $comites): RedirectResponse
+    {
+        Gate::authorize('delete', $comite);
+        $comites->eliminar($comite);
+
+        return redirect()->route('eventos.comites.index', $comite->evento)->with('ok', "Comité «{$comite->nombre_comite}» enviado a la papelera.");
+    }
+
+    public function papelera(IndexComiteRequest $request, Evento $evento, ComiteQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', ComiteEvento::class);
+
+        $datos = ['evento' => $evento, 'comites' => $consulta->paginarPapelera($evento, $request->filtros(), $request->porPagina())];
+
+        return view($request->ajax() ? 'comites._tabla_papelera' : 'comites.papelera', $datos);
+    }
+
+    public function restaurar(ComiteEvento $comite, ComiteService $comites): RedirectResponse
+    {
+        Gate::authorize('restore', $comite);
+        $respuesta = redirect()->route('eventos.comites.index', $comite->evento);
+
+        if (! $comite->trashed()) {
+            return $respuesta->with('aviso', 'Ese comité no estaba en la papelera.');
+        }
+
+        $comites->restaurar($comite);
+
+        return $respuesta->with('ok', "Comité «{$comite->nombre_comite}» restaurado.");
     }
 }
