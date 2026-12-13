@@ -115,3 +115,18 @@ it('la base impide inscribir dos veces y un monto negativo', function () {
     expect(fn () => inscribirDirecto($this->eventoA, $this->ana))->toThrow(QueryException::class, 'uq_inscripcion_evento_participante')
         ->and(fn () => DB::table('inscripciones')->where('id_inscripcion', $this->deA->getKey())->update(['monto' => -1]))->toThrow(QueryException::class, 'chk_inscripcion_monto');
 });
+
+it('se navega desde y hacia el evento, el participante y el estado', function () {
+    expect($this->deA->evento->is($this->eventoA))->toBeTrue()
+        ->and($this->deA->participante->is($this->ana))->toBeTrue()
+        ->and($this->deA->estado->nombre_estado_inscripcion)->toBe('Pendiente')
+        ->and($this->eventoA->inscripciones()->pluck('id_inscripcion')->all())->toBe([$this->deA->getKey()])
+        ->and($this->ana->inscripciones()->pluck('id_inscripcion')->all())->toBe([$this->deA->getKey()])
+        ->and(EstadoInscripcion::find(EstadoInscripcion::PENDIENTE)->inscripciones()->pluck('id_inscripcion')->all())->toBe([$this->deA->getKey()]);
+});
+
+it('sigue nombrando a un participante que se borró después', function () {
+    $this->ana->delete();
+
+    expect($this->deA->fresh()->participante->is($this->ana))->toBeTrue();
+});

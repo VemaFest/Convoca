@@ -117,4 +117,14 @@ class Evento extends ModelBase
     {
         return $childType === 'actividad' ? 'actividades' : parent::childRouteBindingRelationshipName($childType);
     }
+
+    /**
+     * Los inscritos en el evento (RF-M3-01).
+     *
+     * @return HasMany<Inscripcion, $this>
+     */
+    public function inscripciones(): HasMany
+    {
+        return $this->hasMany(Inscripcion::class, 'id_evento', 'id_evento');
+    }
 }

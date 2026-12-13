@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAUnEvento;
 use Database\Factories\InscripcionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
@@ -64,5 +65,23 @@ class Inscripcion extends ModelBase
             'monto' => 'decimal:2',
             'fecha_inscripcion' => 'date',
         ];
+    }
+
+    /**
+     * Con `withTrashed()`: la inscripción cancelada de un participante que se borró después lo sigue nombrando.
+     *
+     * @return BelongsTo<Participante, $this>
+     */
+    public function participante(): BelongsTo
+    {
+        return $this->belongsTo(Participante::class, 'id_participante', 'id_participante')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<EstadoInscripcion, $this>
+     */
+    public function estado(): BelongsTo
+    {
+        return $this->belongsTo(EstadoInscripcion::class, 'id_estado_inscripcion', 'id_estado_inscripcion')->withTrashed();
     }
 }
