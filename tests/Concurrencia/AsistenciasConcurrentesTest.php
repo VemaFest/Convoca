@@ -9,13 +9,19 @@ use App\Models\Organizacion;
 use App\Models\Participante;
 use App\Models\User;
 use App\Services\AsistenciaService;
+use App\Services\EstadoInscripcionService;
+use App\Services\EventoEstadoService;
 use Database\Factories\InscripcionFactory;
+use Database\Seeders\CatalogosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->seed(RolesSeeder::class);
     $this->actingAs(User::factory()->superadministrador()->conRol(Rol::Superadministrador)->create());
+    $this->seed(CatalogosSeeder::class);
+    // El sembrador deja la sesión cerrada.
+    $this->actingAs(User::whereNull('id_organizacion')->firstOrFail());
     foreach ([1, 2, 3, 4] as $estado) {
         InscripcionFactory::asegurarEstado($estado);
     }
@@ -26,6 +32,11 @@ beforeEach(function () {
         ->enEstado(EstadoInscripcion::CONFIRMADA)->create();
     $this->actingAs(User::factory()->deOrganizacion($org)->conRol(Rol::RegistroEntrada)->create());
     $this->registrar = fn () => app(AsistenciaService::class)->registrar(Inscripcion::findOrFail($this->inscripcion->getKey()));
+    $this->quitar = function (string $camino): Closure {
+        return $camino === 'cancelar el evento'
+            ? fn () => app(EventoEstadoService::class)->cambiar(Evento::findOrFail($this->inscripcion->id_evento), EstadoEvento::CANCELADO)
+            : fn () => app(EstadoInscripcionService::class)->cambiar(Inscripcion::findOrFail($this->inscripcion->getKey()), EstadoInscripcion::CANCELADA);
+    };
 });
 
 it('dos lecturas a la vez dejan una sola entrada y ninguna falla', function () {
@@ -33,3 +44,22 @@ it('dos lecturas a la vez dejan una sola entrada y ninguna falla', function () {
 
     expect(DB::table('asistencias_evento')->count())->toBe(1);
 });
+
+it('registrar mientras otra petición le quita el derecho a entrar', function (string $camino) {
+    $quitar = ($this->quitar)($camino);
+
+    mientrasOtraPeticion($quitar, $this->registrar);
+
+    // La otra tuvo que esperar al bloqueo del evento: nada cambió debajo de quien registraba.
+    expect(DB::table('asistencias_evento')->count())->toBe(1)
+        ->and(DB::table('inscripciones')->value('id_estado_inscripcion'))->toBe(EstadoInscripcion::CONFIRMADA)
+        ->and(DB::table('eventos')->value('id_estado_evento'))->toBe(EstadoEvento::ABIERTO);
+})->with(['cancelar la inscripción', 'cancelar el evento']);
+
+it('quitarle el derecho mientras otra petición registra', function (string $camino) {
+    $quitar = ($this->quitar)($camino);
+
+    mientrasOtraPeticion($this->registrar, $quitar);
+
+    expect(DB::table('asistencias_evento')->count())->toBe(0);
+})->with(['cancelar la inscripción', 'cancelar el evento']);

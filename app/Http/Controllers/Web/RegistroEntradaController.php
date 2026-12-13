@@ -49,7 +49,7 @@ class RegistroEntradaController extends Controller
 
     public function store(EscanearRequest $request, Evento $evento, AsistenciaService $asistencias): RedirectResponse
     {
-        $entrada = $asistencias->registrar($asistencias->buscar($request->validated('codigo_qr')));
+        $entrada = $asistencias->registrar($asistencias->buscar($request->validated('codigo_qr')), $evento);
 
         return redirect()->route('registro-entrada.show', $evento)->with('entrada', [
             'tono' => $entrada->resultado->tono(),

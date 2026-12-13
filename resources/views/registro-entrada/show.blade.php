@@ -17,6 +17,9 @@
             @include('registro-entrada._resultado')
         @endif
 
+        @if (! $evento->admiteRegistroDeEntrada())
+            <div class="alert alert-info">Las entradas se registran con el evento Abierto o Cerrado.</div>
+        @else
         <div class="card card-body">
             <div data-lector-qr hidden class="mb-4">
                 <button type="button" class="btn btn-secondary w-full" data-lector-boton>Escanear con la cámara</button>
@@ -34,5 +37,6 @@
                 <button type="submit" class="btn btn-primary mt-3 w-full">Registrar entrada</button>
             </form>
         </div>
+        @endif
     </div>
 @endsection

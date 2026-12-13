@@ -7,7 +7,7 @@ use App\Models\Evento;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * Los eventos en los que se puede registrar entrada: Abiertos y Cerrados de la organización.
+ * Los eventos en los que se puede registrar entrada (`Evento::admiteRegistroDeEntrada()`), de la organización.
  */
 class RegistroEntradaQuery
 {

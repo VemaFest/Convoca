@@ -9,6 +9,7 @@ use App\Models\Organizacion;
 use App\Models\Participante;
 use App\Models\User;
 use Database\Factories\InscripcionFactory;
+use Database\Seeders\CatalogosSeeder;
 use Database\Seeders\RolesSeeder;
 
 /**
@@ -19,6 +20,9 @@ function escenarioDeAsistencia(object $t): void
 {
     $t->seed(RolesSeeder::class);
     $t->actingAs(User::factory()->superadministrador()->conRol(Rol::Superadministrador)->create());
+    $t->seed(CatalogosSeeder::class);
+    // El sembrador deja la sesión cerrada.
+    $t->actingAs(User::whereNull('id_organizacion')->firstOrFail());
 
     foreach ([1, 2, 3, 4] as $estado) {
         InscripcionFactory::asegurarEstado($estado);
