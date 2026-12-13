@@ -10,6 +10,17 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 #[Fillable(['nombre_estado_evento'])]
 class EstadoEvento extends ModelBase
 {
+    /** Ids fijos de la siembra (CatalogosSeeder): la máquina de estados decide por ellos. */
+    public const BORRADOR = 1;
+
+    public const ABIERTO = 2;
+
+    public const CERRADO = 3;
+
+    public const FINALIZADO = 4;
+
+    public const CANCELADO = 5;
+
     protected $table = 'catalogo_estados_evento';
 
     protected $primaryKey = 'id_estado_evento';
