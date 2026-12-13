@@ -162,7 +162,7 @@ El motor de desarrollo es **MariaDB 10.11**, que es lo que de verdad corre (lo h
 - La distinción entre `TIMESTAMP` y `DATETIME`, que SQLite no hace.
 - Las tres vistas (`vista_inscripciones_saldo`, `vista_eventos_resumen`, `vista_asistencia_evento`).
 
-En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MariaDB**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
+En `.env`: `DB_CONNECTION=mariadb` (el controlador propio de Laravel, no `mysql`; `phpunit.xml` usa el mismo), `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MariaDB**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
 
 ### 3.7 Plantilla de los listados
 

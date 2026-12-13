@@ -27,7 +27,7 @@
         <env name="CACHE_STORE" value="array"/>
         <!-- Las pruebas corren contra MySQL, en una base aparte (convoca_test). Nunca contra SQLite en memoria:
              el esquema usa llaves foráneas compuestas, CHECK, TIMESTAMP/DATETIME y vistas que SQLite no respeta. -->
-        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_CONNECTION" value="mariadb"/>
         <env name="DB_DATABASE" value="convoca_test"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
