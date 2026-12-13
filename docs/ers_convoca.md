@@ -172,7 +172,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RD-12 | Los datos derivados **no se almacenan**: el estado de pago y los cupos disponibles se calculan en vistas SQL. |
 | RD-13 | Idioma de la interfaz: **español**. Moneda: **lempira (HNL)**. Zona horaria: **America/Tegucigalpa**. |
 | RD-14 | Los archivos (logos, comprobantes) se guardan en el disco `public` de Laravel; la base de datos almacena únicamente la ruta. |
-| RD-15 | **Desvío del esquema: `users.password_changed_at`** (`TIMESTAMP NULL`), que `docs/convoca_db_v2.sql` no trae, para el cambio de contraseña obligatorio (RN-33, RF-MT-16). Va en el `create` de `users` (sin `add_*`). Como `users` no hereda de `ModelBase`, la columna no lleva auditoría. Se anota igual que la exclusión de `users` del borrado suave (RF-MT-07). |
+| RD-15 | **`users.password_changed_at`** (`TIMESTAMP NULL`) para el cambio de contraseña obligatorio (RN-33, RF-MT-16). Forma parte del esquema (`docs/convoca_db_v2.sql`, incorporada el 12 de diciembre de 2026). Va en el `create` de `users` (sin `add_*`). Como `users` no hereda de `ModelBase`, la columna no lleva auditoría. |
 
 ## 2.5 Suposiciones y dependencias
 

@@ -27,6 +27,9 @@
 --   * 2026-12-12, sedes.chk_sede_coordenadas: la segunda rama exige las dos coordenadas
 --     con IS NOT NULL. Motivo: con una NULL la expresión daba NULL, no FALSE, y MySQL
 --     acepta la fila; el CHECK no hacía cumplir «ambas o ninguna» (RN-17).
+--   * 2026-12-12, users.password_changed_at: columna nueva (TIMESTAMP NULL). Motivo: el
+--     cambio de contraseña obligatorio al primer ingreso (RF-MT-16, RN-33, RD-15). Ya
+--     estaba en la base; el archivo se había quedado atrás.
 --
 -- MULTI-ORGANIZACIÓN: una sola base de datos. Tienen id_organizacion las tablas que
 -- son propias de una organización: sedes, catalogo_tipos_evento, eventos, participantes
@@ -406,6 +409,7 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(150) NOT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    password_changed_at TIMESTAMP NULL,      -- NULL = todavía tiene que cambiarla (RN-33)
     remember_token VARCHAR(100) NULL,
     created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
