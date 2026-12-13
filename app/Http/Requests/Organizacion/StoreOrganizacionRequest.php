@@ -9,7 +9,6 @@ use App\Models\PlanTarifa;
 use App\Rules\PasswordCabeEnBcrypt;
 use App\Services\OrganizacionService;
 use Closure;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -69,8 +68,8 @@ class StoreOrganizacionRequest extends FormRequest
 
     /**
      * RN-31: si el usuario del administrador llega vacío (sin JavaScript no lo escribe nadie), se deriva del slug, y
-     * se valida ese. Se agrega solo a los datos que se validan, no a la petición: así, al volver el formulario con
-     * errores, el campo sigue vacío y el nombre propuesto sigue al slug que se corrija.
+     * se valida ese. Se agrega solo a los datos que se validan, no a la petición: al volver el formulario con errores
+     * se refleja lo que la persona envió. Lo escrito vuelve escrito; lo vacío vuelve vacío y se deriva otra vez.
      *
      * @return array<string, mixed>
      */
@@ -83,20 +82,6 @@ class StoreOrganizacionRequest extends FormRequest
         }
 
         return $datos;
-    }
-
-    /**
-     * La excepción a lo anterior: si el nombre derivado es el que falla (ya lo usa alguien), se devuelve escrito en
-     * el campo, para que se vea cuál chocó y se pueda cambiar.
-     */
-    protected function failedValidation(Validator $validator): void
-    {
-        if ($this->usuarioPorDerivar() && $validator->errors()->has('admin_username')) {
-            // Sobre la petición original, que es de donde salen los valores que vuelven; el Form Request es una copia.
-            request()->merge(['admin_username' => OrganizacionService::usuarioDelAdministrador((string) $this->input('slug'))]);
-        }
-
-        parent::failedValidation($validator);
     }
 
     /** Vacío y con un slug del que se pueda derivar: con un slug mal escrito ya falla el slug, y alcanza. */
@@ -194,13 +179,18 @@ class StoreOrganizacionRequest extends FormRequest
      */
     public function messages(): array
     {
+        // Un derivado que choca no está escrito en ningún campo: el mensaje tiene que nombrarlo.
+        $repetido = $this->usuarioPorDerivar()
+            ? 'El usuario «'.OrganizacionService::usuarioDelAdministrador((string) $this->input('slug')).'», que sale del slug, ya está en uso. Los nombres de usuario son únicos en toda la plataforma: escribí otro para el administrador.'
+            : StoreUsuarioRequest::MENSAJE_USERNAME_REPETIDO;
+
         return [
             'slug.regex' => 'El slug solo puede llevar minúsculas, números y guiones, sin guiones al principio, al final ni repetidos.',
             'logo.mimes' => 'El logo debe ser una imagen PNG, JPG o WebP.',
             'logo.max' => 'El logo no puede pesar más de 2 MB.',
             'id_plan.required' => 'Elegí el plan y su modalidad de cobro.',
             'id_modalidad.required_with' => 'Elegí el plan y su modalidad de cobro.',
-            'admin_username.unique' => StoreUsuarioRequest::MENSAJE_USERNAME_REPETIDO,
+            'admin_username.unique' => $repetido,
             'admin_username.regex' => StoreUsuarioRequest::MENSAJE_USERNAME_FORMATO,
             'logo.uploaded' => 'No se pudo subir el logo; probá con una imagen más liviana.',
         ];

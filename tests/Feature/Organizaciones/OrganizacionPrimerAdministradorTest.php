@@ -244,29 +244,45 @@ describe('el usuario derivado del slug (RN-31)', function () {
             ->assertSessionHasErrors('slug')->assertSessionDoesntHaveErrors('admin_username');
     });
 
-    it('si el derivado ya existe, sale el mensaje de usuario repetido, el campo vuelve con él y no se crea nada', function () {
+    it('si el derivado ya existe, el mensaje lo nombra, el campo vuelve vacío como se envió y no se crea nada', function () {
         User::factory()->deOrganizacion(Organizacion::factory()->create())->conRol(Rol::Organizador)->create(['username' => 'iglesia-central-admin']);
 
         $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, ['admin_username' => '']))
-            ->assertSessionHasErrors(['admin_username' => StoreUsuarioRequest::MENSAJE_USERNAME_REPETIDO])
-            ->assertSessionHasInput('admin_username', 'iglesia-central-admin');
+            ->assertSessionHasErrors('admin_username');
 
-        expect(Organizacion::count())->toBe(1);
+        expect(session('errors')->first('admin_username'))->toContain('«iglesia-central-admin»')
+            ->and(session()->getOldInput('admin_username'))->toBeNull()
+            ->and(Organizacion::count())->toBe(1);
     });
 
-    it('en el diálogo, el choque del derivado vuelve dibujado con el nombre que chocó', function () {
-        User::factory()->deOrganizacion(Organizacion::factory()->create())->conRol(Rol::Organizador)->create(['username' => 'iglesia-central-admin']);
+    it('lo escrito a mano vuelve escrito, choque o falle otro campo', function (array $cambios) {
+        User::factory()->deOrganizacion(Organizacion::factory()->create())->conRol(Rol::Organizador)->create(['username' => 'ocupado']);
+        $datos = organizacionNueva($this->tarifa, ['admin_username' => 'fihnec-jefe', ...$cambios]);
+        $escrito = $datos['admin_username'];
 
-        $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, ['admin_username' => '']), ['X-Dialogo' => '/organizaciones/create', 'X-Requested-With' => 'XMLHttpRequest'])
-            ->assertStatus(422)->assertSee('value="iglesia-central-admin"', false);
-    });
+        $this->post(route('organizaciones.store'), $datos)->assertSessionHasErrors();
+        expect(session()->getOldInput('admin_username'))->toBe($escrito);
+        $this->get(route('organizaciones.create'))->assertSee('value="'.$escrito.'"', false);
 
-    it('si falla otra cosa, el campo vuelve vacío para que siga al slug que se corrija', function () {
+        $this->post(route('organizaciones.store'), $datos, ['X-Dialogo' => '/organizaciones/create', 'X-Requested-With' => 'XMLHttpRequest'])
+            ->assertStatus(422)->assertSee('value="'.$escrito.'"', false);
+    })->with([
+        'falla la contraseña' => [['admin_password' => '', 'admin_password_confirmation' => '']],
+        'falla el nombre' => [['admin_name' => '']],
+        'falla el slug' => [['slug' => 'mal slug']],
+        'choca el propio usuario' => [['admin_username' => 'ocupado']],
+    ]);
+
+    it('si se dejó vacío y falla otra cosa, vuelve vacío y se deriva del slug corregido', function () {
         $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, ['admin_name' => '', 'admin_username' => '']))
             ->assertSessionHasErrors('admin_name');
 
-        expect(session()->getOldInput('admin_username'))->toBeNull()
-            ->and(session()->getOldInput('slug'))->toBe('iglesia-central');
+        expect(session()->getOldInput('admin_username'))->toBeNull();
+
+        $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, ['slug' => 'corregido', 'admin_username' => '']))
+            ->assertSessionHasNoErrors();
+
+        expect(User::where('username', 'corregido-admin')->exists())->toBeTrue();
     });
 
     it('por la API, sin admin_username, también se deriva', function () {
