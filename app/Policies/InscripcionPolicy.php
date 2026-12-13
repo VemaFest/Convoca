@@ -47,4 +47,9 @@ class InscripcionPolicy
     {
         return $this->viewTrash($user);
     }
+
+    public function cambiarEstado(User $user, Inscripcion $inscripcion): bool
+    {
+        return $this->create($user);
+    }
 }

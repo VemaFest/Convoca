@@ -148,6 +148,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('evento')->name('eventos.inscripciones.store');
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.show');
+        Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])
+            ->whereNumber('inscripcion')->name('inscripciones.estado');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inscripcion\CambiarEstadoInscripcionRequest;
 use App\Http\Requests\Inscripcion\IndexInscripcionRequest;
 use App\Http\Requests\Inscripcion\StoreInscripcionRequest;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
@@ -14,6 +15,7 @@ use App\Models\Sexo;
 use App\Queries\InscripcionQuery;
 use App\Queries\ParticipanteQuery;
 use App\Services\CupoService;
+use App\Services\EstadoInscripcionService;
 use App\Services\InscripcionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -68,10 +70,23 @@ class InscripcionController extends Controller
             : $respuesta;
     }
 
-    public function show(Inscripcion $inscripcion, InscripcionQuery $consulta): View
+    public function show(Inscripcion $inscripcion, InscripcionQuery $consulta, EstadoInscripcionService $estados): View
     {
         Gate::authorize('view', $inscripcion);
+        $inscripcion = $consulta->conSaldo($inscripcion)->load(['evento.estado', 'participante', 'estado']);
 
-        return view('inscripciones.show', ['inscripcion' => $consulta->conSaldo($inscripcion)->load(['evento.estado', 'participante', 'estado'])]);
+        return view('inscripciones.show', ['inscripcion' => $inscripcion, 'acciones' => $estados->acciones($inscripcion)]);
+    }
+
+    public function estado(CambiarEstadoInscripcionRequest $request, Inscripcion $inscripcion, EstadoInscripcionService $estados): RedirectResponse
+    {
+        $aviso = $estados->cambiar($inscripcion, $request->integer('estado'));
+
+        // Se vuelve a donde se apretó el botón (el detalle o el listado).
+        $respuesta = back(fallback: route('inscripciones.show', $inscripcion));
+
+        return $aviso === null
+            ? $respuesta->with('ok', "{$inscripcion->participante->nombreCompleto()}: inscripción {$inscripcion->estado->nombre_estado_inscripcion}.")
+            : $respuesta->with('aviso', $aviso);
     }
 }

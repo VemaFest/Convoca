@@ -32,6 +32,16 @@
                         <td class="num hidden md:table-cell">L {{ number_format((float) $inscripcion->saldo, 2) }}</td>
                         <td class="hidden lg:table-cell">{{ $inscripcion->fecha_inscripcion->format('d/m/Y') }}</td>
                         <td class="cell-actions">
+                            @can('cambiarEstado', $inscripcion)
+                                @if ($evento->permiteCambiarInscripciones() && in_array($inscripcion->id_estado_inscripcion, [App\Models\EstadoInscripcion::PENDIENTE, App\Models\EstadoInscripcion::LISTA_ESPERA], true))
+                                    <form method="POST" action="{{ route('inscripciones.estado', $inscripcion) }}" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="estado" value="{{ App\Models\EstadoInscripcion::CONFIRMADA }}">
+                                        <button type="submit" class="btn-link">{{ $inscripcion->id_estado_inscripcion === App\Models\EstadoInscripcion::LISTA_ESPERA ? 'Promover' : 'Confirmar' }}</button>
+                                    </form>
+                                @endif
+                            @endcan
                             <a href="{{ route('inscripciones.show', $inscripcion) }}" class="btn-link">Ver</a>
                         </td>
                     </tr>

@@ -6,9 +6,23 @@
     <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
         <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $inscripcion->evento) }}">{{ $inscripcion->evento->nombre_evento }}</a> / <a href="{{ route('eventos.inscripciones.index', $inscripcion->evento) }}">Inscripciones</a> / <span aria-current="page">Detalle</span>
     </nav>
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold">{{ $inscripcion->participante->nombreCompleto() }}</h1>
-        <p class="mt-1"><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></p>
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">{{ $inscripcion->participante->nombreCompleto() }}</h1>
+            <p class="mt-1"><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></p>
+        </div>
+        @can('cambiarEstado', $inscripcion)
+            <div class="flex flex-wrap items-center gap-3">
+                @foreach ($acciones as $destino => $accion)
+                    <form method="POST" action="{{ route('inscripciones.estado', $inscripcion) }}">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="estado" value="{{ $destino }}">
+                        <button type="submit" class="btn btn-secondary">{{ $accion }}</button>
+                    </form>
+                @endforeach
+            </div>
+        @endcan
     </div>
 
     <section class="card card-body w-full max-w-form" aria-labelledby="datos-inscripcion">
