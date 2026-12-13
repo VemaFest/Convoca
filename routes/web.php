@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PerfilController;
@@ -79,6 +80,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('sede')->withTrashed()->name('sedes.restaurar');
         Route::resource('sedes', SedeController::class)->parameters(['sedes' => 'sede'])
             ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('sede');
+    });
+
+    // Eventos de la organización en la que se actúa (RF-M1-04).
+    Route::middleware('inquilino')->group(function (): void {
+        Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
+            ->only(['create', 'store'])->whereNumber('evento');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.
