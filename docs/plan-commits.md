@@ -419,7 +419,7 @@ feat(actividades): exponer API protegida y documentar en Postman
 > prueba entiende solo las formas que la colección usa hoy y falla ante otra) y adjuntar un archivo de logo. Los
 > ejemplos de 422, 403 y 404 son documentación: los cubren las pruebas de API, no esta corrida.
 
-### Módulo 2 — Participantes (14 commits)
+### Módulo 2 — Participantes (13 commits)
 
 ```
 feat(participantes): crear migración y modelo con auditoría
@@ -428,7 +428,6 @@ feat(participantes): agregar creación con unicidad por organización
 feat(participantes): agregar listado con búsqueda, filtro y paginación
 feat(participantes): agregar edición
 feat(participantes): agregar borrado suave y papelera
-feat(participantes): agregar historial de eventos del participante
 feat(participantes): validar límite de participantes del plan
 feat(participantes): exponer API protegida y documentar en Postman
 
@@ -443,7 +442,12 @@ feat(contactos): exponer API protegida y documentar en Postman
 
 > **RF-M0-06 queda abierto hasta ese commit.** El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
 
-### Módulo 3 — Inscripciones y pagos (17 commits)
+> **Movido fuera del módulo 2** (decidido el 13 dic 2026):
+> - **Historial de eventos del participante (RF-M2-06) y el bloqueo de borrado con inscripciones activas (RF-M2-09)** van al
+>   módulo 3: dependen de `inscripciones` y de `vista_inscripciones_saldo`, que no existen todavía.
+> - **Importar participantes (RF-M2-08)** va al módulo 8, donde entra `maatwebsite/excel` y cubre CSV y Excel de una vez.
+
+### Módulo 3 — Inscripciones y pagos (19 commits)
 
 ```
 feat(inscripciones): crear migración y modelo con auditoría
@@ -464,6 +468,9 @@ feat(pagos): validar que la suma de pagos no supere el monto
 feat(pagos): agregar vista de saldo desde vista_inscripciones_saldo
 feat(pagos): agregar anulación de pago y recibo imprimible
 feat(pagos): exponer API protegida y documentar en Postman
+
+feat(participantes): agregar historial de eventos del participante
+feat(participantes): impedir borrar con inscripciones activas
 ```
 
 ### Módulo 4 — Asistencia (7 commits)
@@ -556,6 +563,7 @@ feat(informes): agregar informe de pagos por método y rango de fechas
 feat(informes): agregar informe de tareas por comité
 feat(informes): restringir informes al plan que los incluye
 docs(informes): documentar endpoints de informes en Postman
+feat(participantes): importar participantes desde CSV o Excel
 ```
 
 ---
