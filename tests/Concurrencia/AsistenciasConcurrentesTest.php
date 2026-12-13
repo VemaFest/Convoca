@@ -65,11 +65,20 @@ it('quitarle el derecho mientras otra petición registra', function (string $cam
     expect(DB::table('asistencias_evento')->count())->toBe(0);
 })->with(['cancelar la inscripción', 'cancelar el evento']);
 
-it('anular y volver a leer a la vez dejan una sola fila', function () {
+it('cancelada justo después de leer el código, ya no entra', function () {
+    // Sin releer la inscripción bajo el bloqueo se decidiría sobre el estado que se leyó antes.
+    mientrasOtraPeticion(($this->quitar)('cancelar la inscripción'), $this->registrar, 'from `inscripciones`');
+
+    expect(DB::table('asistencias_evento')->count())->toBe(0);
+});
+
+it('anular mientras otra petición cancela el evento', function () {
     ($this->registrar)();
     $anular = fn () => app(AsistenciaService::class)->anular(AsistenciaEvento::findOrFail(DB::table('asistencias_evento')->value('id_asistencia')));
 
-    mientrasOtraPeticion($this->registrar, $anular);
+    mientrasOtraPeticion(($this->quitar)('cancelar el evento'), $anular);
 
-    expect(DB::table('asistencias_evento')->count())->toBe(1);
+    // La cancelación tuvo que esperar: no se anuló en un evento que ya no dejaba volver a registrar.
+    expect(DB::table('asistencias_evento')->value('deleted_at'))->not->toBeNull()
+        ->and(DB::table('eventos')->value('id_estado_evento'))->toBe(EstadoEvento::ABIERTO);
 });
