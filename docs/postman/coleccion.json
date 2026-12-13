@@ -97,7 +97,7 @@
                 "login"
               ]
             },
-            "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+            "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
           },
           "response": [
             {
@@ -130,7 +130,7 @@
                     "login"
                   ]
                 },
-                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
               },
               "status": "OK",
               "code": 200,
@@ -173,7 +173,7 @@
                     "login"
                   ]
                 },
-                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
               },
               "status": "Unauthorized",
               "code": 401,
@@ -216,7 +216,7 @@
                     "login"
                   ]
                 },
-                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
               },
               "status": "Unprocessable Content",
               "code": 422,
@@ -228,113 +228,6 @@
                 }
               ],
               "body": "{\n  \"message\": \"El campo contraseña es obligatorio.\",\n  \"errors\": {\n    \"password\": [\n      \"El campo contraseña es obligatorio.\"\n    ]\n  }\n}"
-            }
-          ]
-        },
-        {
-          "name": "Cambiar la contraseña inicial del Superadministrador",
-          "request": {
-            "method": "PUT",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/perfil/password",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "perfil",
-                "password"
-              ]
-            },
-            "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el Superadministrador recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"current_password\": \"{{password}}\",\n  \"password\": \"{{password}}-nueva\",\n  \"password_confirmation\": \"{{password}}-nueva\"\n}"
-            }
-          },
-          "response": [
-            {
-              "name": "204",
-              "originalRequest": {
-                "method": "PUT",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{base_url}}/perfil/password",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "perfil",
-                    "password"
-                  ]
-                },
-                "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el Superadministrador recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"current_password\": \"{{password}}\",\n  \"password\": \"{{password}}-nueva\",\n  \"password_confirmation\": \"{{password}}-nueva\"\n}"
-                }
-              },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 204) {",
-                  "  pm.collectionVariables.set('password', pm.collectionVariables.get('password') + '-nueva');",
-                  "}"
-                ]
-              }
             }
           ]
         },
