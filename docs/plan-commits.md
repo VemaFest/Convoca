@@ -419,7 +419,7 @@ feat(actividades): exponer API protegida y documentar en Postman
 > prueba entiende solo las formas que la colección usa hoy y falla ante otra) y adjuntar un archivo de logo. Los
 > ejemplos de 422, 403 y 404 son documentación: los cubren las pruebas de API, no esta corrida.
 
-### Módulo 2 — Participantes (13 commits)
+### Módulo 2 — Participantes (14 commits)
 
 ```
 feat(participantes): crear migración y modelo con auditoría
@@ -438,7 +438,17 @@ feat(usuarios): vincular usuario con participante
 feat(contactos): crear migración y modelo con auditoría
 feat(contactos): agregar gestión de contactos de emergencia
 feat(contactos): exponer API protegida y documentar en Postman
+
+test(actividades): cubrir permisos y aislamiento en la API
 ```
+
+> **`test(actividades)`** (13 dic 2026) es del módulo 1 y entra en esta rama: la API de actividades no probaba quién ve
+> la papelera y restaura, ni que la actividad de otro evento dé 404. Tres huecos de autorización y aislamiento ya en
+> `main`, hallados al romper las reglas a propósito.
+
+> **Anotado, sin hacer:** el selector «Participante vinculado» del formulario de usuarios es un `<select>` sin búsqueda.
+> Con muchos participantes va a ser incómodo. La pantalla se usa poco y resolverlo bien sin JavaScript no es barato:
+> se hace cuando moleste.
 
 > **RF-M0-06 quedó cerrado con ese commit** (13 dic 2026). Lo que se anotó mientras estaba abierto: El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
 

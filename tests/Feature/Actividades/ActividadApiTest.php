@@ -49,3 +49,30 @@ test('sin token 401, sin permiso 403 y lo ajeno 404', function () {
     Sanctum::actingAs($this->adminA);
     $this->getJson("/api/eventos/{$this->ajeno->getKey()}/actividades")->assertNotFound();
 });
+
+test('la papelera y restaurar son solo del Administrador', function () {
+    $organizador = User::factory()->deOrganizacion($this->adminA->organizacion)->conRol(Rol::Organizador)->create();
+    $url = "{$this->base}/{$this->actividad->getKey()}";
+    Sanctum::actingAs($this->adminA);
+    $this->postJson("{$url}/restaurar")->assertNotFound();
+    $this->deleteJson($url)->assertNoContent();
+
+    Sanctum::actingAs($organizador);
+    $this->getJson("{$this->base}/papelera")->assertForbidden();
+    $this->postJson("{$url}/restaurar")->assertForbidden();
+});
+
+test('la actividad de otro evento de la organización es 404, y sin organización 409', function () {
+    $this->actingAs($this->adminA);
+    $otro = Evento::factory()->deOrganizacion($this->adminA->organizacion)->create();
+    $deOtro = ActividadEvento::factory()->deEvento($otro)->create();
+    auth()->logout();
+    Auth::forgetGuards();
+
+    Sanctum::actingAs($this->adminA);
+    $this->getJson("{$this->base}/{$deOtro->getKey()}")->assertNotFound();
+    $this->deleteJson("{$this->base}/{$deOtro->getKey()}")->assertNotFound();
+
+    Sanctum::actingAs(User::whereNull('id_organizacion')->first());
+    $this->getJson($this->base)->assertStatus(409);
+});
