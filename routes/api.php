@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
+use App\Http\Controllers\Api\SedeController;
 use App\Http\Controllers\Api\TipoEventoController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +60,15 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
             ->whereNumber('tipo_evento')->withTrashed()->name('api.tipos-evento.restaurar');
         Route::apiResource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
             ->whereNumber('tipo_evento')->names('api.tipos-evento');
+    });
+
+    // Sedes de la organización del token (RF-M1-01). «papelera» va antes del resource.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/sedes/papelera', [SedeController::class, 'papelera'])->name('api.sedes.papelera');
+        Route::post('/sedes/{sede}/restaurar', [SedeController::class, 'restaurar'])
+            ->whereNumber('sede')->withTrashed()->name('api.sedes.restaurar');
+        Route::apiResource('sedes', SedeController::class)->parameters(['sedes' => 'sede'])
+            ->whereNumber('sede')->names('api.sedes');
     });
 
     // Tarifas de un plan: siempre anidadas, sin listado global.
