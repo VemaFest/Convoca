@@ -2,6 +2,7 @@
 
 use App\Models\Evento;
 use App\Models\Organizacion;
+use App\Models\Participante;
 use App\Models\Sede;
 use App\Models\TipoEvento;
 use App\Models\User;
@@ -29,6 +30,12 @@ aislamientoDeEntidadConDueno(
     'Evento',
     Evento::class,
     fn (Organizacion $organizacion) => Evento::factory()->deOrganizacion($organizacion)->create(),
+);
+
+aislamientoDeEntidadConDueno(
+    'Participante',
+    Participante::class,
+    fn (Organizacion $organizacion) => Participante::factory()->deOrganizacion($organizacion)->create(),
 );
 
 /**
