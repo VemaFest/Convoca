@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\ActividadController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
@@ -94,6 +95,13 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('evento');
         Route::get('eventos/{evento}/estado', [EventoEstadoController::class, 'confirmar'])->whereNumber('evento')->name('eventos.estado');
         Route::patch('eventos/{evento}/estado', [EventoEstadoController::class, 'update'])->whereNumber('evento')->name('eventos.estado.update');
+
+        // Agenda del evento: siempre a través de él.
+        Route::resource('eventos.actividades', ActividadController::class)
+            ->parameters(['eventos' => 'evento', 'actividades' => 'actividad'])
+            ->only(['create', 'store'])
+            ->whereNumber(['evento', 'actividad'])
+            ->scoped();
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

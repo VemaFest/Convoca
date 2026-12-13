@@ -2,6 +2,7 @@
 
 use App\Enums\Rol;
 use App\Models\EstadoEvento;
+use App\Models\Evento;
 use App\Models\Organizacion;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
@@ -45,6 +46,14 @@ function datosDeEventoParaDialogo(): array
     ];
 }
 
+/** Un único evento de la organización por prueba, con las fechas que usa el caso de actividades. */
+function eventoParaDialogo(): Evento
+{
+    datosDeEventoParaDialogo();
+
+    return Evento::first() ?? Evento::factory()->deOrganizacion(test()->org)->create(['fecha_inicio' => '2027-03-10 08:00', 'fecha_fin' => '2027-03-10 18:00']);
+}
+
 /**
  * Cada caso: quién entra, la pantalla de crear, qué se envía vacío (falla) y qué se envía bien (guarda).
  *
@@ -62,6 +71,16 @@ function entidadesConDialogo(): array
             'error' => 'El campo nombre del tipo de evento es obligatorio.',
             'titulo' => 'Nuevo tipo de evento',
             'mensaje' => 'creado',
+        ]],
+        'actividades' => [[
+            'actor' => 'admin',
+            'pantalla' => fn () => route('eventos.actividades.create', eventoParaDialogo()),
+            'envio' => fn () => route('eventos.actividades.store', eventoParaDialogo()),
+            'vacio' => ['titulo' => ''],
+            'bien' => ['titulo' => 'Apertura', 'fecha_hora_inicio' => '2027-03-10T08:00', 'fecha_hora_fin' => '2027-03-10T09:00'],
+            'error' => 'El campo título es obligatorio.',
+            'titulo' => 'Nueva actividad',
+            'mensaje' => 'agregada',
         ]],
         'eventos' => [[
             'actor' => 'admin',
