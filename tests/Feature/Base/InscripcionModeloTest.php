@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Inquilino;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->superadmin = User::factory()->superadministrador()->create();
@@ -32,7 +33,6 @@ function inscribirDirecto(Evento $evento, Participante $participante, array $dat
     $inscripcion = new Inscripcion($datos);
     $inscripcion->id_evento = $evento->getKey();
     $inscripcion->id_participante = $participante->getKey();
-    $inscripcion->codigo_qr = str()->random(64);
     $inscripcion->save();
 
     return $inscripcion;
@@ -129,4 +129,23 @@ it('sigue nombrando a un participante que se borró después', function () {
     $this->ana->delete();
 
     expect($this->deA->fresh()->participante->is($this->ana))->toBeTrue();
+});
+
+it('genera un código de 64 caracteres, distinto en cada una y sin relación con el id', function () {
+    $nueva = inscribirDirecto($this->eventoA, $this->otra);
+
+    expect($nueva->codigo_qr)->toMatch('/^[A-Za-z0-9]{64}$/')
+        ->and($nueva->codigo_qr)->not->toBe($this->deA->codigo_qr);
+});
+
+it('no repite un código, aunque sea de otra organización o de una borrada', function () {
+    $ajeno = DB::table('inscripciones')->where('id_inscripcion', $this->deB->getKey())->value('codigo_qr');
+    $borrado = $this->deA->codigo_qr;
+    $this->deA->delete();
+    $libre = str_repeat('z', 64);
+    Str::createRandomStringsUsingSequence([$ajeno, $borrado, $libre]);
+
+    expect(inscribirDirecto($this->eventoA, $this->otra)->codigo_qr)->toBe($libre);
+
+    Str::createRandomStringsNormally();
 });

@@ -11,7 +11,6 @@ use App\Support\Inquilino;
 use Database\Seeders\CatalogosSeeder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 /**
  * La auditoría (`created_by`) la asigna ModelBase con Auth::id(): hay que autenticar a alguien antes.
@@ -37,7 +36,6 @@ class InscripcionFactory extends Factory
                 ?? Participante::factory()->deOrganizacion(Organizacion::findOrFail($this->evento->id_organizacion))->create()->getKey(),
             'id_estado_inscripcion' => fn () => self::asegurarEstado(EstadoInscripcion::PENDIENTE),
             'monto' => 0,
-            'codigo_qr' => Str::random(64),
             'fecha_inscripcion' => now()->toDateString(),
         ];
     }

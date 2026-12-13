@@ -7,6 +7,8 @@ use Database\Factories\InscripcionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -14,7 +16,7 @@ use LogicException;
  *
  * NO son asignables en masa: el evento (sale de la relación), el participante y el monto (los pone el servicio;
  * el monto es el costo copiado al inscribir, RN-06), el estado (solo lo cambia la máquina de estados) ni el
- * `codigo_qr`.
+ * `codigo_qr`, que se genera solo al crear (RF-M3-02) y es lo que va en el gafete.
  */
 #[Fillable(['fecha_inscripcion', 'observaciones'])]
 class Inscripcion extends ModelBase
@@ -46,6 +48,8 @@ class Inscripcion extends ModelBase
             if (! Participante::query()->whereKey($inscripcion->id_participante)->where('id_organizacion', $delEvento)->exists()) {
                 throw new LogicException('No se puede inscribir a un participante que no es de la organización del evento.');
             }
+
+            $inscripcion->codigo_qr ??= self::tokenUnico();
         });
 
         static::updating(function (self $inscripcion): void {
@@ -53,6 +57,19 @@ class Inscripcion extends ModelBase
                 throw new LogicException('El participante de una inscripción no se puede cambiar.');
             }
         });
+    }
+
+    /**
+     * Aleatorio, de 64 caracteres y sin relación con el id. La comprobación va por el validador porque mira la
+     * tabla entera (todas las organizaciones y la papelera), que es el alcance del `UNIQUE` de la base.
+     */
+    private static function tokenUnico(): string
+    {
+        do {
+            $token = Str::random(64);
+        } while (Validator::make(['codigo_qr' => $token], ['codigo_qr' => 'unique:inscripciones,codigo_qr'])->fails());
+
+        return $token;
     }
 
     /**
