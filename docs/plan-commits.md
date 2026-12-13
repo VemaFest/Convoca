@@ -287,6 +287,34 @@ feat(ui): confirmaciones de Eliminar y Suspender en el diálogo
 > - **Baja de una tarifa que una organización usa.** Igual que la del plan: no hay regla en el ERS y se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
 > - **Baja de un plan con organizaciones asignadas.** No hay regla en el ERS. Se decide en el bloque de `organizaciones`, cuando haya contra qué validar.
 
+### Bloque «Creación de organizaciones» (fase 05, después del bloque del diálogo y antes del módulo 1)
+
+Tres commits, en este orden. **No se codifica hasta que cierre el bloque del diálogo y Victor dé su visto bueno.** Los requisitos nuevos ya están en el ERS: RN-30 a RN-33, RF-MT-16 y RD-15 (se escribieron antes que el código, como se pidió).
+
+```
+feat(organizaciones): derivar el usuario del primer administrador del slug
+feat(organizaciones): generar la contraseña del primer administrador y mostrarla en un panel de credenciales
+feat(usuarios): cambio de contraseña obligatorio al primer ingreso (users.password_changed_at)
+```
+
+> **Commit 1 — el usuario derivado (RN-30, RN-31).**
+> - **El slug se queda a mano, y la razón queda escrita porque es de las que alguien vuelve a proponer.** Victor evaluó derivarlo del nombre y lo descartó: los nombres reales producen direcciones inservibles (un nombre de 85 caracteres no cabe en la columna de 80; «Hondureñas» pierde la eñe) y lo que la gente quiere es una sigla, que la máquina no puede adivinar; además tres organizaciones pueden compartir sigla (`fihnec`, `fihnec-tech`, `fihnec-capital`). No cambia nada del comportamiento actual: único, 422 si está tomado, nunca un `-2` automático. Opcional, si sale barato: mostrar bajo el campo la dirección pública completa que va a quedar.
+> - **Usuario del administrador = slug + `-admin`**, prellenado y editable. Con JS se escribe mientras se teclea el slug y deja de hacerlo cuando el campo se toca; sin JS, si llega vacío lo deriva el servidor del slug enviado. Recorte de la parte del slug a 44 caracteres (50 − 6). Si choca, el mensaje de usuario repetido que ya existe. El nombre completo sigue obligatorio y a mano.
+> - Pruebas: derivación en el servicio (vacío, relleno, slug largo, choque), el slug no se deriva del nombre, aislamiento intacto. El JS va a la lista de comprobaciones manuales de Victor.
+
+> **Commit 2 — la contraseña generada y el panel de credenciales (RN-32).**
+> - Los dos campos de contraseña del administrador desaparecen del formulario. Se genera una por organización, al azar, **sin caracteres ambiguos** (0/O, 1/l/I), y se muestra **una sola vez**. No se envía por correo y no se guarda en claro en ningún lado (ni en sesión persistente, ni en log, ni en la auditoría). **Se comprueba dónde podría quedar registrada:** `activity_log`, el log de la aplicación y cualquier cosa que registre cuerpos de respuesta. La contraseña generada viaja **en la respuesta, no en la petición**, así que `NO_REFLEJAR` (que protege lo que vuelve de la petición al formulario) no la alcanza: hay que comprobar que nada registre cuerpos de respuesta, además de los dos primeros. Si se pierde, el Superadministrador la restablece (RF-MT-14).
+> - **Descartado: una contraseña genérica compartida.** El slug es público y de él se deriva el usuario, así que una contraseña igual para todas las organizaciones nuevas deja la cuenta de administrador de cada una abierta a cualquiera que conozca la convención, hasta que su dueño entre por primera vez.
+> - **Excepción explícita al contrato del 204 del diálogo.** Hoy el éxito con `X-Dialogo` responde 204, cierra y refresca; ahí no hay dónde mostrar una contraseña. Para la **creación de organización**, el servidor responde con el **fragmento de un panel de credenciales** (código 200, no 204) en lugar del 204: el diálogo lo muestra y el usuario lo cierra cuando ya la copió; al cerrarlo, el listado se refresca como tras cualquier éxito. Sin JS, la página de éxito muestra lo mismo. Se documenta junto al contrato del 204 en este plan y en `docs/diseno.md` («Formularios en diálogo»). El panel no puede quedar en el historial del navegador ni recargarse con la contraseña: se sirve en la respuesta del propio envío, no se guarda para mostrarla otra vez. `Dialogo`/`ResponderEnDialogo` necesitan un modo «el éxito trae panel», que es el que se prueba (200 con panel, sin flash pendiente, contraseña ausente de la sesión y del log).
+> - Pruebas: la contraseña cumple el alfabeto sin ambiguos y su longitud, es distinta entre organizaciones, el administrador entra con ella, no aparece en ninguna parte guardada, y el hash es el de siempre.
+
+> **Commit 3 — cambio obligatorio al primer ingreso (RF-MT-16, RN-33, RD-15).**
+> - **Requisito nuevo, no la implementación de uno existente:** ya está escrito en el ERS antes de codificar.
+> - **Columna nueva `users.password_changed_at`** (`TIMESTAMP NULL`) que `convoca_db_v2.sql` no tiene: desvío del esquema, anotado en CLAUDE.md y en el ERS (RD-15), como la exclusión de `users` del borrado suave. Va editando el `create` de `users`, no con un `add_*`. Nula = «nunca la cambió»; se deja nula al crear el usuario **y** cuando un administrador restablece su contraseña; se llena cuando el propio usuario la cambia (`perfil/password`). Esto exige **autorización expresa de Victor para editar el `create` de `users`** y para rehacer la base de desarrollo (`migrate:fresh --seed`, que no ejecuto yo).
+> - Middleware: en la web manda a `perfil/password` a quien la tenga nula, dejando pasar solo esa ruta (GET y su envío) y cerrar sesión; en la API, 403 con el motivo. Misma forma que `organizacion.activa`, y su orden respecto de los demás middlewares se fija con una prueba (como `inquilino` antes del binding).
+> - Pruebas: nula al crear y al restablecer, llena al cambiar, redirección en la web, 403 en la API, rutas permitidas, el Superadministrador sin organización también, y `UserFactory` con un estado explícito para los usuarios de prueba que ya cambiaron su contraseña (si no, la suite entera cae en la redirección). **Es la misma trampa que `id_organizacion = NULL`** (véase «Peligro de `NULL` = Superadministrador» en las notas de alcance del módulo 0): un valor por omisión que hace que todas las pruebas ejerciten el caso raro sin que nadie lo note. Aquí el riesgo es el inverso y más silencioso: si la factory deja `password_changed_at` nula por omisión, todas las pruebas de web y API chocan con la redirección; si la deja llena por omisión, ninguna ejercita el primer ingreso salvo las que lo piden. Por omisión, llena (el caso común); el caso «nunca la cambió» es un estado con nombre (`->sinCambiarPassword()`) y lo usan solo las pruebas de este requisito. El patrón se va a repetir con cualquier columna cuyo valor nulo cambie el comportamiento.
+> - Ruptura deliberada: quitar el middleware, dejar pasar otra ruta, no anular al restablecer.
+
 ### Módulo 1 — Eventos (21 commits)
 
 ```
