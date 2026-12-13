@@ -654,6 +654,14 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - **El JavaScript** no tiene prueba automática: se comprueba a mano con las listas de cada pantalla.
 - **Lo que depende del host** es invisible: el cliente de pruebas usa `localhost`.
 
+**Pruebas de concurrencia (`tests/Concurrencia`).** Para toda regla de `CLAUDE.md` §3.1.1.
+- **Primero en rojo**, antes de tocar el código. Si no se puede reproducir, se dice y no se arregla a ciegas: puede que el invariante lo sostenga otra cosa.
+- No usan `RefreshDatabase`: los datos se confirman de verdad para que la segunda conexión los vea. `tests/Pest.php` prepara la conexión `otra` y hace reconstruir la base después.
+- `mientrasOtraPeticion($otra, $accion, $tras)` (`tests/Concurrencia/Ayuda.php`) corre `$otra` en la segunda conexión, con los servicios de verdad, a mitad de `$accion`: después de la primera consulta de su transacción, o de la primera que contenga `$tras`. Que `$otra` quede esperando el bloqueo (1 s) es el resultado correcto. Se afirma **cómo quedó la base**.
+- Los dos órdenes: la otra borra mientras esta usa, y la otra usa mientras esta borra. En «usar», además, que la otra entre **después de la comprobación y antes de guardar** (`$tras` = `from `tabla``): sin ese caso, quitar el bloqueo de `vigente()` no hacía caer nada.
+- Aparte, sin carrera: el dato cambia entre la validación del formulario y la escritura.
+- **Trampa:** un modelo creado en la primera conexión la conserva. Dentro de `$otra` se carga por id (`Plan::findOrFail($id)`), nunca por la relación de un modelo ya cargado: el bloqueo correría en la propia transacción y no esperaría a nadie.
+
 **Fuera de la secuencia.**
 - Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
 
@@ -710,3 +718,5 @@ Una rama por módulo. `main` solo recibe lo que ya fue revisado y fusionado. Si 
 - [ ] No hay `.env` ni credenciales en el commit
 - [ ] El commit va encadenado a la suite, para que una en rojo lo impida: `set -o pipefail; php artisan test --compact | tail -1 && git add … && git commit …`. Sin `pipefail` el `tail` devuelve 0 y el commit pasa igual
 - [ ] Una prueba que depende del límite del plan lo fija ella misma; no lo hereda del valor que sortee la fábrica
+- [ ] `git add` con **rutas explícitas**, nunca `-A` ni `.`: con ellos entra lo que esté en el árbol, incluido lo que nadie está mirando. Después, `git show --name-status HEAD`
+- [ ] Ningún archivo se saca del árbol para acotar una corrida. Se le pasa la ruta al corredor (`php artisan test <archivo>`, `mut_iniciar <archivo>`) o se excluye con `--exclude-filter`
