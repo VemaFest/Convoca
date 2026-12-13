@@ -26,6 +26,12 @@
         <form method="post" action="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="card card-body">
             @csrf
 
+            {{-- Campo trampa: ni se ve, ni recibe foco, ni lo lee un lector de pantalla. --}}
+            <div class="hidden" aria-hidden="true">
+                <label for="sitio_web">Dejá este campo vacío</label>
+                <input id="sitio_web" name="sitio_web" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
             <h2 class="section-title">Tus datos</h2>
             <div class="field-grid">
                 @include('portal._campo', ['nombre' => 'nombres', 'etiqueta' => 'Nombres', 'requerido' => true, 'autocompletar' => 'given-name'])

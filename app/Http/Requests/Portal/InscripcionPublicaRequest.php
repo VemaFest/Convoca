@@ -33,6 +33,8 @@ class InscripcionPublicaRequest extends FormRequest
             'nombre_contacto' => ['required', 'string', 'max:150'],
             'parentesco' => ['nullable', 'string', 'max:50'],
             'telefono_contacto' => ['required', 'string', 'max:20'],
+            // Campo trampa (RF-M6-09): está oculto, así que solo lo llena un programa.
+            'sitio_web' => ['prohibited'],
         ];
     }
 
@@ -42,6 +44,7 @@ class InscripcionPublicaRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'sitio_web.prohibited' => 'No pudimos procesar el envío. Recargá la página y volvé a intentarlo.',
             'identidad.required_without' => 'Escribí tu identidad o tu correo.',
             'correo_electronico.required_without' => 'Escribí tu correo o tu identidad.',
             'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
