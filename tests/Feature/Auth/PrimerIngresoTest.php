@@ -98,6 +98,20 @@ describe('cuándo queda nula y cuándo se llena', function () {
     });
 });
 
+describe('adónde lleva el cambio', function () {
+    it('si era obligatorio, al Panel con su mensaje', function () {
+        $this->actingAs($this->nuevo)->put(route('perfil.password.cambiar'), cambioDePassword())->assertRedirect(route('inicio'));
+
+        $this->get(route('inicio'))->assertOk()->assertSee('Contraseña cambiada.');
+    });
+
+    it('si vino por su cuenta, se queda en la pantalla con su mensaje', function () {
+        $this->actingAs($this->admin)->put(route('perfil.password.cambiar'), cambioDePassword())->assertRedirect(route('perfil.password'));
+
+        $this->get(route('perfil.password'))->assertOk()->assertSee('Contraseña cambiada.');
+    });
+});
+
 describe('mientras no la cambie', function () {
     it('en la web todo lleva a cambiar la contraseña', function (string $metodo, string $ruta) {
         $this->actingAs($this->nuevo)->call($metodo, $ruta)->assertRedirect(route('perfil.password'));

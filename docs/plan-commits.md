@@ -336,6 +336,8 @@ feat(usuarios): cambio de contraseña obligatorio al primer ingreso (users.passw
 
 > **Ajuste, pedido por Victor: `fix(organizaciones): usar /org/{slug} como prefijo público en lugar de /o/{slug}`.** Cambia solo cuál es el prefijo, no el porqué: la `o` sola no se entiende al leerla y la dirección se va a dictar por teléfono o imprimir en un gafete. Mismo alcance que la entrada anterior.
 
+> **Ajuste, pedido por Victor: `fix(usuarios): ir al Panel tras el cambio de contraseña obligatorio`.** Solo cuando era obligatorio (`password_changed_at` nula antes de guardar): quien acaba de entrar por primera vez no quiere quedarse en la pantalla de la contraseña. Quien entra a `perfil/password` por su cuenta se queda ahí con su mensaje. La API no cambia (204).
+
 ### Módulo 1 — Eventos (21 commits)
 
 ```
