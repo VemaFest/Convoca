@@ -19488,6 +19488,88 @@
               "body": "{\n    \"data\": {\n        \"id_tarea\": 1,\n        \"id_comite\": 1,\n        \"comite\": \"Logística\",\n        \"id_evento\": 1,\n        \"titulo\": \"Alquilar 120 sillas\",\n        \"descripcion\": \"Cien sillas plegables\",\n        \"fecha_limite\": \"2027-03-01\",\n        \"id_estado_tarea\": 2,\n        \"estado\": \"En proceso\",\n        \"vencida\": false,\n        \"id_miembro\": 1,\n        \"responsable\": \"María José Cruz\",\n        \"created_at\": \"2026-12-13T15:59:12-06:00\",\n        \"updated_at\": \"2026-12-13T15:59:12-06:00\",\n        \"deleted_at\": null\n    }\n}"
             }
           ]
+        },
+        {
+          "name": "Avance por comité",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/comites/avance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "comites",
+                "avance"
+              ]
+            },
+            "description": "Tareas totales, completadas, pendientes (incluye las que están en proceso) y vencidas de cada comité. Filtros: q, vencidas (1), per_page y page."
+          },
+          "response": [
+            {
+              "name": "200 · avance",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/comites/avance",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "comites",
+                    "avance"
+                  ]
+                },
+                "description": "Tareas totales, completadas, pendientes (incluye las que están en proceso) y vencidas de cada comité. Filtros: q, vencidas (1), per_page y page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_comite\": 1,\n            \"comite\": \"Logística\",\n            \"total\": 2,\n            \"completadas\": 1,\n            \"pendientes\": 1,\n            \"vencidas\": 1\n        },\n        {\n            \"id_comite\": 2,\n            \"comite\": \"Programa\",\n            \"total\": 1,\n            \"completadas\": 0,\n            \"pendientes\": 1,\n            \"vencidas\": 0\n        }\n    ],\n    \"links\": {\n        \"first\": \"{{base_url}}/eventos/1/comites/avance?page=1\",\n        \"last\": \"{{base_url}}/eventos/1/comites/avance?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"{{base_url}}/eventos/1/comites/avance?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"{{base_url}}/eventos/1/comites/avance\",\n        \"per_page\": 15,\n        \"to\": 2,\n        \"total\": 2\n    }\n}"
+            }
+          ]
         }
       ]
     },

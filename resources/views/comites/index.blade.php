@@ -9,6 +9,7 @@
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <h1 class="text-2xl font-bold">Comités</h1>
         <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ route('eventos.comites.avance', $evento) }}" class="btn btn-secondary">Avance</a>
             @can('viewTrash', App\Models\ComiteEvento::class)
                 <a href="{{ route('eventos.comites.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>
             @endcan

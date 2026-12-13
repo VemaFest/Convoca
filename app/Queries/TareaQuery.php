@@ -3,7 +3,6 @@
 namespace App\Queries;
 
 use App\Models\ComiteEvento;
-use App\Models\EstadoTarea;
 use App\Models\TareaComite;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -75,10 +74,7 @@ class TareaQuery
     {
         $consulta
             ->when(($filtros['estado'] ?? null) !== null, fn ($consulta) => $consulta->where('id_estado_tarea', $filtros['estado']))
-            // La misma regla que TareaComite::estaVencida().
-            ->when($filtros['vencidas'] ?? false, fn ($consulta) => $consulta
-                ->where('fecha_limite', '<', today()->toDateString())
-                ->whereNotIn('id_estado_tarea', EstadoTarea::CERRADOS));
+            ->when($filtros['vencidas'] ?? false, fn ($consulta) => $consulta->vencidas());
 
         // filled(), no una prueba de verdad: buscar «0» tiene que filtrar. Los comodines se toman literales.
         return $consulta->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {

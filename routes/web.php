@@ -21,6 +21,7 @@ use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
+use App\Http\Controllers\Web\TableroComiteController;
 use App\Http\Controllers\Web\TareaComiteController;
 use App\Http\Controllers\Web\TareaEstadoController;
 use App\Http\Controllers\Web\TipoEventoController;
@@ -154,6 +155,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::get('eventos/{evento}/comites', [ComiteController::class, 'index'])->whereNumber('evento')->name('eventos.comites.index');
         Route::get('eventos/{evento}/comites/create', [ComiteController::class, 'create'])->whereNumber('evento')->name('eventos.comites.create');
         Route::post('eventos/{evento}/comites', [ComiteController::class, 'store'])->whereNumber('evento')->name('eventos.comites.store');
+        Route::get('eventos/{evento}/comites/avance', [TableroComiteController::class, 'avance'])->whereNumber('evento')->name('eventos.comites.avance');
         Route::get('eventos/{evento}/comites/papelera', [ComiteController::class, 'papelera'])->whereNumber('evento')->name('eventos.comites.papelera');
         Route::get('comites/{comite}', [ComiteController::class, 'show'])->whereNumber('comite')->name('comites.show');
         Route::get('comites/{comite}/edit', [ComiteController::class, 'edit'])->whereNumber('comite')->name('comites.edit');

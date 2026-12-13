@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
 use App\Http\Controllers\Api\PlanTarifaController;
 use App\Http\Controllers\Api\SedeController;
+use App\Http\Controllers\Api\TableroComiteController;
 use App\Http\Controllers\Api\TareaComiteController;
 use App\Http\Controllers\Api\TipoEventoController;
 use App\Http\Controllers\Api\UsuarioController;
@@ -100,6 +101,8 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::put('/miembros/{miembro}', [ComiteMiembroController::class, 'update'])->whereNumber('miembro')->name('api.miembros.update');
         Route::delete('/miembros/{miembro}', [ComiteMiembroController::class, 'destroy'])->whereNumber('miembro')->name('api.miembros.destroy');
         Route::post('/miembros/{miembro}/restaurar', [ComiteMiembroController::class, 'restaurar'])->whereNumber('miembro')->withTrashed()->name('api.miembros.restaurar');
+
+        Route::get('/eventos/{evento}/comites/avance', [TableroComiteController::class, 'avance'])->whereNumber('evento')->name('api.eventos.comites.avance');
 
         // Las tareas (RF-M5-05 a 11) y las propias de quien pregunta (RF-M5-08).
         Route::get('/comites/{comite}/tareas', [TareaComiteController::class, 'index'])->whereNumber('comite')->name('api.comites.tareas.index');

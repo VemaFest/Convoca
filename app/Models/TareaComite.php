@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\PerteneceAUnComite;
 use Database\Factories\TareaComiteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -53,6 +54,16 @@ class TareaComite extends ModelBase
     public function estado(): BelongsTo
     {
         return $this->belongsTo(EstadoTarea::class, 'id_estado_tarea', 'id_estado_tarea')->withTrashed();
+    }
+
+    /**
+     * La misma regla que `estaVencida()`, para filtrar y contar en la base.
+     *
+     * @param  Builder<TareaComite>  $consulta
+     */
+    public function scopeVencidas(Builder $consulta): void
+    {
+        $consulta->where('fecha_limite', '<', today()->toDateString())->whereNotIn('id_estado_tarea', EstadoTarea::CERRADOS);
     }
 
     public function puedePasarA(int $estado): bool
