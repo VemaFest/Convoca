@@ -2572,7 +2572,7 @@
                 "organizaciones"
               ]
             },
-            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -2674,7 +2674,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2786,7 +2786,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2898,7 +2898,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3010,7 +3010,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3122,7 +3122,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3234,7 +3234,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
                 "body": {
                   "mode": "formdata",
                   "formdata": [

@@ -17,6 +17,23 @@ class OrganizacionService
     /** Carpeta del disco `public` donde viven los logos. */
     public const CARPETA_LOGOS = 'logos';
 
+    /** RN-31: lo que se le agrega al slug para proponer el usuario del primer administrador. */
+    public const SUFIJO_ADMINISTRADOR = '-admin';
+
+    /** Largo de `users.username`. */
+    private const LARGO_USUARIO = 50;
+
+    /**
+     * RN-31: el usuario del primer administrador que se deriva del slug (`fihnec` → `fihnec-admin`). La parte del slug
+     * se recorta para que con el sufijo quepa en `users.username`, sin dejar un guion colgando antes del sufijo.
+     */
+    public static function usuarioDelAdministrador(string $slug): string
+    {
+        $parte = substr($slug, 0, self::LARGO_USUARIO - strlen(self::SUFIJO_ADMINISTRADOR));
+
+        return rtrim($parte, '-').self::SUFIJO_ADMINISTRADOR;
+    }
+
     /**
      * Crea una organización con datos ya validados, junto con su primer Administrador de organización
      * (RN-29), en la misma transacción: si falla el usuario, no queda la organización. El actor lo asigna
@@ -30,14 +47,14 @@ class OrganizacionService
      * original, y solo si la organización se crea: si el insert falla, el archivo
      * se borra para no dejar huérfanos.
      *
-     * @param  array<string, mixed>  $datos  Los datos validados: `admin_name`, `admin_username` y `admin_password` del primer administrador; puede traer `logo` (UploadedFile).
+     * @param  array<string, mixed>  $datos  Los datos validados: `admin_name` y `admin_password` del primer administrador; `admin_username` vacío o ausente se deriva del slug (RN-31); puede traer `logo` (UploadedFile).
      */
     public function crear(array $datos): Organizacion
     {
         $logo = $datos['logo'] ?? null;
         $administrador = [
             'name' => $datos['admin_name'],
-            'username' => $datos['admin_username'],
+            'username' => filled($datos['admin_username'] ?? null) ? $datos['admin_username'] : self::usuarioDelAdministrador($datos['slug']),
             'password' => $datos['admin_password'],
         ];
         unset($datos['logo'], $datos['admin_name'], $datos['admin_username'], $datos['admin_password']);

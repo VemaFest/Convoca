@@ -1,6 +1,8 @@
 import { iniciarDialogo } from './dialogo';
 import { iniciarListado } from './listado-dinamico';
+import { iniciarUsuarioDerivado } from './usuario-derivado';
 
 // El diálogo se inicia primero: su manejador de `popstate` tiene que correr antes que el del listado.
 iniciarDialogo();
 document.querySelectorAll('[data-list-form]').forEach(iniciarListado);
+iniciarUsuarioDerivado();

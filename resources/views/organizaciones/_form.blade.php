@@ -16,10 +16,12 @@
         </div>
     @else
         <x-ui.field name="slug" label="Slug" required help="Es la dirección pública de la organización y no se puede reutilizar después. Minúsculas, números y guiones.">
-            <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false"
+            <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false" data-slug
                    value="{{ old('slug', $organizacion->slug) }}"
-                   aria-describedby="slug-ayuda @error('slug') slug-error @enderror"
+                   aria-describedby="slug-ayuda slug-direccion @error('slug') slug-error @enderror"
                    @error('slug') aria-invalid="true" @enderror>
+            {{-- RN-30: la dirección pública que va a quedar, para que se vea que es permanente. Sin JavaScript muestra la forma; con él, sigue lo que se escribe. --}}
+            <p id="slug-direccion" class="help break-all">Quedará en {{ url('/') }}/<strong data-slug-destino>{{ old('slug') ?: 'tu-slug' }}</strong></p>
         </x-ui.field>
     @endif
 
@@ -104,8 +106,8 @@
                            @error('admin_name') aria-invalid="true" aria-describedby="admin_name-error" @enderror>
                 </x-ui.field>
 
-                <x-ui.field name="admin_username" label="Nombre de usuario" required help="Letras, números, punto, guion y guion bajo.">
-                    <input id="admin_username" name="admin_username" type="text" class="input" maxlength="50" required autocapitalize="none" spellcheck="false" autocomplete="off"
+                <x-ui.field name="admin_username" label="Nombre de usuario" help="Si lo dejás vacío, será el slug seguido de «-admin». Letras, números, punto, guion y guion bajo.">
+                    <input id="admin_username" name="admin_username" type="text" class="input" maxlength="50" autocapitalize="none" spellcheck="false" autocomplete="off" data-usuario-derivado
                            value="{{ old('admin_username') }}"
                            aria-describedby="admin_username-ayuda @error('admin_username') admin_username-error @enderror"
                            @error('admin_username') aria-invalid="true" @enderror>

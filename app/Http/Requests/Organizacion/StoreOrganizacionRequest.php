@@ -7,7 +7,9 @@ use App\Models\Organizacion;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Rules\PasswordCabeEnBcrypt;
+use App\Services\OrganizacionService;
 use Closure;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -19,6 +21,9 @@ class StoreOrganizacionRequest extends FormRequest
 
     /** Tipos de imagen aceptados. SVG queda fuera a propósito: puede llevar scripts. */
     public const LOGO_TIPOS = ['png', 'jpg', 'jpeg', 'webp'];
+
+    /** Formato del slug: minúsculas, números y guiones, sin guiones al principio, al final ni repetidos. */
+    private const FORMATO_SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
     public function authorize(): bool
     {
@@ -63,13 +68,52 @@ class StoreOrganizacionRequest extends FormRequest
     }
 
     /**
+     * RN-31: si el usuario del administrador llega vacío (sin JavaScript no lo escribe nadie), se deriva del slug, y
+     * se valida ese. Se agrega solo a los datos que se validan, no a la petición: así, al volver el formulario con
+     * errores, el campo sigue vacío y el nombre propuesto sigue al slug que se corrija.
+     *
+     * @return array<string, mixed>
+     */
+    public function validationData(): array
+    {
+        $datos = parent::validationData();
+
+        if ($this->usuarioPorDerivar()) {
+            $datos['admin_username'] = OrganizacionService::usuarioDelAdministrador((string) $this->input('slug'));
+        }
+
+        return $datos;
+    }
+
+    /**
+     * La excepción a lo anterior: si el nombre derivado es el que falla (ya lo usa alguien), se devuelve escrito en
+     * el campo, para que se vea cuál chocó y se pueda cambiar.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        if ($this->usuarioPorDerivar() && $validator->errors()->has('admin_username')) {
+            // Sobre la petición original, que es de donde salen los valores que vuelven; el Form Request es una copia.
+            request()->merge(['admin_username' => OrganizacionService::usuarioDelAdministrador((string) $this->input('slug'))]);
+        }
+
+        parent::failedValidation($validator);
+    }
+
+    /** Vacío y con un slug del que se pueda derivar: con un slug mal escrito ya falla el slug, y alcanza. */
+    private function usuarioPorDerivar(): bool
+    {
+        return blank($this->input('admin_username'))
+            && preg_match(self::FORMATO_SLUG, (string) $this->input('slug')) === 1;
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
             'nombre_organizacion' => ['required', 'string', 'max:150'],
-            'slug' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $this->slugDisponible(...)],
+            'slug' => ['required', 'string', 'max:80', 'regex:'.self::FORMATO_SLUG, $this->slugDisponible(...)],
             'correo_contacto' => ['nullable', 'string', 'email', 'max:100'],
             'telefono' => ['nullable', 'string', 'max:20'],
             'logo' => ['nullable', 'file', 'mimes:'.implode(',', self::LOGO_TIPOS), 'max:'.self::LOGO_MAX_KB],
@@ -97,7 +141,7 @@ class StoreOrganizacionRequest extends FormRequest
     {
         return [
             'admin_name' => ['required', 'string', 'max:150'],
-            'admin_username' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')],
+            'admin_username' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')],
             'admin_password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed'],
         ];
     }
