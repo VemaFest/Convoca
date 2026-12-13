@@ -39,15 +39,14 @@ function organizacionNueva(PlanTarifa $tarifa, array $cambios = []): array
 
 describe('al crear', function () {
     it('crea la organización y su primer administrador, y avisa', function () {
-        $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa))
-            ->assertRedirect(route('organizaciones.index'))->assertSessionHas('ok');
+        $respuesta = $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa))->assertOk();
 
         $organizacion = Organizacion::firstOrFail();
         $admin = User::where('username', 'ana.admin')->firstOrFail();
 
         expect($admin->name)->toBe('Ana Administradora')
             ->and($admin->id_organizacion)->toBe($organizacion->id_organizacion)
-            ->and(Hash::check('clave-segura-1', $admin->password))->toBeTrue()
+            ->and(Hash::check($respuesta->viewData('creada')->password, $admin->password))->toBeTrue()
             ->and(User::where('id_organizacion', $organizacion->id_organizacion)->count())->toBe(1);
     });
 
@@ -97,11 +96,11 @@ describe('al crear', function () {
     });
 
     it('el administrador creado puede iniciar sesión y gestionar a su equipo', function () {
-        $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa));
+        $password = $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa))->viewData('creada')->password;
         auth()->logout();
         app('auth')->forgetGuards();
 
-        $this->post('/login', ['username' => 'ana.admin', 'password' => 'clave-segura-1'])->assertRedirect(route('inicio'));
+        $this->post('/login', ['username' => 'ana.admin', 'password' => $password])->assertRedirect(route('inicio'));
         $this->get(route('usuarios.index'))->assertOk()->assertSee('Ana Administradora');
     });
 
@@ -114,9 +113,9 @@ describe('al crear', function () {
 });
 
 describe('la validación', function () {
-    it('el nombre y la contraseña del administrador son obligatorios y se reportan campo por campo', function () {
-        $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, ['admin_name' => '', 'admin_password' => '', 'admin_password_confirmation' => '']))
-            ->assertSessionHasErrors(['admin_name', 'admin_password']);
+    it('el nombre del administrador es obligatorio; la contraseña no se pide', function () {
+        $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, ['admin_name' => '']))
+            ->assertSessionHasErrors('admin_name')->assertSessionDoesntHaveErrors('admin_password');
 
         expect(Organizacion::count())->toBe(0)->and(User::where('id_organizacion', '!=', null)->count())->toBe(0);
     });
@@ -135,16 +134,13 @@ describe('la validación', function () {
         expect(StoreUsuarioRequest::MENSAJE_USERNAME_REPETIDO)->toContain('únicos en toda la plataforma');
     });
 
-    it('el formato del nombre de usuario, la confirmación y el largo de la contraseña se validan', function (array $cambios, string $campo) {
+    it('el formato del nombre de usuario se valida', function (array $cambios, string $campo) {
         $this->post(route('organizaciones.store'), organizacionNueva($this->tarifa, $cambios))->assertSessionHasErrors($campo);
 
         expect(Organizacion::count())->toBe(0);
     })->with([
         'usuario con espacios' => [['admin_username' => 'ana admin'], 'admin_username'],
         'usuario con arroba' => [['admin_username' => 'ana@admin'], 'admin_username'],
-        'confirmación distinta' => [['admin_password_confirmation' => 'otra-cosa-1'], 'admin_password'],
-        'contraseña corta' => [['admin_password' => 'corta', 'admin_password_confirmation' => 'corta'], 'admin_password'],
-        'contraseña de 73 bytes con acentos' => [['admin_password' => 'a'.str_repeat('á', 36), 'admin_password_confirmation' => 'a'.str_repeat('á', 36)], 'admin_password'],
     ]);
 
     it('los datos de la organización inválidos tampoco dejan al administrador', function () {
@@ -162,7 +158,7 @@ describe('la transacción', function () {
 
         // Se salta la validación para forzar el fallo del INSERT del usuario (UNIQUE de la base).
         $datos = organizacionNueva($this->tarifa) + ['logo' => UploadedFile::fake()->image('logo.png')];
-        unset($datos['activa'], $datos['admin_password_confirmation']);
+        unset($datos['activa']);
 
         expect(fn () => app(OrganizacionService::class)->crear($datos))->toThrow(QueryException::class);
 
@@ -175,7 +171,7 @@ describe('la transacción', function () {
         DB::table('roles')->delete();
         app()['cache']->forget(config('permission.cache.key'));
         $datos = organizacionNueva($this->tarifa);
-        unset($datos['activa'], $datos['admin_password_confirmation']);
+        unset($datos['activa']);
 
         expect(fn () => app(OrganizacionService::class)->crear($datos))->toThrow(RoleDoesNotExist::class);
 
@@ -184,7 +180,7 @@ describe('la transacción', function () {
 
     it('si falla la organización, no queda el usuario', function () {
         $datos = organizacionNueva($this->tarifa, ['id_plan' => 9999, 'id_modalidad' => 9999]);
-        unset($datos['activa'], $datos['admin_password_confirmation']);
+        unset($datos['activa']);
 
         expect(fn () => app(OrganizacionService::class)->crear($datos))->toThrow(QueryException::class);
 
@@ -208,7 +204,7 @@ describe('el usuario derivado del slug (RN-31)', function () {
         if (($cambios['admin_username'] ?? '') === null) {
             unset($datos['admin_username']);
         }
-        unset($datos['activa'], $datos['admin_password_confirmation']);
+        unset($datos['activa']);
 
         app(OrganizacionService::class)->crear($datos);
 
@@ -267,7 +263,7 @@ describe('el usuario derivado del slug (RN-31)', function () {
         $this->post(route('organizaciones.store'), $datos, ['X-Dialogo' => '/organizaciones/create', 'X-Requested-With' => 'XMLHttpRequest'])
             ->assertStatus(422)->assertSee('value="'.$escrito.'"', false);
     })->with([
-        'falla la contraseña' => [['admin_password' => '', 'admin_password_confirmation' => '']],
+        'falla el plan' => [['id_plan' => '', 'id_modalidad' => '']],
         'falla el nombre' => [['admin_name' => '']],
         'falla el slug' => [['slug' => 'mal slug']],
         'choca el propio usuario' => [['admin_username' => 'ocupado']],
@@ -333,7 +329,7 @@ describe('solo al crear', function () {
 
     it('el formulario de crear muestra el primer administrador y el de editar no', function () {
         $this->get(route('organizaciones.create'))->assertOk()
-            ->assertSee('Primer administrador')->assertSee('name="admin_username"', false)->assertSee('name="admin_password_confirmation"', false);
+            ->assertSee('Primer administrador')->assertSee('name="admin_username"', false)->assertDontSee('type="password"', false);
 
         $this->get(route('organizaciones.edit', $this->organizacion))->assertOk()
             ->assertDontSee('Primer administrador')->assertDontSee('name="admin_username"', false);
@@ -341,22 +337,11 @@ describe('solo al crear', function () {
 });
 
 describe('API', function () {
-    it('crea la organización con su administrador y no devuelve datos de él', function () {
-        Sanctum::actingAs($this->superadmin);
-        $cuerpo = organizacionNueva($this->tarifa);
-        unset($cuerpo['activa']);
-
-        $respuesta = $this->postJson('/api/organizaciones', $cuerpo + ['activa' => true])->assertCreated();
-
-        expect(User::where('username', 'ana.admin')->firstOrFail()->id_organizacion)->toBe($respuesta->json('data.id_organizacion'))
-            ->and($respuesta->getContent())->not->toContain('clave-segura-1')->not->toContain('ana.admin');
-    });
-
     it('sin los datos del administrador, 422', function () {
         Sanctum::actingAs($this->superadmin);
 
         $this->postJson('/api/organizaciones', ['nombre_organizacion' => 'X', 'slug' => 'x', 'id_plan' => $this->tarifa->id_plan, 'id_modalidad' => 2])
-            ->assertUnprocessable()->assertJsonValidationErrors(['admin_name', 'admin_password'])->assertJsonMissingValidationErrors('admin_username');
+            ->assertUnprocessable()->assertJsonValidationErrors('admin_name')->assertJsonMissingValidationErrors(['admin_username', 'admin_password']);
     });
 
     it('un nombre de usuario repetido es 422 y no crea la organización', function () {

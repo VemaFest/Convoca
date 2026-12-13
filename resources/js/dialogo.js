@@ -5,7 +5,8 @@
 // Contrato con el servidor (ver docs/diseno.md, «Formularios en diálogo»):
 //   - Cualquier enlace con `data-dialogo` sigue teniendo un `href` real (la página). Se pide con la cabecera `X-Dialogo`,
 //     cuyo valor es la ruta de esa misma pantalla, y el servidor responde solo el fragmento (`[data-dialogo-contenido]`).
-//   - Enviar el formulario: 204 = guardó (el mensaje viaja en `X-Dialogo-Mensaje`); 422 = el mismo fragmento con sus errores.
+//   - Enviar el formulario: 204 = guardó (el mensaje viaja en `X-Dialogo-Mensaje`); 422 = el mismo fragmento con sus errores;
+//     200 con `X-Dialogo-Panel` = guardó y hay algo que mostrar una sola vez (las credenciales): se muestra y queda abierto.
 //   - Cualquier otra cosa (redirección, sesión vencida, error) = se navega a la página, que sabe qué hacer.
 
 const CABECERA = 'X-Dialogo';
@@ -191,6 +192,10 @@ async function alEnviar(evento) {
             if (destino) return irAlDestino(destino); // sin lista que refrescar: se navega y el aviso sale allá
             mostrarMensaje(respuesta);
             cerrarYRefrescar();
+        } else if (esFragmento(respuesta) && respuesta.headers.has('X-Dialogo-Panel')) {
+            mostrarMensaje(respuesta);
+            refrescarAlCerrar = true; // la lista se refresca cuando se cierre el panel
+            montar(await respuesta.text());
         } else if (esFragmento(respuesta) && respuesta.status === 422) {
             montar(await respuesta.text());
         } else if (respuesta.redirected || [401, 419].includes(respuesta.status)) {

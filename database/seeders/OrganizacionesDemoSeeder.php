@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Services\OrganizacionService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -92,16 +91,12 @@ class OrganizacionesDemoSeeder extends Seeder
         $password = (string) env('SEED_DEMO_PASSWORD', '');
         $generada = $password === '';
 
-        if ($generada) {
-            $password = Str::random(20);
-        }
-
-        $organizaciones->crear($datos + ['admin_password' => $password]);
+        $creada = $organizaciones->crear($datos, $generada ? null : $password);
 
         $this->command?->info("Organización «{$datos['nombre_organizacion']}» creada. Administrador: {$datos['admin_username']}");
 
         if ($generada) {
-            $this->command?->warn("Contraseña generada (guardala, no se vuelve a mostrar): {$password}");
+            $this->command?->warn("Contraseña generada (guardala, no se vuelve a mostrar): {$creada->password}");
         }
     }
 }

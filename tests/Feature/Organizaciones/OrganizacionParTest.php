@@ -66,14 +66,14 @@ describe('el selector', function () {
 
 describe('la petición parte el par en las dos columnas', function () {
     test('crea la organización con el plan y la modalidad del par', function () {
-        $this->post(route('organizaciones.store'), datosConPar($this->anual->valorDelPar()))->assertRedirect(route('organizaciones.index'));
+        $this->post(route('organizaciones.store'), datosConPar($this->anual->valorDelPar()))->assertOk();
 
         $organizacion = Organizacion::firstOrFail();
         expect($organizacion->id_plan)->toBe($this->estandar->id_plan)->and($organizacion->id_modalidad)->toBe(3);
     });
 
     test('el par manda sobre los campos sueltos que lleguen junto a él', function () {
-        $this->post(route('organizaciones.store'), datosConPar($this->mensual->valorDelPar(), ['id_plan' => $this->gratuito->id_plan, 'id_modalidad' => 1]))->assertRedirect();
+        $this->post(route('organizaciones.store'), datosConPar($this->mensual->valorDelPar(), ['id_plan' => $this->gratuito->id_plan, 'id_modalidad' => 1]))->assertOk();
 
         expect(Organizacion::firstOrFail()->id_modalidad)->toBe(2);
     });

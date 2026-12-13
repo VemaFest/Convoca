@@ -27,7 +27,7 @@
     },
     {
       "key": "admin_password",
-      "value": "clave-segura-1"
+      "value": ""
     },
     {
       "key": "plan_id",
@@ -2572,7 +2572,7 @@
                 "organizaciones"
               ]
             },
-            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -2627,16 +2627,6 @@
                   "type": "text"
                 },
                 {
-                  "key": "admin_password",
-                  "value": "clave-segura-1",
-                  "type": "text"
-                },
-                {
-                  "key": "admin_password_confirmation",
-                  "value": "clave-segura-1",
-                  "type": "text"
-                },
-                {
                   "key": "logo",
                   "type": "file",
                   "src": []
@@ -2674,7 +2664,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2729,16 +2719,6 @@
                       "type": "text"
                     },
                     {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
                       "key": "logo",
                       "type": "file",
                       "src": []
@@ -2753,9 +2733,13 @@
                 {
                   "key": "Content-Type",
                   "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store, private"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  },\n  \"credenciales\": {\n    \"username\": \"ana.admin\",\n    \"password\": \"(se muestra una sola vez)\"\n  }\n}"
             },
             {
               "name": "422 · slug repetido",
@@ -2786,7 +2770,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2838,16 +2822,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -2898,7 +2872,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2950,16 +2924,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -3010,7 +2974,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3062,16 +3026,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -3122,7 +3076,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3174,16 +3128,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -3234,7 +3178,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name y admin_password con su confirmación, obligatorios; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3289,16 +3233,6 @@
                       "type": "text"
                     },
                     {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
                       "key": "logo",
                       "type": "file",
                       "src": []
@@ -3325,7 +3259,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('organizacion_id', pm.response.json().data.id_organizacion);",
+                  "  const cuerpo = pm.response.json();",
+                  "  pm.collectionVariables.set('organizacion_id', cuerpo.data.id_organizacion);",
+                  "  pm.collectionVariables.set('admin_username', cuerpo.credenciales.username);",
+                  "  pm.collectionVariables.set('admin_password', cuerpo.credenciales.password);",
                   "}"
                 ]
               }

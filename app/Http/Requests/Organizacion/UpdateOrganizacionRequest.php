@@ -48,7 +48,7 @@ class UpdateOrganizacionRequest extends StoreOrganizacionRequest
     {
         $reglas = parent::rules();
         // El primer administrador (RN-29) solo se pide al crear.
-        unset($reglas['slug'], $reglas['activa'], $reglas['admin_name'], $reglas['admin_username'], $reglas['admin_password']);
+        unset($reglas['slug'], $reglas['activa'], $reglas['admin_name'], $reglas['admin_username']);
 
         // El par que la organización ya tiene no se vuelve a exigir como tarifa vigente: si esa tarifa
         // (o su plan) se mandó a la papelera después, cambiarle el nombre a la organización no puede fallar.

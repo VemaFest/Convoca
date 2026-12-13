@@ -44,11 +44,19 @@ class OrganizacionController extends Controller
         return new OrganizacionResource($organizacion->load(['plan', 'modalidad']));
     }
 
+    /**
+     * El 201 trae, además de la organización, las `credenciales` de su primer administrador (RN-32): es la única
+     * respuesta que las da. Van en un bloque propio, fuera de todo recurso, para que no puedan aparecer en un listado.
+     */
     public function store(StoreOrganizacionRequest $request, OrganizacionService $organizaciones): JsonResponse
     {
-        return (new OrganizacionResource($organizaciones->crear($request->validated())->load(['plan', 'modalidad'])))
+        $creada = $organizaciones->crear($request->validated());
+
+        return (new OrganizacionResource($creada->organizacion->load(['plan', 'modalidad'])))
+            ->additional(['credenciales' => ['username' => $creada->usuario, 'password' => $creada->password]])
             ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+            ->setStatusCode(Response::HTTP_CREATED)
+            ->header('Cache-Control', 'no-store');
     }
 
     public function update(UpdateOrganizacionRequest $request, Organizacion $organizacion, OrganizacionService $organizaciones): OrganizacionResource

@@ -79,10 +79,10 @@ Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una
 1. En las variables de la colección, poné en `password` la contraseña del Superadministrador (la de `SEED_ADMIN_PASSWORD` o la que mostró el seeder) y revisá `base_url`. `username` ya trae `superadmin`.
 2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer.
 3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`) y las demás lo usan: no hay ids que escribir.
-4. Usuarios y Tipos de evento los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización` (`admin_username` y `admin_password`).
+4. Usuarios y Tipos de evento los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
 5. `Logout` va al final a propósito: revoca el token.
 
-La colección no guarda tokens ni contraseñas reales: `password` viene vacía y `admin_password` es el valor de ejemplo del cuerpo de `Crear organización`. Cada petición trae un ejemplo por escenario (éxito, validación, permiso, otra organización); su código y su forma se comprobaron contra el servidor real.
+La colección no guarda tokens ni contraseñas reales: `password` y `admin_password` vienen vacías, y el ejemplo guardado del 201 lleva «(se muestra una sola vez)» en lugar de una contraseña. Al regenerar ejemplos, no guardar la respuesta real de `Crear organización`. Cada petición trae un ejemplo por escenario (éxito, validación, permiso, otra organización); su código y su forma se comprobaron contra el servidor real.
 
 ### Historial
 

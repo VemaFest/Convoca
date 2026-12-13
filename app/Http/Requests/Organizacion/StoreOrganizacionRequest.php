@@ -6,7 +6,6 @@ use App\Http\Requests\Usuario\StoreUsuarioRequest;
 use App\Models\Organizacion;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
-use App\Rules\PasswordCabeEnBcrypt;
 use App\Services\OrganizacionService;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -127,7 +126,6 @@ class StoreOrganizacionRequest extends FormRequest
         return [
             'admin_name' => ['required', 'string', 'max:150'],
             'admin_username' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'username')],
-            'admin_password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed'],
         ];
     }
 

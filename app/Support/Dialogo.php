@@ -8,6 +8,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -23,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  *    los valores escritos, con código 422. Sin esto sería una redirección, y el JS toma toda redirección por una
  *    sesión expirada.
  *  - `App\Http\Middleware\ResponderEnDialogo` convierte el éxito (una redirección con mensaje) en un 204.
+ *  - {@see panel()}: la excepción al 204, para el éxito que tiene algo que mostrar una sola vez.
  *
  * Las confirmaciones (Eliminar, Suspender) usan el mismo mecanismo: son pantallas GET con su sección `dialogo`; su envío
  * es el DELETE o PATCH de siempre. No pasan por `responderValidacion()` porque no tienen formulario que corregir.
@@ -36,6 +38,9 @@ final class Dialogo
     /** La página donde se abrió el diálogo no tiene una lista que refrescar: tras el éxito se navega (ver ResponderEnDialogo). */
     public const CABECERA_SIN_LISTA = 'X-Dialogo-Sin-Lista';
 
+    /** Marca la respuesta de un éxito que trae un panel que mostrar, en lugar de cerrar el diálogo (ver panel()). */
+    public const CABECERA_PANEL = 'X-Dialogo-Panel';
+
     /** Clave de sesión (flash) con los campos de contraseña que se vaciaron; la lee `<x-ui.field>`. */
     public const VACIADOS = 'campos_vaciados';
 
@@ -43,7 +48,7 @@ final class Dialogo
     private const PANTALLAS_DE_FORMULARIO = ['create', 'edit', 'password'];
 
     /** Campos que nunca se devuelven escritos al formulario, igual que el manejador de Laravel (`$dontFlash`). */
-    private const NO_REFLEJAR = ['current_password', 'password', 'password_confirmation', 'admin_password', 'admin_password_confirmation'];
+    private const NO_REFLEJAR = ['current_password', 'password', 'password_confirmation'];
 
     /**
      * Deja dicho qué campos de contraseña venían escritos y NO se devuelven al formulario (NO_REFLEJAR), para que
@@ -75,6 +80,23 @@ final class Dialogo
     public static function layout(): string
     {
         return self::pide() ? 'layouts.dialogo' : 'layouts.app';
+    }
+
+    /**
+     * Éxito que trae un panel: la vista es la respuesta del propio envío (200), no una redirección. Es para lo que se
+     * muestra una sola vez (RN-32): no queda en la sesión ni hay ruta que lo vuelva a dar, y `no-store` impide que el
+     * navegador lo guarde. Con el diálogo, el mensaje de éxito viaja en la cabecera como en un 204; sin JavaScript la
+     * página con el panel ya lo dice.
+     */
+    public static function panel(View $vista, string $mensaje): Response
+    {
+        $cabeceras = ['Cache-Control' => 'no-store'];
+
+        if (self::pide()) {
+            $cabeceras += [self::CABECERA_PANEL => '1', 'X-Dialogo-Tipo' => 'ok', 'X-Dialogo-Mensaje' => rawurlencode($mensaje)];
+        }
+
+        return response($vista, 200, $cabeceras);
     }
 
     /**

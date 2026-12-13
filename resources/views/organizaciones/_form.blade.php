@@ -97,7 +97,7 @@
         {{-- RN-29: la organización nace con su primer Administrador. Solo al crear; el rol no se elige, siempre es Administrador de organización. --}}
         <fieldset class="field-row field-wide border-t border-border pt-4">
             <legend class="text-base font-semibold">Primer administrador</legend>
-            <p class="mb-4 text-meta text-ink-muted">Será el Administrador de organización de esta organización y podrá crear al resto del equipo. El nombre de usuario es único en toda la plataforma.</p>
+            <p class="mb-4 text-meta text-ink-muted">Será el Administrador de organización de esta organización y podrá crear al resto del equipo. El nombre de usuario es único en toda la plataforma. La contraseña la genera el sistema y se muestra una sola vez al guardar.</p>
 
             <div class="field-grid">
                 <x-ui.field name="admin_name" label="Nombre completo" required>
@@ -113,14 +113,6 @@
                            @error('admin_username') aria-invalid="true" @enderror>
                 </x-ui.field>
 
-                <x-ui.field name="admin_password" label="Contraseña" required help="Mínimo 8 caracteres." class="field-row">
-                    <input id="admin_password" name="admin_password" type="password" class="input" maxlength="72" required autocomplete="new-password"
-                           aria-describedby="admin_password-ayuda @error('admin_password') admin_password-error @enderror"
-                           @error('admin_password') aria-invalid="true" @enderror>
-                </x-ui.field>
-                <x-ui.field name="admin_password_confirmation" label="Repetir contraseña" required>
-                    <input id="admin_password_confirmation" name="admin_password_confirmation" type="password" class="input" maxlength="72" required autocomplete="new-password">
-                </x-ui.field>
             </div>
         </fieldset>
     @endunless

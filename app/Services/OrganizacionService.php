@@ -6,10 +6,12 @@ use App\Enums\Rol;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Organizacion;
 use App\Models\User;
+use App\Support\ContrasenaTemporal;
 use App\Support\Inquilino;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use SensitiveParameter;
 use Throwable;
 
 class OrganizacionService
@@ -47,22 +49,25 @@ class OrganizacionService
      * original, y solo si la organización se crea: si el insert falla, el archivo
      * se borra para no dejar huérfanos.
      *
-     * @param  array<string, mixed>  $datos  Los datos validados: `admin_name` y `admin_password` del primer administrador; `admin_username` vacío o ausente se deriva del slug (RN-31); puede traer `logo` (UploadedFile).
+     * @param  array<string, mixed>  $datos  Los datos validados: `admin_name` del primer administrador; `admin_username` vacío o ausente se deriva del slug (RN-31); puede traer `logo` (UploadedFile).
+     * @param  string|null  $password  La contraseña del administrador; nula (lo normal) = se genera (RN-32). Solo el
+     *                                 seeder de demostración la fija. Nunca sale de la petición.
      */
-    public function crear(array $datos): Organizacion
+    public function crear(array $datos, #[SensitiveParameter] ?string $password = null): OrganizacionCreada
     {
+        $password ??= ContrasenaTemporal::generar();
         $logo = $datos['logo'] ?? null;
         $administrador = [
             'name' => $datos['admin_name'],
             'username' => filled($datos['admin_username'] ?? null) ? $datos['admin_username'] : self::usuarioDelAdministrador($datos['slug']),
-            'password' => $datos['admin_password'],
+            'password' => $password,
         ];
-        unset($datos['logo'], $datos['admin_name'], $datos['admin_username'], $datos['admin_password']);
+        unset($datos['logo'], $datos['admin_name'], $datos['admin_username']);
 
         $ruta = $logo instanceof UploadedFile ? $this->guardarLogo($logo) : null;
 
         try {
-            return DB::transaction(function () use ($datos, $ruta, $administrador): Organizacion {
+            $organizacion = DB::transaction(function () use ($datos, $ruta, $administrador): Organizacion {
                 $organizacion = new Organizacion($datos);
                 $organizacion->logo_path = $ruta;
                 $organizacion->save();
@@ -71,6 +76,8 @@ class OrganizacionService
 
                 return $organizacion;
             });
+
+            return new OrganizacionCreada($organizacion, $administrador['username'], $password);
         } catch (Throwable $error) {
             if ($ruta !== null) {
                 Storage::disk('public')->delete($ruta);

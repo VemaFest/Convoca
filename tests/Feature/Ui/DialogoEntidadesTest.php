@@ -73,13 +73,20 @@ function entidadesConDialogo(): array
             'bien' => fn () => [
                 'nombre_organizacion' => 'Iglesia Central', 'slug' => 'iglesia-central', 'id_plan' => test()->plan->id_plan, 'id_modalidad' => '2',
                 'activa' => '1', 'admin_name' => 'Ana Admin', 'admin_username' => 'ana.admin',
-                'admin_password' => 'clave-segura-1', 'admin_password_confirmation' => 'clave-segura-1',
             ],
             'error' => 'El campo nombre de la organización es obligatorio.',
             'titulo' => 'Nueva organización',
             'mensaje' => 'creada',
+            // El éxito trae el panel de credenciales (RN-32), no un 204 ni una redirección: se prueba en OrganizacionCredencialesTest.
+            'panel' => true,
         ]],
     ];
+}
+
+/** Las que responden el éxito de la forma común: 204 en el diálogo, redirección sin él. */
+function entidadesQueRedirigen(): array
+{
+    return array_filter(entidadesConDialogo(), fn (array $caso) => ! ($caso[0]['panel'] ?? false));
 }
 
 function entrarComo(string $actor): void
@@ -124,14 +131,14 @@ test('enviar bien responde 204 con el mensaje en la cabecera y sin dejar el flas
 
     $respuesta->assertNoContent()->assertSessionMissing('ok')->assertHeader('X-Dialogo-Tipo', 'ok');
     expect(rawurldecode($respuesta->headers->get('X-Dialogo-Mensaje')))->toContain($e['mensaje']);
-})->with(fn () => entidadesConDialogo());
+})->with(fn () => entidadesQueRedirigen());
 
 test('sin la cabecera cada entidad sigue redirigiendo con su mensaje flash', function (array $e) {
     entrarComo($e['actor']);
     $datos = $e['bien'] instanceof Closure ? ($e['bien'])() : $e['bien'];
 
     $this->post($e['envio'](), $datos)->assertRedirect()->assertSessionHas('ok');
-})->with(fn () => entidadesConDialogo());
+})->with(fn () => entidadesQueRedirigen());
 
 describe('editar y restablecer contraseña', function () {
     it('el tipo de evento se edita en el diálogo: fragmento con su valor, 422 con el valor escrito, 204 al guardar', function () {
@@ -254,43 +261,43 @@ describe('los campos de contraseña vaciados se avisan', function () {
      * Una contraseña escrita nunca vuelve al formulario (NO_REFLEJAR). Sin un aviso junto al campo, quien corrige lo que ve y
      * vuelve a guardar choca otra vez con la contraseña vacía y el botón parece no responder.
      */
-    it('un 422 al crear una organización devuelve las contraseñas vacías y con su aviso', function () {
-        $this->actingAs($this->superadmin);
+    it('un 422 al crear un usuario devuelve las contraseñas vacías y con su aviso', function () {
+        $this->actingAs($this->adminOrg);
 
-        $respuesta = $this->withHeaders(['X-Dialogo' => '/organizaciones/create'])->post(route('organizaciones.store'), [
-            'nombre_organizacion' => '', 'admin_password' => 'clave-segura-1', 'admin_password_confirmation' => 'clave-segura-1',
+        $respuesta = $this->withHeaders(['X-Dialogo' => '/usuarios/create'])->post(route('usuarios.store'), [
+            'name' => '', 'password' => 'clave-segura-1', 'password_confirmation' => 'clave-segura-1',
         ])->assertStatus(422);
 
         $respuesta->assertDontSee('clave-segura-1', false)
-            ->assertSee('id="admin_password-vaciado"', false)
-            ->assertSee('id="admin_password_confirmation-vaciado"', false)
+            ->assertSee('id="password-vaciado"', false)
+            ->assertSee('id="password_confirmation-vaciado"', false)
             ->assertSee('Por seguridad este campo se vació. Volvé a escribirlo.');
         expect(substr_count($respuesta->getContent(), 'class="field-aviso"'))->toBe(2);
-        $this->assertDatabaseMissing('organizaciones', ['nombre_organizacion' => '']);
+        $this->assertDatabaseMissing('users', ['name' => '']);
     });
 
     it('solo avisa de lo que la persona había escrito: un campo que dejó vacío no lleva aviso', function () {
-        $this->actingAs($this->superadmin);
+        $this->actingAs($this->adminOrg);
 
-        $this->withHeaders(['X-Dialogo' => '/organizaciones/create'])->post(route('organizaciones.store'), ['nombre_organizacion' => ''])
+        $this->withHeaders(['X-Dialogo' => '/usuarios/create'])->post(route('usuarios.store'), ['name' => ''])
             ->assertStatus(422)->assertDontSee('field-aviso', false);
     });
 
     it('el aviso no queda para la pantalla siguiente', function () {
-        $this->actingAs($this->superadmin);
+        $this->actingAs($this->adminOrg);
 
-        $this->withHeaders(['X-Dialogo' => '/organizaciones/create'])->post(route('organizaciones.store'), ['nombre_organizacion' => '', 'admin_password' => 'clave-segura-1']);
+        $this->withHeaders(['X-Dialogo' => '/usuarios/create'])->post(route('usuarios.store'), ['name' => '', 'password' => 'clave-segura-1']);
 
-        $this->withoutHeader('X-Dialogo')->get(route('organizaciones.create'))->assertDontSee('field-aviso', false);
+        $this->withoutHeader('X-Dialogo')->get(route('usuarios.create'))->assertDontSee('field-aviso', false);
     });
 
     it('sin diálogo, la página tras la redirección también lo avisa', function () {
-        $this->actingAs($this->superadmin);
+        $this->actingAs($this->adminOrg);
 
-        $this->from(route('organizaciones.create'))->post(route('organizaciones.store'), ['nombre_organizacion' => '', 'admin_password' => 'clave-segura-1'])
-            ->assertRedirect(route('organizaciones.create'));
+        $this->from(route('usuarios.create'))->post(route('usuarios.store'), ['name' => '', 'password' => 'clave-segura-1'])
+            ->assertRedirect(route('usuarios.create'));
 
-        $this->get(route('organizaciones.create'))->assertSee('id="admin_password-vaciado"', false);
+        $this->get(route('usuarios.create'))->assertSee('id="password-vaciado"', false);
     });
 
     it('restablecer la contraseña de un usuario avisa de los dos campos', function () {
