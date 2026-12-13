@@ -366,6 +366,16 @@ feat(actividades): agregar edición y borrado suave
 feat(actividades): exponer API protegida y documentar en Postman
 ```
 
+> **RF-M1-03 (ubicación de la sede en un mapa, prioridad Baja).** No tiene commit propio: entra en
+> `feat(sedes): agregar listado…`, en el detalle de la sede. Las coordenadas se muestran como texto, para poder
+> copiarlas, con un enlace «Ver en el mapa» a OpenStreetMap con marcador, en pestaña nueva con `rel="noopener"`. El
+> enlace aparece solo si están las dos coordenadas. Funciona sin JavaScript, sin dependencias y sin cargar un
+> servicio externo dentro del panel: un requisito de prioridad baja no justifica ninguna de las dos cosas, y
+> Leaflet no está en las dependencias aprobadas (CLAUDE.md §3.5).
+> **El mapa incrustado se difiere al módulo 6**, que también lo pide (RF-M6-02) y es donde vive la superficie
+> pública: se decide una vez, con el portal delante, en vez de dos veces y después hacerlas coincidir. Es el mismo
+> criterio con el que se difirieron la presentación y el login.
+
 > **Barrido de los `CHECK` del `.sql` (12 dic 2026), pedido por Victor al aparecer el agujero de `sedes`.**
 > La clase de error: en SQL un `CHECK` solo rechaza cuando da FALSE; si da NULL, la fila pasa. Falla todo `CHECK`
 > con un `OR` entre ramas donde una columna nullable puede dejar una rama en NULL y las otras en FALSE.
@@ -486,6 +496,8 @@ feat(portal): exponer API pública limitada y documentar en Postman
 > - **Página de presentación del proyecto en `/`**, con su enlace al inicio de sesión (hoy `/` redirige a `/inicio`), y **rediseño de la pantalla de login**.
 > - **Por qué acá y no antes:** el portal público es la única superficie abierta a internet y ya está marcado para revisión a fondo (§6). La presentación y el login son esa misma superficie: diseñarlos ahora sería inventar dos veces el lenguaje visual público. Además, con el portal habrá eventos públicos reales que mostrar en la presentación en lugar de una descripción abstracta del sistema.
 > - Victor quiere apoyarse en la skill **impeccable**. Hoy **no está** en `.claude/skills/` del proyecto.
+> - **El mapa incrustado de la sede se decide acá** (RF-M6-02 y RF-M1-03, diferido desde el módulo 1). En el panel
+>   la sede muestra las coordenadas y un enlace a OpenStreetMap.
 > - **La cartelera va en `/org/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
 
 ### Módulo 7 — Gafetes (6 commits)
