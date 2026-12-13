@@ -63,10 +63,20 @@ test('las tablas que guardan el id de un usuario sin llave foránea lo comparan 
         ->and(DB::table('sessions')->join('users', 'users.id', '=', 'sessions.user_id')->where('sessions.id', 'sesion-de-prueba')->value('users.username'))->toBe($usuario->username);
 });
 
-test('no existe ninguna migración incremental sobre users: su columna id_organizacion vive en el create', function () {
-    $incrementales = collect(glob(database_path('migrations/*.php')))
-        ->filter(fn ($archivo) => preg_match("/Schema::table\(\s*'users'/", file_get_contents($archivo)))
-        ->all();
+test('ninguna migración le agrega columnas a users fuera de su create; solo se declara la llave hacia participantes', function () {
+    // CLAUDE.md §2: esa llave va dentro del create de participantes, donde ambas tablas ya existen.
+    $bloques = collect(glob(database_path('migrations/*.php')))->mapWithKeys(function (string $archivo) {
+        preg_match_all("/Schema::table\(\s*'users'.*?\{(.*?)\}\);/s", file_get_contents($archivo), $encontrados);
 
-    expect($incrementales)->toBe([]);
+        return [basename($archivo) => $encontrados[1]];
+    })->filter();
+
+    expect($bloques->keys()->all())->toHaveCount(1)
+        ->and($bloques->keys()->first())->toContain('create_participantes_table');
+
+    foreach ($bloques->flatten() as $cuerpo) {
+        preg_match_all('/\$table->(\w+)\(/', $cuerpo, $llamadas);
+
+        expect(array_diff($llamadas[1], ['foreign', 'dropForeign']))->toBe([]);
+    }
 });

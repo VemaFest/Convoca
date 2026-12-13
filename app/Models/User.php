@@ -68,4 +68,15 @@ class User extends Authenticatable
             'password_changed_at' => 'datetime',
         ];
     }
+
+    /**
+     * El participante que este usuario es, si es alguno (RF-M0-08). `id_participante` no es asignable en masa: lo
+     * pone el servicio tras validar que es de la misma organización (RN-10).
+     *
+     * @return BelongsTo<Participante, $this>
+     */
+    public function participante(): BelongsTo
+    {
+        return $this->belongsTo(Participante::class, 'id_participante', 'id_participante')->withTrashed();
+    }
 }

@@ -31,6 +31,16 @@
         </x-ui.field>
     @endif
 
+    <x-ui.field name="id_participante" label="Participante vinculado" help="Opcional. Para que esa persona vea lo suyo con este usuario." class="field-row">
+        <select id="id_participante" name="id_participante" class="select" aria-describedby="id_participante-ayuda @error('id_participante') id_participante-error @enderror"
+                @error('id_participante') aria-invalid="true" @enderror>
+            <option value="">Ninguno</option>
+            @foreach ($participantes as $id => $nombre)
+                <option value="{{ $id }}" @selected((string) old('id_participante', $usuario->id_participante) === (string) $id)>{{ $nombre }}</option>
+            @endforeach
+        </select>
+    </x-ui.field>
+
     <fieldset class="field-row">
         <legend class="label">Roles <span class="text-danger-fg" aria-hidden="true">*</span></legend>
         <div class="grid gap-2">

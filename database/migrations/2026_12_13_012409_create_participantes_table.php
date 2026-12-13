@@ -34,10 +34,18 @@ return new class extends Migration
             $table->unique(['id_organizacion', 'correo_electronico'], 'uq_participante_correo');
             $table->index(['id_organizacion', 'apellidos', 'nombres'], 'idx_participantes_nombre');
         });
+
+        // La columna `users.id_participante` la crea el `create` de users; la llave va acá, donde ambas tablas existen.
+        Schema::table('users', function (Blueprint $table) {
+            $table->foreign('id_participante')->references('id_participante')->on('participantes');
+        });
     }
 
     public function down(): void
     {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropForeign(['id_participante']);
+        });
         Schema::dropIfExists('participantes');
     }
 };

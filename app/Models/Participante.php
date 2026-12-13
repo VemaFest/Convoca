@@ -7,6 +7,7 @@ use Database\Factories\ParticipanteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Persona que se inscribe en los eventos de una organización (RF-M2-01). La misma persona puede existir en dos
@@ -60,5 +61,13 @@ class Participante extends ModelBase
     public function sexo(): BelongsTo
     {
         return $this->belongsTo(Sexo::class, 'id_sexo', 'id_sexo')->withTrashed();
+    }
+
+    /**
+     * @return HasOne<User, $this>
+     */
+    public function usuario(): HasOne
+    {
+        return $this->hasOne(User::class, 'id_participante', 'id_participante');
     }
 }

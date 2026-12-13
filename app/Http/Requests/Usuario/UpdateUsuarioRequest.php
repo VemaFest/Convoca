@@ -25,6 +25,7 @@ class UpdateUsuarioRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in(StoreUsuarioRequest::rolesPermitidos())],
+            'id_participante' => StoreUsuarioRequest::reglasDeParticipante($this->route('usuario')),
         ];
     }
 

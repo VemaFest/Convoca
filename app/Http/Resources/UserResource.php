@@ -24,6 +24,7 @@ class UserResource extends JsonResource
             'id_organizacion' => $this->id_organizacion,
             'name' => $this->name,
             'username' => $this->username,
+            'id_participante' => $this->id_participante,
             'roles' => $this->roles->pluck('name')->values()->all(),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

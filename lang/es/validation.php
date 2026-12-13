@@ -208,6 +208,7 @@ return [
         'correo_electronico' => 'correo electrónico',
         'fecha_nacimiento' => 'fecha de nacimiento',
         'id_sexo' => 'sexo',
+        'id_participante' => 'participante',
         'sexo' => 'sexo',
         'fecha_hora_inicio' => 'inicio',
         'fecha_hora_fin' => 'fin',

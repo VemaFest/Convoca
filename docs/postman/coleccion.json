@@ -4673,7 +4673,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": 7,\n      \"id_organizacion\": 1,\n      \"name\": \"Olga Organizadora\",\n      \"username\": \"olga.x\",\n      \"roles\": [\n        \"Organizador\"\n      ],\n      \"created_at\": \"2026-12-12T10:00:00+00:00\",\n      \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"…\",\n    \"last\": \"…\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"page\": null,\n        \"active\": false\n      },\n      {\n        \"url\": \"…\",\n        \"label\": \"1\",\n        \"page\": 1,\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"page\": null,\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8000/api/usuarios\",\n    \"per_page\": 15,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 7,\n            \"id_organizacion\": 1,\n            \"name\": \"Olga Organizadora\",\n            \"username\": \"olga.x\",\n            \"id_participante\": null,\n            \"roles\": [\n                \"Organizador\"\n            ],\n            \"created_at\": \"2026-12-12T10:00:00+00:00\",\n            \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": \"…\",\n        \"last\": \"…\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"…\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8000/api/usuarios\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
             },
             {
               "name": "422 — rol inválido",
@@ -4830,7 +4830,7 @@
                 "usuarios"
               ]
             },
-            "description": "Crea un usuario en la organización del token; la organización nunca se envía (si viaja, se ignora). El nombre de usuario es único en toda la plataforma, no solo en la organización. Contraseña de 8 caracteres o más. Al menos un rol; el de Superadministrador no se otorga y nadie otorga uno por encima del suyo. Sin tokens ni datos reales.",
+            "description": "Crea un usuario en la organización del token; la organización nunca se envía (si viaja, se ignora). El nombre de usuario es único en toda la plataforma, no solo en la organización. Contraseña de 8 caracteres o más. Al menos un rol; el de Superadministrador no se otorga y nadie otorga uno por encima del suyo. Sin tokens ni datos reales. id_participante (opcional) vincula el usuario con un participante de la organización; null lo quita.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Olga Organizadora\",\n  \"username\": \"olga.x\",\n  \"password\": \"clave-segura-1\",\n  \"password_confirmation\": \"clave-segura-1\",\n  \"roles\": [\n    \"Organizador\"\n  ]\n}"
@@ -4885,7 +4885,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"id_organizacion\": 1,\n    \"name\": \"Olga Organizadora\",\n    \"username\": \"olga.x\",\n    \"roles\": [\n      \"Organizador\"\n    ],\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n  }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"id_organizacion\": 1,\n        \"name\": \"Olga Organizadora\",\n        \"username\": \"olga.x\",\n        \"id_participante\": null,\n        \"roles\": [\n            \"Organizador\"\n        ],\n        \"created_at\": \"2026-12-12T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n}"
             },
             {
               "name": "422 — nombre de usuario repetido",
@@ -5076,7 +5076,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"id_organizacion\": 1,\n    \"name\": \"Olga Organizadora\",\n    \"username\": \"olga.x\",\n    \"roles\": [\n      \"Organizador\"\n    ],\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n  }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"id_organizacion\": 1,\n        \"name\": \"Olga Organizadora\",\n        \"username\": \"olga.x\",\n        \"id_participante\": null,\n        \"roles\": [\n            \"Organizador\"\n        ],\n        \"created_at\": \"2026-12-12T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n}"
             },
             {
               "name": "404 — otra organización",
@@ -5157,7 +5157,7 @@
                 "{{usuario_id}}"
               ]
             },
-            "description": "Cambia el nombre y reemplaza los roles (la lista es completa: lo que falte se quita). El nombre de usuario y la organización no se cambian. Quitar el rol de administrador al último de la organización, o a uno mismo, responde 422.",
+            "description": "Cambia el nombre y reemplaza los roles (la lista es completa: lo que falte se quita). El nombre de usuario y la organización no se cambian. Quitar el rol de administrador al último de la organización, o a uno mismo, responde 422. id_participante (opcional) vincula el usuario con un participante de la organización; null lo quita.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Olga Renombrada\",\n  \"roles\": [\n    \"Registro de entrada\"\n  ]\n}"
@@ -5213,7 +5213,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id\": 7,\n    \"id_organizacion\": 1,\n    \"name\": \"Olga Renombrada\",\n    \"username\": \"olga.x\",\n    \"roles\": [\n      \"Registro de entrada\"\n    ],\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n  }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"id_organizacion\": 1,\n        \"name\": \"Olga Renombrada\",\n        \"username\": \"olga.x\",\n        \"id_participante\": null,\n        \"roles\": [\n            \"Registro de entrada\"\n        ],\n        \"created_at\": \"2026-12-12T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-12T10:00:00+00:00\"\n    }\n}"
             },
             {
               "name": "422 — último administrador",

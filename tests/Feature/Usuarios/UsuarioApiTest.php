@@ -106,7 +106,7 @@ describe('listado y detalle', function () {
         expect($respuesta->json('data.*.username'))->toBe(['ana.x', 'olga.x'])
             ->and($respuesta->json('meta.total'))->toBe(2)
             ->and($respuesta->json('data.0'))->not->toHaveKeys(['password', 'remember_token'])
-            ->and(array_keys($respuesta->json('data.0')))->toBe(['id', 'id_organizacion', 'name', 'username', 'roles', 'created_at', 'updated_at']);
+            ->and(array_keys($respuesta->json('data.0')))->toBe(['id', 'id_organizacion', 'name', 'username', 'id_participante', 'roles', 'created_at', 'updated_at']);
     });
 
     test('busca, filtra por rol y rechaza parámetros inválidos con 422', function () {
