@@ -13,6 +13,8 @@ beforeEach(function () {
     $this->seed(RolesSeeder::class);
     $this->actingAs(User::factory()->superadministrador()->conRol(Rol::Superadministrador)->create());
     $orgA = Organizacion::factory()->create();
+    // Lo que se prueba acá no es el límite del plan: se fija sin límite para no heredar el que sortee la fábrica.
+    $orgA->plan->update(['max_participantes' => null]);
     $orgB = Organizacion::factory()->create();
     ParticipanteFactory::asegurarSexo(1);
     $this->adminA = User::factory()->deOrganizacion($orgA)->conRol(Rol::AdministradorOrganizacion)->create();

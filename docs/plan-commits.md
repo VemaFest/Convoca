@@ -677,3 +677,5 @@ Una rama por módulo. `main` solo recibe lo que ya fue revisado y fusionado. Si 
 - [ ] La pantalla usa un molde de `docs/diseno.md` §5 y pasó su lista de revisión de la §10
 - [ ] Sin estilos en línea ni valores arbitrarios; badges con la clase escrita completa
 - [ ] No hay `.env` ni credenciales en el commit
+- [ ] El commit va encadenado a la suite, para que una en rojo lo impida: `set -o pipefail; php artisan test --compact | tail -1 && git add … && git commit …`. Sin `pipefail` el `tail` devuelve 0 y el commit pasa igual
+- [ ] Una prueba que depende del límite del plan lo fija ella misma; no lo hereda del valor que sortee la fábrica

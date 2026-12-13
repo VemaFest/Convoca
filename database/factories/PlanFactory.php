@@ -20,7 +20,7 @@ class PlanFactory extends Factory
     {
         return [
             'nombre_plan' => fake()->unique()->words(2, true),
-            'max_eventos' => fake()->numberBetween(1, 20),
+            'max_eventos' => fake()->numberBetween(50, 100),
             'max_participantes' => fake()->numberBetween(50, 2000),
             'incluye_gafetes' => false,
             'incluye_informes' => false,

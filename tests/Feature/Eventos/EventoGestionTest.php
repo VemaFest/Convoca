@@ -24,6 +24,8 @@ beforeEach(function () {
     $this->superadmin = User::factory()->superadministrador()->conRol(Rol::Superadministrador)->create();
     $this->actingAs($this->superadmin);
     $this->orgA = Organizacion::factory()->create(['nombre_organizacion' => 'Org A', 'slug' => 'org-a']);
+    // Lo que se prueba acá no es el límite del plan: se fija sin límite para no heredar el que sortee la fábrica.
+    $this->orgA->plan->update(['max_eventos' => null]);
     $this->orgB = Organizacion::factory()->create(['nombre_organizacion' => 'Org B', 'slug' => 'org-b']);
     $this->adminA = User::factory()->deOrganizacion($this->orgA)->conRol(Rol::AdministradorOrganizacion)->create();
     $this->organizadorA = User::factory()->deOrganizacion($this->orgA)->conRol(Rol::Organizador)->create();
