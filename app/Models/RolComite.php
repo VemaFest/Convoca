@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 #[Fillable(['nombre_rol_comite'])]
 class RolComite extends ModelBase
 {
+    /** Ids fijos de la siembra (CatalogosSeeder). */
+    public const COORDINADOR = 1;
+
+    public const MIEMBRO = 2;
+
     protected $table = 'catalogo_roles_comite';
 
     protected $primaryKey = 'id_rol_comite';
