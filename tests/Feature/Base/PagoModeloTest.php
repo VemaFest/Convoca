@@ -2,6 +2,7 @@
 
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use App\Models\MetodoPago;
 use App\Models\Organizacion;
 use App\Models\Pago;
 use App\Models\User;
@@ -71,3 +72,13 @@ it('no se puede crear en una inscripción ajena ni mover de inscripción', funct
 it('la base rechaza un monto que no sea mayor que cero', function (int $monto) {
     expect(fn () => pagoEn($this->insA, ['monto' => $monto]))->toThrow(QueryException::class, 'chk_pago_monto');
 })->with([0, -5]);
+
+it('se navega desde y hacia la inscripción y el método', function () {
+    expect($this->deA->inscripcion->is($this->insA))->toBeTrue()
+        ->and($this->deA->metodo->nombre_metodo_pago)->toBe('Efectivo')
+        ->and($this->insA->pagos()->pluck('id_pago')->all())->toBe([$this->deA->getKey()])
+        ->and(MetodoPago::find(MetodoPago::EFECTIVO)->pagos()->pluck('id_pago')->all())->toBe([$this->deA->getKey()]);
+
+    $this->deA->delete();
+    expect($this->insA->pagos()->count())->toBe(0);
+});

@@ -7,6 +7,7 @@ use Database\Factories\InscripcionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use LogicException;
@@ -100,5 +101,15 @@ class Inscripcion extends ModelBase
     public function estado(): BelongsTo
     {
         return $this->belongsTo(EstadoInscripcion::class, 'id_estado_inscripcion', 'id_estado_inscripcion')->withTrashed();
+    }
+
+    /**
+     * Los abonos, sin los anulados (RF-M3-15, RN-44).
+     *
+     * @return HasMany<Pago, $this>
+     */
+    public function pagos(): HasMany
+    {
+        return $this->hasMany(Pago::class, 'id_inscripcion', 'id_inscripcion');
     }
 }
