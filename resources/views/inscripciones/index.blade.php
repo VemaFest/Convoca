@@ -15,6 +15,9 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('eventos.inscripciones.index', ['evento' => $evento, 'estado' => App\Models\EstadoInscripcion::LISTA_ESPERA]) }}" class="btn btn-secondary">Lista de espera</a>
+            @can('viewTrash', App\Models\Inscripcion::class)
+                <a href="{{ route('eventos.inscripciones.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>
+            @endcan
             @can('create', App\Models\Inscripcion::class)
                 @if ($evento->admiteInscripciones())
                     <a href="{{ route('eventos.inscripciones.create', $evento) }}" class="btn btn-primary">Inscribir participante</a>

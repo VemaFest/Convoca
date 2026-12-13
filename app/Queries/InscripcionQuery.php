@@ -25,7 +25,39 @@ class InscripcionQuery
      */
     public function paginar(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
-        return $this->unirSaldo($evento->inscripciones()->getQuery())
+        return $this->filtrar($this->unirSaldo($evento->inscripciones()->getQuery()), $filtros)
+            ->when(filled($filtros['pago'] ?? null), fn ($consulta) => $consulta->where('v.estado_pago', $filtros['pago']))
+            ->with(['participante', 'estado'])
+            ->orderBy('fecha_inscripcion')
+            ->orderBy('inscripciones.id_inscripcion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * En la papelera no hay saldo: la vista deja fuera lo borrado.
+     *
+     * @param  array{q?: ?string, estado?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Inscripcion>
+     */
+    public function paginarPapelera(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar($evento->inscripciones()->getQuery()->onlyTrashed(), $filtros)
+            ->with(['participante', 'estado'])
+            ->orderBy('fecha_inscripcion')
+            ->orderBy('inscripciones.id_inscripcion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * @param  Builder<Inscripcion>  $consulta
+     * @param  array{q?: ?string, estado?: ?string}  $filtros
+     * @return Builder<Inscripcion>
+     */
+    private function filtrar(Builder $consulta, array $filtros): Builder
+    {
+        return $consulta
             // filled(), no una prueba de verdad: buscar «0» tiene que filtrar. Los comodines se toman literales.
             ->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {
                 $patron = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filtros['q']).'%';
@@ -35,13 +67,7 @@ class InscripcionQuery
                     ->orWhere('identidad', 'like', $patron)
                     ->orWhere('correo_electronico', 'like', $patron)));
             })
-            ->when(filled($filtros['estado'] ?? null), fn ($consulta) => $consulta->where('id_estado_inscripcion', (int) $filtros['estado']))
-            ->when(filled($filtros['pago'] ?? null), fn ($consulta) => $consulta->where('v.estado_pago', $filtros['pago']))
-            ->with(['participante', 'estado'])
-            ->orderBy('fecha_inscripcion')
-            ->orderBy('inscripciones.id_inscripcion')
-            ->paginate($porPagina)
-            ->withQueryString();
+            ->when(filled($filtros['estado'] ?? null), fn ($consulta) => $consulta->where('id_estado_inscripcion', (int) $filtros['estado']));
     }
 
     /**

@@ -142,6 +142,14 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     Route::middleware('inquilino')->group(function (): void {
         Route::get('eventos/{evento}/inscripciones/crear', [InscripcionController::class, 'create'])
             ->whereNumber('evento')->name('eventos.inscripciones.create');
+        Route::get('eventos/{evento}/inscripciones/papelera', [InscripcionController::class, 'papelera'])
+            ->whereNumber('evento')->name('eventos.inscripciones.papelera');
+        Route::get('inscripciones/{inscripcion}/eliminar', [InscripcionController::class, 'eliminar'])
+            ->whereNumber('inscripcion')->name('inscripciones.eliminar');
+        Route::delete('inscripciones/{inscripcion}', [InscripcionController::class, 'destroy'])
+            ->whereNumber('inscripcion')->name('inscripciones.destroy');
+        Route::post('inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
+            ->whereNumber('inscripcion')->withTrashed()->name('inscripciones.restaurar');
         Route::get('eventos/{evento}/inscripciones', [InscripcionController::class, 'index'])
             ->whereNumber('evento')->name('eventos.inscripciones.index');
         Route::post('eventos/{evento}/inscripciones', [InscripcionController::class, 'store'])

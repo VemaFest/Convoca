@@ -18,6 +18,11 @@
                         <a href="{{ route('inscripciones.exonerar.formulario', $inscripcion) }}" class="btn btn-secondary" data-dialogo>Exonerar</a>
                     @endif
                 @endcan
+                @can('delete', $inscripcion)
+                    @if ($inscripcion->evento->permiteCambiarInscripciones() && ! $inscripcion->pagos()->exists())
+                        <a href="{{ route('inscripciones.eliminar', $inscripcion) }}" class="btn btn-secondary" data-dialogo>Eliminar</a>
+                    @endif
+                @endcan
                 @foreach ($acciones as $destino => $accion)
                     <form method="POST" action="{{ route('inscripciones.estado', $inscripcion) }}">
                         @csrf

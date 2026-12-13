@@ -105,4 +105,46 @@ class InscripcionController extends Controller
 
         return redirect()->route('inscripciones.show', $inscripcion)->with('ok', "{$inscripcion->participante->nombreCompleto()} quedó exonerado.");
     }
+
+    public function eliminar(Inscripcion $inscripcion, InscripcionService $inscripciones): View
+    {
+        Gate::authorize('delete', $inscripcion);
+        $inscripciones->exigirEliminable($inscripcion);
+
+        return view('inscripciones.eliminar', ['inscripcion' => $inscripcion]);
+    }
+
+    public function destroy(Inscripcion $inscripcion, InscripcionService $inscripciones): RedirectResponse
+    {
+        Gate::authorize('delete', $inscripcion);
+        $inscripciones->eliminar($inscripcion);
+
+        return redirect()->route('eventos.inscripciones.index', $inscripcion->id_evento)->with('ok', "Inscripción de {$inscripcion->participante->nombreCompleto()} enviada a la papelera.");
+    }
+
+    public function papelera(IndexInscripcionRequest $request, Evento $evento, InscripcionQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', Inscripcion::class);
+        $datos = ['evento' => $evento, 'inscripciones' => $consulta->paginarPapelera($evento, $request->filtros(), $request->porPagina())];
+
+        return $request->ajax()
+            ? view('inscripciones._tabla_papelera', $datos)
+            : view('inscripciones.papelera', $datos + ['estados' => EstadoInscripcion::orderBy('id_estado_inscripcion')->pluck('nombre_estado_inscripcion', 'id_estado_inscripcion')]);
+    }
+
+    public function restaurar(Inscripcion $inscripcion, InscripcionService $inscripciones): RedirectResponse
+    {
+        Gate::authorize('restore', $inscripcion);
+        $destino = redirect()->route('eventos.inscripciones.index', $inscripcion->id_evento);
+
+        if (! $inscripcion->trashed()) {
+            return $destino->with('aviso', 'Esa inscripción no estaba en la papelera.');
+        }
+
+        $aviso = $inscripciones->restaurar($inscripcion);
+
+        return $aviso === null
+            ? $destino->with('ok', "Inscripción de {$inscripcion->participante->nombreCompleto()} restaurada.")
+            : $destino->with('aviso', $aviso);
+    }
 }

@@ -80,6 +80,64 @@ class InscripcionService
     }
 
     /**
+     * Borrado suave. Con pagos no se elimina (RN-42): se cancela, y queda a la vista.
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function eliminar(Inscripcion $inscripcion): void
+    {
+        DB::transaction(function () use ($inscripcion): void {
+            $this->cupo->bloquear($inscripcion->evento);
+            $this->exigirEliminable($inscripcion);
+            $inscripcion->delete();
+        });
+    }
+
+    /**
+     * @throws ReglaDeNegocio
+     */
+    public function exigirEliminable(Inscripcion $inscripcion): void
+    {
+        $this->estados->exigirModificable($inscripcion->evento);
+
+        if ($inscripcion->pagos()->exists()) {
+            throw new ReglaDeNegocio('Con pagos registrados no se elimina: cancelá la inscripción, o anulá primero los pagos.');
+        }
+    }
+
+    /**
+     * Vuelve con el mismo monto (RN-40). Una que era Confirmada y ya no cabe, en Lista de espera (RN-39).
+     *
+     * @return string|null el aviso, si no volvió como estaba
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function restaurar(Inscripcion $inscripcion): ?string
+    {
+        return DB::transaction(function () use ($inscripcion): ?string {
+            $evento = $inscripcion->evento;
+            $this->cupo->bloquear($evento);
+            $this->estados->exigirModificable($evento);
+            $participante = $inscripcion->participante;
+
+            if ($participante->trashed()) {
+                throw new ReglaDeNegocio("No se puede restaurar: {$participante->nombreCompleto()} está en la papelera de participantes. Restauralo primero.");
+            }
+
+            $aviso = null;
+
+            if ($inscripcion->id_estado_inscripcion === EstadoInscripcion::CONFIRMADA && ! $this->cupo->hayLugar($evento)) {
+                $inscripcion->id_estado_inscripcion = EstadoInscripcion::LISTA_ESPERA;
+                $aviso = "{$participante->nombreCompleto()} volvió en Lista de espera: el cupo de {$evento->cupo} está lleno de inscripciones confirmadas.";
+            }
+
+            $inscripcion->restore();
+
+            return $aviso;
+        });
+    }
+
+    /**
      * @throws ReglaDeNegocio
      */
     public function exigirAbierto(Evento $evento): void
