@@ -103,11 +103,10 @@ describe('la papelera', function () {
         enPapelera($this->organizacion);
         Organizacion::factory()->deTarifa($this->tarifa)->create(['nombre_organizacion' => 'Activa Viva', 'slug' => 'viva']);
 
-        $this->get(route('organizaciones.papelera'))
+        assertEnLista($this->get(route('organizaciones.papelera')), $this->tarifa->plan->nombre_plan)
             ->assertOk()
             ->assertSee('Papelera de organizaciones')
             ->assertSee('Iglesia Central')
-            ->assertSee($this->tarifa->plan->nombre_plan)
             ->assertDontSee('Activa Viva')
             ->assertSee('Mostrando 1–1 de 1')
             ->assertSee(route('organizaciones.restaurar', $this->organizacion), false);
@@ -183,7 +182,7 @@ describe('restaurar', function () {
             ->assertSessionHas('ok');
 
         expect($this->organizacion->refresh()->trashed())->toBeFalse();
-        $this->get(route('organizaciones.index'))->assertSee('Iglesia Central');
+        assertEnLista($this->get(route('organizaciones.index')), 'Iglesia Central');
     });
 
     test('restaurar una que ya estaba activa avisa y no cambia nada', function () {

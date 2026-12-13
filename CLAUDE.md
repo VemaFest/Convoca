@@ -18,6 +18,12 @@ Cuando dos fuentes se contradigan, gana la de arriba:
 
 Si la skill y el ERS se contradicen en algo que no esté resuelto en la sección 3, **preguntá antes de decidir**.
 
+### El `.sql` es un documento vivo
+
+`docs/convoca_db_v2.sql` sigue siendo la autoridad del esquema, pero **es un documento vivo, no congelado**. Cuando contiene un defecto o se queda atrás, **se corrige ahí** en vez de acumular notas de desvío en otros archivos.
+
+Con una guarda, porque sin ella la autoridad se vuelve circular: **un cambio al `.sql` lo autoriza Victor y lleva su razón escrita** (en la lista «Cambios posteriores» de su encabezado, con fecha y motivo). **Nunca se edita para que pase una prueba ni para que cuadre con lo que el código ya hace.** El archivo no se renombra: está referenciado desde los demás documentos.
+
 ### Cómo leer el ERS
 
 Son casi 10 000 palabras. **Nunca lo leas completo.** Leé la sección del módulo en que estás trabajando (3.0 a 3.9), más la sección 5 (reglas de negocio) y la 6 (mapa técnico) del módulo correspondiente.
@@ -97,17 +103,19 @@ $table->foreign(['id_organizacion', 'id_sede'])
 
 El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la FK en la hija. Mismo caso en `tareas_comite` con `(id_comite, id_miembro)`, que es lo que obliga a que el responsable de una tarea sea miembro de ese comité.
 
-**Tipo de las llaves.** El `.sql` usa `INT` a secas (con signo); las migraciones usan `INT UNSIGNED`. La diferencia es deliberada y vale para las 25 tablas, porque mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
+**Tipo de las llaves.** El `.sql` y las migraciones usan `INT UNSIGNED` en todas las llaves primarias y foráneas (el `.sql` decía `INT` a secas hasta el 12 dic 2026, cuando dejó de estar congelado). Mezclar tipos hace fallar las llaves foráneas compuestas con un error que no explica la causa:
 
 - Toda llave primaria de negocio es `increments('id_x')` (`INT UNSIGNED`), como ya son los siete catálogos.
 - Toda columna que sea llave foránea es `unsignedInteger('id_x')`. **Nunca `foreignId()`**, que crea `BIGINT UNSIGNED` y no coincide. Incluye `users.id_organizacion` e `users.id_participante`. `users.id` es también `increments('id')` (`INT UNSIGNED`), como dice el `.sql`: `asistencias.id_registrador` lo referencia y una llave foránea entre `INT` y `BIGINT` no compila. Las columnas que guardan un id de usuario sin llave foránea (`sessions.user_id`, el `tokenable_id` de Sanctum, el `model_id` de Spatie) son `BIGINT` y comparan bien contra él.
 - `created_by`, `updated_by` y `deleted_by` son `integer` sin llave foránea, como en los catálogos.
 
+**Diferencia deliberada con el `.sql`, que no se «arregla» en ninguno de los dos lados:** el `.sql` pone `DEFAULT CURRENT_TIMESTAMP` (y `ON UPDATE`) en `created_at` y `updated_at`, y las migraciones no. Laravel pone las marcas de tiempo desde PHP; el `.sql` tiene que poder correrse solo.
+
 ### 3.4 Papelera por entidad
 
 La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
 
-**Desvío del esquema anotado (bloque «Creación de organizaciones»): `users.password_changed_at`** (`TIMESTAMP NULL`), columna que `docs/convoca_db_v2.sql` no trae, para el cambio de contraseña obligatorio al primer ingreso (ERS RF-MT-16, RN-33, RD-15). Va en el `create` de `users`, nunca en un `add_*`, y sin auditoría (la tabla no hereda de `ModelBase`).
+**`users.password_changed_at`** (`TIMESTAMP NULL`, en el `.sql` desde el 12 dic 2026) sostiene el cambio de contraseña obligatorio al primer ingreso (ERS RF-MT-16, RN-33, RD-15). Va en el `create` de `users`, nunca en un `add_*`, y sin auditoría (la tabla no hereda de `ModelBase`).
 
 **Excepción: `users` no tiene papelera ni borrado suave, y no se le agregan.** `docs/convoca_db_v2.sql` (la autoridad del esquema, §1) define `users` sin auditoría ni `deleted_at`, dice «no hereda de ModelBase» y deja fuera del esquema las tablas de Laravel y de paquetes. Que el ERS diga «todas las tablas» (RF-MT-07, RN-19) no lo cambia: la excepción está escrita ahí. A un usuario se le da de baja **quitándole el rol**; la pantalla de usuarios no lleva botón Eliminar ni papelera. No se le agregan columnas de auditoría ni de borrado suave. Tampoco a `password_reset_tokens`, `sessions`, `personal_access_tokens` ni a las tablas de Spatie.
 
@@ -145,16 +153,16 @@ Cualquier otra dependencia se pregunta antes de instalarla. La versión se fija 
 
 Instalar una dependencia puede correr `boost:update`, que reescribe las guías de Laravel Boost al final de este archivo. Se revisa el diff de `CLAUDE.md` y se descarta lo que no se pidió.
 
-### 3.6 Base de datos: MySQL 8, nunca SQLite
+### 3.6 Base de datos: MariaDB 10.11, nunca SQLite
 
-Laravel 13 arranca con SQLite y el proyecto **está así ahora mismo**. Hay que pasarlo a **MySQL 8** antes de ejecutar la primera migración, porque el esquema de `docs/convoca_db_v2.sql` usa cosas que SQLite no soporta:
+El motor de desarrollo es **MariaDB 10.11**, que es lo que de verdad corre (lo habitual con XAMPP). **MySQL 8 es un objetivo de compatibilidad**: se verifica una vez antes de entregar (`docs/plan-commits.md` §5) y mientras tanto no se afirma que el sistema corra en él. SQLite no sirve, porque el esquema de `docs/convoca_db_v2.sql` usa cosas que no soporta:
 
 - **Llaves foráneas compuestas** como `(id_organizacion, id_sede)`, que son lo que impide que un evento tome la sede de otra organización (RN-01).
 - **Restricciones `CHECK`** con nombre (`chk_evento_fechas`, `chk_pago_monto`, `chk_sede_coordenadas`).
 - La distinción entre `TIMESTAMP` y `DATETIME`, que SQLite no hace.
 - Las tres vistas (`vista_inscripciones_saldo`, `vista_eventos_resumen`, `vista_asistencia_evento`).
 
-En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MySQL**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
+En `.env`: `DB_CONNECTION=mariadb` (el controlador propio de Laravel, no `mysql`; `phpunit.xml` usa el mismo), `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MariaDB**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
 
 ### 3.7 Plantilla de los listados
 
@@ -163,7 +171,7 @@ En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas tamb
 - **Texto de búsqueda:** `filled()`, nunca evaluación por verdad. Con `->when($filtros['q'] ?? null, …)` buscar «0» no filtra, porque `'0'` es falso en PHP, y buscar «0» en un número de identidad o en un monto es normal.
 - **Filtros booleanos:** `!== null`, para distinguir el `0` del «sin filtro».
 - **Comodines del `LIKE`:** se escapan `\`, `%` y `_`; el texto del usuario se toma literal.
-- **Orden:** un `orderBy` por id. Se comprueba inspeccionando el SQL, porque MySQL devuelve las filas en orden de llave primaria y una prueba sobre el resultado pasa igual sin él.
+- **Orden:** un `orderBy` por id, salvo que la entidad sea una cosa con fecha (eventos: `fecha_inicio` descendente con el id de desempate; actividades: cronológico). Se comprueba inspeccionando el SQL, porque MySQL devuelve las filas en orden de llave primaria y una prueba sobre el resultado pasa igual sin él.
 
 **Mensajes de validación.** `lang/es/validation.php` trae todos los mensajes por omisión en español (RNF-14) y los nombres de los campos en `attributes`: cada entidad agrega los suyos ahí. Desde `tarifas`, `messages()` de un Form Request lleva **solo los mensajes con redacción propia**, los que dicen qué hacer («restauralo en vez de renombrar este»), y no una línea por cada regla. Los de `planes` quedan como están.
 
@@ -218,7 +226,8 @@ Detalle completo en **`docs/plan-commits.md`**. Lo esencial:
 - **No se vuelve a proponer el alcance de cada commit**: dentro de una entidad ya está escrito en el plan. Se para solo ante algo que el plan no previó (un cast de dinero, una pestaña sin clases, la factory de un catálogo), y ahí se pregunta antes de decidir.
 - **Un solo reporte al cerrar la entidad**, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
 - **Cualquier commit fuera de la secuencia del plan** (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
-- **Ruptura deliberada de cada prueba.** Después de que una prueba pasa, se rompe a propósito lo que esa prueba dice cubrir (se quita la regla, el scope, el `orderBy`, el `created_by`…), se confirma que **falla**, se restaura, y el reporte cuenta qué se rompió y qué prueba cayó. Una prueba que nunca ha fallado no demuestra nada: la del `orderBy` del listado pasaba igual sin el `orderBy`, y solo esta práctica lo descubrió. Si romperlo no hace caer ninguna prueba, el hueco se dice en el reporte. Se usa `tests/mutaciones/mutlib.sh`. **Un `CAE` vale con la suite recortada; «equivalente» solo se afirma con un `SOBREVIVE` de suite completa** y con su razón. Se reservan para lógica (autorización, aislamiento, bordes de fecha, orden de capas), no para archivos de idioma ni tablas de cadenas (docs/plan-commits.md §6).
+- **Ruptura deliberada de cada prueba.** Después de que una prueba pasa, se rompe a propósito lo que esa prueba dice cubrir (se quita la regla, el scope, el `orderBy`, el `created_by`…), se confirma que **falla**, se restaura, y el reporte cuenta qué se rompió y qué prueba cayó. Una prueba que nunca ha fallado no demuestra nada: la del `orderBy` del listado pasaba igual sin el `orderBy`, y solo esta práctica lo descubrió. Si romperlo no hace caer ninguna prueba, el hueco se dice en el reporte. Se usa `tests/mutaciones/mutlib.sh`, **recortado por omisión a las pruebas de la entidad**; lo que sobreviva lo repite el arnés contra la suite completa. **Un `CAE` vale con la suite recortada; «equivalente» solo se afirma con un `SOBREVIVE` de suite completa** y con su razón. Se reservan para lógica (autorización, aislamiento, bordes de fecha, orden de capas), no para archivos de idioma ni tablas de cadenas (docs/plan-commits.md §6).
+- **Modo apretado** (por presupuesto): reportes cortos (commits, suite y número de rupturas; más solo ante autorización, aislamiento, esquema, una mutación que sobrevive o una sorpresa), las preguntas agrupadas una vez por bloque y ningún alcance nuevo propuesto: lo que valga la pena se anota en el plan en una línea. La revisión sigue siendo por entidad.
 - Los puntos que se revisan a fondo, aunque la entidad esté en el modelo nuevo, están en `docs/plan-commits.md` §6.
 
 **Nunca:** `git push`, merge a `main`, `rebase`, `amend` ni `reset`. El push lo hace el estudiante y es la red de seguridad real: mientras nada salga de la laptop, todo se deshace.

@@ -128,10 +128,10 @@ describe('listado', function () {
         DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $medio->getKey())->update(['created_at' => '2026-02-15 23:59:59']);
         DB::table('catalogo_tipos_evento')->where('id_tipo_evento', $nuevo->getKey())->update(['created_at' => '2026-03-20 00:00:00']);
 
-        $this->get(route('tipos-evento.index', ['desde' => '2026-02-15', 'hasta' => '2026-03-20', 'q' => '']))
-            ->assertSee('Medio')->assertSee('Nuevo')->assertDontSee('Viejo')->assertSee('Mostrando 1–2 de 2');
+        assertEnLista($this->get(route('tipos-evento.index', ['desde' => '2026-02-15', 'hasta' => '2026-03-20', 'q' => ''])), 'Nuevo')
+            ->assertSee('Medio')->assertDontSee('Viejo')->assertSee('Mostrando 1–2 de 2');
         $this->get(route('tipos-evento.index', ['hasta' => '2026-01-10']))->assertSee('Viejo')->assertDontSee('Medio');
-        $this->get(route('tipos-evento.index', ['desde' => '2026-03-20']))->assertSee('Nuevo')->assertDontSee('Viejo');
+        assertEnLista($this->get(route('tipos-evento.index', ['desde' => '2026-03-20'])), 'Nuevo')->assertDontSee('Viejo');
     });
 
     it('una fecha final anterior a la inicial se rechaza', function () {
@@ -180,7 +180,7 @@ describe('listado', function () {
 
         $this->actingAs($this->adminB);
         TipoEvento::query()->delete();
-        $this->get(route('tipos-evento.index'))->assertSee('Todavía no hay tipos de evento')->assertSee('Nuevo tipo');
+        assertEnLista($this->get(route('tipos-evento.index')), 'Nuevo tipo')->assertSee('Todavía no hay tipos de evento');
     });
 
     it('el enlace del menú aparece para quien puede gestionar tipos y no para quien no', function () {
@@ -312,7 +312,7 @@ describe('eliminar y papelera', function () {
         $this->delete(route('tipos-evento.destroy', $this->retiroA));
         tipoA('Sigue activo');
 
-        $this->get(route('tipos-evento.papelera'))->assertOk()->assertSee('Retiro')->assertDontSee('Sigue activo')->assertDontSee('Retiro de B')->assertSee('Mostrando 1–1 de 1');
+        assertEnLista($this->get(route('tipos-evento.papelera')), 'Retiro')->assertOk()->assertDontSee('Sigue activo')->assertDontSee('Retiro de B')->assertSee('Mostrando 1–1 de 1');
     });
 
     it('la papelera tiene su búsqueda y su rango de fechas de eliminación', function () {

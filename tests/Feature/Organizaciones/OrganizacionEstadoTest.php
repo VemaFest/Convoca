@@ -128,6 +128,6 @@ test('el listado ofrece Suspender a las activas y Activar a las inactivas', func
 test('el filtro de estado del listado separa activas de suspendidas tras el cambio', function () {
     $this->patch(route('organizaciones.estado', $this->organizacion), ['activa' => '0']);
 
-    $this->get(route('organizaciones.index', ['activa' => '0']))->assertSee('Iglesia Central');
+    assertEnLista($this->get(route('organizaciones.index', ['activa' => '0'])), 'Iglesia Central');
     $this->get(route('organizaciones.index', ['activa' => '1']))->assertDontSee('Iglesia Central');
 });

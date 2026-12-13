@@ -2,14 +2,13 @@
 
 namespace App\Services;
 
+use App\Exceptions\ReglaDeNegocio;
+use App\Models\EstadoEvento;
 use App\Models\TipoEvento;
 
 /**
  * Altas y bajas de los tipos de evento de la organización en la que se actúa. La organización la fija
  * `PerteneceAOrganizacion` desde el inquilino, nunca la petición; el actor lo asigna ModelBase.
- *
- * Baja de un tipo con eventos: el ERS no tiene regla y no hay eventos todavía. Se decide en el módulo 1,
- * cuando haya contra qué validar (igual que la baja de un plan con organizaciones).
  */
 class TipoEventoService
 {
@@ -31,8 +30,20 @@ class TipoEventoService
         return $tipo;
     }
 
+    /**
+     * RN-36: no se elimina mientras la use un evento sin terminar (Borrador, Abierto o Cerrado). Los
+     * Finalizados y Cancelados no bloquean: el borrado es suave y siguen nombrando lo que usaron.
+     *
+     * @throws ReglaDeNegocio
+     */
     public function eliminar(TipoEvento $tipo): void
     {
+        $eventos = $tipo->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count();
+
+        if ($eventos > 0) {
+            throw new ReglaDeNegocio("No se puede eliminar: lo usan {$eventos} evento(s) sin terminar. Cambiales el tipo o mandalos a la papelera primero.");
+        }
+
         $tipo->delete();
     }
 

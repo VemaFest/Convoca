@@ -156,9 +156,8 @@ test('una petición AJAX con un parámetro inválido recibe 422, no una redirecc
 });
 
 test('sin planes se invita a crear el primero', function () {
-    $this->get(route('planes.index'))
-        ->assertSee('Todavía no hay planes')
-        ->assertSee(route('planes.create'));
+    assertEnLista($this->get(route('planes.index')), route('planes.create'))
+        ->assertSee('Todavía no hay planes');
 });
 
 test('una petición AJAX devuelve solo la parcial', function () {

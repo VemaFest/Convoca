@@ -9,17 +9,17 @@
 # USO (desde la raíz del proyecto; el script de mutaciones hace `source` de este archivo):
 #
 #   source tests/mutaciones/mutlib.sh
-#   mut_iniciar                                  # suite COMPLETA (lo normal)
+#   mut_iniciar tests/Feature/Eventos            # las pruebas de la entidad que se toca (lo normal)
+#   mut_iniciar --completa                       # la suite completa desde el principio
 #   mut_f "nombre" ruta/archivo.php "texto viejo" "texto nuevo"
 #   mut_multi "nombre" a.php "viejo1" "nuevo1" b.php "viejo2" "nuevo2"   # varias a la vez
 #
 # EL VEREDICTO Y CONTRA QUÉ SE MIDIÓ
 #   Cada línea de salida dice CAE o SOBREVIVE y, siempre, contra qué conjunto de pruebas se midió.
-#   - Por omisión es la suite completa. Sólo contra la suite completa «SOBREVIVE» quiere decir
-#     «ninguna prueba del proyecto la atrapa» y habilita hablar de mutación equivalente.
-#   - `mut_iniciar "tests/Feature/Area"` recorta la suite (más rápido, para iterar). Un SOBREVIVE
-#     contra una suite recortada sale marcado «NO CONCLUYENTE» y NO prueba equivalencia: la prueba que
-#     la atrapa puede vivir en otra carpeta. Esto ya pasó (tipos-evento, id_organizacion asignable).
+#   - Se recorta a las pruebas de la entidad: un CAE así ya vale. Sólo contra la suite completa
+#     «SOBREVIVE» quiere decir «ninguna prueba del proyecto la atrapa» y habilita hablar de equivalente,
+#     así que lo que sobrevive a la recortada se repite SOLO contra la completa, sin pedirlo. La prueba
+#     que la atrapa puede vivir en otra carpeta: ya pasó (tipos-evento, id_organizacion asignable).
 #   Un veredicto «equivalente» en un reporte se escribe sólo con un SOBREVIVE de suite completa.
 #
 # GARANTÍAS (por qué es seguro correrlo sobre el árbol de trabajo)
@@ -45,9 +45,14 @@
 
 MUT_LOCK="${TMPDIR:-/tmp}/convoca-mutaciones.lock"
 
-# mut_iniciar [rutas de pruebas separadas por espacio]   (sin argumentos = suite completa)
+# mut_iniciar rutas de pruebas separadas por espacio | --completa
 mut_iniciar() {
+  if [ $# -eq 0 ]; then
+    echo "ABORTO: decí qué pruebas (p. ej. tests/Feature/Eventos) o --completa." >&2
+    exit 2
+  fi
   MUT_PRUEBAS="$*"
+  [ "$1" = "--completa" ] && MUT_PRUEBAS=""
   if ! mkdir "$MUT_LOCK" 2>/dev/null; then
     local pid; pid=$(cat "$MUT_LOCK/pid" 2>/dev/null)
     if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
@@ -70,7 +75,7 @@ mut_iniciar() {
   if [ -z "$MUT_PRUEBAS" ]; then
     echo "== Arnés de mutaciones: se mide contra la SUITE COMPLETA ==" >&2
   else
-    echo "== AVISO: suite RECORTADA a «$MUT_PRUEBAS». Un SOBREVIVE no prueba equivalencia. ==" >&2
+    echo "== Suite recortada a «$MUT_PRUEBAS». Lo que sobreviva se repite contra la completa. ==" >&2
   fi
 }
 
@@ -124,6 +129,17 @@ PY
   MUT_HIJO=$!; wait "$MUT_HIJO"; MUT_HIJO=""
   local salida; salida=$(cat "$MUT_BAK/salida")
 
+  # Sobrevivir a la suite recortada no dice nada: se repite contra la completa, con la mutación puesta.
+  local medido="$MUT_PRUEBAS" t p
+  t=$(echo "$salida" | grep -o '"tests":[0-9]*' | head -1 | cut -d: -f2)
+  p=$(echo "$salida" | grep -o '"passed":[0-9]*' | head -1 | cut -d: -f2)
+  if [ -n "$medido" ] && [ -n "$t" ] && [ "$t" = "$p" ]; then
+    php artisan test --compact > "$MUT_BAK/salida" 2>&1 &
+    MUT_HIJO=$!; wait "$MUT_HIJO"; MUT_HIJO=""
+    salida=$(cat "$MUT_BAK/salida")
+    medido=""
+  fi
+
   for j in $(seq 0 $((i-1))); do
     cp "$MUT_BAK/orig_$j" "${archivos[$j]}"
     if [ "$(sha256sum "${archivos[$j]}" | cut -d' ' -f1)" != "${hashes[$j]}" ]; then
@@ -135,16 +151,12 @@ PY
   local total pasaron
   total=$(echo "$salida" | grep -o '"tests":[0-9]*' | head -1 | cut -d: -f2)
   pasaron=$(echo "$salida" | grep -o '"passed":[0-9]*' | head -1 | cut -d: -f2)
-  local conjunto="suite completa"; [ -n "$MUT_PRUEBAS" ] && conjunto="suite RECORTADA a «$MUT_PRUEBAS»"
+  local conjunto="suite completa"; [ -n "$medido" ] && conjunto="suite RECORTADA a «$medido»"
   if [ -z "$total" ] || [ -z "$pasaron" ]; then
     echo "[$nombre] SIN VEREDICTO (la corrida no devolvió conteo; ¿error de sintaxis en la mutación?) :: contra: $conjunto"; return
   fi
   if [ "$total" = "$pasaron" ]; then
-    if [ -z "$MUT_PRUEBAS" ]; then
-      echo "[$nombre] SOBREVIVE :: $pasaron/$total pasan :: contra: $conjunto :: ninguna prueba del proyecto la atrapa"
-    else
-      echo "[$nombre] SOBREVIVE (NO CONCLUYENTE) :: $pasaron/$total pasan :: contra: $conjunto :: no prueba equivalencia"
-    fi
+    echo "[$nombre] SOBREVIVE :: $pasaron/$total pasan :: contra: $conjunto :: ninguna prueba del proyecto la atrapa"
   else
     local caidas; caidas=$(echo "$salida" | grep -o '"test":"[^"]*' | sed 's/.*__pest_evaluable__//' | cut -c1-70 | head -2 | tr '\n' '|')
     echo "[$nombre] CAE :: $pasaron/$total pasan :: contra: $conjunto :: $caidas"

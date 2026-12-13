@@ -118,7 +118,7 @@ Convoca es un producto nuevo y autocontenido, no el reemplazo de un sistema exis
 └────────────────────────────┬───────────────────────────────────┘
                              │  Eloquent
 ┌────────────────────────────▼───────────────────────────────────┐
-│                      MySQL 8 — convoca_db                      │
+│                   MariaDB 10.11 — convoca_db                   │
 │  Catálogos · Planes y tarifas · Organizaciones · Eventos ·     │
 │  Participantes · Inscripciones y pagos · Asistencias ·         │
 │  Comités y tareas · 3 vistas de consulta                       │
@@ -161,7 +161,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RD-01 | Backend en **Laravel 13.46**, la versión instalada en el proyecto, sobre la versión de PHP que ese framework exige (confirmar con `php -v` y anotarla acá). El frontend usa **Tailwind 4** con `@tailwindcss/vite`; no hay `tailwind.config.js`. |
 | RD-02 | Interfaz interna y portal público en **Blade con renderizado del lado del servidor (SSR)**. |
 | RD-03 | **API REST en JSON** autenticada con **Laravel Sanctum** por tokens personales. |
-| RD-04 | Motor de base de datos **MySQL 8** con `utf8mb4_unicode_ci`. El esquema está en **tercera forma normal**. |
+| RD-04 | Motor de base de datos **MariaDB 10.11** con `utf8mb4_unicode_ci`; la compatibilidad con **MySQL 8** se verifica antes de la entrega. El esquema está en **tercera forma normal**. |
 | RD-05 | Roles y permisos con **`spatie/laravel-permission`** usando la opción *teams* vinculada a `id_organizacion`. |
 | RD-06 | Historial de cambios con **`spatie/laravel-activitylog`**. |
 | RD-07 | **Todas** las tablas del sistema implementan borrado suave y auditoría (`created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) mediante una clase base `ModelBase` que llena los campos con `Auth::id()`. |
@@ -172,11 +172,11 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RD-12 | Los datos derivados **no se almacenan**: el estado de pago y los cupos disponibles se calculan en vistas SQL. |
 | RD-13 | Idioma de la interfaz: **español**. Moneda: **lempira (HNL)**. Zona horaria: **America/Tegucigalpa**. |
 | RD-14 | Los archivos (logos, comprobantes) se guardan en el disco `public` de Laravel; la base de datos almacena únicamente la ruta. |
-| RD-15 | **Desvío del esquema: `users.password_changed_at`** (`TIMESTAMP NULL`), que `docs/convoca_db_v2.sql` no trae, para el cambio de contraseña obligatorio (RN-33, RF-MT-16). Va en el `create` de `users` (sin `add_*`). Como `users` no hereda de `ModelBase`, la columna no lleva auditoría. Se anota igual que la exclusión de `users` del borrado suave (RF-MT-07). |
+| RD-15 | **`users.password_changed_at`** (`TIMESTAMP NULL`) para el cambio de contraseña obligatorio (RN-33, RF-MT-16). Forma parte del esquema (`docs/convoca_db_v2.sql`, incorporada el 12 de diciembre de 2026). Va en el `create` de `users` (sin `add_*`). Como `users` no hereda de `ModelBase`, la columna no lleva auditoría. |
 
 ## 2.5 Suposiciones y dependencias
 
-- El servidor cuenta con PHP 8.2+, Composer, MySQL 8 y la extensión GD o Imagick para generar los códigos QR y los PDF.
+- El servidor cuenta con PHP 8.2+, Composer, MariaDB 10.11 y la extensión GD o Imagick para generar los códigos QR y los PDF.
 - Las organizaciones son creadas por el Superadministrador tras un acuerdo externo al sistema; el cobro del plan a la organización se gestiona fuera de Convoca.
 - Los precios de los planes quedan por definir según el costo del hosting; el esquema admite `precio NULL`.
 - El personal de registro de entrada dispone de un teléfono con cámara y conexión a internet durante el evento.
@@ -232,6 +232,11 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RF-M1-12 | El sistema validará que la hora de fin de una actividad no sea anterior a su hora de inicio y advertirá si la actividad queda fuera del rango de fechas del evento. | Media | — |
 | RF-M1-13 | El sistema permitirá filtrar y buscar eventos por nombre, tipo, estado y rango de fechas, con resultados paginados. | Media | Todos los internos |
 | RF-M1-14 | El sistema permitirá **duplicar un evento** con su agenda y sus comités, generándolo en estado Borrador y sin inscripciones. | Baja | Admin org, Organizador |
+
+**Listado de eventos (RF-M1-13): decisiones.**
+
+- **Rango de fechas:** entran los eventos que **se solapan** con el rango, no solo los que empiezan dentro: un campamento del 28 de marzo al 3 de abril aparece al filtrar abril. Difiere a propósito de los demás listados, que filtran por fecha de creación: un evento es algo que ocurre durante un lapso y se busca por cuándo pasa. En la papelera el rango mide la fecha de eliminación, como en las otras entidades.
+- **Orden:** por fecha de inicio, del más reciente al más antiguo, con el id de desempate.
 
 **Criterios de aceptación del módulo.** Un evento en Borrador no aparece en el portal público ni acepta inscripciones. Al cambiar un evento a Cerrado, el formulario público devuelve un mensaje de inscripciones cerradas. Al seleccionar la sede en el formulario de evento, la lista solo contiene sedes de la organización del usuario autenticado.
 
@@ -450,7 +455,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RNF-25 | El código deberá seguir las convenciones de Laravel y el estándar PSR-12, con nombres en español para el dominio y en inglés para la estructura del framework. |
 | RNF-26 | Toda la estructura de la base de datos deberá crearse mediante **migraciones**, y los datos maestros mediante **seeders** que reproduzcan los catálogos del script de referencia. |
 | RNF-27 | La lógica de negocio deberá residir en controladores, servicios, Form Requests y Policies, no en las vistas Blade. |
-| RNF-28 | El sistema deberá poder instalarse en cualquier servidor con PHP 8.2+ y MySQL 8, sin dependencias de sistema operativo. |
+| RNF-28 | El sistema deberá poder instalarse en cualquier servidor con PHP 8.2+ y MariaDB 10.11 (MySQL 8 como objetivo de compatibilidad por verificar), sin dependencias de sistema operativo. |
 | RNF-29 | Deberán existir pruebas automatizadas de las reglas críticas: aislamiento entre organizaciones, control de cupo, límite de pagos frente al monto, unicidad de la asistencia y límites del plan. |
 
 ## 4.6 Restricciones legales y de datos
@@ -474,7 +479,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | Form Request |
 | RN-06 | `inscripciones.monto` es el precio acordado al inscribirse, no un dato derivado del costo actual del evento. | Servicio de inscripción (copia al crear) |
 | RN-07 | El estado de pago no se almacena: se calcula como *Sin costo*, *Pagado*, *Parcial* o *Pendiente*. | Vista `vista_inscripciones_saldo` |
-| RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. | Form Request + servicio de plan |
+| RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. Para `max_eventos` cuentan todos los eventos fuera de la papelera, en cualquier estado, y no se restaura uno que no quepa. | Form Request + servicio de plan |
 | RN-09 | Una organización no puede tener un plan en una modalidad de cobro para la que no exista tarifa. | Llave foránea compuesta a `plan_tarifas` |
 | RN-10 | `users.id_organizacion` debe coincidir con la organización del participante vinculado, si lo hay. | Form Request |
 | RN-11 | Un usuario con `id_organizacion` nulo es Superadministrador. | Lógica de autorización |
@@ -501,6 +506,8 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-32 | **La contraseña del primer administrador se genera, no se escribe.** Una al azar por organización, sin caracteres ambiguos (0/O, 1/l/I), mostrada **una sola vez** al crear. No se envía por correo (no hay correo configurado) y no se guarda en claro en ningún lado; si se pierde, el Superadministrador la restablece (RF-MT-14). **Se descartó una contraseña genérica compartida:** el slug es público y de él se deriva el usuario (RN-31), de modo que una contraseña igual para todas las organizaciones nuevas dejaría la cuenta de administrador de cada una abierta a cualquiera que conozca la convención, hasta que su dueño entre por primera vez. | `OrganizacionService::crear`, panel de credenciales |
 | RN-33 | **Primer ingreso: cambio de contraseña obligatorio.** `users.password_changed_at` nula significa «nunca la cambió»: se deja nula al crear el usuario y cuando un administrador restablece su contraseña (única excepción: el Superadministrador sembrado cuya contraseña eligió quien opera, en `SEED_ADMIN_PASSWORD`, nace con ella llena), y se llena cuando el propio usuario la cambia. Mientras sea nula, un middleware lleva a la web a `perfil/password` y solo deja pasar esa ruta (y su envío) y cerrar sesión; en la API responde 403 con el motivo. Misma forma que el de organización inactiva (RF-MT-06). Es una **columna que el esquema `convoca_db_v2.sql` no tiene**: desvío anotado en RD-15 y en CLAUDE.md. | middleware, `UserService` |
 | RN-34 | **La dirección pública de una organización en la web es `/org/{slug}`, con prefijo; no `/{slug}`.** El prefijo es `org` y no `o`: esa dirección se dicta por teléfono y se imprime en un gafete, y una letra sola no se entiende al leerla. **Por qué:** en la raíz, los slugs compiten con las rutas de la aplicación (`login`, `planes`, `perfil`…), y cada ruta de primer nivel que se agregara podría chocar con un slug ya entregado, que no se cambia ni se libera (RN-24). El problema no se resolvía una vez: volvía con cada ruta nueva. Con el prefijo, los slugs viven en su propio espacio: **no hace falta reservar ningún nombre**, no hay lista que mantener ni prueba que la vigile, y las rutas de los ocho módulos que faltan quedan libres para siempre. **No proponer una lista de palabras reservadas:** se evaluó (derivada de las rutas registradas) y el prefijo la hace innecesaria. La API pública ya iba aparte, en `/publico/{slug}`. | Rutas web del portal público (módulos 6 y 7) |
+| RN-35 | Un evento **Finalizado** o **Cancelado** es de solo lectura: no se editan sus datos, su estado ni su agenda. Se puede ver y mandar a la papelera. Vale también para el Superadministrador. | `EventoService` (excepción `ReglaDeNegocio`) |
+| RN-36 | No se elimina una **sede** ni un **tipo de evento** mientras los use un evento **sin terminar** (Borrador, Abierto o Cerrado) fuera de la papelera. Los Finalizados y Cancelados **no bloquean**: como son de solo lectura (RN-35) no se pueden reapuntar, y bloquear por ellos haría imposible dar de baja un local que se dejó de usar. El historial no se pierde, porque el borrado es suave: el evento terminado sigue nombrando su sede y su tipo, marcados como eliminados. Un evento sin terminar no se restaura si su sede o su tipo están en la papelera; uno terminado, sí. (Corregida el 13 dic 2026: antes bloqueaba cualquier evento.) | `SedeService`, `TipoEventoService` y `EventoService` (excepción `ReglaDeNegocio`) |
 
 ---
 

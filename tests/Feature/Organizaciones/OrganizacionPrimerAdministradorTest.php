@@ -105,7 +105,7 @@ describe('al crear', function () {
         $this->get(route('usuarios.index'))->assertRedirect(route('perfil.password'));
         $this->put(route('perfil.password.cambiar'), ['current_password' => $password, 'password' => 'la-mia-propia-1', 'password_confirmation' => 'la-mia-propia-1'])
             ->assertSessionHasNoErrors();
-        $this->get(route('usuarios.index'))->assertOk()->assertSee('Ana Administradora');
+        assertEnLista($this->get(route('usuarios.index'))->assertOk(), 'Ana Administradora');
     });
 
     it('al entrar a la organización, el Superadministrador ve a ese administrador en el listado de usuarios', function () {

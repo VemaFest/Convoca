@@ -24,8 +24,8 @@ return new class extends Migration
      *   `participantes` NO va acá: se declara dentro del `create` de
      *   `participantes`, donde ambas tablas ya existen (CLAUDE.md §2). Quien lea este
      *   archivo y no vea la restricción, que la busque allá.
-     * - `password_changed_at` NO está en el `.sql` (desvío anotado en RD-15 y CLAUDE.md): nula = el usuario nunca
-     *   cambió su contraseña él mismo y tiene que hacerlo antes de usar el sistema (RN-33).
+     * - `password_changed_at` nula = el usuario nunca cambió su contraseña él mismo y tiene que hacerlo antes
+     *   de usar el sistema (RN-33, RD-15).
      * - `username` es único en toda la plataforma, no por organización (decisión
      *   conocida, CLAUDE.md §4).
      */

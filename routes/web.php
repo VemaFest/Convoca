@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\Web\ActividadController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\EventoController;
+use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\SedeController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +71,43 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('tipo_evento')->withTrashed()->name('tipos-evento.restaurar');
         Route::resource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->whereNumber('tipo_evento');
+    });
+
+    // Sedes de la organización en la que se actúa (RF-M1-01).
+    // Con borrado suave y papelera propia. «papelera» va antes del resource para no caer en sedes/{sede}.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('sedes/papelera', [SedeController::class, 'papelera'])->name('sedes.papelera');
+        Route::get('sedes/{sede}/eliminar', [SedeController::class, 'eliminar'])->whereNumber('sede')->name('sedes.eliminar');
+        Route::post('sedes/{sede}/restaurar', [SedeController::class, 'restaurar'])
+            ->whereNumber('sede')->withTrashed()->name('sedes.restaurar');
+        Route::resource('sedes', SedeController::class)->parameters(['sedes' => 'sede'])
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('sede');
+    });
+
+    // Eventos de la organización en la que se actúa (RF-M1-04).
+    Route::middleware('inquilino')->group(function (): void {
+        // «papelera» va antes del resource para no caer en eventos/{evento}.
+        Route::get('eventos/papelera', [EventoController::class, 'papelera'])->name('eventos.papelera');
+        Route::get('eventos/{evento}/eliminar', [EventoController::class, 'eliminar'])->whereNumber('evento')->name('eventos.eliminar');
+        Route::post('eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
+            ->whereNumber('evento')->withTrashed()->name('eventos.restaurar');
+        Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('evento');
+        Route::get('eventos/{evento}/estado', [EventoEstadoController::class, 'confirmar'])->whereNumber('evento')->name('eventos.estado');
+        Route::patch('eventos/{evento}/estado', [EventoEstadoController::class, 'update'])->whereNumber('evento')->name('eventos.estado.update');
+
+        // Agenda del evento: siempre a través de él.
+        Route::get('eventos/{evento}/actividades/papelera', [ActividadController::class, 'papelera'])
+            ->whereNumber('evento')->name('eventos.actividades.papelera');
+        Route::get('eventos/{evento}/actividades/{actividad}/eliminar', [ActividadController::class, 'eliminar'])
+            ->whereNumber(['evento', 'actividad'])->scopeBindings()->name('eventos.actividades.eliminar');
+        Route::post('eventos/{evento}/actividades/{actividad}/restaurar', [ActividadController::class, 'restaurar'])
+            ->whereNumber(['evento', 'actividad'])->scopeBindings()->withTrashed()->name('eventos.actividades.restaurar');
+        Route::resource('eventos.actividades', ActividadController::class)
+            ->parameters(['eventos' => 'evento', 'actividades' => 'actividad'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+            ->whereNumber(['evento', 'actividad'])
+            ->scoped();
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

@@ -15,7 +15,7 @@ Código base de la Fase 0. Las instrucciones del repositorio están en `CLAUDE.m
 | Laravel Sanctum | 4.5 |
 | Pest | 5.4 |
 | Tailwind CSS | 4 con `@tailwindcss/vite` y Vite 8 |
-| Base de datos | MySQL 8 (en desarrollo local se usó MariaDB 10.11) |
+| Base de datos | MariaDB 10.11 (compatibilidad con MySQL 8 por verificar antes de la entrega) |
 
 ### Puesta en marcha
 
@@ -68,7 +68,7 @@ El token es de tipo Bearer y dura dos horas. Un usuario inicia sesión con `user
 php artisan test
 ```
 
-Las pruebas corren contra MySQL, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
+Las pruebas corren contra MariaDB, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
 
 **No corras la suite dos veces a la vez.** Todas las pruebas usan la misma base `convoca_test` y `RefreshDatabase` la reconstruye: dos corridas simultáneas (por ejemplo, una en segundo plano y otra en primer plano) se pisan y dan fallos que no son reales. Si una corrida falla de forma rara, esperá a que no haya otra en marcha y repetila antes de buscar el error en el código.
 
@@ -80,11 +80,11 @@ Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una
 
 1. Antes de sembrar, definí `SEED_ADMIN_PASSWORD` en `.env`. En las variables de la colección, poné esa contraseña en `password` y revisá `base_url`. `username` ya trae `superadmin`.
 2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer. La colección **no cambia la contraseña del Superadministrador**. Sí cambia la del administrador de organización que ella misma crea (es generada, y el sistema obliga a cambiarla antes de usarla): esa cuenta es desechable. Si `SEED_ADMIN_PASSWORD` quedó vacía, antes de correrla entrá una vez por la web, cambiá la contraseña generada y poné la nueva en `password`.
-3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`) y las demás lo usan: no hay ids que escribir.
-4. Usuarios y Tipos de evento los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
+3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`, `sede_id`, `evento_id`, `actividad_id`) y las demás lo usan: no hay ids que escribir.
+4. Usuarios, Tipos de evento, Sedes, Eventos y Actividades los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
 5. `Logout` va al final a propósito: revoca el token.
 
-La colección no guarda tokens ni contraseñas reales: `password` y `admin_password` vienen vacías, y el ejemplo guardado del 201 lleva «(se muestra una sola vez)» en lugar de una contraseña. Al regenerar ejemplos, no guardar la respuesta real de `Crear organización`. Cada petición trae un ejemplo por escenario (éxito, validación, permiso, otra organización); su código y su forma se comprobaron contra el servidor real.
+La colección no guarda tokens ni contraseñas reales: `password` y `admin_password` vienen vacías, y el ejemplo guardado del 201 lleva «(se muestra una sola vez)» en lugar de una contraseña. Al regenerar ejemplos, no guardar la respuesta real de `Crear organización`. Cada petición trae un ejemplo por escenario (éxito, validación, permiso, otra organización); su código y su forma se comprobaron contra el servidor real. Los de Sedes y Eventos se generaron ejecutando cada escenario contra la aplicación desde una prueba. La suite corre la colección entera en cada ejecución (`tests/Feature/Base/ColeccionPostmanTest.php`), así que no hace falta recorrerla a mano.
 
 ### Historial
 

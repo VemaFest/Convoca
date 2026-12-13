@@ -322,7 +322,7 @@ feat(usuarios): cambio de contraseña obligatorio al primer ingreso (users.passw
 
 > **Commit 3 — cambio obligatorio al primer ingreso (RF-MT-16, RN-33, RD-15).**
 > - **Requisito nuevo, no la implementación de uno existente:** ya está escrito en el ERS antes de codificar.
-> - **Columna nueva `users.password_changed_at`** (`TIMESTAMP NULL`) que `convoca_db_v2.sql` no tiene: desvío del esquema, anotado en CLAUDE.md y en el ERS (RD-15), como la exclusión de `users` del borrado suave. Va editando el `create` de `users`, no con un `add_*`. Nula = «nunca la cambió»; se deja nula al crear el usuario **y** cuando un administrador restablece su contraseña; se llena cuando el propio usuario la cambia (`perfil/password`). Esto exige **autorización expresa de Victor para editar el `create` de `users`** y para rehacer la base de desarrollo (`migrate:fresh --seed`, que no ejecuto yo).
+> - **Columna nueva `users.password_changed_at`** (`TIMESTAMP NULL`) que `convoca_db_v2.sql` no tenía: se anotó como desvío en CLAUDE.md y en el ERS (RD-15), y desde el 12 dic 2026 está en el `.sql`. Va editando el `create` de `users`, no con un `add_*`. Nula = «nunca la cambió»; se deja nula al crear el usuario **y** cuando un administrador restablece su contraseña; se llena cuando el propio usuario la cambia (`perfil/password`). Esto exige **autorización expresa de Victor para editar el `create` de `users`** y para rehacer la base de desarrollo (`migrate:fresh --seed`, que no ejecuto yo).
 > - Middleware: en la web manda a `perfil/password` a quien la tenga nula, dejando pasar solo esa ruta (GET y su envío) y cerrar sesión; en la API, 403 con el motivo. Misma forma que `organizacion.activa`, y su orden respecto de los demás middlewares se fija con una prueba (como `inquilino` antes del binding).
 > - Pruebas: nula al crear y al restablecer, llena al cambiar, redirección en la web, 403 en la API, rutas permitidas, el Superadministrador sin organización también, y `UserFactory` con un estado explícito para los usuarios de prueba que ya cambiaron su contraseña (si no, la suite entera cae en la redirección). **Es la misma trampa que `id_organizacion = NULL`** (véase «Peligro de `NULL` = Superadministrador» en las notas de alcance del módulo 0): un valor por omisión que hace que todas las pruebas ejerciten el caso raro sin que nadie lo note. Aquí el riesgo es el inverso y más silencioso: si la factory deja `password_changed_at` nula por omisión, todas las pruebas de web y API chocan con la redirección; si la deja llena por omisión, ninguna ejercita el primer ingreso salvo las que lo piden. Por omisión, llena (el caso común); el caso «nunca la cambió» es un estado con nombre (`->sinCambiarPassword()`) y lo usan solo las pruebas de este requisito. El patrón se va a repetir con cualquier columna cuyo valor nulo cambie el comportamiento.
 > - Ruptura deliberada: quitar el middleware, dejar pasar otra ruta, no anular al restablecer.
@@ -365,6 +365,59 @@ feat(actividades): agregar listado cronológico con búsqueda y paginación
 feat(actividades): agregar edición y borrado suave
 feat(actividades): exponer API protegida y documentar en Postman
 ```
+
+> **RF-M1-03 (ubicación de la sede en un mapa, prioridad Baja).** No tiene commit propio: entra en
+> `feat(sedes): agregar listado…`, en el detalle de la sede. Las coordenadas se muestran como texto, para poder
+> copiarlas, con un enlace «Ver en el mapa» a OpenStreetMap con marcador, en pestaña nueva con `rel="noopener"`. El
+> enlace aparece solo si están las dos coordenadas. Funciona sin JavaScript, sin dependencias y sin cargar un
+> servicio externo dentro del panel: un requisito de prioridad baja no justifica ninguna de las dos cosas, y
+> Leaflet no está en las dependencias aprobadas (CLAUDE.md §3.5).
+> **El mapa incrustado se difiere al módulo 6**, que también lo pide (RF-M6-02) y es donde vive la superficie
+> pública: se decide una vez, con el portal delante, en vez de dos veces y después hacerlas coincidir. Es el mismo
+> criterio con el que se difirieron la presentación y el login.
+
+> **Campo de pegado de coordenadas (fuera de secuencia, pedido por Victor).** Nadie va a teclear `14.0818`: el
+> formulario de sede gana «Pegá las coordenadas o el enlace de Google Maps». Es un auxiliar de entrada, **no una
+> columna**: no se guarda ni toca el esquema. El servidor lo parte al enviar; con JavaScript llena latitud y
+> longitud mientras se pega y deja de hacerlo si se tocan a mano (el patrón del slug y el usuario). Los dos campos
+> siguen visibles y editables. Lo escrito a mano manda sobre lo pegado; «a mano» es un valor distinto del guardado,
+> para que al editar sin JavaScript las coordenadas que ya estaban no tapen lo pegado.
+> Acepta el par `14.0818, -87.2068` y los enlaces completos de Google Maps (`/maps/@…`, `?q=…`,
+> `/maps/place/…/@…`). **En un enlace de lugar manda el marcador (`!3d…!4d…`) y `@` es el respaldo**, porque `@` es
+> el centro de la vista. Los enlaces cortos (`maps.app.goo.gl`, `goo.gl/maps`) se rechazan diciendo qué hacer:
+> resolverlos exigiría pedírselos a Google en medio de guardar una sede. La API no tiene este campo. Rangos y
+> ambas-o-ninguna no cambian.
+> Comprobación manual (el JavaScript no tiene prueba automática): pegar llena los campos en la página y en el
+> diálogo; tocar un campo corta el seguimiento; pegar un enlace corto deja los campos como estaban y al guardar
+> sale el mensaje; en un enlace de lugar queda el marcador.
+> **El selector con mapa y marcador se difiere al módulo 6**, junto con el mapa incrustado y por la misma razón.
+
+> **Barrido de los `CHECK` del `.sql` (12 dic 2026), pedido por Victor al aparecer el agujero de `sedes`.**
+> La clase de error: en SQL un `CHECK` solo rechaza cuando da FALSE; si da NULL, la fila pasa. Falla todo `CHECK`
+> con un `OR` entre ramas donde una columna nullable puede dejar una rama en NULL y las otras en FALSE.
+>
+> | Restricción | Columnas | ¿Nullables? | Veredicto |
+> |---|---|---|---|
+> | `chk_plan_limites` | `max_eventos`, `max_participantes` | sí | Bien: cada `OR` es `X IS NULL OR condición(X)` sobre la misma columna, nunca da NULL |
+> | `chk_tarifa_precio` | `precio` | sí | Bien: la misma forma |
+> | `chk_sede_coordenadas` | `latitud`, `longitud` | sí | **Roto** (el `OR` cruza dos columnas). Corregido |
+> | `chk_evento_fechas` | `fecha_inicio`, `fecha_fin` | no | Bien |
+> | `chk_evento_cupo` | `cupo` | sí | Bien: `cupo IS NULL OR cupo > 0` |
+> | `chk_evento_costo` | `costo` | no | Bien |
+> | `chk_actividad_horas` | `fecha_hora_inicio`, `fecha_hora_fin` | no | Bien |
+> | `chk_inscripcion_monto` | `monto` | no | Bien |
+> | `chk_pago_monto` | `monto` | no | Bien |
+>
+> Resultado: 1 de 9, sin arreglos pendientes. El módulo 3 (montos) queda cubierto por sus `NOT NULL`, y
+> `asistencias_evento` (módulo 4) no tiene ningún `CHECK`. Las dos condiciones que lo mantienen: un `CHECK` nuevo, o
+> una columna de esta tabla que pase a ser nullable, se revisa con esta misma regla.
+
+> **Corrida de Postman: la hace la suite** (13 dic 2026, commit propio `test(base): correr la colección Postman en la suite`).
+> `tests/Feature/Base/ColeccionPostmanTest.php` siembra una base limpia, corre `docs/postman/coleccion.json` en orden con
+> sus variables y afirma que cada petición devuelve el código de su ejemplo de éxito. Ya no se corre a mano.
+> **Lo único que queda manual**, porque depende de Postman: que sus scripts (JavaScript) corran en la aplicación (la
+> prueba entiende solo las formas que la colección usa hoy y falla ante otra) y adjuntar un archivo de logo. Los
+> ejemplos de 422, 403 y 404 son documentación: los cubren las pruebas de API, no esta corrida.
 
 ### Módulo 2 — Participantes (14 commits)
 
@@ -425,7 +478,7 @@ feat(asistencias): agregar listado de presentes y ausentes con filtros
 feat(asistencias): exponer API de escaneo protegida y documentar en Postman
 ```
 
-### Módulo 5 — Comités y tareas (18 commits)
+### Módulo 5 — Comités y tareas (19 commits)
 
 ```
 feat(comites): crear migración y modelo con auditoría
@@ -448,7 +501,13 @@ feat(tareas): agregar tablero por estado y marcado de vencidas
 feat(tareas): agregar cambio de estado por el responsable
 feat(tareas): agregar borrado suave y papelera
 feat(tareas): exponer API protegida y documentar en Postman
+
+feat(eventos): duplicar un evento con su agenda y sus comités
 ```
+
+> **RF-M1-14 (duplicar un evento, prioridad Baja) se hace acá y no en el módulo 1** (decidido el 13 dic 2026): copia la
+> agenda **y los comités**, que no existen hasta este módulo. Se implementa completo una sola vez: el duplicado nace en
+> Borrador y sin inscripciones, por la web y la API, y respeta el límite del plan (RN-08).
 
 ### Módulo 6 — Portal público (7 commits)
 
@@ -466,6 +525,10 @@ feat(portal): exponer API pública limitada y documentar en Postman
 > - **Página de presentación del proyecto en `/`**, con su enlace al inicio de sesión (hoy `/` redirige a `/inicio`), y **rediseño de la pantalla de login**.
 > - **Por qué acá y no antes:** el portal público es la única superficie abierta a internet y ya está marcado para revisión a fondo (§6). La presentación y el login son esa misma superficie: diseñarlos ahora sería inventar dos veces el lenguaje visual público. Además, con el portal habrá eventos públicos reales que mostrar en la presentación en lugar de una descripción abstracta del sistema.
 > - Victor quiere apoyarse en la skill **impeccable**. Hoy **no está** en `.claude/skills/` del proyecto.
+> - **El mapa incrustado de la sede se decide acá** (RF-M6-02 y RF-M1-03, diferido desde el módulo 1). En el panel
+>   la sede muestra las coordenadas y un enlace a OpenStreetMap.
+> - **Y con él, el selector de ubicación con mapa y marcador** en el formulario de sede: se decide una vez, con el
+>   portal delante. Hoy se pegan las coordenadas o el enlace de Google Maps.
 > - **La cartelera va en `/org/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
 
 ### Módulo 7 — Gafetes (6 commits)
@@ -505,6 +568,8 @@ docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
 
+**Compatibilidad con MySQL 8 (antes de entregar).** El desarrollo y las pruebas corren en MariaDB 10.11 (`CLAUDE.md` §3.6). Una vez, al final: crear en un MySQL 8 una base vacía aparte, correr ahí las migraciones, los seeders y la suite completa, y revisar en particular las tres vistas y los `CHECK`, que es donde los dos motores se separan. Se anota el resultado, pase o no. No se instala MySQL 8 antes para desarrollar en dos motores.
+
 **Total aproximado: 161 commits** repartidos en 11 fases.
 
 ---
@@ -533,11 +598,22 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - Un solo reporte al cerrar la entidad, no uno por commit: los commits con sus hashes, lo inesperado y cómo se resolvió, el número de pruebas, un resumen de las rupturas deliberadas y lo que necesite una decisión.
 
 **Rupturas deliberadas: contra qué se miden.**
-- El arnés vive en `tests/mutaciones/mutlib.sh` (su cabecera explica el lock, el respaldo por corrida, la restauración y la comprobación de hash). Por omisión mide contra la **suite completa**.
-- **Un `CAE` vale con la suite recortada; un `SOBREVIVE`, no.** «Cayó» solo afirma que *alguna* prueba la atrapa, y eso es cierto aunque se haya medido contra una carpeta. «Sobrevivió» afirma que *ninguna* la atrapa, y eso solo se sostiene contra la **suite completa**. Por eso se puede iterar con `mut_iniciar tests/Feature/Area` y dar por buenos los `CAE`; pero **«sobrevivió, es equivalente» solo se escribe con un veredicto de suite completa** («ninguna prueba del proyecto la atrapa»). Si la corrida se recortó, el arnés imprime `SOBREVIVE (NO CONCLUYENTE)` y el reporte debe decir contra qué conjunto se midió: una mutación que sobrevive a una carpeta puede caer en otra. Pasó con `id_organizacion` asignable en masa: la prueba que la atrapa estaba en `Base/`, fuera de la carpeta medida.
+- El arnés vive en `tests/mutaciones/mutlib.sh` (su cabecera explica el lock, el respaldo por corrida, la restauración y la comprobación de hash). **Por omisión se recorta a las pruebas de la entidad que se está tocando** (`mut_iniciar tests/Feature/Eventos`), y lo que sobreviva a la recortada el arnés lo vuelve a medir solo contra la suite completa. La suite completa se corre además una vez al cerrar la entidad.
+- **Un `CAE` vale con la suite recortada; un `SOBREVIVE`, no.** «Cayó» solo afirma que *alguna* prueba la atrapa, y eso es cierto aunque se haya medido contra una carpeta. «Sobrevivió» afirma que *ninguna* la atrapa, y eso solo se sostiene contra la **suite completa**. Por eso se puede iterar con `mut_iniciar tests/Feature/Area` y dar por buenos los `CAE`; pero **«sobrevivió, es equivalente» solo se escribe con un veredicto de suite completa** («ninguna prueba del proyecto la atrapa»). Si la corrida se recortó, el arnés imprime `SOBREVIVE (NO CONCLUYENTE)` y el reporte debe decir contra qué conjunto se midió: una mutación que sobrevive a una carpeta puede caer en otra, y por eso el arnés la repite contra todo. Pasó con `id_organizacion` asignable en masa: la prueba que la atrapa estaba en `Base/`, fuera de la carpeta medida.
 - **Dónde se usan.** Las rupturas se reservan para **lógica**: autorización, aislamiento por organización, bordes de fecha, orden de capas. No para tablas de cadenas ni archivos de idioma, donde la prueba que cae se ve leyendo y cada mutación cuesta una corrida completa. Cuando una prueba **estructural** hace cumplir una convención (p. ej. que ningún mensaje empiece con `:Attribute`), cubre la clase de error y no hace falta enumerar instancias: cien aserciones de redacción cubrirían cien casos y ninguna clase.
 - Todo veredicto «equivalente» del reporte trae su razón (qué otra capa la cubre), no solo el hecho de que sobrevivió.
 - Nunca dos corridas a la vez ni una corrida con otra suite en marcha: comparten `convoca_test` y el árbol de trabajo.
+
+**Modo apretado** (por presupuesto, pedido por Victor el 13 dic 2026).
+- **Reportes cortos:** commits, estado de la suite y número de rupturas, y nada más. Se extienden solo cuando hay algo que lo pida: una autorización, autorización o aislamiento entre organizaciones, el esquema, una mutación que sobrevive o algo que sorprendió.
+- **Preguntas agrupadas**, una sola vez por bloque, no una tarjeta por decisión.
+- **No se propone alcance nuevo.** Lo que valdría la pena se anota en este plan en una línea y se sigue.
+- La revisión no cambia: entidad por entidad, con su reporte al cerrar.
+
+**Límites conocidos de la suite** (lo que ninguna prueba cubre, aceptado):
+- **Altas simultáneas y el límite del plan:** quitar el `lockForUpdate` de `LimiteDelPlan` no hace caer ninguna prueba; con una sola conexión no se puede simular.
+- **El JavaScript** no tiene prueba automática: se comprueba a mano con las listas de cada pantalla.
+- **Lo que depende del host** es invisible: el cliente de pruebas usa `localhost`.
 
 **Fuera de la secuencia.**
 - Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.

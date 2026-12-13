@@ -3,6 +3,9 @@
 -- Gestión de eventos multi-organización: eventos, participantes, inscripciones y
 -- pagos, asistencia con QR, comités y tareas (Laravel Blade SSR + API Sanctum)
 --
+-- MOTOR: MariaDB 10.11 (el de desarrollo). MySQL 8 es un objetivo de compatibilidad
+-- que se verifica antes de entregar; las vistas y los CHECK son donde pueden diferir.
+--
 -- v2.0: rediseño para cumplir la 3FN. Cambios respecto a v1.0:
 --   * 1FN: planes.precio_mensual / precio_anual / precio_por_evento eran columnas
 --     repetidas. Ahora hay catalogo_modalidades_cobro y plan_tarifas (un precio por
@@ -22,6 +25,26 @@
 --     catalogo_sexo y contactos_emergencia (módulo 2).
 --   * tareas_comite: la llave compuesta (id_comite, id_miembro) garantiza en la base
 --     que el responsable pertenece al comité de la tarea.
+--
+-- Cambios posteriores a v2.0:
+--   * 2026-12-12, sedes.chk_sede_coordenadas: la segunda rama exige las dos coordenadas
+--     con IS NOT NULL. Motivo: con una NULL la expresión daba NULL, no FALSE, y MySQL
+--     acepta la fila; el CHECK no hacía cumplir «ambas o ninguna» (RN-17).
+--   * 2026-12-12, users.password_changed_at: columna nueva (TIMESTAMP NULL). Motivo: el
+--     cambio de contraseña obligatorio al primer ingreso (RF-MT-16, RN-33, RD-15). Ya
+--     estaba en la base; el archivo se había quedado atrás.
+--   * 2026-12-12, llaves: todas las primarias y foráneas pasan de INT a INT UNSIGNED.
+--     Motivo: es lo que usan las migraciones, y una llave foránea (más aún una compuesta)
+--     exige el mismo tipo en los dos lados.
+--   * 2026-12-12, comentario de "users": ya no dice que se le agreguen columnas con
+--     ALTER TABLE. Motivo: contradecía la regla de no parchear una tabla creada.
+--   * 2026-12-12, motor: se declara MariaDB 10.11 (antes MySQL 8). Motivo: es donde
+--     se desarrolla y se prueba.
+--
+-- DIFERENCIA DELIBERADA CON LAS MIGRACIONES (no «arreglarla» en ninguno de los dos lados):
+-- acá created_at y updated_at llevan DEFAULT CURRENT_TIMESTAMP (y ON UPDATE) y en las
+-- migraciones no. Laravel pone las marcas de tiempo desde PHP; este archivo tiene que
+-- poder correrse solo, así que las necesita en la base.
 --
 -- MULTI-ORGANIZACIÓN: una sola base de datos. Tienen id_organizacion las tablas que
 -- son propias de una organización: sedes, catalogo_tipos_evento, eventos, participantes
@@ -106,7 +129,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ==============================================================================
 
 CREATE TABLE catalogo_sexo (
-    id_sexo INT AUTO_INCREMENT PRIMARY KEY,
+    id_sexo INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_sexo VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -117,7 +140,7 @@ CREATE TABLE catalogo_sexo (
 );
 
 CREATE TABLE catalogo_modalidades_cobro (
-    id_modalidad INT AUTO_INCREMENT PRIMARY KEY,
+    id_modalidad INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_modalidad VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -128,7 +151,7 @@ CREATE TABLE catalogo_modalidades_cobro (
 );
 
 CREATE TABLE catalogo_estados_evento (
-    id_estado_evento INT AUTO_INCREMENT PRIMARY KEY,
+    id_estado_evento INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_estado_evento VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -139,7 +162,7 @@ CREATE TABLE catalogo_estados_evento (
 );
 
 CREATE TABLE catalogo_estados_inscripcion (
-    id_estado_inscripcion INT AUTO_INCREMENT PRIMARY KEY,
+    id_estado_inscripcion INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_estado_inscripcion VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -150,7 +173,7 @@ CREATE TABLE catalogo_estados_inscripcion (
 );
 
 CREATE TABLE catalogo_metodos_pago (
-    id_metodo_pago INT AUTO_INCREMENT PRIMARY KEY,
+    id_metodo_pago INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_metodo_pago VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -161,7 +184,7 @@ CREATE TABLE catalogo_metodos_pago (
 );
 
 CREATE TABLE catalogo_roles_comite (
-    id_rol_comite INT AUTO_INCREMENT PRIMARY KEY,
+    id_rol_comite INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_rol_comite VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -172,7 +195,7 @@ CREATE TABLE catalogo_roles_comite (
 );
 
 CREATE TABLE catalogo_estados_tarea (
-    id_estado_tarea INT AUTO_INCREMENT PRIMARY KEY,
+    id_estado_tarea INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_estado_tarea VARCHAR(30) NOT NULL UNIQUE,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -188,7 +211,7 @@ CREATE TABLE catalogo_estados_tarea (
 
 -- Catálogo global de planes. NULL en un límite = sin límite.
 CREATE TABLE planes (
-    id_plan INT AUTO_INCREMENT PRIMARY KEY,
+    id_plan INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_plan VARCHAR(60) NOT NULL UNIQUE,
     max_eventos INT NULL,
     max_participantes INT NULL,
@@ -209,9 +232,9 @@ CREATE TABLE planes (
 -- Precio de un plan en cada modalidad de cobro en que se ofrece. precio NULL = por
 -- definir (los precios se fijan según el costo del hosting).
 CREATE TABLE plan_tarifas (
-    id_tarifa INT AUTO_INCREMENT PRIMARY KEY,
-    id_plan INT NOT NULL,
-    id_modalidad INT NOT NULL,
+    id_tarifa INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_plan INT UNSIGNED NOT NULL,
+    id_modalidad INT UNSIGNED NOT NULL,
     precio DECIMAL(10,2) NULL,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -228,14 +251,14 @@ CREATE TABLE plan_tarifas (
 -- El inquilino. El par (id_plan, id_modalidad) debe existir en plan_tarifas: no se
 -- puede cobrar un plan en una modalidad que no ofrece.
 CREATE TABLE organizaciones (
-    id_organizacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_organizacion INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre_organizacion VARCHAR(150) NOT NULL,
     slug VARCHAR(80) NOT NULL UNIQUE,
     correo_contacto VARCHAR(100) NULL,
     telefono VARCHAR(20) NULL,
     logo_path VARCHAR(255) NULL,
-    id_plan INT NOT NULL,
-    id_modalidad INT NOT NULL,
+    id_plan INT UNSIGNED NOT NULL,
+    id_modalidad INT UNSIGNED NOT NULL,
     activa BOOLEAN NOT NULL DEFAULT TRUE,
     fecha_vencimiento DATE NULL,
     created_by INT NOT NULL,
@@ -254,8 +277,8 @@ CREATE TABLE organizaciones (
 
 -- Tipos de evento de cada organización (retiro, capacitación, convención...).
 CREATE TABLE catalogo_tipos_evento (
-    id_tipo_evento INT AUTO_INCREMENT PRIMARY KEY,
-    id_organizacion INT NOT NULL,
+    id_tipo_evento INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_organizacion INT UNSIGNED NOT NULL,
     nombre_tipo_evento VARCHAR(80) NOT NULL,
     created_by INT NOT NULL,
     updated_by INT NULL,
@@ -270,8 +293,8 @@ CREATE TABLE catalogo_tipos_evento (
 
 -- MÓDULO 1: sedes. Un lugar que varios eventos pueden reutilizar.
 CREATE TABLE sedes (
-    id_sede INT AUTO_INCREMENT PRIMARY KEY,
-    id_organizacion INT NOT NULL,
+    id_sede INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_organizacion INT UNSIGNED NOT NULL,
     nombre_sede VARCHAR(150) NOT NULL,
     direccion VARCHAR(255) NULL,
     latitud DECIMAL(9,6) NULL,
@@ -287,18 +310,19 @@ CREATE TABLE sedes (
     UNIQUE KEY uq_sede_nombre (id_organizacion, nombre_sede),
     CONSTRAINT chk_sede_coordenadas CHECK (
         (latitud IS NULL AND longitud IS NULL)
-        OR (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180)
+        OR (latitud IS NOT NULL AND longitud IS NOT NULL
+            AND latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180)
     )
 );
 
 -- MÓDULO 1: EVENTOS. cupo NULL = sin límite. costo 0 = evento gratuito. id_sede NULL =
 -- sede por definir. La sede y el tipo deben ser de la misma organización del evento.
 CREATE TABLE eventos (
-    id_evento INT AUTO_INCREMENT PRIMARY KEY,
-    id_organizacion INT NOT NULL,
-    id_tipo_evento INT NOT NULL,
-    id_sede INT NULL,
-    id_estado_evento INT NOT NULL DEFAULT 1,
+    id_evento INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_organizacion INT UNSIGNED NOT NULL,
+    id_tipo_evento INT UNSIGNED NOT NULL,
+    id_sede INT UNSIGNED NULL,
+    id_estado_evento INT UNSIGNED NOT NULL DEFAULT 1,
     nombre_evento VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
     fecha_inicio DATETIME NOT NULL,
@@ -325,8 +349,8 @@ CREATE TABLE eventos (
 
 -- MÓDULO 1: agenda del evento (programa de actividades).
 CREATE TABLE actividades_evento (
-    id_actividad INT AUTO_INCREMENT PRIMARY KEY,
-    id_evento INT NOT NULL,
+    id_actividad INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_evento INT UNSIGNED NOT NULL,
     titulo VARCHAR(150) NOT NULL,
     expositor VARCHAR(150) NULL,
     lugar VARCHAR(100) NULL,
@@ -346,15 +370,15 @@ CREATE TABLE actividades_evento (
 -- MÓDULO 2: PARTICIPANTES. Pertenecen a una organización; la misma persona puede
 -- existir en dos organizaciones (la identidad es única solo dentro de cada una).
 CREATE TABLE participantes (
-    id_participante INT AUTO_INCREMENT PRIMARY KEY,
-    id_organizacion INT NOT NULL,
+    id_participante INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_organizacion INT UNSIGNED NOT NULL,
     nombres VARCHAR(100) NOT NULL,
     apellidos VARCHAR(100) NOT NULL,
     identidad VARCHAR(20) NULL,
     correo_electronico VARCHAR(100) NULL,
     telefono VARCHAR(20) NULL,
     fecha_nacimiento DATE NULL,
-    id_sexo INT NOT NULL,
+    id_sexo INT UNSIGNED NOT NULL,
     created_by INT NOT NULL,
     updated_by INT NULL,
     deleted_by INT NULL,
@@ -370,8 +394,8 @@ CREATE TABLE participantes (
 
 -- MÓDULO 2: contactos de emergencia. Un participante puede tener varios.
 CREATE TABLE contactos_emergencia (
-    id_contacto INT AUTO_INCREMENT PRIMARY KEY,
-    id_participante INT NOT NULL,
+    id_contacto INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_participante INT UNSIGNED NOT NULL,
     nombre_contacto VARCHAR(150) NOT NULL,
     parentesco VARCHAR(50) NULL,
     telefono VARCHAR(20) NOT NULL,
@@ -385,21 +409,18 @@ CREATE TABLE contactos_emergencia (
     INDEX idx_contactos_participante (id_participante)
 );
 
--- Tabla de Laravel que YA existe en el backend (login con username + Sanctum).
--- No hereda de ModelBase. id_organizacion NULL = Superadministrador. Si "users" ya
--- existe, agrega las columnas a mano:
---   ALTER TABLE users ADD COLUMN id_organizacion INT NULL,
---       ADD COLUMN id_participante INT NULL UNIQUE,
---       ADD FOREIGN KEY (id_organizacion) REFERENCES organizaciones(id_organizacion),
---       ADD FOREIGN KEY (id_participante) REFERENCES participantes(id_participante);
+-- Usuarios del sistema (login con username + Sanctum). No hereda de ModelBase.
+-- id_organizacion NULL = Superadministrador. En las migraciones tiene un solo create
+-- propio: una columna nueva se agrega editándolo, nunca parchando la tabla después.
 -- Roles y permisos: Spatie (laravel-permission) con teams = id_organizacion.
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_organizacion INT NULL,
-    id_participante INT NULL UNIQUE,
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_organizacion INT UNSIGNED NULL,
+    id_participante INT UNSIGNED NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    password_changed_at TIMESTAMP NULL,      -- NULL = todavía tiene que cambiarla (RN-33)
     remember_token VARCHAR(100) NULL,
     created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -415,10 +436,10 @@ CREATE TABLE IF NOT EXISTS users (
 -- aleatorio, no es el id). monto = precio acordado al inscribirse (0 si se exonera).
 -- El estado del pago NO se guarda: se calcula en vista_inscripciones_saldo.
 CREATE TABLE inscripciones (
-    id_inscripcion INT AUTO_INCREMENT PRIMARY KEY,
-    id_evento INT NOT NULL,
-    id_participante INT NOT NULL,
-    id_estado_inscripcion INT NOT NULL DEFAULT 1,
+    id_inscripcion INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_evento INT UNSIGNED NOT NULL,
+    id_participante INT UNSIGNED NOT NULL,
+    id_estado_inscripcion INT UNSIGNED NOT NULL DEFAULT 1,
     monto DECIMAL(10,2) NOT NULL DEFAULT 0,
     codigo_qr VARCHAR(64) NOT NULL UNIQUE,
     fecha_inscripcion DATE NOT NULL DEFAULT (CURRENT_DATE),
@@ -440,9 +461,9 @@ CREATE TABLE inscripciones (
 
 -- Pagos registrados manualmente; una inscripción puede tener varios (abonos).
 CREATE TABLE pagos (
-    id_pago INT AUTO_INCREMENT PRIMARY KEY,
-    id_inscripcion INT NOT NULL,
-    id_metodo_pago INT NOT NULL DEFAULT 1,
+    id_pago INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_inscripcion INT UNSIGNED NOT NULL,
+    id_metodo_pago INT UNSIGNED NOT NULL DEFAULT 1,
     monto DECIMAL(10,2) NOT NULL,
     fecha_pago DATE NOT NULL,
     referencia VARCHAR(80) NULL,
@@ -467,10 +488,10 @@ CREATE TABLE pagos (
 -- usuario de Registro de entrada. Si se borra y se vuelve a escanear, se RESTAURA
 -- el registro (el UNIQUE sigue reservando la inscripción).
 CREATE TABLE asistencias_evento (
-    id_asistencia INT AUTO_INCREMENT PRIMARY KEY,
-    id_inscripcion INT NOT NULL,
+    id_asistencia INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_inscripcion INT UNSIGNED NOT NULL,
     fecha_hora_entrada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_registrador INT NOT NULL,
+    id_registrador INT UNSIGNED NOT NULL,
     created_by INT NOT NULL,
     updated_by INT NULL,
     deleted_by INT NULL,
@@ -488,8 +509,8 @@ CREATE TABLE asistencias_evento (
 -- ==============================================================================
 
 CREATE TABLE comites_evento (
-    id_comite INT AUTO_INCREMENT PRIMARY KEY,
-    id_evento INT NOT NULL,
+    id_comite INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_evento INT UNSIGNED NOT NULL,
     nombre_comite VARCHAR(100) NOT NULL,
     descripcion VARCHAR(255) NULL,
     created_by INT NOT NULL,
@@ -503,10 +524,10 @@ CREATE TABLE comites_evento (
 );
 
 CREATE TABLE comite_miembros (
-    id_miembro INT AUTO_INCREMENT PRIMARY KEY,
-    id_comite INT NOT NULL,
-    id_participante INT NOT NULL,
-    id_rol_comite INT NOT NULL DEFAULT 2,
+    id_miembro INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_comite INT UNSIGNED NOT NULL,
+    id_participante INT UNSIGNED NOT NULL,
+    id_rol_comite INT UNSIGNED NOT NULL DEFAULT 2,
     created_by INT NOT NULL,
     updated_by INT NULL,
     deleted_by INT NULL,
@@ -523,10 +544,10 @@ CREATE TABLE comite_miembros (
 -- Tareas del comité. id_miembro NULL = tarea sin asignar todavía. La llave compuesta
 -- (id_comite, id_miembro) obliga a que el responsable sea miembro de ese comité.
 CREATE TABLE tareas_comite (
-    id_tarea INT AUTO_INCREMENT PRIMARY KEY,
-    id_comite INT NOT NULL,
-    id_miembro INT NULL,
-    id_estado_tarea INT NOT NULL DEFAULT 1,
+    id_tarea INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_comite INT UNSIGNED NOT NULL,
+    id_miembro INT UNSIGNED NULL,
+    id_estado_tarea INT UNSIGNED NOT NULL DEFAULT 1,
     titulo VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
     fecha_limite DATE NULL,

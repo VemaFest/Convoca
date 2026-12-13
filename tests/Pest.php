@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -241,4 +242,44 @@ function datosDelAdministrador(array $cambios = []): array
         'admin_name' => 'Ana Administradora',
         'admin_username' => 'ana.admin',
     ], $cambios);
+}
+
+/**
+ * Afirma que cada texto está en la TABLA del listado (`[data-list-region]`) y no en cualquier parte de la
+ * página. Un `assertSee` sobre toda la respuesta también acierta con el mensaje flash, con las opciones de
+ * un filtro o con un botón del encabezado, y entonces pasa aunque la tabla no lo muestre.
+ *
+ * Para afirmar ausencia, `assertDontSee` sobre toda la respuesta es más estricto y se sigue usando.
+ */
+function assertEnLista(TestResponse $respuesta, string ...$textos): TestResponse
+{
+    $region = regionDelListado($respuesta);
+
+    foreach ($textos as $texto) {
+        expect(str_contains($region, e($texto)))->toBeTrue("«{$texto}» no está en la región del listado");
+    }
+
+    return $respuesta;
+}
+
+/** El HTML de `[data-list-region]`. Falla si la respuesta no tiene un listado. */
+function regionDelListado(TestResponse $respuesta): string
+{
+    $html = $respuesta->getContent();
+
+    expect(preg_match('/<div[^>]*\bdata-list-region\b[^>]*>/', $html, $apertura, PREG_OFFSET_CAPTURE))->toBe(1, 'La respuesta no tiene región de listado');
+
+    $inicio = $apertura[0][1];
+    preg_match_all('#<div\b|</div>#', $html, $etiquetas, PREG_OFFSET_CAPTURE, $inicio);
+    $nivel = 0;
+
+    foreach ($etiquetas[0] as [$etiqueta, $posicion]) {
+        $nivel += $etiqueta === '</div>' ? -1 : 1;
+
+        if ($nivel === 0) {
+            return substr($html, $inicio, $posicion + strlen($etiqueta) - $inicio);
+        }
+    }
+
+    return substr($html, $inicio);
 }
