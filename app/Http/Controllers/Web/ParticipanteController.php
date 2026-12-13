@@ -9,6 +9,7 @@ use App\Http\Requests\Participante\UpdateParticipanteRequest;
 use App\Models\Participante;
 use App\Models\Sexo;
 use App\Queries\ParticipanteQuery;
+use App\Services\LimiteDelPlan;
 use App\Services\ParticipanteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -33,11 +34,12 @@ class ParticipanteController extends Controller
         return view('participantes.index', ['participantes' => $participantes, 'sexos' => $this->sexos()]);
     }
 
-    public function create(): View
+    public function create(LimiteDelPlan $limite): View
     {
         Gate::authorize('create', Participante::class);
 
-        return view('participantes.create', ['participante' => new Participante, 'sexos' => $this->sexos()]);
+        // Se avisa antes de llenar el formulario; quien lo hace cumplir es el servicio al guardar.
+        return view('participantes.create', ['participante' => new Participante, 'sexos' => $this->sexos(), 'avisoDelPlan' => $limite->avisoDeParticipantes()]);
     }
 
     public function store(StoreParticipanteRequest $request, ParticipanteService $participantes): RedirectResponse

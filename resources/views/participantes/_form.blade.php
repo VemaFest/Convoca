@@ -1,4 +1,11 @@
 {{-- Campos del participante, compartidos por create y edit. Molde F1. --}}
+{{-- Ancla del resumen de errores para el límite del plan (RN-08), que no es de ningún campo. --}}
+<div id="plan">
+    @if ($errors->has('plan') || ($avisoDelPlan ?? null) !== null)
+        <div class="alert alert-warning mb-4"><p>{{ $errors->first('plan') ?: $avisoDelPlan }}</p></div>
+    @endif
+</div>
+
 <div class="field-grid">
     <x-ui.field name="nombres" label="Nombres" required>
         <input id="nombres" name="nombres" type="text" class="input" maxlength="100" required value="{{ old('nombres', $participante->nombres) }}"

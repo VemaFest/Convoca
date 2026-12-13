@@ -194,3 +194,20 @@ describe('eliminar y papelera', function () {
         $this->actingAs($this->adminA)->post(route('participantes.restaurar', $this->ajeno))->assertNotFound();
     });
 });
+
+it('respeta el límite de participantes del plan, también al restaurar (RN-08)', function () {
+    $this->actingAs($this->superadmin);
+    $this->orgA->plan->update(['max_participantes' => 1, 'nombre_plan' => 'Mínimo']);
+    $borrado = Participante::factory()->deOrganizacion($this->orgA)->create();
+    DB::table('participantes')->update(['deleted_at' => now()]);
+    Participante::factory()->deOrganizacion($this->orgB)->create();
+    $this->actingAs($this->adminA);
+
+    // El de la papelera y el de otra organización no cuentan.
+    $this->post(route('participantes.store'), datosDeParticipante())->assertSessionHasNoErrors();
+    $this->get(route('participantes.create'))->assertSee('permite hasta 1 participante(s)');
+    $this->post(route('participantes.store'), datosDeParticipante(['identidad' => '', 'correo_electronico' => '']))->assertSessionHasErrors('plan');
+    $this->post(route('participantes.restaurar', $borrado))->assertSessionHas('error');
+
+    expect(DB::table('participantes')->where('id_organizacion', $this->orgA->getKey())->whereNull('deleted_at')->count())->toBe(1);
+});
