@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\EstadoEvento;
 use App\Models\Evento;
+use App\Support\Bloqueo;
 
 /**
  * Máquina de estados del evento (RF-M1-08, ERS §8.3): Borrador → Abierto → Cerrado → Finalizado, con Cancelado
@@ -49,11 +50,14 @@ class EventoEstadoService
 
     public function cambiar(Evento $evento, int $nuevo): Evento
     {
-        $this->exigirTransicion($evento, $nuevo);
+        // El evento que llega de la ruta pudo haberse cancelado mientras tanto: se decide sobre la fila bloqueada.
+        return Bloqueo::sobre([$evento], function () use ($evento, $nuevo): Evento {
+            $this->exigirTransicion($evento, $nuevo);
 
-        $evento->id_estado_evento = $nuevo;
-        $evento->save();
+            $evento->id_estado_evento = $nuevo;
+            $evento->save();
 
-        return $evento->load('estado');
+            return $evento->load('estado');
+        });
     }
 }

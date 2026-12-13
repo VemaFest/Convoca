@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\Rol;
-use App\Exceptions\ReglaDeNegocio;
 use App\Models\EstadoEvento;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
@@ -18,12 +17,7 @@ use App\Services\UserService;
 use Database\Factories\InscripcionFactory;
 use Database\Factories\PagoFactory;
 use Database\Seeders\RolesSeeder;
-use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\Events\TransactionBeginning;
-use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Contar, decidir y escribir solo es seguro si el bloqueo se toma ANTES de la primera lectura. Acá hay dos
@@ -33,16 +27,7 @@ use Illuminate\Validation\ValidationException;
  *
  * Los datos se confirman de verdad (la otra conexión tiene que verlos), así que no usa RefreshDatabase.
  */
-// La siguiente prueba normal reconstruye la base: acá quedaron filas confirmadas.
-afterAll(function (): void {
-    RefreshDatabaseState::$migrated = false;
-});
-
 beforeEach(function () {
-    config(['database.connections.otra' => config('database.connections.'.config('database.default'))]);
-    DB::purge('otra');
-    DB::connection('otra')->statement('SET SESSION innodb_lock_wait_timeout = 2');
-
     $this->seed(RolesSeeder::class);
     $this->actingAs(User::factory()->superadministrador()->conRol(Rol::Superadministrador)->create());
     foreach ([1, 2, 3, 4] as $estado) {
@@ -56,37 +41,6 @@ beforeEach(function () {
     $this->participante = fn () => Participante::factory()->deOrganizacion($this->org)->create();
 });
 
-/**
- * @param  Closure(ConnectionInterface): mixed  $otra  lo que la otra petición confirma a mitad de camino
- * @return string|null el motivo con que se rechazó la acción, o null si pasó
- */
-function mientrasOtraConfirma(Closure $otra, Closure $accion): ?string
-{
-    $enTransaccion = false;
-    $hecho = false;
-
-    Event::listen(TransactionBeginning::class, function () use (&$enTransaccion): void {
-        $enTransaccion = true;
-    });
-    DB::listen(function ($consulta) use (&$enTransaccion, &$hecho, $otra): void {
-        if ($enTransaccion && ! $hecho && $consulta->connectionName !== 'otra') {
-            $hecho = true;
-            $otra(DB::connection('otra'));
-        }
-    });
-
-    try {
-        $accion();
-        $motivo = null;
-    } catch (ReglaDeNegocio|ValidationException $error) {
-        $motivo = $error->getMessage();
-    }
-
-    expect($hecho)->toBeTrue('la otra petición no llegó a correr');
-
-    return $motivo;
-}
-
 it('cupo: no confirma dos en el último lugar', function () {
     $evento = ($this->evento)(['cupo' => 1]);
     $this->actingAs($this->admin);
@@ -94,7 +48,7 @@ it('cupo: no confirma dos en el último lugar', function () {
     $this->actingAs($this->admin);
     $una = Inscripcion::findOrFail($una->getKey());
 
-    mientrasOtraConfirma(
+    mientrasOtraPeticion(
         fn ($otra) => $otra->table('inscripciones')->where('id_inscripcion', $dos->getKey())->update(['id_estado_inscripcion' => EstadoInscripcion::CONFIRMADA]),
         fn () => app(EstadoInscripcionService::class)->cambiar($una, EstadoInscripcion::CONFIRMADA),
     );
@@ -111,7 +65,7 @@ it('saldo: dos pagos no se reparten la misma deuda', function () {
     Pago::findOrFail($anulado->getKey())->delete();
     $inscripcion = Inscripcion::findOrFail($inscripcion->getKey());
 
-    $motivo = mientrasOtraConfirma(
+    $motivo = mientrasOtraPeticion(
         fn ($otra) => $otra->table('pagos')->update(['deleted_at' => null]),
         fn () => app(PagoService::class)->registrar($inscripcion, ['id_metodo_pago' => 1, 'monto' => '100', 'fecha_pago' => now()->toDateString()]),
     );
@@ -125,7 +79,7 @@ it('límite de participantes del plan', function () {
     $this->actingAs($this->admin);
     Participante::findOrFail($borrado->getKey())->delete();
 
-    $motivo = mientrasOtraConfirma(
+    $motivo = mientrasOtraPeticion(
         fn ($otra) => $otra->table('participantes')->update(['deleted_at' => null]),
         fn () => app(ParticipanteService::class)->crear(['nombres' => 'Ana', 'apellidos' => 'Paz', 'id_sexo' => $borrado->id_sexo]),
     );
@@ -142,7 +96,7 @@ it('límite de eventos del plan', function () {
     DB::table('planes')->update(['max_eventos' => 1]);
     $uno = Evento::withTrashed()->findOrFail($uno->getKey());
 
-    $motivo = mientrasOtraConfirma(
+    $motivo = mientrasOtraPeticion(
         fn ($otra) => $otra->table('eventos')->where('id_evento', $dos->getKey())->update(['deleted_at' => null]),
         fn () => app(EventoService::class)->restaurar($uno),
     );
@@ -154,7 +108,7 @@ it('último administrador de la organización', function () {
     $otroAdmin = User::factory()->deOrganizacion($this->org)->conRol(Rol::AdministradorOrganizacion)->create();
     $this->actingAs($this->admin);
 
-    $motivo = mientrasOtraConfirma(
+    $motivo = mientrasOtraPeticion(
         fn ($otra) => $otra->table('model_has_roles')->where('model_id', $this->admin->id)->delete(),
         fn () => app(UserService::class)->actualizar(User::findOrFail($otroAdmin->id), ['name' => 'X'], [Rol::Organizador->value]),
     );

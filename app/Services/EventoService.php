@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Evento;
+use App\Models\Sede;
+use App\Models\TipoEvento;
+use App\Support\Bloqueo;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -45,6 +48,7 @@ class EventoService
                     throw ValidationException::withMessages(['plan' => $aviso]);
                 }
 
+                $this->exigirCatalogosVigentes($evento);
                 $evento->save();
             });
         } catch (Throwable $error) {
@@ -68,19 +72,22 @@ class EventoService
     {
         $this->exigirEditable($evento);
 
-        $anterior = $evento->logo_path;
         $nueva = $logo?->store(self::CARPETA_LOGOS, 'public') ?: null;
-
-        $evento->fill($datos);
-
-        if ($nueva !== null) {
-            $evento->logo_path = $nueva;
-        } elseif ($quitarLogo) {
-            $evento->logo_path = null;
-        }
+        $anterior = null;
 
         try {
-            DB::transaction(function () use ($evento): void {
+            Bloqueo::sobre([$evento], function () use ($evento, $datos, $nueva, $quitarLogo, &$anterior): void {
+                $this->exigirEditable($evento); // pudo terminarse mientras tanto.
+                $anterior = $evento->logo_path;
+                $evento->fill($datos);
+
+                if ($nueva !== null) {
+                    $evento->logo_path = $nueva;
+                } elseif ($quitarLogo) {
+                    $evento->logo_path = null;
+                }
+
+                $this->exigirCatalogosVigentes($evento);
                 $this->exigirCupoSuficiente($evento);
                 $evento->save();
             });
@@ -100,6 +107,23 @@ class EventoService
     }
 
     /**
+     * RN-01 / RN-36: el tipo y la sede elegidos siguen activos en la organización. El formulario ya lo comprobó,
+     * pero pudieron borrarse después: se vuelve a ver bajo el mismo bloqueo que toma quien los borra.
+     *
+     * @throws ValidationException
+     */
+    private function exigirCatalogosVigentes(Evento $evento): void
+    {
+        if (Bloqueo::vigente(TipoEvento::query()->whereKey($evento->id_tipo_evento)) === null) {
+            throw ValidationException::withMessages(['id_tipo_evento' => 'Elegí un tipo de evento de tu organización.']);
+        }
+
+        if ($evento->id_sede !== null && Bloqueo::vigente(Sede::query()->whereKey($evento->id_sede)) === null) {
+            throw ValidationException::withMessages(['id_sede' => 'Elegí una sede de tu organización, o dejala sin definir.']);
+        }
+    }
+
+    /**
      * RN-43: el cupo no baja por debajo de las Confirmadas. Como error de validación, para que el formulario
      * conserve lo escrito.
      *
@@ -111,7 +135,6 @@ class EventoService
             return;
         }
 
-        $this->cupo->bloquear($evento);
         $confirmados = $this->cupo->confirmados($evento);
 
         if ($evento->cupo < $confirmados) {
@@ -135,16 +158,26 @@ class EventoService
      */
     public function restaurar(Evento $evento): Evento
     {
-        if (! $evento->esSoloLectura() && $evento->tipoEvento->trashed()) {
-            throw new ReglaDeNegocio("No se puede restaurar: su tipo «{$evento->tipoEvento->nombre_tipo_evento}» está en la papelera. Restauralo primero.");
-        }
-
-        if (! $evento->esSoloLectura() && $evento->sede?->trashed()) {
-            throw new ReglaDeNegocio("No se puede restaurar: su sede «{$evento->sede->nombre_sede}» está en la papelera. Restaurala primero.");
-        }
-
         DB::transaction(function () use ($evento): void {
+            // El límite va primero: su bloqueo (la organización) es el primero del orden de Bloqueo.
             $aviso = $this->limite->avisoDeEventos(bloquear: true);
+            Bloqueo::tomar($evento);
+
+            if (! $evento->esSoloLectura()) {
+                Bloqueo::tomar($tipo = $evento->tipoEvento);
+
+                if ($tipo->trashed()) {
+                    throw new ReglaDeNegocio("No se puede restaurar: su tipo «{$tipo->nombre_tipo_evento}» está en la papelera. Restauralo primero.");
+                }
+
+                if (($sede = $evento->sede) !== null) {
+                    Bloqueo::tomar($sede);
+                }
+
+                if ($sede?->trashed()) {
+                    throw new ReglaDeNegocio("No se puede restaurar: su sede «{$sede->nombre_sede}» está en la papelera. Restaurala primero.");
+                }
+            }
 
             if ($aviso !== null) {
                 throw new ReglaDeNegocio("No se puede restaurar. {$aviso}");
