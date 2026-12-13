@@ -85,7 +85,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     // Eventos de la organización en la que se actúa (RF-M1-04).
     Route::middleware('inquilino')->group(function (): void {
         Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
-            ->only(['create', 'store'])->whereNumber('evento');
+            ->only(['index', 'create', 'store', 'show'])->whereNumber('evento');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

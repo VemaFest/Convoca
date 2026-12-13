@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Evento\IndexEventoRequest;
 use App\Http\Requests\Evento\StoreEventoRequest;
+use App\Models\EstadoEvento;
 use App\Models\Evento;
 use App\Models\Sede;
 use App\Models\TipoEvento;
+use App\Queries\EventoQuery;
 use App\Services\EventoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +21,29 @@ use Illuminate\View\View;
  */
 class EventoController extends Controller
 {
+    public function index(IndexEventoRequest $request, EventoQuery $consulta): View
+    {
+        $eventos = $consulta->paginar($request->filtros(), $request->porPagina());
+
+        // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
+        if ($request->ajax()) {
+            return view('eventos._tabla', ['eventos' => $eventos]);
+        }
+
+        return view('eventos.index', [
+            'eventos' => $eventos,
+            'estados' => EstadoEvento::query()->orderBy('id_estado_evento')->pluck('nombre_estado_evento', 'id_estado_evento'),
+            'tipos' => $this->opciones()['tipos'],
+        ]);
+    }
+
+    public function show(Evento $evento): View
+    {
+        Gate::authorize('view', $evento);
+
+        return view('eventos.show', ['evento' => $evento->load(['tipoEvento', 'sede', 'estado'])]);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Evento::class);
@@ -29,7 +55,7 @@ class EventoController extends Controller
     {
         $evento = $eventos->crear($request->datos(), $request->file('logo'));
 
-        return redirect()->route('eventos.create')->with('ok', "Evento «{$evento->nombre_evento}» creado en Borrador.");
+        return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» creado en Borrador.");
     }
 
     /**

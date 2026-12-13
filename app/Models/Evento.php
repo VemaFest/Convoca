@@ -68,6 +68,14 @@ class Evento extends ModelBase
     }
 
     /**
+     * El costo como se muestra: cero es un evento gratuito (RF-M1-06), no un dato que falte.
+     */
+    public function costoParaMostrar(): string
+    {
+        return $this->costo === '0.00' ? 'Gratuito' : 'L '.number_format((float) $this->costo, 2);
+    }
+
+    /**
      * El dinero es string (`decimal:2`), sin error de redondeo.
      *
      * @return array<string, string>

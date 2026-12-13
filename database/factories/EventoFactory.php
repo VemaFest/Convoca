@@ -94,11 +94,11 @@ class EventoFactory extends Factory
     }
 
     /**
-     * La organización en la que se está creando: la elegida o, con `make()`, la del inquilino.
+     * La organización en la que se está creando: la elegida o, con `make()`, la del inquilino (sin ninguna, una nueva).
      */
     private function organizacionElegida(): Organizacion
     {
-        return $this->organizacion ?? Organizacion::findOrFail(Inquilino::id());
+        return $this->organizacion ?? Organizacion::find(Inquilino::id()) ?? Organizacion::factory()->create();
     }
 
     private static function asegurarEstado(int $id): int

@@ -2,11 +2,13 @@
 
 use App\Enums\Rol;
 use App\Models\EstadoEvento;
+use App\Models\Evento;
 use App\Models\Organizacion;
 use App\Models\Sede;
 use App\Models\TipoEvento;
 use App\Models\User;
 use App\Services\EventoService;
+use App\Support\Inquilino;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -176,5 +178,126 @@ describe('crear', function () {
             ->post(route('eventos.store'), eventoValido(['nombre_evento' => '']));
 
         $this->get(route('eventos.create'))->assertSee('value="2027-03-10T08:00"', false)->assertSee('value="2027-03-12T17:00"', false);
+    });
+});
+
+/** Los nombres que trae la tabla, en su orden. */
+function eventosListados(array $parametros = []): array
+{
+    return test()->get(route('eventos.index', $parametros))->assertOk()->viewData('eventos')->pluck('nombre_evento')->all();
+}
+
+describe('listado', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->capacitacionA = TipoEvento::factory()->deOrganizacion($this->orgA)->create(['nombre_tipo_evento' => 'Capacitación']);
+        $de = Evento::factory()->deOrganizacion($this->orgA);
+        $this->marzo = $de->create(['nombre_evento' => 'Retiro 100% joven', 'id_tipo_evento' => $this->retiroA->getKey(), 'fecha_inicio' => '2027-03-10 08:00', 'fecha_fin' => '2027-03-12 17:00']);
+        $this->abril = $de->enEstado(EstadoEvento::ABIERTO)->create(['nombre_evento' => 'Curso de líderes', 'id_tipo_evento' => $this->capacitacionA->getKey(), 'fecha_inicio' => '2027-04-05 08:00', 'fecha_fin' => '2027-04-05 12:00', 'cupo' => 40, 'costo' => '1250.00']);
+        $de->create(['nombre_evento' => 'Convención 0', 'fecha_inicio' => '2027-05-01 08:00', 'fecha_fin' => '2027-05-02 12:00']);
+        Evento::factory()->deOrganizacion($this->orgB)->create(['nombre_evento' => 'Retiro de B']);
+        $this->actingAs($this->adminA);
+    });
+
+    it('muestra los eventos de la organización con su tipo, estado, cupo y costo', function () {
+        assertEnLista($this->get(route('eventos.index')), 'Curso de líderes', 'Capacitación', 'Abierto', '40', 'L 1,250.00', 'Gratuito', 'Sin límite', '05/04/2027 08:00')
+            ->assertOk()->assertDontSee('Retiro de B')->assertSee('Mostrando 1–3 de 3');
+    });
+
+    it('lo ven el Administrador y el Organizador; los demás roles, no', function (string $propiedad, int $estado) {
+        $this->actingAs($this->{$propiedad})->get(route('eventos.index'))->assertStatus($estado);
+        $this->actingAs($this->{$propiedad})->get(route('eventos.show', $this->marzo))->assertStatus($estado);
+    })->with([['adminA', 200], ['organizadorA', 200], ['registroA', 403], ['participanteA', 403]]);
+
+    it('busca por nombre, toma literales los comodines y «0» filtra', function (string $texto, array $esperados) {
+        expect(eventosListados(['q' => $texto]))->toBe($esperados);
+    })->with([
+        'parte del nombre' => ['líderes', ['Curso de líderes']],
+        'porcentaje' => ['100%', ['Retiro 100% joven']],
+        'guion bajo' => ['_', []],
+        'cero' => ['0', ['Retiro 100% joven', 'Convención 0']],
+    ]);
+
+    it('filtra por estado y por tipo', function () {
+        expect(eventosListados(['estado' => EstadoEvento::ABIERTO]))->toBe(['Curso de líderes'])
+            ->and(eventosListados(['estado' => EstadoEvento::BORRADOR]))->toBe(['Retiro 100% joven', 'Convención 0'])
+            ->and(eventosListados(['tipo' => $this->capacitacionA->getKey()]))->toBe(['Curso de líderes'])
+            ->and(eventosListados(['tipo' => $this->retiroB->getKey()]))->toBe([]);
+    });
+
+    it('el rango de fechas trae lo que ocurre dentro de él, con los dos extremos incluidos', function (array $rango, array $esperados) {
+        expect(eventosListados($rango))->toBe($esperados);
+    })->with([
+        'empieza el último día' => [['desde' => '2027-04-01', 'hasta' => '2027-04-05'], ['Curso de líderes']],
+        'termina el primer día' => [['desde' => '2027-03-12', 'hasta' => '2027-03-30'], ['Retiro 100% joven']],
+        'está en curso' => [['desde' => '2027-03-11', 'hasta' => '2027-03-11'], ['Retiro 100% joven']],
+        'solo desde' => [['desde' => '2027-04-06'], ['Convención 0']],
+        'solo hasta' => [['hasta' => '2027-03-09'], []],
+    ]);
+
+    it('rechaza parámetros inválidos, y con 422 si es el listado dinámico', function (array $parametros) {
+        $this->get(route('eventos.index', $parametros))->assertSessionHasErrors();
+        $this->get(route('eventos.index', $parametros), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
+    })->with([
+        'estado' => [['estado' => 9]],
+        'rango al revés' => [['desde' => '2027-05-01', 'hasta' => '2027-04-01']],
+        'por página' => [['per_page' => 1000]],
+    ]);
+
+    it('pagina, ordena por id y conserva los filtros', function () {
+        Evento::factory()->deOrganizacion($this->orgA)->count(12)->create(['nombre_evento' => 'Serie']);
+        DB::enableQueryLog();
+
+        $respuesta = $this->get(route('eventos.index', ['per_page' => 10, 'q' => 'Serie']));
+
+        expect($respuesta->viewData('eventos')->total())->toBe(12)
+            ->and($respuesta->viewData('eventos')->url(2))->toContain('q=Serie')
+            ->and(collect(DB::getQueryLog())->pluck('query')->first(fn ($sql) => str_contains($sql, 'from `eventos`') && str_contains($sql, 'limit')))->toContain('order by `id_evento` asc');
+    });
+
+    it('no consulta el tipo ni el estado evento por evento', function () {
+        DB::enableQueryLog();
+        $this->get(route('eventos.index'))->assertOk();
+        $consultas = collect(DB::getQueryLog())->pluck('query')->filter(fn ($sql) => str_contains($sql, 'from `catalogo_tipos_evento`') || str_contains($sql, 'from `catalogo_estados_evento`'));
+
+        // Una por la relación de la tabla y una por el filtro, de cada catálogo.
+        expect($consultas->count())->toBe(4);
+    });
+
+    it('la petición AJAX recibe solo la tabla', function () {
+        $this->get(route('eventos.index'), ['X-Requested-With' => 'XMLHttpRequest'])
+            ->assertOk()->assertSee('Curso de líderes')->assertDontSee('data-list-form', false)->assertDontSee('<html', false);
+    });
+
+    it('sin eventos invita a crear el primero, y sin coincidencias ofrece limpiar', function () {
+        assertEnLista($this->get(route('eventos.index', ['q' => 'zzz'])), 'Ningún evento coincide con la búsqueda', 'Limpiar filtros');
+
+        $sinEventos = User::factory()->deOrganizacion($this->orgB)->conRol(Rol::AdministradorOrganizacion)->create();
+        $this->actingAs($sinEventos);
+        Inquilino::como($this->orgB, fn () => Evento::query()->get()->each->delete());
+
+        assertEnLista($this->get(route('eventos.index')), 'Todavía no hay eventos', route('eventos.create'));
+    });
+
+    it('el detalle muestra los datos y enlaza la sede', function () {
+        $sede = Inquilino::como($this->orgA, function () {
+            $this->marzo->update(['id_sede' => $this->salonA->getKey(), 'descripcion' => 'Tres días fuera']);
+
+            return $this->salonA;
+        });
+
+        $this->get(route('eventos.show', $this->marzo))
+            ->assertOk()->assertSee('Retiro 100% joven')->assertSee('Tres días fuera')->assertSee('12/03/2027 17:00')
+            ->assertSee(route('sedes.show', $sede), false);
+    });
+
+    it('el detalle de un evento de otra organización es 404', function () {
+        $ajeno = Inquilino::como($this->orgB, fn () => Evento::firstOrFail());
+
+        $this->get(route('eventos.show', $ajeno->getKey()))->assertNotFound();
+    });
+
+    it('el menú ofrece Eventos a quien los gestiona', function () {
+        $this->get(route('eventos.index'))->assertSee('data-tip="Eventos"', false);
     });
 });

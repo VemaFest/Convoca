@@ -206,6 +206,8 @@ return [
         'fecha_fin' => 'fecha de fin',
         'cupo' => 'cupo',
         'costo' => 'costo',
+        'estado' => 'estado',
+        'tipo' => 'tipo',
         'direccion' => 'dirección',
         'latitud' => 'latitud',
         'longitud' => 'longitud',

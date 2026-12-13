@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Evento;
 use App\Models\Organizacion;
 use App\Models\Sede;
 use App\Models\TipoEvento;
@@ -22,6 +23,12 @@ aislamientoDeEntidadConDueno(
     'Sede',
     Sede::class,
     fn (Organizacion $organizacion) => Sede::factory()->deOrganizacion($organizacion)->create(),
+);
+
+aislamientoDeEntidadConDueno(
+    'Evento',
+    Evento::class,
+    fn (Organizacion $organizacion) => Evento::factory()->deOrganizacion($organizacion)->create(),
 );
 
 /**
