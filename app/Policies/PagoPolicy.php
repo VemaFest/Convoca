@@ -18,9 +18,10 @@ class PagoPolicy
         return $user->can('create', Participante::class);
     }
 
+    /** Un pago anulado está en la papelera: su comprobante lo ve quien ve la papelera. */
     public function view(User $user, Pago $pago): bool
     {
-        return $this->viewAny($user);
+        return $pago->trashed() ? $this->viewTrash($user) : $this->viewAny($user);
     }
 
     public function create(User $user): bool

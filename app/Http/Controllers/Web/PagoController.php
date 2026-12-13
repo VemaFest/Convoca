@@ -17,7 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -110,19 +109,11 @@ class PagoController extends Controller
      * El archivo solo sale por acá (RNF-12): la inscripción ajena ya dio 404 en el enlace del modelo y la policy
      * decide quién lo ve. Se muestra en el navegador; con `?descargar=1` se baja.
      */
-    public function comprobante(Request $request, Pago $pago): StreamedResponse
+    public function comprobante(Request $request, Pago $pago, PagoService $pagos): StreamedResponse
     {
-        // El de un pago anulado está en la papelera: lo ve quien ve la papelera.
-        $pago->trashed() ? Gate::authorize('viewTrash', Pago::class) : Gate::authorize('view', $pago);
+        Gate::authorize('view', $pago);
 
-        $disco = Storage::disk(PagoService::DISCO);
-        $ruta = $pago->comprobante_path;
-        abort_if($ruta === null || ! $disco->exists($ruta), 404);
-
-        $nombre = "comprobante-{$pago->getKey()}.".pathinfo($ruta, PATHINFO_EXTENSION);
-        $cabeceras = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'];
-
-        return $request->boolean('descargar') ? $disco->download($ruta, $nombre, $cabeceras) : $disco->response($ruta, $nombre, $cabeceras);
+        return $pagos->comprobante($pago, $request->boolean('descargar'));
     }
 
     /**

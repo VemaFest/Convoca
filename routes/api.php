@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
+use App\Http\Controllers\Api\PagoController;
 use App\Http\Controllers\Api\ParticipanteController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
@@ -139,6 +140,23 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::post('/inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])->whereNumber('inscripcion')->name('api.inscripciones.exonerar');
         Route::post('/inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
             ->whereNumber('inscripcion')->withTrashed()->name('api.inscripciones.restaurar');
+    });
+
+    // Pagos (ERS §6.5): se listan y registran bajo la inscripción; lo demás, por su id.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/inscripciones/{inscripcion}/pagos/papelera', [PagoController::class, 'papelera'])
+            ->whereNumber('inscripcion')->name('api.inscripciones.pagos.papelera');
+        Route::get('/inscripciones/{inscripcion}/pagos', [PagoController::class, 'index'])
+            ->whereNumber('inscripcion')->name('api.inscripciones.pagos.index');
+        Route::post('/inscripciones/{inscripcion}/pagos', [PagoController::class, 'store'])
+            ->whereNumber('inscripcion')->name('api.inscripciones.pagos.store');
+        Route::get('/pagos/{pago}', [PagoController::class, 'show'])->whereNumber('pago')->name('api.pagos.show');
+        Route::delete('/pagos/{pago}', [PagoController::class, 'destroy'])->whereNumber('pago')->name('api.pagos.destroy');
+        Route::get('/pagos/{pago}/recibo', [PagoController::class, 'recibo'])->whereNumber('pago')->name('api.pagos.recibo');
+        Route::get('/pagos/{pago}/comprobante', [PagoController::class, 'comprobante'])
+            ->whereNumber('pago')->withTrashed()->name('api.pagos.comprobante');
+        Route::post('/pagos/{pago}/restaurar', [PagoController::class, 'restaurar'])
+            ->whereNumber('pago')->withTrashed()->name('api.pagos.restaurar');
     });
 
     // Tarifas de un plan: siempre anidadas, sin listado global.

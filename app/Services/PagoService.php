@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
@@ -99,6 +100,21 @@ class PagoService
         }
 
         return number_format((float) $saldo()->value('v.saldo'), 2); // solo para mostrarlo
+    }
+
+    /**
+     * El comprobante, para verlo en el navegador o bajarlo. Autorizar es de quien llama.
+     */
+    public function comprobante(Pago $pago, bool $descargar): StreamedResponse
+    {
+        $disco = Storage::disk(self::DISCO);
+        $ruta = $pago->comprobante_path;
+        abort_if($ruta === null || ! $disco->exists($ruta), 404);
+
+        $nombre = "comprobante-{$pago->getKey()}.".pathinfo($ruta, PATHINFO_EXTENSION);
+        $cabeceras = ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'];
+
+        return $descargar ? $disco->download($ruta, $nombre, $cabeceras) : $disco->response($ruta, $nombre, $cabeceras);
     }
 
     /**
