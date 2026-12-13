@@ -36,11 +36,35 @@ final class Dialogo
     /** La página donde se abrió el diálogo no tiene una lista que refrescar: tras el éxito se navega (ver ResponderEnDialogo). */
     public const CABECERA_SIN_LISTA = 'X-Dialogo-Sin-Lista';
 
+    /** Clave de sesión (flash) con los campos de contraseña que se vaciaron; la lee `<x-ui.field>`. */
+    public const VACIADOS = 'campos_vaciados';
+
     /** Acciones de controlador que son una pantalla de formulario: las únicas que se vuelven a dibujar con errores. */
     private const PANTALLAS_DE_FORMULARIO = ['create', 'edit', 'password'];
 
     /** Campos que nunca se devuelven escritos al formulario, igual que el manejador de Laravel (`$dontFlash`). */
     private const NO_REFLEJAR = ['current_password', 'password', 'password_confirmation', 'admin_password', 'admin_password_confirmation'];
+
+    /**
+     * Deja dicho qué campos de contraseña venían escritos y NO se devuelven al formulario (NO_REFLEJAR), para que
+     * `<x-ui.field>` le avise a la persona junto al campo que se vaciaron a propósito. Sin el aviso, quien corrige lo que ve
+     * y vuelve a guardar choca otra vez con la contraseña vacía y el formulario parece no responder.
+     *
+     * Vale igual con y sin diálogo: es consecuencia de no reflejar, no del diálogo. Se guarda como flash, que dura
+     * hasta la pantalla siguiente (el fragmento del 422 o la página tras la redirección).
+     */
+    public static function recordarVaciados(Request $peticion): void
+    {
+        if (! $peticion->hasSession()) {
+            return;
+        }
+
+        $vaciados = array_values(array_filter(self::NO_REFLEJAR, fn (string $campo) => $peticion->filled($campo)));
+
+        if ($vaciados !== []) {
+            $peticion->session()->flash(self::VACIADOS, $vaciados);
+        }
+    }
 
     public static function pide(?Request $peticion = null): bool
     {
@@ -100,7 +124,7 @@ final class Dialogo
         } finally {
             app()->instance('request', $anterior);
             // El fragmento ya mostró los errores y los valores: no quedan para la página siguiente (el flash viviría una petición más).
-            $peticion->session()->forget(['errors', '_old_input']);
+            $peticion->session()->forget(['errors', '_old_input', self::VACIADOS]);
         }
     }
 

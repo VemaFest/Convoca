@@ -30,7 +30,16 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Un envío del diálogo con errores vuelve como 422 con el fragmento ya dibujado, no como redirección.
-        $exceptions->render(fn (ValidationException $e, Request $request) => $request->expectsJson() ? null : Dialogo::responderValidacion($e, $request));
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+
+            // Con o sin diálogo, la contraseña escrita no vuelve al formulario: hay que decírselo a la persona.
+            Dialogo::recordarVaciados($request);
+
+            return Dialogo::responderValidacion($e, $request);
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

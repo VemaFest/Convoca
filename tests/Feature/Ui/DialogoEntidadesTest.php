@@ -248,3 +248,64 @@ describe('el diálogo sobre la pestaña Tarifas de un plan', function () {
             ->assertOk()->assertSee('Este plan ya tiene una tarifa en cada modalidad de cobro.')->assertSee('data-dialogo-cerrar', false);
     });
 });
+
+describe('los campos de contraseña vaciados se avisan', function () {
+    /*
+     * Una contraseña escrita nunca vuelve al formulario (NO_REFLEJAR). Sin un aviso junto al campo, quien corrige lo que ve y
+     * vuelve a guardar choca otra vez con la contraseña vacía y el botón parece no responder.
+     */
+    it('un 422 al crear una organización devuelve las contraseñas vacías y con su aviso', function () {
+        $this->actingAs($this->superadmin);
+
+        $respuesta = $this->withHeaders(['X-Dialogo' => '/organizaciones/create'])->post(route('organizaciones.store'), [
+            'nombre_organizacion' => '', 'admin_password' => 'clave-segura-1', 'admin_password_confirmation' => 'clave-segura-1',
+        ])->assertStatus(422);
+
+        $respuesta->assertDontSee('clave-segura-1', false)
+            ->assertSee('id="admin_password-vaciado"', false)
+            ->assertSee('id="admin_password_confirmation-vaciado"', false)
+            ->assertSee('Por seguridad este campo se vació. Volvé a escribirlo.');
+        expect(substr_count($respuesta->getContent(), 'class="field-aviso"'))->toBe(2);
+        $this->assertDatabaseMissing('organizaciones', ['nombre_organizacion' => '']);
+    });
+
+    it('solo avisa de lo que la persona había escrito: un campo que dejó vacío no lleva aviso', function () {
+        $this->actingAs($this->superadmin);
+
+        $this->withHeaders(['X-Dialogo' => '/organizaciones/create'])->post(route('organizaciones.store'), ['nombre_organizacion' => ''])
+            ->assertStatus(422)->assertDontSee('field-aviso', false);
+    });
+
+    it('el aviso no queda para la pantalla siguiente', function () {
+        $this->actingAs($this->superadmin);
+
+        $this->withHeaders(['X-Dialogo' => '/organizaciones/create'])->post(route('organizaciones.store'), ['nombre_organizacion' => '', 'admin_password' => 'clave-segura-1']);
+
+        $this->withoutHeader('X-Dialogo')->get(route('organizaciones.create'))->assertDontSee('field-aviso', false);
+    });
+
+    it('sin diálogo, la página tras la redirección también lo avisa', function () {
+        $this->actingAs($this->superadmin);
+
+        $this->from(route('organizaciones.create'))->post(route('organizaciones.store'), ['nombre_organizacion' => '', 'admin_password' => 'clave-segura-1'])
+            ->assertRedirect(route('organizaciones.create'));
+
+        $this->get(route('organizaciones.create'))->assertSee('id="admin_password-vaciado"', false);
+    });
+
+    it('restablecer la contraseña de un usuario avisa de los dos campos', function () {
+        $this->actingAs($this->superadmin);
+        $usuario = User::factory()->deOrganizacion($this->org)->conRol(Rol::Organizador)->create();
+        $this->actingAs($this->adminOrg);
+
+        $this->withHeaders(['X-Dialogo' => '/usuarios/'.$usuario->id.'/password'])
+            ->patch(route('usuarios.restablecer', $usuario), ['password' => 'clave-segura-1', 'password_confirmation' => 'otra'])
+            ->assertStatus(422)->assertSee('id="password-vaciado"', false)->assertSee('id="password_confirmation-vaciado"', false);
+    });
+
+    it('el JS lleva el primer campo inválido a la vista, no solo el foco', function () {
+        $js = file_get_contents(resource_path('js/dialogo.js'));
+
+        expect($js)->toContain("invalido.scrollIntoView({ block: 'center' })");
+    });
+});

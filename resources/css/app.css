@@ -210,6 +210,7 @@
   .label    { @apply mb-1.5 block text-meta font-semibold text-ink-muted; }
   .help     { @apply mt-1.5 text-xs text-ink-muted; }
   .field-error { @apply mt-1.5 text-xs font-medium text-danger-fg; }
+  .field-aviso { @apply mt-1.5 text-xs font-medium text-warning-fg; }
 
   /* Primero la normalización del plugin de formularios; las reglas propias van después y la sobrescriben */
   .input    { @apply form-input; }

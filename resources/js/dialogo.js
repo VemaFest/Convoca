@@ -25,7 +25,10 @@ function irALaPagina(url) {
 function enfocarPrimero() {
     const invalido = dialogo.querySelector('[aria-invalid="true"]');
     const primero = invalido ?? dialogo.querySelector('input:not([type="hidden"]), select, textarea');
-    (primero ?? dialogo).focus();
+    (primero ?? dialogo).focus({ preventScroll: true });
+    // Dentro de un diálogo con scroll, enfocar no siempre deja el campo a la vista (sobre todo si el error está abajo): se
+    // lo lleva al centro, para que quien corrige vea dónde está el primer problema.
+    if (invalido) invalido.scrollIntoView({ block: 'center' });
 }
 
 function montar(html) {
