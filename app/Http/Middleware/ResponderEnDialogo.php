@@ -16,6 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
  *  - Un envío del diálogo que salió bien (una redirección con mensaje) se responde 204 sin cuerpo. El mensaje, que sin
  *    JavaScript saldría en la página siguiente como aviso flash, viaja en una cabecera para que el JS lo muestre al
  *    refrescar la lista, y se saca de la sesión para que no vuelva a aparecer en la siguiente carga.
+ *  - El mensaje puede ser de éxito (`ok`), un aviso (`aviso`) o un rechazo de una regla de negocio (`error`, p. ej. el
+ *    borrado bloqueado porque algo lo usa): en los tres casos el diálogo se cierra y la lista se refresca, que es lo que
+ *    deja ver el estado real.
+ *  - Si la página desde donde se abrió el diálogo NO tiene una lista que refrescar (el JS lo avisa con `X-Dialogo-Sin-Lista`),
+ *    por ejemplo eliminar un plan desde su propio detalle, el 204 lleva además `X-Dialogo-Destino` (adonde iba la
+ *    redirección) y el mensaje se DEJA en la sesión: el JS navega allá y el aviso sale como siempre, en esa página.
  */
 class ResponderEnDialogo
 {
@@ -28,9 +34,16 @@ class ResponderEnDialogo
             return $respuesta;
         }
 
-        $tipo = collect(['ok', 'aviso'])->first(fn (string $clave) => $request->session()->has($clave));
+        $tipo = collect(['ok', 'aviso', 'error'])->first(fn (string $clave) => $request->session()->has($clave));
         if ($tipo === null) {
             return $respuesta;
+        }
+
+        if ($request->hasHeader(Dialogo::CABECERA_SIN_LISTA)) {
+            return response()->noContent()->withHeaders([
+                'X-Dialogo-Destino' => $respuesta->getTargetUrl(),
+                'Vary' => 'X-Dialogo',
+            ]);
         }
 
         $mensaje = (string) $request->session()->get($tipo);

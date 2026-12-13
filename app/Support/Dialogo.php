@@ -24,11 +24,17 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  *    sesión expirada.
  *  - `App\Http\Middleware\ResponderEnDialogo` convierte el éxito (una redirección con mensaje) en un 204.
  *
+ * Las confirmaciones (Eliminar, Suspender) usan el mismo mecanismo: son pantallas GET con su sección `dialogo`; su envío
+ * es el DELETE o PATCH de siempre. No pasan por `responderValidacion()` porque no tienen formulario que corregir.
+ *
  * Sin la cabecera nada de esto actúa: la página, la redirección y el mensaje flash son los de siempre.
  */
 final class Dialogo
 {
     public const CABECERA = 'X-Dialogo';
+
+    /** La página donde se abrió el diálogo no tiene una lista que refrescar: tras el éxito se navega (ver ResponderEnDialogo). */
+    public const CABECERA_SIN_LISTA = 'X-Dialogo-Sin-Lista';
 
     /** Acciones de controlador que son una pantalla de formulario: las únicas que se vuelven a dibujar con errores. */
     private const PANTALLAS_DE_FORMULARIO = ['create', 'edit', 'password'];

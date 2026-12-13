@@ -229,10 +229,13 @@ describe('el diálogo sobre la pestaña Tarifas de un plan', function () {
         expect($html)->toContain('id="'.$region[1].'"');
     });
 
-    it('el detalle del plan sigue siendo una página: su enlace Editar no abre diálogo', function () {
+    it('el detalle del plan sigue siendo una página: su enlace Editar no abre diálogo, su Eliminar sí', function () {
         $this->actingAs($this->superadmin);
 
-        expect($this->get(route('planes.show', $this->plan))->getContent())->not->toContain('data-dialogo');
+        $html = $this->get(route('planes.show', $this->plan))->getContent();
+
+        expect($html)->not->toContain('/edit" class="btn btn-secondary" data-dialogo')
+            ->and($html)->toContain('/eliminar" class="btn btn-secondary" data-dialogo'); // lo que entra en diálogo son las confirmaciones
     });
 
     it('un plan con una tarifa en cada modalidad muestra el aviso en el diálogo, con su salida que lo cierra', function () {

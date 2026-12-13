@@ -35,7 +35,7 @@
                                 <a href="{{ route('planes.tarifas.edit', [$plan, $tarifa]) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('delete', $tarifa)
-                                <a href="{{ route('planes.tarifas.eliminar', [$plan, $tarifa]) }}" class="btn-link">Eliminar</a>
+                                <a href="{{ route('planes.tarifas.eliminar', [$plan, $tarifa]) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

@@ -35,7 +35,7 @@
                                 <a href="{{ route('tipos-evento.edit', $tipo) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('delete', $tipo)
-                                <a href="{{ route('tipos-evento.eliminar', $tipo) }}" class="btn-link">Eliminar</a>
+                                <a href="{{ route('tipos-evento.eliminar', $tipo) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

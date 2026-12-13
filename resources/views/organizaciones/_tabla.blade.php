@@ -56,11 +56,11 @@
                                 </form>
                             @endcan
                             @can('delete', $organizacion)
-                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link">Eliminar</a>
+                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                             @can('cambiarEstado', $organizacion)
                                 @if ($organizacion->activa)
-                                    <a href="{{ route('organizaciones.suspender', $organizacion) }}" class="btn-link">Suspender</a>
+                                    <a href="{{ route('organizaciones.suspender', $organizacion) }}" class="btn-link" data-dialogo>Suspender</a>
                                 @else
                                     <form method="POST" action="{{ route('organizaciones.estado', $organizacion) }}" class="inline">
                                         @csrf

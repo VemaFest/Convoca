@@ -34,11 +34,17 @@ function montar(html) {
     enfocarPrimero();
 }
 
+// Una página sin lista (el detalle de un plan) no tiene región que refrescar: se lo avisa al servidor para que, tras el éxito,
+// diga adónde ir en vez de dejar un detalle que ya no existe.
+function sinLista() {
+    return document.querySelector('[data-list-region]') ? {} : { 'X-Dialogo-Sin-Lista': '1' };
+}
+
 async function pedir(url, opciones = {}) {
     const respuesta = await fetch(url, {
         credentials: 'same-origin',
         ...opciones,
-        headers: { ...ENCABEZADOS, [CABECERA]: dialogo?.dataset.pantalla ?? rutaDe(url), ...opciones.headers },
+        headers: { ...ENCABEZADOS, [CABECERA]: dialogo?.dataset.pantalla ?? rutaDe(url), ...sinLista(), ...opciones.headers },
     });
     return respuesta;
 }
@@ -145,11 +151,19 @@ function mostrarMensaje(respuesta) {
     if (!texto) return;
     const aviso = document.createElement('div');
     aviso.dataset.dialogoMensaje = '';
-    aviso.className = respuesta.headers.get('X-Dialogo-Tipo') === 'aviso' ? 'alert alert-warning mb-4' : 'alert alert-success mb-4';
-    aviso.setAttribute('role', 'status');
+    const tipo = respuesta.headers.get('X-Dialogo-Tipo');
+    aviso.className = { aviso: 'alert alert-warning mb-4', error: 'alert alert-danger mb-4' }[tipo] ?? 'alert alert-success mb-4';
+    aviso.setAttribute('role', tipo === 'error' ? 'alert' : 'status');
     aviso.textContent = decodeURIComponent(texto);
     quitarMensaje();
     document.getElementById('contenido')?.prepend(aviso);
+}
+
+// El éxito en una página sin lista: se reemplaza la entrada del diálogo por la del destino (la página de siempre, con su aviso).
+function irAlDestino(destino) {
+    const url = new URL(destino, window.location.href);
+    if (url.origin !== window.location.origin) return irALaPagina(new URL(dialogo.dataset.pantalla, window.location.origin));
+    window.location.replace(url);
 }
 
 async function alEnviar(evento) {
@@ -166,6 +180,8 @@ async function alEnviar(evento) {
     try {
         const respuesta = await pedir(url, { method: 'POST', body: new FormData(formulario) });
         if (respuesta.status === 204) {
+            const destino = respuesta.headers.get('X-Dialogo-Destino');
+            if (destino) return irAlDestino(destino); // sin lista que refrescar: se navega y el aviso sale allá
             mostrarMensaje(respuesta);
             cerrarYRefrescar();
         } else if (esFragmento(respuesta) && respuesta.status === 422) {
