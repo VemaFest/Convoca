@@ -168,11 +168,46 @@ describe('listado', function () {
         ($this->titulos)();
 
         expect(collect(DB::getQueryLog())->pluck('query')->first(fn (string $sql) => str_starts_with($sql, 'select * from `tareas_comite`')))
-            ->toContain('order by `id_tarea` asc');
+            ->toContain('order by `id_estado_tarea` asc, fecha_limite is null, `fecha_limite` asc, `id_tarea` asc');
     });
 
     it('la petición AJAX recibe solo la tabla y un filtro inválido da 422', function () {
         $this->get(route('comites.tareas.index', $this->comite), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertDontSee('<html', false);
         $this->get(route('comites.tareas.index', [$this->comite, 'per_page' => 1000]), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
+    });
+});
+
+describe('tablero (RF-M5-09)', function () {
+    beforeEach(function () {
+        $this->travelTo('2027-03-10 23:30:00');
+        $this->actingAs($this->superadmin);
+        $de = TareaComite::factory()->deComite($this->comite);
+        $de->enEstado(EstadoTarea::COMPLETADA)->create(['titulo' => 'Hecha', 'fecha_limite' => '2027-03-01']);
+        $de->create(['titulo' => 'Sin fecha']);
+        $de->create(['titulo' => 'Para hoy', 'fecha_limite' => '2027-03-10']);
+        $de->create(['titulo' => 'Atrasada', 'fecha_limite' => '2027-03-09']);
+        $de->enEstado(EstadoTarea::EN_PROCESO)->create(['titulo' => 'Andando', 'fecha_limite' => '2027-02-01']);
+        $de->enEstado(EstadoTarea::CANCELADA)->create(['titulo' => 'Anulada', 'fecha_limite' => '2027-03-01']);
+        $this->actingAs($this->adminA);
+        $this->titulos = fn (array $filtros = []) => $this->get(route('comites.tareas.index', [$this->comite] + $filtros))->assertOk()->viewData('tareas')->pluck('titulo')->all();
+    });
+
+    it('agrupa por estado y, dentro, por fecha límite, con las sin fecha al final', function () {
+        expect(($this->titulos)())->toBe(['Atrasada', 'Para hoy', 'Sin fecha', 'Andando', 'Hecha', 'Anulada']);
+
+        $this->get(route('comites.tareas.index', $this->comite))->assertSeeInOrder(['scope="rowgroup"', 'Pendiente', 'Atrasada', 'En proceso', 'Andando', 'Completada', 'Hecha', 'Cancelada', 'Anulada'], false);
+    });
+
+    it('marca las vencidas, que no son ni las de hoy ni las cerradas', function () {
+        $this->get(route('comites.tareas.index', $this->comite))->assertSee('Vencida el 09/03/2027')->assertSee('Vencida el 01/02/2027')
+            ->assertDontSee('Vencida el 10/03/2027')->assertDontSee('Vencida el 01/03/2027');
+
+        expect(($this->titulos)(['vencidas' => 1]))->toBe(['Atrasada', 'Andando'])
+            ->and(($this->titulos)(['vencidas' => 0]))->toHaveCount(6);
+    });
+
+    it('filtra por estado, y uno que no existe da error', function () {
+        expect(($this->titulos)(['estado' => EstadoTarea::EN_PROCESO]))->toBe(['Andando']);
+        $this->get(route('comites.tareas.index', [$this->comite, 'estado' => 9]), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
     });
 });

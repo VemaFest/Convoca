@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Tarea;
 
 use App\Http\Requests\IndexRequest;
+use App\Models\EstadoTarea;
 use App\Models\TareaComite;
+use Database\Seeders\CatalogosSeeder;
 use Illuminate\Validation\Rule;
 
 class IndexTareaRequest extends IndexRequest
@@ -20,16 +22,20 @@ class IndexTareaRequest extends IndexRequest
     {
         return [
             'q' => ['nullable', 'string', 'max:100'],
+            'estado' => ['nullable', 'integer', Rule::in(array_keys(CatalogosSeeder::CATALOGOS[EstadoTarea::class]))],
+            'vencidas' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', Rule::in(self::POR_PAGINA)],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 
     /**
-     * @return array{q: ?string}
+     * @return array{q: ?string, estado: ?int, vencidas: bool}
      */
     public function filtros(): array
     {
-        return ['q' => $this->validated('q')];
+        $estado = $this->validated('estado');
+
+        return ['q' => $this->validated('q'), 'estado' => $estado === null ? null : (int) $estado, 'vencidas' => $this->boolean('vencidas')];
     }
 }

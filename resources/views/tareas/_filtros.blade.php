@@ -4,6 +4,22 @@
         <label for="q" class="label">Buscar</label>
         <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100" placeholder="Título o descripción">
     </div>
+    <div class="filter-item">
+        <label for="estado" class="label">Estado</label>
+        <select id="estado" name="estado" class="select">
+            <option value="">Todos</option>
+            @foreach (Database\Seeders\CatalogosSeeder::CATALOGOS[App\Models\EstadoTarea::class] as $id => $nombre)
+                <option value="{{ $id }}" @selected((string) request('estado') === (string) $id)>{{ $nombre }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="filter-item">
+        <label for="vencidas" class="label">Vencimiento</label>
+        <select id="vencidas" name="vencidas" class="select">
+            <option value="">Todas</option>
+            <option value="1" @selected(request()->boolean('vencidas'))>Solo vencidas</option>
+        </select>
+    </div>
     <div class="filter-item-sm">
         <label for="per_page" class="label">Por página</label>
         <select id="per_page" name="per_page" class="select">
