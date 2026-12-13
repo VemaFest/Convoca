@@ -19,7 +19,7 @@ class EventoService
     /** Carpeta de los logos de evento en el disco `public`. */
     public const CARPETA_LOGOS = 'logos-eventos';
 
-    public function __construct(private LimiteDelPlan $limite) {}
+    public function __construct(private LimiteDelPlan $limite, private CupoService $cupo) {}
 
     /**
      * El límite del plan se comprueba acá, en la misma transacción que guarda. Se informa como error de
@@ -80,7 +80,10 @@ class EventoService
         }
 
         try {
-            $evento->save();
+            DB::transaction(function () use ($evento): void {
+                $this->exigirCupoSuficiente($evento);
+                $evento->save();
+            });
         } catch (Throwable $error) {
             if ($nueva !== null) {
                 Storage::disk('public')->delete($nueva);
@@ -94,6 +97,26 @@ class EventoService
         }
 
         return $evento;
+    }
+
+    /**
+     * RN-43: el cupo no baja por debajo de las Confirmadas. Como error de validación, para que el formulario
+     * conserve lo escrito.
+     *
+     * @throws ValidationException
+     */
+    private function exigirCupoSuficiente(Evento $evento): void
+    {
+        if ($evento->cupo === null) {
+            return;
+        }
+
+        $this->cupo->bloquear($evento);
+        $confirmados = $this->cupo->confirmados($evento);
+
+        if ($evento->cupo < $confirmados) {
+            throw ValidationException::withMessages(['cupo' => "Hay {$confirmados} inscripciones confirmadas: el cupo no puede ser menor."]);
+        }
     }
 
     /**

@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inscripcion\StoreInscripcionRequest;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
+use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
 use App\Models\Participante;
 use App\Models\Sexo;
 use App\Queries\InscripcionQuery;
 use App\Queries\ParticipanteQuery;
+use App\Services\CupoService;
 use App\Services\InscripcionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -26,13 +28,13 @@ class InscripcionController extends Controller
      * Dos pasos, sin JS: primero se busca y elige al participante (un listado con su búsqueda y paginación, que
      * aguanta miles) y después se confirman los datos de la inscripción.
      */
-    public function create(IndexParticipanteRequest $request, Evento $evento, ParticipanteQuery $consulta, InscripcionService $inscripciones): View
+    public function create(IndexParticipanteRequest $request, Evento $evento, ParticipanteQuery $consulta, InscripcionService $inscripciones, CupoService $cupo): View
     {
         Gate::authorize('create', Inscripcion::class);
         $inscripciones->exigirAbierto($evento);
 
         if ($request->filled('participante')) {
-            return view('inscripciones.confirmar', ['evento' => $evento, 'participante' => Participante::findOrFail($request->integer('participante'))]);
+            return view('inscripciones.confirmar', ['evento' => $evento, 'participante' => Participante::findOrFail($request->integer('participante')), 'hayLugar' => $cupo->hayLugar($evento)]);
         }
 
         $datos = ['evento' => $evento, 'participantes' => $consulta->paginarSinInscripcion($evento, $request->filtros(), $request->porPagina())];
@@ -48,7 +50,11 @@ class InscripcionController extends Controller
         $participante = Participante::findOrFail($request->validated('id_participante'));
         $inscripcion = $inscripciones->inscribir($evento, $participante, $request->validated());
 
-        return redirect()->route('inscripciones.show', $inscripcion)->with('ok', "{$participante->nombreCompleto()} quedó inscrito en «{$evento->nombre_evento}».");
+        $respuesta = redirect()->route('inscripciones.show', $inscripcion)->with('ok', "{$participante->nombreCompleto()} quedó inscrito en «{$evento->nombre_evento}».");
+
+        return $inscripcion->id_estado_inscripcion === EstadoInscripcion::LISTA_ESPERA
+            ? $respuesta->with('aviso', 'El cupo está lleno: quedó en Lista de espera.')
+            : $respuesta;
     }
 
     public function show(Inscripcion $inscripcion, InscripcionQuery $consulta): View

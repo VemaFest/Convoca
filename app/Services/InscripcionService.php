@@ -7,6 +7,7 @@ use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
 use App\Models\Participante;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Escrituras de inscripciones, compartidas por la web y la API. Las reglas viven acá y no en las policies, porque
@@ -14,6 +15,8 @@ use App\Models\Participante;
  */
 class InscripcionService
 {
+    public function __construct(private CupoService $cupo) {}
+
     /**
      * @param  array{fecha_inscripcion?: ?string, observaciones?: ?string}  $datos
      *
@@ -22,18 +25,24 @@ class InscripcionService
     public function inscribir(Evento $evento, Participante $participante, array $datos): Inscripcion
     {
         $this->exigirAbierto($evento);
-        $this->exigirSinInscripcion($evento, $participante);
 
-        $inscripcion = new Inscripcion([
-            'fecha_inscripcion' => $datos['fecha_inscripcion'] ?? now()->toDateString(),
-            'observaciones' => $datos['observaciones'] ?? null,
-        ]);
-        $inscripcion->id_evento = $evento->getKey();
-        $inscripcion->id_participante = $participante->getKey();
-        $inscripcion->monto = $evento->costo; // RN-06: el precio acordado, copiado; no se recalcula.
-        $inscripcion->save();
+        return DB::transaction(function () use ($evento, $participante, $datos): Inscripcion {
+            $this->cupo->bloquear($evento);
+            $this->exigirSinInscripcion($evento, $participante);
 
-        return $inscripcion;
+            $inscripcion = new Inscripcion([
+                'fecha_inscripcion' => $datos['fecha_inscripcion'] ?? now()->toDateString(),
+                'observaciones' => $datos['observaciones'] ?? null,
+            ]);
+            $inscripcion->id_evento = $evento->getKey();
+            $inscripcion->id_participante = $participante->getKey();
+            $inscripcion->monto = $evento->costo; // RN-06: el precio acordado, copiado; no se recalcula.
+            // RN-37: con el cupo lleno de Confirmadas nace en Lista de espera.
+            $inscripcion->id_estado_inscripcion = $this->cupo->hayLugar($evento) ? EstadoInscripcion::PENDIENTE : EstadoInscripcion::LISTA_ESPERA;
+            $inscripcion->save();
+
+            return $inscripcion;
+        });
     }
 
     /**

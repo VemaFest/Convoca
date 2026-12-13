@@ -9,6 +9,10 @@
     <h1 class="text-2xl font-bold">Inscribir a {{ $participante->nombreCompleto() }}</h1>
     <p class="mb-6 mt-1 text-meta text-ink-muted">Se registra con el costo actual del evento: {{ $evento->costoParaMostrar() }}. Ese precio queda fijo aunque el costo cambie después.</p>
 
+    @unless ($hayLugar)
+        <p class="mb-4"><x-ui.badge tono="warning">Cupo lleno: quedará en Lista de espera</x-ui.badge></p>
+    @endunless
+
     <x-ui.error-summary />
 
     <div class="card card-body w-full max-w-form">
