@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Tareas de un comité (RF-M5-05), según `docs/convoca_db_v2.sql`. `id_miembro` nulo es una tarea sin asignar.
+     * Tareas de un comité (RF-M5-05), según `docs/convoca_db_v2.sql`. `id_miembro` nulo es una tarea sin asignar. La
+     * llave compuesta `(id_comite, id_miembro)` obliga a que el responsable sea miembro de ese comité (RN-15).
      */
     public function up(): void
     {
@@ -26,6 +27,7 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->foreign('id_comite')->references('id_comite')->on('comites_evento');
+            $table->foreign(['id_comite', 'id_miembro'])->references(['id_comite', 'id_miembro'])->on('comite_miembros');
             $table->foreign('id_estado_tarea')->references('id_estado_tarea')->on('catalogo_estados_tarea');
             $table->index(['id_comite', 'id_estado_tarea'], 'idx_tareas_estado');
         });

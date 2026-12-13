@@ -7,6 +7,7 @@ use Database\Factories\ComiteMiembroFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use LogicException;
 
 /**
@@ -49,6 +50,16 @@ class ComiteMiembro extends ModelBase
                 throw new LogicException('El participante de un miembro no se puede cambiar.');
             }
         });
+    }
+
+    /**
+     * Las tareas a su cargo.
+     *
+     * @return HasMany<TareaComite, $this>
+     */
+    public function tareas(): HasMany
+    {
+        return $this->hasMany(TareaComite::class, 'id_miembro', 'id_miembro');
     }
 
     /**

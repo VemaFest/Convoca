@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAUnComite;
 use Database\Factories\TareaComiteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Una tarea de un comité (RF-M5-05). No son asignables en masa: el comité (sale de la relación), el responsable
@@ -27,6 +28,24 @@ class TareaComite extends ModelBase
     protected $attributes = [
         'id_estado_tarea' => EstadoTarea::PENDIENTE,
     ];
+
+    /**
+     * El miembro a cargo, si tiene (RF-M5-06).
+     *
+     * @return BelongsTo<ComiteMiembro, $this>
+     */
+    public function responsable(): BelongsTo
+    {
+        return $this->belongsTo(ComiteMiembro::class, 'id_miembro', 'id_miembro');
+    }
+
+    /**
+     * @return BelongsTo<EstadoTarea, $this>
+     */
+    public function estado(): BelongsTo
+    {
+        return $this->belongsTo(EstadoTarea::class, 'id_estado_tarea', 'id_estado_tarea')->withTrashed();
+    }
 
     /**
      * RF-M5-09: la fecha límite pasó y la tarea sigue abierta. El día límite todavía no está vencida.

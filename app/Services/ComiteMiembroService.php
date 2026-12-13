@@ -47,9 +47,20 @@ class ComiteMiembroService
         });
     }
 
+    /**
+     * Sus tareas quedan sin responsable, también las de la papelera: al restaurarlas no vuelven con alguien que ya
+     * no está. Una por una, para que quede quién las cambió.
+     */
     public function eliminar(ComiteMiembro $miembro): void
     {
-        $this->comites->enComiteEditable($miembro->comite, fn () => $miembro->delete());
+        $this->comites->enComiteEditable($miembro->comite, function () use ($miembro): void {
+            foreach ($miembro->tareas()->withTrashed()->get() as $tarea) {
+                $tarea->id_miembro = null;
+                $tarea->save();
+            }
+
+            $miembro->delete();
+        });
     }
 
     /**

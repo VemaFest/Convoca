@@ -22,6 +22,14 @@ class ComiteEvento extends ModelBase
     protected $primaryKey = 'id_comite';
 
     /**
+     * @return HasMany<TareaComite, $this>
+     */
+    public function tareas(): HasMany
+    {
+        return $this->hasMany(TareaComite::class, 'id_comite', 'id_comite');
+    }
+
+    /**
      * El equipo del comité (RF-M5-02).
      *
      * @return HasMany<ComiteMiembro, $this>
