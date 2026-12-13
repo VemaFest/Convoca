@@ -29,6 +29,7 @@
                         <td class="hidden md:table-cell">{{ $pago->metodo->nombre_metodo_pago }}</td>
                         <td class="hidden lg:table-cell {{ $pago->referencia === null ? 'cell-empty' : '' }}">{{ $pago->referencia ?? 'Sin referencia' }}</td>
                         <td class="cell-actions">
+                            <a href="{{ route('pagos.recibo', $pago) }}" class="btn-link">Recibo</a>
                             @can('delete', $pago)
                                 <a href="{{ route('pagos.anular', $pago) }}" class="btn-link" data-dialogo>Anular</a>
                             @endcan

@@ -165,6 +165,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('pago')->withTrashed()->name('pagos.comprobante');
         Route::get('inscripciones/{inscripcion}/pagos/papelera', [PagoController::class, 'papelera'])
             ->whereNumber('inscripcion')->name('inscripciones.pagos.papelera');
+        Route::get('pagos/{pago}/recibo', [PagoController::class, 'recibo'])->whereNumber('pago')->name('pagos.recibo');
         Route::get('pagos/{pago}/anular', [PagoController::class, 'anular'])->whereNumber('pago')->name('pagos.anular');
         Route::delete('pagos/{pago}', [PagoController::class, 'destroy'])->whereNumber('pago')->name('pagos.destroy');
         Route::post('pagos/{pago}/restaurar', [PagoController::class, 'restaurar'])

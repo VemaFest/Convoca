@@ -11,8 +11,10 @@ use App\Models\Pago;
 use App\Queries\InscripcionQuery;
 use App\Queries\PagoQuery;
 use App\Services\PagoService;
+use App\Services\ReciboService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +57,14 @@ class PagoController extends Controller
         $pago = $pagos->registrar($inscripcion, $request->validated(), $request->file('comprobante'));
 
         return redirect()->route('inscripciones.pagos.index', $inscripcion)->with('ok', 'Pago de L '.number_format((float) $pago->monto, 2).' registrado.');
+    }
+
+    /** Un pago anulado no tiene recibo: el enlace del modelo no lo encuentra. */
+    public function recibo(Pago $pago, ReciboService $recibos): Response
+    {
+        Gate::authorize('view', $pago);
+
+        return $recibos->pdf($pago)->stream("recibo-{$pago->getKey()}.pdf");
     }
 
     public function anular(Pago $pago): View
