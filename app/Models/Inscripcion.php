@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use LogicException;
@@ -111,5 +112,15 @@ class Inscripcion extends ModelBase
     public function pagos(): HasMany
     {
         return $this->hasMany(Pago::class, 'id_inscripcion', 'id_inscripcion');
+    }
+
+    /**
+     * Su entrada al evento, si no está anulada (RN-13: es una sola).
+     *
+     * @return HasOne<AsistenciaEvento, $this>
+     */
+    public function asistencia(): HasOne
+    {
+        return $this->hasOne(AsistenciaEvento::class, 'id_inscripcion', 'id_inscripcion');
     }
 }
