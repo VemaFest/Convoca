@@ -104,7 +104,7 @@ test('la papelera lista solo las tarifas borradas del plan, anidada bajo él', f
     tarifaDelPlan($this->plan, 3, null)->delete();
     tarifaDelPlan(Plan::factory()->create(), 4)->delete();
 
-    $html = $this->get(route('planes.tarifas.papelera', $this->plan))
+    $html = assertEnLista($this->get(route('planes.tarifas.papelera', $this->plan)), 'Por definir')
         ->assertOk()
         ->assertSee('Papelera de tarifas')
         ->assertSee('Anual')
@@ -112,7 +112,6 @@ test('la papelera lista solo las tarifas borradas del plan, anidada bajo él', f
         ->assertDontSee('Por evento')
         ->assertSee('Mostrando 1–1 de 1')
         ->assertSee('Restaurar')
-        ->assertSee('Por definir')
         ->getContent();
 
     expect(substr_count($html, '<h1'))->toBe(1);
@@ -186,7 +185,7 @@ test('borrar y restaurar es un camino de ida y vuelta: la pareja no queda quemad
 
     $this->post(route('planes.tarifas.restaurar', [$this->plan, $tarifa->id_tarifa]));
 
-    $this->get(route('planes.tarifas.index', $this->plan))->assertSee('Mensual');
+    assertEnLista($this->get(route('planes.tarifas.index', $this->plan)), 'Mensual');
     expect(PlanTarifa::where('id_plan', $this->plan->id_plan)->where('id_modalidad', 2)->count())->toBe(1);
 });
 

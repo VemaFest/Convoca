@@ -31,11 +31,10 @@ test('un visitante no ve el listado', function () {
 test('el listado muestra el nombre, el slug, el plan con su modalidad y el vencimiento', function () {
     organizacion($this->tarifa, ['nombre_organizacion' => 'Iglesia Central', 'slug' => 'iglesia-central', 'fecha_vencimiento' => '2027-03-05']);
 
-    $this->get(route('organizaciones.index'))
+    assertEnLista($this->get(route('organizaciones.index')), $this->tarifa->plan->nombre_plan)
         ->assertOk()
         ->assertSee('Iglesia Central')
         ->assertSee('iglesia-central')
-        ->assertSee($this->tarifa->plan->nombre_plan)
         ->assertSee('Mensual')
         ->assertSee('05/03/2027')
         ->assertSee('Mostrando 1–1 de 1');
@@ -242,9 +241,8 @@ test('una petición AJAX con un parámetro inválido recibe 422, no una redirecc
 });
 
 test('sin organizaciones se invita a crear la primera', function () {
-    $this->get(route('organizaciones.index'))
-        ->assertSee('Todavía no hay organizaciones')
-        ->assertSee(route('organizaciones.create'));
+    assertEnLista($this->get(route('organizaciones.index')), route('organizaciones.create'))
+        ->assertSee('Todavía no hay organizaciones');
 });
 
 test('una petición AJAX devuelve solo la parcial', function () {

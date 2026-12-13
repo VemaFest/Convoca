@@ -141,7 +141,7 @@ test('restaurar devuelve el plan al listado y limpia deleted_by', function () {
 
     $plan = Plan::findOrFail($plan->id_plan);
     expect($plan->trashed())->toBeFalse()->and($plan->deleted_by)->toBeNull();
-    $this->get(route('planes.index'))->assertSee('Estándar');
+    assertEnLista($this->get(route('planes.index')), 'Estándar');
 });
 
 test('restaurar un plan activo no hace nada y avisa', function () {

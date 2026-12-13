@@ -141,7 +141,7 @@ describe('listado', function () {
     test('muestra los roles de cada usuario en la organización', function () {
         $this->actingAs($this->adminX);
 
-        $this->get(route('usuarios.index'))->assertOk()->assertSee(Rol::AdministradorOrganizacion->value)->assertSee(Rol::Organizador->value);
+        assertEnLista($this->get(route('usuarios.index'))->assertOk(), Rol::AdministradorOrganizacion->value, Rol::Organizador->value);
     });
 
     test('responde con la parcial a una petición AJAX y rechaza parámetros inválidos con 422', function () {
