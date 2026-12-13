@@ -51,3 +51,25 @@ test('Registro de entrada solo busca; sin token 401 y lo ajeno 404', function ()
     Sanctum::actingAs($this->adminA);
     $this->getJson('/api/participantes/'.$this->ajeno->getKey())->assertNotFound();
 });
+
+test('la papelera y restaurar son solo del Administrador, y restaurar lo activo es 404', function () {
+    $organizador = User::factory()->deOrganizacion($this->adminA->organizacion)->conRol(Rol::Organizador)->create();
+    Sanctum::actingAs($this->adminA);
+    $this->postJson($this->url.'/restaurar')->assertNotFound();
+    $this->deleteJson($this->url)->assertNoContent();
+
+    foreach ([$organizador, $this->registroA] as $usuario) {
+        Sanctum::actingAs($usuario);
+        $this->getJson('/api/participantes/papelera')->assertForbidden();
+        $this->postJson($this->url.'/restaurar')->assertForbidden();
+    }
+
+    expect(Participante::withTrashed()->withoutGlobalScopes()->find($this->ana->getKey())->trashed())->toBeTrue();
+});
+
+test('el Superadministrador no tiene organización en la API: 409', function () {
+    Sanctum::actingAs(User::whereNull('id_organizacion')->first());
+
+    $this->getJson('/api/participantes')->assertStatus(409);
+    $this->postJson('/api/participantes', ['nombres' => 'X'])->assertStatus(409);
+});
