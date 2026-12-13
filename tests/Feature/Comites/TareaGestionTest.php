@@ -211,3 +211,61 @@ describe('tablero (RF-M5-09)', function () {
         $this->get(route('comites.tareas.index', [$this->comite, 'estado' => 9]), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
     });
 });
+
+describe('borrar, papelera y restaurar', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->tarea = TareaComite::factory()->deComite($this->comite)->create(['titulo' => 'Sillas']);
+        $this->tarea->id_miembro = $this->miembro->getKey();
+        $this->tarea->save();
+        TareaComite::factory()->deComite($this->comite)->create(['titulo' => 'Sonido']);
+        $this->vieja = TareaComite::factory()->deComite($this->viejo)->create(['titulo' => 'Vieja']);
+        $this->deAjeno = TareaComite::factory()->deComite($this->ajeno)->create();
+        $this->actingAs($this->adminA);
+        $this->enPapelera = fn (array $filtros = []) => $this->get(route('comites.tareas.papelera', [$this->comite] + $filtros))->assertOk()->viewData('tareas')->pluck('titulo')->all();
+        $this->borradaEl = fn (TareaComite $tarea) => DB::table('tareas_comite')->where('id_tarea', $tarea->getKey())->value('deleted_at');
+    });
+
+    it('confirma, manda a la papelera con auditoría y restaura con su responsable', function () {
+        $this->get(route('tareas.eliminar', $this->tarea))->assertOk()->assertSee('¿Eliminar la tarea «Sillas»?');
+        $this->delete(route('tareas.destroy', $this->tarea))->assertRedirect(route('comites.tareas.index', $this->comite))->assertSessionHas('ok', 'Tarea «Sillas» enviada a la papelera.');
+        expect(($this->borradaEl)($this->tarea))->not->toBeNull()
+            ->and(DB::table('tareas_comite')->where('id_tarea', $this->tarea->getKey())->value('deleted_by'))->toBe($this->adminA->id)
+            ->and(($this->enPapelera)())->toBe(['Sillas'])
+            ->and(($this->enPapelera)(['q' => 'Sonido']))->toBe([]);
+        $this->get(route('comites.tareas.index', $this->comite))->assertDontSee('Sillas')->assertSee('Sonido');
+
+        $this->post(route('tareas.restaurar', $this->tarea))->assertSessionHas('ok', 'Tarea «Sillas» restaurada.');
+        expect(($this->borradaEl)($this->tarea))->toBeNull()
+            ->and(DB::table('tareas_comite')->where('id_tarea', $this->tarea->getKey())->value('id_miembro'))->toBe($this->miembro->getKey());
+        $this->post(route('tareas.restaurar', $this->tarea))->assertSessionHas('aviso', 'Esa tarea no estaba en la papelera.');
+    });
+
+    it('en un evento terminado ni se elimina ni se restaura', function () {
+        $mensaje = 'Los comités de un evento Cancelado son de solo lectura.';
+        $this->get(route('tareas.eliminar', $this->vieja))->assertSessionHas('error', $mensaje);
+        $this->delete(route('tareas.destroy', $this->vieja))->assertSessionHas('error', $mensaje);
+        expect(($this->borradaEl)($this->vieja))->toBeNull();
+
+        DB::table('tareas_comite')->where('id_tarea', $this->vieja->getKey())->update(['deleted_at' => now()]);
+        $this->post(route('tareas.restaurar', $this->vieja))->assertSessionHas('error', $mensaje);
+        expect(($this->borradaEl)($this->vieja))->not->toBeNull();
+        $this->get(route('comites.tareas.papelera', $this->viejo))->assertDontSee(route('tareas.restaurar', $this->vieja), false);
+    });
+
+    it('la papelera y restaurar son del Administrador, y lo ajeno no existe', function () {
+        $this->actingAs($this->organizadorA);
+        $this->get(route('comites.tareas.index', $this->comite))->assertDontSee(route('comites.tareas.papelera', $this->comite), false);
+        $this->delete(route('tareas.destroy', $this->tarea))->assertSessionHas('ok');
+        $this->get(route('comites.tareas.papelera', $this->comite))->assertForbidden();
+        $this->post(route('tareas.restaurar', $this->tarea))->assertForbidden();
+        $this->actingAs($this->registroA)->delete(route('tareas.destroy', $this->tarea))->assertNotFound();
+        $this->actingAs($this->registroA)->get(route('tareas.eliminar', $this->vieja))->assertForbidden();
+        $this->actingAs($this->registroA)->delete(route('tareas.destroy', $this->vieja))->assertForbidden();
+
+        $this->actingAs($this->adminA);
+        $this->delete(route('tareas.destroy', $this->deAjeno))->assertNotFound();
+        $this->get(route('comites.tareas.papelera', $this->ajeno))->assertNotFound();
+        expect(($this->borradaEl)($this->deAjeno))->toBeNull();
+    });
+});

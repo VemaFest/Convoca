@@ -62,6 +62,9 @@
                                         @can('update', $tarea)
                                             <a href="{{ route('tareas.edit', $tarea) }}" class="btn-link" data-dialogo>Editar</a>
                                         @endcan
+                                        @can('delete', $tarea)
+                                            <a href="{{ route('tareas.eliminar', $tarea) }}" class="btn-link" data-dialogo>Eliminar</a>
+                                        @endcan
                                     @endunless
                                 </div>
                             @endunless

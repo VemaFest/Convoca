@@ -130,3 +130,16 @@ it('tareas: completar no pisa una cancelación hecha a la vez', function () {
     // Si la cancelación llegó a escribirse, completar no puede haberla pisado.
     expect(DB::table('tareas_comite')->value('id_estado_tarea'))->toBe($cancelada ? 4 : 3);
 });
+
+it('tareas: no se cambia el estado de una que se elimina a la vez', function () {
+    foreach ([1, 2] as $estado) {
+        TareaComiteFactory::asegurarEstado($estado);
+    }
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $tarea = app(TareaService::class)->crear($comite, ['titulo' => 'X'], null);
+    $leida = TareaComite::findOrFail($tarea->getKey());
+    app(TareaService::class)->eliminar(TareaComite::findOrFail($tarea->getKey()));
+
+    expect(fn () => app(TareaService::class)->cambiarEstado($leida, 2))->toThrow(ReglaDeNegocio::class, 'Esa tarea ya no está')
+        ->and(DB::table('tareas_comite')->value('id_estado_tarea'))->toBe(1);
+});

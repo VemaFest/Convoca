@@ -59,6 +59,45 @@ class TareaComiteController extends Controller
         return redirect()->route('comites.tareas.index', $tarea->id_comite)->with('ok', "Tarea «{$tarea->titulo}» actualizada.");
     }
 
+    public function eliminar(TareaComite $tarea, ComiteService $comites): View
+    {
+        Gate::authorize('delete', $tarea);
+        $comites->exigirEditable($tarea->comite->evento);
+
+        return view('tareas.eliminar', ['tarea' => $tarea]);
+    }
+
+    public function destroy(TareaComite $tarea, TareaService $tareas): RedirectResponse
+    {
+        Gate::authorize('delete', $tarea);
+        $tareas->eliminar($tarea);
+
+        return redirect()->route('comites.tareas.index', $tarea->id_comite)->with('ok', "Tarea «{$tarea->titulo}» enviada a la papelera.");
+    }
+
+    public function papelera(IndexTareaRequest $request, ComiteEvento $comite, TareaQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', TareaComite::class);
+
+        $datos = ['comite' => $comite, 'tareas' => $consulta->paginarPapelera($comite, $request->filtros(), $request->porPagina())];
+
+        return view($request->ajax() ? 'tareas._tabla_papelera' : 'tareas.papelera', $datos);
+    }
+
+    public function restaurar(TareaComite $tarea, TareaService $tareas): RedirectResponse
+    {
+        Gate::authorize('restore', $tarea);
+        $respuesta = redirect()->route('comites.tareas.index', $tarea->id_comite);
+
+        if (! $tarea->trashed()) {
+            return $respuesta->with('aviso', 'Esa tarea no estaba en la papelera.');
+        }
+
+        $tareas->restaurar($tarea);
+
+        return $respuesta->with('ok', "Tarea «{$tarea->titulo}» restaurada.");
+    }
+
     /**
      * El selector de responsable: solo el equipo de este comité.
      *

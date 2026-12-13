@@ -28,6 +28,15 @@ class TareaQuery
     }
 
     /**
+     * @param  array{q?: ?string, estado?: ?int, vencidas?: ?bool}  $filtros
+     * @return LengthAwarePaginator<int, TareaComite>
+     */
+    public function paginarPapelera(ComiteEvento $comite, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->pagina($comite->tareas()->onlyTrashed()->getQuery(), $filtros, $porPagina);
+    }
+
+    /**
      * Las tareas a cargo de un participante, en todos sus comités (RF-M5-08). Sin participante no hay ninguna.
      *
      * @param  array{q?: ?string, estado?: ?int, vencidas?: ?bool}  $filtros

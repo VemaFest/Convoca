@@ -180,6 +180,10 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::put('tareas/{tarea}', [TareaComiteController::class, 'update'])->whereNumber('tarea')->name('tareas.update');
         Route::get('tareas/{tarea}/cancelar', [TareaEstadoController::class, 'confirmarCancelacion'])->whereNumber('tarea')->name('tareas.cancelar');
         Route::patch('tareas/{tarea}/estado', [TareaEstadoController::class, 'update'])->whereNumber('tarea')->name('tareas.estado');
+        Route::get('comites/{comite}/tareas/papelera', [TareaComiteController::class, 'papelera'])->whereNumber('comite')->name('comites.tareas.papelera');
+        Route::get('tareas/{tarea}/eliminar', [TareaComiteController::class, 'eliminar'])->whereNumber('tarea')->name('tareas.eliminar');
+        Route::delete('tareas/{tarea}', [TareaComiteController::class, 'destroy'])->whereNumber('tarea')->name('tareas.destroy');
+        Route::post('tareas/{tarea}/restaurar', [TareaComiteController::class, 'restaurar'])->whereNumber('tarea')->withTrashed()->name('tareas.restaurar');
         Route::get('mis-tareas', [TareaEstadoController::class, 'mias'])->name('mis-tareas');
     });
 

@@ -12,6 +12,9 @@
 
     <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
         <h2 class="sr-only">Tareas</h2>
+        @can('viewTrash', App\Models\TareaComite::class)
+            <a href="{{ route('comites.tareas.papelera', $comite) }}" class="btn btn-secondary">Papelera</a>
+        @endcan
         @can('create', App\Models\TareaComite::class)
             @unless ($evento->esSoloLectura())
                 <a href="{{ route('comites.tareas.create', $comite) }}" class="btn btn-primary" data-dialogo>Nueva tarea</a>

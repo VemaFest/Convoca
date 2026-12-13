@@ -79,6 +79,23 @@ class TareaService
         });
     }
 
+    public function eliminar(TareaComite $tarea): void
+    {
+        $this->comites->enComiteEditable($tarea->comite, fn () => $this->vigente($tarea)->delete());
+    }
+
+    /**
+     * Vuelve con el responsable que tenía: al quitar a un miembro se desasignan también las de la papelera.
+     */
+    public function restaurar(TareaComite $tarea): TareaComite
+    {
+        return $this->comites->enComiteEditable($tarea->comite, function () use ($tarea): TareaComite {
+            $tarea->restore();
+
+            return $tarea;
+        });
+    }
+
     private function vigente(TareaComite $tarea): TareaComite
     {
         return Bloqueo::vigente(TareaComite::query()->whereKey($tarea->getKey()))
