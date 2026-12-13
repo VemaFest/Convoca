@@ -252,7 +252,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RF-M2-06 | El sistema mostrará el **historial de eventos** de un participante: eventos en los que está inscrito, estado de cada inscripción, saldo y asistencia. | Media | Admin org, Organizador |
 | RF-M2-07 | El sistema calculará y mostrará la **edad** del participante a partir de su fecha de nacimiento, sin almacenarla. | Baja | — |
 | RF-M2-08 | El sistema permitirá **importar participantes** desde un archivo CSV o Excel, con informe de filas aceptadas y rechazadas. | Baja | Admin org |
-| RF-M2-09 | El sistema impedirá eliminar un participante que tenga inscripciones activas, salvo que se confirme el borrado suave en cascada lógica. | Media | Admin org |
+| RF-M2-09 | El sistema impedirá eliminar un participante que tenga inscripciones activas (RN-47). La baja en cascada no se ofrece: las inscripciones se cancelan o se eliminan primero. | Media | Admin org |
 
 **Criterios de aceptación del módulo.** Al guardar un participante cuya identidad ya existe en la organización, el sistema muestra el error en ese campo y no crea el registro. El mismo número de identidad puede guardarse sin error en otra organización.
 
@@ -518,6 +518,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-44 | **Anular un pago** es borrarlo de forma suave, atribuido a quien lo anula (`deleted_by`); solo el Administrador. Un pago anulado **no cuenta en ningún total**: ni en lo pagado, el saldo y el estado de pago (`vista_inscripciones_saldo`), ni en lo recaudado del evento (`vista_eventos_resumen`), ni en el tope de RN-05. Se ve en la papelera y se restaura solo si todavía cabe en el monto y RN-41 lo permite. | Vistas, `PagoService` |
 | RN-45 | **El token del gafete es una credencial**: quien lo tenga puede registrar esa entrada o consultar esa inscripción. Sale de un generador criptográficamente seguro (`Str::random(64)`, sobre `random_bytes`): 64 caracteres alfanuméricos, único en toda la plataforma (`UNIQUE` sobre `codigo_qr`). No se deriva del id, la fecha ni dato alguno, no se acorta ni se reemplaza por un formato legible, no se acepta del cliente y no sale en listados ni en la API: solo en el gafete y en su enlace de consulta (RF-M6-10). Regenerarlo (RF-M7-07) usa el mismo generador (RNF-07). | `Inscripcion`, `QrService` |
 | RN-46 | **Cuándo se registra un pago:** solo si **a la vez** el evento no está Cancelado **y** la inscripción está Pendiente o Confirmada. En un evento Finalizado se sigue cobrando deuda, con esos mismos dos estados. En Lista de espera no hay lugar y no existen reembolsos; una Cancelada no se cobra. Los pagos que la inscripción ya tuviera se conservan. Restaurar un pago anulado cuenta como registrarlo. | `PagoService` |
+| RN-47 | **Participante con inscripciones activas.** Activa es la que no está Cancelada ni en la papelera, en un evento sin terminar (Borrador, Abierto o Cerrado) fuera de la papelera. Con alguna, no se elimina al participante. Y uno eliminado no vuelve a quedar activo: no se le inscribe, no se le restaura ni reactiva una inscripción, ni se restaura un evento sin terminar donde la tenga. | `ParticipanteService`, `InscripcionService`, `EstadoInscripcionService`, `EventoService`, con el participante bloqueado |
 
 ---
 

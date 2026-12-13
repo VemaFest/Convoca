@@ -494,7 +494,7 @@ chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 > pago, y del cupo, que se lee de `vista_eventos_resumen`. `vista_asistencia_evento` necesita `asistencias_evento`: se
 > crea en el módulo 4, **y con ella el filtro por asistencia del listado (RF-M3-11)**.
 
-> **Historial sin asistencia** (14 dic 2026): el historial de RF-M2-06 muestra evento, estado y saldo; la asistencia se
+> **Historial sin asistencia** (13 dic 2026): el historial de RF-M2-06 muestra evento, estado y saldo; la asistencia se
 > agrega en el módulo 4, con `vista_asistencia_evento`.
 
 > **Autoservicio del participante diferido al módulo 7** (13 dic 2026): RF-M3-13 (inscribirse solo), RF-M3-21 (estado de

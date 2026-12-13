@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  * Un bloqueo lee siempre lo último confirmado. Un conteo suelto, no: ve la foto de la primera lectura sin bloqueo
  * de la transacción, así que todo bloqueo va antes de contar.
  *
- * Orden para no trabarse entre sí: organización → evento → tipo → sede, y plan → tarifa.
+ * Orden para no trabarse entre sí: organización → evento → tipo → sede → participante, y plan → tarifa.
  */
 final class Bloqueo
 {

@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Exceptions\ReglaDeNegocio;
+use App\Models\EstadoInscripcion;
 use App\Models\Evento;
+use App\Models\Participante;
 use App\Models\Sede;
 use App\Models\TipoEvento;
 use App\Support\Bloqueo;
@@ -107,6 +109,25 @@ class EventoService
     }
 
     /**
+     * RN-47: un evento sin terminar no vuelve con inscripciones activas de participantes que están en la papelera
+     * (se pudieron eliminar mientras el evento estaba en la papelera). Se bloquean: es el bloqueo de quien elimina.
+     *
+     * @throws ReglaDeNegocio
+     */
+    private function exigirInscritosActivos(Evento $evento): void
+    {
+        $ids = $evento->inscripciones()
+            ->where('id_estado_inscripcion', '!=', EstadoInscripcion::CANCELADA)
+            ->pluck('id_participante');
+
+        $borrado = Participante::withTrashed()->whereKey($ids)->lockForUpdate()->get()->first(fn (Participante $p) => $p->trashed());
+
+        if ($borrado !== null) {
+            throw new ReglaDeNegocio("No se puede restaurar: {$borrado->nombreCompleto()} está inscrito y está en la papelera de participantes. Restauralo primero.");
+        }
+    }
+
+    /**
      * RN-01 / RN-36: el tipo y la sede elegidos siguen activos en la organización. El formulario ya lo comprobó,
      * pero pudieron borrarse después: se vuelve a ver bajo el mismo bloqueo que toma quien los borra.
      *
@@ -184,6 +205,11 @@ class EventoService
             }
 
             $evento->restore();
+
+            // Después de restaurar, para que sus inscripciones se vean; si no pasa, la transacción deshace todo.
+            if (! $evento->esSoloLectura()) {
+                $this->exigirInscritosActivos($evento);
+            }
         });
 
         return $evento;

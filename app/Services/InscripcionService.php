@@ -29,6 +29,7 @@ class InscripcionService
         return DB::transaction(function () use ($evento, $participante, $datos): Inscripcion {
             $this->cupo->bloquear($evento);
             $this->exigirAbierto($evento->refresh()); // pudo cerrarse mientras se esperaba el bloqueo.
+            $this->estados->exigirParticipanteActivo($participante, 'inscribir');
             $this->exigirSinInscripcion($evento, $participante);
 
             $inscripcion = new Inscripcion([
@@ -127,10 +128,7 @@ class InscripcionService
             $this->cupo->bloquear($evento);
             $this->estados->exigirModificable($evento->refresh());
             $participante = $inscripcion->participante;
-
-            if ($participante->trashed()) {
-                throw new ReglaDeNegocio("No se puede restaurar: {$participante->nombreCompleto()} está en la papelera de participantes. Restauralo primero.");
-            }
+            $this->estados->exigirParticipanteActivo($participante, 'restaurar');
 
             $aviso = null;
 

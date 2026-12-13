@@ -90,7 +90,7 @@ La skill dice que «si no hay reglas de roles, todos los autenticados comparten 
 - **Quien borra y quien usa bloquean la misma fila.** Bloquear solo al que borra no alcanza.
 - **La validación del Form Request no cuenta:** corre antes del bloqueo. El servicio vuelve a comprobar.
 - **El conteo va después del bloqueo.** Con REPEATABLE READ, la primera lectura sin bloqueo fija lo que se ve en toda la transacción.
-- **Orden, para no trabarse:** organización → evento → tipo → sede, y plan → tarifa.
+- **Orden, para no trabarse:** organización → evento → tipo → sede → participante, y plan → tarifa.
 - El cupo, el saldo, el límite del plan y el último administrador ya cumplían la regla con su propio `lockForUpdate`.
 - **Cada regla nueva lleva su caso en `tests/Concurrencia`** (cómo se escribe: `docs/plan-commits.md` §6).
 

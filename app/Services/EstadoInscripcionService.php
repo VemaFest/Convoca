@@ -6,6 +6,8 @@ use App\Exceptions\ReglaDeNegocio;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use App\Models\Participante;
+use App\Support\Bloqueo;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -77,6 +79,10 @@ class EstadoInscripcionService
             $aviso = null;
             $reactiva = $desde === EstadoInscripcion::CANCELADA;
 
+            if ($reactiva) {
+                $this->exigirParticipanteActivo($inscripcion->participante, 'reactivar');
+            }
+
             if (($destino === EstadoInscripcion::CONFIRMADA || $reactiva) && ! $this->cupo->hayLugar($evento)) {
                 $nombre = $inscripcion->participante->nombreCompleto();
 
@@ -122,6 +128,21 @@ class EstadoInscripcionService
     {
         if (! $evento->permiteCambiarInscripciones()) {
             throw new ReglaDeNegocio("Las inscripciones de un evento {$evento->estado->nombre_estado_evento} no cambian.");
+        }
+    }
+
+    /**
+     * RN-47: bloquea al participante, el mismo bloqueo que toma quien lo elimina, y exige que siga fuera de la
+     * papelera. Solo dentro de una transacción.
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function exigirParticipanteActivo(Participante $participante, string $accion): void
+    {
+        Bloqueo::tomar($participante);
+
+        if ($participante->trashed()) {
+            throw new ReglaDeNegocio("No se puede {$accion}: {$participante->nombreCompleto()} está en la papelera de participantes. Restauralo primero.");
         }
     }
 
