@@ -16,4 +16,14 @@ class ParticipanteService
     {
         return Participante::create($datos);
     }
+
+    /**
+     * @param  array<string, mixed>  $datos
+     */
+    public function actualizar(Participante $participante, array $datos): Participante
+    {
+        $participante->update($datos);
+
+        return $participante;
+    }
 }

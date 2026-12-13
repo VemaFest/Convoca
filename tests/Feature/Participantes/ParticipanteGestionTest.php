@@ -135,3 +135,36 @@ describe('listado', function () {
             ->assertOk()->assertSee('Paz, Ana')->assertDontSee(route('participantes.create'), false);
     });
 });
+
+describe('ver y editar', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->ana = Participante::factory()->deOrganizacion($this->orgA)->create(['nombres' => 'Ana', 'apellidos' => 'Paz', 'identidad' => '0801', 'telefono' => null]);
+        $this->otro = Participante::factory()->deOrganizacion($this->orgA)->create(['identidad' => '0601']);
+        $this->ajeno = Participante::factory()->deOrganizacion($this->orgB)->create();
+        $this->actingAs($this->organizadorA);
+    });
+
+    it('muestra el detalle y el formulario', function () {
+        $this->travelTo('2027-03-10');
+
+        $this->get(route('participantes.show', $this->ana))->assertOk()->assertSee('27 años')->assertSee('15/01/2000')->assertSee('Sin dato');
+        $this->get(route('participantes.edit', $this->ana))->assertOk()->assertSee('value="2000-01-15"', false);
+    });
+
+    it('guarda conservando su identidad y no toma la de otro', function () {
+        $this->put(route('participantes.update', $this->ana), datosDeParticipante(['identidad' => '0801']))->assertSessionHas('ok');
+        $this->put(route('participantes.update', $this->ana), datosDeParticipante(['identidad' => '0601']))->assertSessionHasErrors('identidad');
+
+        $fila = DB::table('participantes')->where('id_participante', $this->ana->getKey())->first();
+        expect($fila->identidad)->toBe('0801')->and($fila->nombres)->toBe('Ana María')->and($fila->updated_by)->toBe($this->organizadorA->id);
+    });
+
+    it('Registro de entrada no ve el detalle ni edita, y lo ajeno es 404', function () {
+        $this->actingAs($this->registroA)->get(route('participantes.show', $this->ana))->assertForbidden();
+        $this->actingAs($this->registroA)->get(route('participantes.edit', $this->ana))->assertForbidden();
+        $this->actingAs($this->registroA)->put(route('participantes.update', $this->ana), datosDeParticipante())->assertForbidden();
+        $this->actingAs($this->adminA)->get(route('participantes.show', $this->ajeno))->assertNotFound();
+        $this->actingAs($this->adminA)->put(route('participantes.update', $this->ajeno), datosDeParticipante())->assertNotFound();
+    });
+});

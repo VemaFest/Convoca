@@ -38,6 +38,12 @@
                         <td class="hidden md:table-cell {{ $participante->telefono === null ? 'cell-empty' : '' }}">{{ $participante->telefono ?? 'Sin teléfono' }}</td>
                         <td class="num hidden lg:table-cell {{ $participante->edad() === null ? 'cell-empty' : '' }}">{{ $participante->edad() ?? '—' }}</td>
                         <td class="cell-actions">
+                            @can('view', $participante)
+                                <a href="{{ route('participantes.show', $participante) }}" class="btn-link">Ver</a>
+                            @endcan
+                            @can('update', $participante)
+                                <a href="{{ route('participantes.edit', $participante) }}" class="btn-link" data-dialogo>Editar</a>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

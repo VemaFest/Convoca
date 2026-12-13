@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
 use App\Http\Requests\Participante\StoreParticipanteRequest;
+use App\Http\Requests\Participante\UpdateParticipanteRequest;
 use App\Models\Participante;
 use App\Models\Sexo;
 use App\Queries\ParticipanteQuery;
@@ -44,6 +45,27 @@ class ParticipanteController extends Controller
         $participante = $participantes->crear($request->validated());
 
         return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» registrado.");
+    }
+
+    public function show(Participante $participante): View
+    {
+        Gate::authorize('view', $participante);
+
+        return view('participantes.show', ['participante' => $participante->load('sexo')]);
+    }
+
+    public function edit(Participante $participante): View
+    {
+        Gate::authorize('update', $participante);
+
+        return view('participantes.edit', ['participante' => $participante, 'sexos' => $this->sexos()]);
+    }
+
+    public function update(UpdateParticipanteRequest $request, Participante $participante, ParticipanteService $participantes): RedirectResponse
+    {
+        $participantes->actualizar($participante, $request->validated());
+
+        return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» actualizado.");
     }
 
     /**
