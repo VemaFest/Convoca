@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ActorDelPortal;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,8 @@ use LogicException;
  * no un historial completo de eventos.
  *
  * El actor sale siempre de Auth::id() (sesión web o token Sanctum). Nunca se
- * acepta desde la petición del cliente, por eso los tres campos no son fillable.
+ * acepta desde la petición del cliente, por eso los tres campos no son fillable. La única escritura sin usuario es
+ * la del portal público, que firma con `ActorDelPortal::ID`.
  * User no hereda de esta clase: sigue siendo Authenticatable.
  */
 abstract class ModelBase extends Model
@@ -29,6 +31,10 @@ abstract class ModelBase extends Model
      */
     protected static function actorId(): int
     {
+        if (ActorDelPortal::activo()) {
+            return ActorDelPortal::ID; // el portal público no tiene usuario, aunque el navegador traiga sesión.
+        }
+
         $id = Auth::id();
 
         if ($id === null) {

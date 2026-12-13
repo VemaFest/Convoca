@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Exceptions\ReglaDeNegocio;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\InscripcionPublicaRequest;
 use App\Models\Sexo;
 use App\Queries\CarteleraQuery;
 use App\Services\CupoService;
+use App\Services\InscripcionPublicaService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
@@ -23,5 +27,20 @@ class PublicoInscripcionController extends Controller
             'lleno' => $evento->admiteInscripciones() && ! $cupo->hayLugar($evento),
             'sexos' => Sexo::query()->orderBy('id_sexo')->pluck('nombre_sexo', 'id_sexo'),
         ]);
+    }
+
+    public function store(InscripcionPublicaRequest $request, string $slug, int $evento, CarteleraQuery $consulta, InscripcionPublicaService $servicio): RedirectResponse
+    {
+        $evento = $consulta->eventoConocido($evento);
+
+        try {
+            $inscripcion = $servicio->inscribir($request->attributes->get('organizacion'), $evento, $request->validated());
+        } catch (ReglaDeNegocio $error) {
+            return redirect()->route('portal.inscripcion.create', [$slug, $evento->id_evento])
+                ->withInput()->with('aviso', $error->getMessage());
+        }
+
+        return redirect()->route('portal.evento', [$slug, $evento->id_evento])
+            ->with('ok', 'Tu inscripción quedó registrada como '.$inscripcion->estado->nombre_estado_inscripcion.'.');
     }
 }

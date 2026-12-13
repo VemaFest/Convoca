@@ -39,6 +39,7 @@ Route::prefix('org/{slug}')->where(['slug' => '[a-z0-9-]+'])->middleware(['throt
     Route::get('/', [PublicoOrganizacionController::class, 'cartelera'])->name('portal.cartelera');
     Route::get('eventos/{evento}', [PublicoEventoController::class, 'show'])->whereNumber('evento')->name('portal.evento');
     Route::get('eventos/{evento}/inscribirse', [PublicoInscripcionController::class, 'create'])->whereNumber('evento')->name('portal.inscripcion.create');
+    Route::post('eventos/{evento}/inscribirse', [PublicoInscripcionController::class, 'store'])->whereNumber('evento')->name('portal.inscripcion.store');
 });
 
 Route::middleware('guest')->group(function (): void {
