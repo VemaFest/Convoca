@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Catálogo global de estado de evento. Se siembra como dato maestro.
@@ -24,6 +25,14 @@ class EstadoEvento extends ModelBase
     protected $table = 'catalogo_estados_evento';
 
     protected $primaryKey = 'id_estado_evento';
+
+    /**
+     * @return HasMany<Evento, $this>
+     */
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(Evento::class, 'id_estado_evento', 'id_estado_evento');
+    }
 
     /**
      * Tono del badge de este estado, definido en config/convoca.php.

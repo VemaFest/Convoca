@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAOrganizacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Sede de una organización: un lugar que varios eventos pueden reutilizar.
@@ -29,6 +30,14 @@ class Sede extends ModelBase
     public function organizacion(): BelongsTo
     {
         return $this->belongsTo(Organizacion::class, 'id_organizacion', 'id_organizacion')->withTrashed();
+    }
+
+    /**
+     * @return HasMany<Evento, $this>
+     */
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(Evento::class, 'id_sede', 'id_sede');
     }
 
     /**

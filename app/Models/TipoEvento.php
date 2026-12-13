@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAOrganizacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Tipo de evento de una organización (retiro, capacitación, convención…).
@@ -29,5 +30,13 @@ class TipoEvento extends ModelBase
     public function organizacion(): BelongsTo
     {
         return $this->belongsTo(Organizacion::class, 'id_organizacion', 'id_organizacion')->withTrashed();
+    }
+
+    /**
+     * @return HasMany<Evento, $this>
+     */
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(Evento::class, 'id_tipo_evento', 'id_tipo_evento');
     }
 }

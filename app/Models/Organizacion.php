@@ -60,6 +60,14 @@ class Organizacion extends ModelBase
     }
 
     /**
+     * @return HasMany<Evento, $this>
+     */
+    public function eventos(): HasMany
+    {
+        return $this->hasMany(Evento::class, 'id_organizacion', 'id_organizacion');
+    }
+
+    /**
      * Estado que se muestra de la organización. Orden de prioridad: una
      * organización desactivada se ve Inactiva aunque también esté vencida (es
      * la decisión manual, y la que explica por qué no entra); después Vencida

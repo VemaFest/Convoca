@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\PerteneceAOrganizacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Evento de una organización. Tiene `id_organizacion` propio, así que lleva el Global Scope.
@@ -31,6 +32,40 @@ class Evento extends ModelBase
         'id_estado_evento' => EstadoEvento::BORRADOR,
         'costo' => 0,
     ];
+
+    /**
+     * @return BelongsTo<Organizacion, $this>
+     */
+    public function organizacion(): BelongsTo
+    {
+        return $this->belongsTo(Organizacion::class, 'id_organizacion', 'id_organizacion')->withTrashed();
+    }
+
+    /**
+     * Con `withTrashed()`: un evento de la papelera sigue mostrando su tipo y su sede aunque se borraran después.
+     *
+     * @return BelongsTo<TipoEvento, $this>
+     */
+    public function tipoEvento(): BelongsTo
+    {
+        return $this->belongsTo(TipoEvento::class, 'id_tipo_evento', 'id_tipo_evento')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Sede, $this>
+     */
+    public function sede(): BelongsTo
+    {
+        return $this->belongsTo(Sede::class, 'id_sede', 'id_sede')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<EstadoEvento, $this>
+     */
+    public function estado(): BelongsTo
+    {
+        return $this->belongsTo(EstadoEvento::class, 'id_estado_evento', 'id_estado_evento')->withTrashed();
+    }
 
     /**
      * El dinero es string (`decimal:2`), sin error de redondeo.

@@ -131,3 +131,45 @@ test('borrar es suave y queda atribuido al actor', function () {
         expect(Evento::count())->toBe(0)->and(Evento::withTrashed()->find($evento->getKey())->deleted_by)->toBe($this->actor->id);
     });
 });
+
+test('el evento conoce su organización, tipo, sede y estado, y cada uno sus eventos', function () {
+    $organizacion = Organizacion::factory()->create();
+    $evento = Evento::factory()->deOrganizacion($organizacion)->conSede()->create();
+    Evento::factory()->create();
+
+    Inquilino::como($organizacion, function () use ($evento, $organizacion) {
+        expect($evento->organizacion->is($organizacion))->toBeTrue()
+            ->and($evento->tipoEvento->getKey())->toBe($evento->id_tipo_evento)
+            ->and($evento->sede->getKey())->toBe($evento->id_sede)
+            ->and($evento->estado->nombre_estado_evento)->toBe('Borrador');
+
+        foreach ([$organizacion, $evento->tipoEvento, $evento->sede] as $padre) {
+            expect($padre->eventos()->pluck('id_evento')->all())->toBe([$evento->getKey()]);
+        }
+    });
+});
+
+test('desde otra organización las relaciones no traen sus eventos', function () {
+    $evento = Evento::factory()->conSede()->create();
+    $otra = Organizacion::factory()->create();
+    [$tipo, $sede, $dueña] = Inquilino::como($evento->id_organizacion, fn () => [$evento->tipoEvento, $evento->sede, $evento->organizacion]);
+
+    Inquilino::como($otra, function () use ($tipo, $sede, $dueña) {
+        expect($dueña->eventos()->count())->toBe(0)
+            ->and($tipo->eventos()->count())->toBe(0)
+            ->and($sede->eventos()->count())->toBe(0)
+            ->and(EstadoEvento::find(EstadoEvento::BORRADOR)->eventos()->count())->toBe(0);
+    });
+});
+
+test('el evento sigue mostrando su tipo y su sede aunque estén en la papelera', function () {
+    $evento = Evento::factory()->conSede()->create();
+
+    Inquilino::como($evento->id_organizacion, function () use ($evento) {
+        TipoEvento::findOrFail($evento->id_tipo_evento)->delete();
+        Sede::findOrFail($evento->id_sede)->delete();
+        $releido = Evento::findOrFail($evento->getKey());
+
+        expect($releido->tipoEvento?->getKey())->toBe($evento->id_tipo_evento)->and($releido->sede?->getKey())->toBe($evento->id_sede);
+    });
+});
