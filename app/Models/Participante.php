@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAOrganizacion;
 use Database\Factories\ParticipanteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Persona que se inscribe en los eventos de una organización (RF-M2-01). La misma persona puede existir en dos
@@ -43,5 +44,21 @@ class Participante extends ModelBase
             'fecha_nacimiento' => 'date',
             'id_sexo' => 'integer',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Organizacion, $this>
+     */
+    public function organizacion(): BelongsTo
+    {
+        return $this->belongsTo(Organizacion::class, 'id_organizacion', 'id_organizacion')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Sexo, $this>
+     */
+    public function sexo(): BelongsTo
+    {
+        return $this->belongsTo(Sexo::class, 'id_sexo', 'id_sexo')->withTrashed();
     }
 }

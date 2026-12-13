@@ -151,4 +151,12 @@ class Organizacion extends ModelBase
             'fecha_vencimiento' => 'date',
         ];
     }
+
+    /**
+     * @return HasMany<Participante, $this>
+     */
+    public function participantes(): HasMany
+    {
+        return $this->hasMany(Participante::class, 'id_organizacion', 'id_organizacion');
+    }
 }

@@ -46,3 +46,13 @@ it('calcula la edad sin guardarla', function (?string $nacimiento, ?int $edad) {
     'cumple mañana' => ['2000-03-11', 26],
     'sin fecha' => [null, null],
 ]);
+
+it('se relaciona con su organización y su sexo', function () {
+    $participante = Participante::factory()->deOrganizacion($this->orgA)->create();
+    $this->actingAs(User::factory()->deOrganizacion($this->orgA)->create());
+
+    expect($participante->organizacion->is($this->orgA))->toBeTrue()
+        ->and($participante->sexo->nombre_sexo)->toBe('Masculino')
+        ->and($this->orgA->participantes()->count())->toBe(1)
+        ->and($participante->sexo->participantes()->count())->toBe(1);
+});
