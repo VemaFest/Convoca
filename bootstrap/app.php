@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ExigeCambioDePassword;
 use App\Http\Middleware\OrganizacionActiva;
 use App\Http\Middleware\RequiereInquilino;
 use App\Http\Middleware\ResponderEnDialogo;
@@ -19,7 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['inquilino' => RequiereInquilino::class, 'organizacion.activa' => OrganizacionActiva::class]);
+        $middleware->alias([
+            'inquilino' => RequiereInquilino::class,
+            'organizacion.activa' => OrganizacionActiva::class,
+            'password.cambiada' => ExigeCambioDePassword::class,
+        ]);
 
         // Servidor del diálogo: `Vary`, y el éxito de un envío del diálogo como 204 (ver App\Support\Dialogo).
         $middleware->web(append: [ResponderEnDialogo::class]);
@@ -27,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Antes del binding de modelos: con el scope, un registro sin inquilino daría un 404
         // engañoso en lugar de la invitación a entrar a una organización.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: RequiereInquilino::class);
+        // Y antes de eso, en este orden: la organización suspendida (manda sobre todo) y el cambio de contraseña
+        // obligatorio (manda sobre «entrá a una organización» y sobre el 404 de un registro ajeno).
+        $middleware->prependToPriorityList(before: RequiereInquilino::class, prepend: ExigeCambioDePassword::class);
+        $middleware->prependToPriorityList(before: ExigeCambioDePassword::class, prepend: OrganizacionActiva::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Un envío del diálogo con errores vuelve como 422 con el fragmento ya dibujado, no como redirección.

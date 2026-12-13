@@ -27,6 +27,7 @@ class PerfilService
     {
         DB::transaction(function () use ($usuario, $nueva, $sesionActual, $tokenActual): void {
             $usuario->password = $nueva;
+            $usuario->password_changed_at = now(); // RN-33: la cambió la propia persona.
             $usuario->setRememberToken(Str::random(60));
             $usuario->save();
 

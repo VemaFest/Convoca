@@ -101,6 +101,10 @@ describe('al crear', function () {
         app('auth')->forgetGuards();
 
         $this->post('/login', ['username' => 'ana.admin', 'password' => $password])->assertRedirect(route('inicio'));
+        // Primer ingreso: antes de usar nada, la cambia (RN-33).
+        $this->get(route('usuarios.index'))->assertRedirect(route('perfil.password'));
+        $this->put(route('perfil.password.cambiar'), ['current_password' => $password, 'password' => 'la-mia-propia-1', 'password_confirmation' => 'la-mia-propia-1'])
+            ->assertSessionHasNoErrors();
         $this->get(route('usuarios.index'))->assertOk()->assertSee('Ana Administradora');
     });
 

@@ -232,6 +232,113 @@
           ]
         },
         {
+          "name": "Cambiar la contraseña inicial del Superadministrador",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perfil/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                "password"
+              ]
+            },
+            "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el Superadministrador recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{password}}\",\n  \"password\": \"{{password}}-nueva\",\n  \"password_confirmation\": \"{{password}}-nueva\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el Superadministrador recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{password}}\",\n  \"password\": \"{{password}}-nueva\",\n  \"password_confirmation\": \"{{password}}-nueva\"\n}"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('password', pm.collectionVariables.get('password') + '-nueva');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Me",
           "request": {
             "method": "GET",
@@ -346,6 +453,48 @@
                 }
               ],
               "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            },
+            {
+              "name": "403 — contraseña sin cambiar",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me"
+                  ]
+                },
+                "description": "Usuario del token. Sin token responde 401."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Antes de seguir tenés que cambiar tu contraseña.\"\n}"
             }
           ]
         }
@@ -4397,6 +4546,113 @@
                 }
               ],
               "body": "{\n  \"message\": \"Tu organización está suspendida. Pedile al administrador de la plataforma que la active.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar la contraseña inicial del administrador",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perfil/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                "password"
+              ]
+            },
+            "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el administrador que creó «Crear organización» recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en admin_password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{admin_password}}\",\n  \"password\": \"{{admin_password}}-nueva\",\n  \"password_confirmation\": \"{{admin_password}}-nueva\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el administrador que creó «Crear organización» recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en admin_password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{admin_password}}\",\n  \"password\": \"{{admin_password}}-nueva\",\n  \"password_confirmation\": \"{{admin_password}}-nueva\"\n}"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('admin_password', pm.collectionVariables.get('admin_password') + '-nueva');",
+                  "}"
+                ]
+              }
             }
           ]
         },

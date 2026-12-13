@@ -33,11 +33,20 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'username' => fake()->unique()->userName(),
             'password' => static::$password ??= Hash::make('password'),
+            // Por omisión, alguien que ya cambió su contraseña (el caso común). El primer ingreso se pide con
+            // ->sinCambiarPassword(): si fuera lo de siempre, toda prueba chocaría con la redirección (RN-33).
+            'password_changed_at' => now(),
             'remember_token' => Str::random(10),
             // Por omisión, un usuario de organización: el privilegio mínimo. El
             // Superadministrador se pide explícito con ->superadministrador().
             'id_organizacion' => fn () => self::crearOrganizacion()->id_organizacion,
         ];
+    }
+
+    /** Nunca cambió su contraseña (RN-33): recién creado o restablecido. */
+    public function sinCambiarPassword(): static
+    {
+        return $this->state(['password_changed_at' => null]);
     }
 
     /** Superadministrador (RN-11): sin organización. */

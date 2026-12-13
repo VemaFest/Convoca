@@ -31,6 +31,15 @@ class User extends Authenticatable
     }
 
     /**
+     * RN-33: nunca cambió su contraseña él mismo (nula al crearlo y tras un restablecimiento). La columna no es
+     * asignable en masa: la escriben solo los servicios.
+     */
+    public function debeCambiarPassword(): bool
+    {
+        return $this->getAttribute('password_changed_at') === null;
+    }
+
+    /**
      * Por qué se le niega el acceso a este usuario por el estado de su organización
      * (RF-MT-06), o null si puede entrar. El Superadministrador no pertenece a ninguna.
      */
@@ -56,6 +65,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'password_changed_at' => 'datetime',
         ];
     }
 }

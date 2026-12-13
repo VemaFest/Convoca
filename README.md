@@ -77,7 +77,7 @@ Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.10
 Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una base recién sembrada** (`php artisan migrate --seed`).
 
 1. En las variables de la colección, poné en `password` la contraseña del Superadministrador (la de `SEED_ADMIN_PASSWORD` o la que mostró el seeder) y revisá `base_url`. `username` ya trae `superadmin`.
-2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer.
+2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer. Justo después, `Cambiar la contraseña inicial…` es obligatorio (RN-33): una cuenta que no cambió su contraseña recibe 403 en todo lo demás. **La corrida cambia la contraseña del Superadministrador** a la que pusiste seguida de `-nueva`, y la deja en la variable `password`; con ella se entra después, también por la web. El administrador de la organización tiene su propio paso igual.
 3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`) y las demás lo usan: no hay ids que escribir.
 4. Usuarios y Tipos de evento los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
 5. `Logout` va al final a propósito: revoca el token.

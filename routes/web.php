@@ -20,13 +20,13 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1')->name('login.store');
 });
 
-Route::middleware(['auth', 'organizacion.activa'])->group(function (): void {
+Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(function (): void {
     Route::view('/inicio', 'inicio')->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->withoutMiddleware('password.cambiada')->name('logout');
     // Cuenta propia (RF-MT-14): sin inquilino ni policy, cualquier usuario autenticado sobre sí mismo.
-    Route::get('perfil/password', [PerfilController::class, 'password'])->name('perfil.password');
-    Route::put('perfil/password', [PerfilController::class, 'cambiarPassword'])->name('perfil.password.cambiar');
+    Route::get('perfil/password', [PerfilController::class, 'password'])->withoutMiddleware('password.cambiada')->name('perfil.password');
+    Route::put('perfil/password', [PerfilController::class, 'cambiarPassword'])->withoutMiddleware('password.cambiada')->name('perfil.password.cambiar');
     // Antes del resource: «papelera» no debe caer en planes/{plan}.
     Route::get('planes/papelera', [PlanController::class, 'papelera'])->name('planes.papelera');
     Route::get('planes/{plan}/eliminar', [PlanController::class, 'eliminar'])->whereNumber('plan')->name('planes.eliminar');
