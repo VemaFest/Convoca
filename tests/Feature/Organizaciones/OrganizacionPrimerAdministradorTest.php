@@ -297,7 +297,7 @@ describe('el usuario derivado del slug (RN-31)', function () {
 
     it('el formulario muestra la dirección pública que va a quedar y deja vacío el usuario', function () {
         $this->get(route('organizaciones.create'))->assertOk()
-            ->assertSee('Quedará en '.url('/o').'/<strong data-slug-destino>', false)->assertSee('data-slug-destino', false)->assertSee('data-usuario-derivado', false);
+            ->assertSee('Quedará en '.url('/org').'/<strong data-slug-destino>', false)->assertSee('data-slug-destino', false)->assertSee('data-usuario-derivado', false);
     });
 });
 

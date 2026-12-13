@@ -334,6 +334,8 @@ feat(usuarios): cambio de contraseña obligatorio al primer ingreso (users.passw
 
 > **Commit propio antes del módulo 1, pedido por Victor: `fix(organizaciones): poner la dirección pública de las organizaciones bajo /o/{slug}`.** Al anotar el módulo 6 apareció que `/{slug}` (ERS §6) deja a las organizaciones en la raíz del espacio de nombres: un slug como `login` o `planes` chocaba con la aplicación, y el slug no se cambia. Se descartó reservar nombres (incluso derivándolos de las rutas registradas): el choque volvía con cada ruta nueva. Cambia el ERS (glosario, §6 módulos 6 y 7, RN-34 con la razón) y la dirección que muestra el formulario de organización; las rutas del portal no existen todavía. `docs/diseno.md` se revisó y no traía la forma vieja.
 
+> **Ajuste, pedido por Victor: `fix(organizaciones): usar /org/{slug} como prefijo público en lugar de /o/{slug}`.** Cambia solo cuál es el prefijo, no el porqué: la `o` sola no se entiende al leerla y la dirección se va a dictar por teléfono o imprimir en un gafete. Mismo alcance que la entrada anterior.
+
 ### Módulo 1 — Eventos (21 commits)
 
 ```
@@ -462,7 +464,7 @@ feat(portal): exponer API pública limitada y documentar en Postman
 > - **Página de presentación del proyecto en `/`**, con su enlace al inicio de sesión (hoy `/` redirige a `/inicio`), y **rediseño de la pantalla de login**.
 > - **Por qué acá y no antes:** el portal público es la única superficie abierta a internet y ya está marcado para revisión a fondo (§6). La presentación y el login son esa misma superficie: diseñarlos ahora sería inventar dos veces el lenguaje visual público. Además, con el portal habrá eventos públicos reales que mostrar en la presentación en lugar de una descripción abstracta del sistema.
 > - Victor quiere apoyarse en la skill **impeccable**. Hoy **no está** en `.claude/skills/` del proyecto.
-> - **La cartelera va en `/o/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
+> - **La cartelera va en `/org/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
 
 ### Módulo 7 — Gafetes (6 commits)
 
