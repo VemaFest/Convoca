@@ -30,4 +30,19 @@ class StorePagoRequest extends FormRequest
             'comprobante' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ];
     }
+
+    /**
+     * Un archivo que supera `upload_max_filesize` llega vacío y con su código de error: se dice que es grande, no
+     * que «no se pudo subir».
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        if ($this->file('comprobante')?->getError() !== UPLOAD_ERR_INI_SIZE) {
+            return [];
+        }
+
+        return ['comprobante.uploaded' => 'El comprobante es muy grande: este servidor admite hasta '.ini_get('upload_max_filesize').'.'];
+    }
 }

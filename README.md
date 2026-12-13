@@ -76,7 +76,7 @@ Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.10
 
 ### Comprobantes de pago
 
-Se guardan en `storage/app/private/comprobantes` (nunca en `public`) y se ven solo por la aplicación. PHP trae `upload_max_filesize = 2M`: para admitir los 4 MB de RF-M3-18 hay que poner en `php.ini` `upload_max_filesize = 4M` (y `post_max_size` de 8M o más) y reiniciar el servidor.
+Se guardan en `storage/app/private/comprobantes` (nunca en `public`) y se ven solo por la aplicación. PHP trae `upload_max_filesize = 2M`: para admitir los 4 MB de RF-M3-18 hay que poner en `php.ini` `upload_max_filesize = 4M` (y `post_max_size` de 8M o más) y reiniciar el servidor. Mientras no se cambie, un archivo mayor se rechaza diciendo que es muy grande.
 
 ### Postman
 

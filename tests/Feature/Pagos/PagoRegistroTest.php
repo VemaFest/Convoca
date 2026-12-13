@@ -108,6 +108,19 @@ it('valida', function (array $datos, string $campo) {
     'más de 4 MB' => fn () => [['comprobante' => UploadedFile::fake()->create('r.pdf', 4097, 'application/pdf')], 'comprobante'],
 ]);
 
+it('un archivo que PHP descartó por grande lo dice, y no registra el pago sin él', function () {
+    $recortado = new UploadedFile(__FILE__, 'foto.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true);
+
+    ($this->pagar)(['comprobante' => $recortado])
+        ->assertSessionHasErrors(['comprobante' => 'El comprobante es muy grande: este servidor admite hasta '.ini_get('upload_max_filesize').'.']);
+    expect(($this->pagos)())->toBe(0);
+});
+
+it('un envío mayor que post_max_size responde con su propia página', function () {
+    $this->call('POST', route('inscripciones.pagos.store', $this->inscripcion), server: ['CONTENT_LENGTH' => 10 * 1024 ** 3])
+        ->assertStatus(413)->assertSee('El archivo es muy grande');
+});
+
 it('solo si el evento no está Cancelado y la inscripción está Pendiente o Confirmada', function (int $estadoEvento, int $estado, bool $cobra) {
     Evento::factory()->deOrganizacion($this->org)->enEstado($estadoEvento)->create(); // siembra el estado
     DB::table('eventos')->where('id_evento', $this->evento->getKey())->update(['id_estado_evento' => $estadoEvento]);
