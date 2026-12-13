@@ -8,6 +8,10 @@
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
         </testsuite>
+        <!-- Antes que Feature: confirman filas de verdad y después se reconstruye la base. -->
+        <testsuite name="Concurrencia">
+            <directory>tests/Concurrencia</directory>
+        </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>

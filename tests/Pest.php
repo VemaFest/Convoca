@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Support\Inquilino;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,11 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// Las de dos conexiones confirman sus datos de verdad: no pueden ir dentro de la transacción de RefreshDatabase.
+pest()->extend(TestCase::class)
+    ->use(DatabaseTruncation::class)
+    ->in('Concurrencia');
 
 /*
 |--------------------------------------------------------------------------

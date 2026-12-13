@@ -650,7 +650,7 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - La revisión no cambia: entidad por entidad, con su reporte al cerrar.
 
 **Límites conocidos de la suite** (lo que ninguna prueba cubre, aceptado):
-- **Altas simultáneas y el límite del plan:** quitar el `lockForUpdate` de `LimiteDelPlan` no hace caer ninguna prueba; con una sola conexión no se puede simular.
+- ~~Altas simultáneas y los bloqueos de fila~~ **cubierto** (13 dic 2026): `tests/Concurrencia` usa dos conexiones reales a MariaDB; «otra petición» confirma justo después de la primera consulta de la transacción. Cae si se quita el `lockForUpdate` del cupo, del límite del plan o del último administrador, o si algo se lee antes de bloquear. **Todo contar-decidir-escribir nuevo lleva su caso ahí.**
 - **El JavaScript** no tiene prueba automática: se comprueba a mano con las listas de cada pantalla.
 - **Lo que depende del host** es invisible: el cliente de pruebas usa `localhost`.
 
