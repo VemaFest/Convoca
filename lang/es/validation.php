@@ -222,6 +222,7 @@ return [
         'observaciones' => 'observaciones',
         'nombre_contacto' => 'nombre del contacto',
         'parentesco' => 'parentesco',
+        'telefono_contacto' => 'teléfono del contacto',
         'sexo' => 'sexo',
         'fecha_hora_inicio' => 'inicio',
         'fecha_hora_fin' => 'fin',

@@ -49,6 +49,17 @@ class CarteleraQuery
     }
 
     /**
+     * Un evento que ya se publicó alguna vez, para el formulario: cerrado, finalizado o cancelado, quien tenga el
+     * enlace ve que las inscripciones terminaron. Un Borrador nunca existió para el público.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function eventoConocido(int $id): Evento
+    {
+        return Evento::query()->where('id_estado_evento', '!=', EstadoEvento::BORRADOR)->findOrFail($id);
+    }
+
+    /**
      * Las opciones del filtro: solo los tipos que hoy tienen algo publicado. El catálogo entero de la
      * organización es información interna (RF-M6-11).
      *

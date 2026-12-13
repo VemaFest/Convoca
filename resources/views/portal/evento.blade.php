@@ -15,6 +15,8 @@
         </div>
     </div>
 
+    <p><a href="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="btn btn-primary">{{ $cuposDisponibles === 0 ? 'Anotarme en la lista de espera' : 'Inscribirme' }}</a></p>
+
     <section class="card card-body" aria-labelledby="datos-evento">
         <h2 id="datos-evento" class="section-title">Datos del evento</h2>
 
