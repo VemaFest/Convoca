@@ -12,6 +12,9 @@
             @can('viewAny', App\Models\ContactoEmergencia::class)
                 <a href="{{ route('participantes.contactos.index', $participante) }}" class="btn btn-secondary">Contactos de emergencia</a>
             @endcan
+            @can('verHistorial', $participante)
+                <a href="{{ route('participantes.historial', $participante) }}" class="btn btn-secondary">Historial de eventos</a>
+            @endcan
             @can('update', $participante)
                 <a href="{{ route('participantes.edit', $participante) }}" class="btn btn-secondary" data-dialogo>Editar</a>
             @endcan

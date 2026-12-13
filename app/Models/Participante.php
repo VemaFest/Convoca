@@ -79,4 +79,14 @@ class Participante extends ModelBase
     {
         return $this->hasMany(ContactoEmergencia::class, 'id_participante', 'id_participante');
     }
+
+    /**
+     * Los eventos en los que está inscrito (RF-M2-06).
+     *
+     * @return HasMany<Inscripcion, $this>
+     */
+    public function inscripciones(): HasMany
+    {
+        return $this->hasMany(Inscripcion::class, 'id_participante', 'id_participante');
+    }
 }

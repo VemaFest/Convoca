@@ -171,7 +171,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RD-11 | Los valores de dominio cerrado viven en **tablas de catálogo**, no en `ENUM`. |
 | RD-12 | Los datos derivados **no se almacenan**: el estado de pago y los cupos disponibles se calculan en vistas SQL. |
 | RD-13 | Idioma de la interfaz: **español**. Moneda: **lempira (HNL)**. Zona horaria: **America/Tegucigalpa**. |
-| RD-14 | Los archivos (logos, comprobantes) se guardan en el disco `public` de Laravel; la base de datos almacena únicamente la ruta. |
+| RD-14 | Los archivos se guardan en disco y la base de datos almacena únicamente la ruta. **Los logos van en el disco `public`; los comprobantes de pago, en el disco privado `local`**, que se nombra explícitamente en el código y no depende de `FILESYSTEM_DISK`. Se sirven solo por una ruta que verifica la policy y la organización (RNF-12). La razón: un comprobante suele ser la foto de una transferencia, con nombres, números de cuenta y montos, y un enlace público se filtra solo (historial, registros del servidor, un reenvío). |
 | RD-15 | **`users.password_changed_at`** (`TIMESTAMP NULL`) para el cambio de contraseña obligatorio (RN-33, RF-MT-16). Forma parte del esquema (`docs/convoca_db_v2.sql`, incorporada el 12 de diciembre de 2026). Va en el `create` de `users` (sin `add_*`). Como `users` no hereda de `ModelBase`, la columna no lleva auditoría. |
 
 ## 2.5 Suposiciones y dependencias
@@ -252,7 +252,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RF-M2-06 | El sistema mostrará el **historial de eventos** de un participante: eventos en los que está inscrito, estado de cada inscripción, saldo y asistencia. | Media | Admin org, Organizador |
 | RF-M2-07 | El sistema calculará y mostrará la **edad** del participante a partir de su fecha de nacimiento, sin almacenarla. | Baja | — |
 | RF-M2-08 | El sistema permitirá **importar participantes** desde un archivo CSV o Excel, con informe de filas aceptadas y rechazadas. | Baja | Admin org |
-| RF-M2-09 | El sistema impedirá eliminar un participante que tenga inscripciones activas, salvo que se confirme el borrado suave en cascada lógica. | Media | Admin org |
+| RF-M2-09 | El sistema impedirá eliminar un participante que tenga inscripciones activas (RN-47). La baja en cascada no se ofrece: las inscripciones se cancelan o se eliminan primero. | Media | Admin org |
 
 **Criterios de aceptación del módulo.** Al guardar un participante cuya identidad ya existe en la organización, el sistema muestra el error en ese campo y no crea el registro. El mismo número de identidad puede guardarse sin error en otra organización.
 
@@ -266,7 +266,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RF-M3-02 | El sistema generará automáticamente, al crear la inscripción, un **token QR aleatorio e irrepetible** de hasta 64 caracteres, distinto del identificador interno y no deducible a partir de él. | Alta | — |
 | RF-M3-03 | El sistema copiará el **costo vigente del evento** al campo `monto` de la inscripción, de modo que un cambio posterior en el costo del evento no altere lo ya cobrado. | Alta | — |
 | RF-M3-04 | El sistema permitirá **exonerar** una inscripción fijando su monto en cero, con una observación que justifique la exoneración. | Media | Admin org, Organizador |
-| RF-M3-05 | El sistema gestionará el **estado de la inscripción**: *Pendiente*, *Confirmada*, *Lista de espera* y *Cancelada*. Toda inscripción nace Pendiente. | Alta | Admin org, Organizador |
+| RF-M3-05 | El sistema gestionará el **estado de la inscripción**: *Pendiente*, *Confirmada*, *Lista de espera* y *Cancelada*. Toda inscripción nace Pendiente, salvo con el cupo lleno (RN-37). | Alta | Admin org, Organizador |
 | RF-M3-06 | El sistema contará contra el cupo del evento **solo las inscripciones Confirmadas**. | Alta | — |
 | RF-M3-07 | El sistema impedirá confirmar una inscripción cuando el cupo del evento esté lleno, y ofrecerá colocarla en **Lista de espera**. | Alta | — |
 | RF-M3-08 | El sistema permitirá **promover** una inscripción de Lista de espera a Confirmada cuando se libere un cupo, y mostrará la lista de espera en orden de fecha de inscripción. | Media | Admin org, Organizador |
@@ -476,7 +476,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-02 | El participante de una inscripción, de un miembro de comité o de una tarea debe pertenecer a la misma organización que el evento. | Form Request (comparación `eventos.id_organizacion` vs `participantes.id_organizacion`) |
 | RN-03 | No se puede confirmar una inscripción por encima del cupo del evento; el excedente pasa a Lista de espera. | Form Request + servicio de inscripción |
 | RN-04 | Solo las inscripciones Confirmadas ocupan cupo. | Vista `vista_eventos_resumen` + servicio |
-| RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | Form Request |
+| RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | `PagoService`, con el evento bloqueado |
 | RN-06 | `inscripciones.monto` es el precio acordado al inscribirse, no un dato derivado del costo actual del evento. | Servicio de inscripción (copia al crear) |
 | RN-07 | El estado de pago no se almacena: se calcula como *Sin costo*, *Pagado*, *Parcial* o *Pendiente*. | Vista `vista_inscripciones_saldo` |
 | RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. Para `max_eventos` cuentan todos los eventos fuera de la papelera, en cualquier estado; para `max_participantes`, todos los participantes fuera de la papelera. No se restaura uno que no quepa. | Form Request + servicio de plan |
@@ -508,6 +508,17 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-34 | **La dirección pública de una organización en la web es `/org/{slug}`, con prefijo; no `/{slug}`.** El prefijo es `org` y no `o`: esa dirección se dicta por teléfono y se imprime en un gafete, y una letra sola no se entiende al leerla. **Por qué:** en la raíz, los slugs compiten con las rutas de la aplicación (`login`, `planes`, `perfil`…), y cada ruta de primer nivel que se agregara podría chocar con un slug ya entregado, que no se cambia ni se libera (RN-24). El problema no se resolvía una vez: volvía con cada ruta nueva. Con el prefijo, los slugs viven en su propio espacio: **no hace falta reservar ningún nombre**, no hay lista que mantener ni prueba que la vigile, y las rutas de los ocho módulos que faltan quedan libres para siempre. **No proponer una lista de palabras reservadas:** se evaluó (derivada de las rutas registradas) y el prefijo la hace innecesaria. La API pública ya iba aparte, en `/publico/{slug}`. | Rutas web del portal público (módulos 6 y 7) |
 | RN-35 | Un evento **Finalizado** o **Cancelado** es de solo lectura: no se editan sus datos, su estado ni su agenda. Se puede ver y mandar a la papelera. Vale también para el Superadministrador. | `EventoService` (excepción `ReglaDeNegocio`) |
 | RN-36 | No se elimina una **sede** ni un **tipo de evento** mientras los use un evento **sin terminar** (Borrador, Abierto o Cerrado) fuera de la papelera. Los Finalizados y Cancelados **no bloquean**: como son de solo lectura (RN-35) no se pueden reapuntar, y bloquear por ellos haría imposible dar de baja un local que se dejó de usar. El historial no se pierde, porque el borrado es suave: el evento terminado sigue nombrando su sede y su tipo, marcados como eliminados. Un evento sin terminar no se restaura si su sede o su tipo están en la papelera; uno terminado, sí. (Corregida el 13 dic 2026: antes bloqueaba cualquier evento.) | `SedeService`, `TipoEventoService` y `EventoService` (excepción `ReglaDeNegocio`) |
+| RN-37 | **Cupo al inscribir.** Ocupan cupo solo las inscripciones Confirmadas (RN-04). Si las Confirmadas ya lo llenan, la inscripción nace en **Lista de espera**; si no, Pendiente. Es la excepción a RF-M3-05. Un evento sin cupo no tiene límite. | `InscripcionService` |
+| RN-38 | **Confirmar es lo que asigna el lugar.** Por eso puede haber más Pendientes que cupo, y no es un defecto. Al intentar confirmar una Pendiente que ya no cabe, pasa a Lista de espera **y se le dice a quien lo intentó por qué**: nunca en silencio. Promover desde Lista de espera sin lugar la deja donde está, también con el motivo. | `InscripcionService` |
+| RN-39 | **Reactivar una Cancelada.** Es la misma inscripción (RN-12), no una nueva. Vuelve a Pendiente si las Confirmadas no llenan el cupo, y a Lista de espera si lo llenan: reactivar no salta la regla del cupo. Si está en la papelera no se crea otra: se restaura, y una que era Confirmada y ya no cabe vuelve en Lista de espera. | `InscripcionService` |
+| RN-40 | **El precio queda congelado desde la primera inscripción**, aunque el costo del evento haya cambiado cuando se reactiva o se restaura (amplía RN-06). La razón: es el mismo registro y tiene sus pagos colgando; recalcular el monto cambiaría saldos de cobros ya hechos. | `InscripcionService` |
+| RN-41 | **Según el estado del evento.** Se inscribe solo en Abierto (RN-16). Confirmar, promover, cancelar, reactivar, exonerar, eliminar y restaurar inscripciones: en Abierto y Cerrado. En Finalizado y Cancelado las inscripciones no cambian. **Pagos:** se registran en Abierto, Cerrado y **Finalizado** (alguien asistió y todavía debe); en **Cancelado no**, porque un cobro contra un evento cancelado no tiene a qué corresponder y el esquema no tiene reembolsos. Sus deudas quedan incobrables, que es lo correcto. Anular un pago mal registrado se puede en cualquier estado; restaurarlo cuenta como registrarlo. | `InscripcionService`, `PagoService` |
+| RN-42 | **Con pagos registrados** (sin contar los anulados) una inscripción no se exonera ni se elimina: se cancela. Eliminar, ver la papelera y restaurar inscripciones son del Administrador de organización. | `InscripcionService`, `InscripcionPolicy` |
+| RN-43 | El cupo de un evento no se puede bajar por debajo de sus inscripciones Confirmadas. | `EventoService` |
+| RN-44 | **Anular un pago** es borrarlo de forma suave, atribuido a quien lo anula (`deleted_by`); solo el Administrador. Un pago anulado **no cuenta en ningún total**: ni en lo pagado, el saldo y el estado de pago (`vista_inscripciones_saldo`), ni en lo recaudado del evento (`vista_eventos_resumen`), ni en el tope de RN-05. Se ve en la papelera y se restaura solo si todavía cabe en el monto y RN-41 lo permite. | Vistas, `PagoService` |
+| RN-45 | **El token del gafete es una credencial**: quien lo tenga puede registrar esa entrada o consultar esa inscripción. Sale de un generador criptográficamente seguro (`Str::random(64)`, sobre `random_bytes`): 64 caracteres alfanuméricos, único en toda la plataforma (`UNIQUE` sobre `codigo_qr`). No se deriva del id, la fecha ni dato alguno, no se acorta ni se reemplaza por un formato legible, no se acepta del cliente y no sale en listados ni en la API: solo en el gafete y en su enlace de consulta (RF-M6-10). Regenerarlo (RF-M7-07) usa el mismo generador (RNF-07). | `Inscripcion`, `QrService` |
+| RN-46 | **Cuándo se registra un pago:** solo si **a la vez** el evento no está Cancelado **y** la inscripción está Pendiente o Confirmada. En un evento Finalizado se sigue cobrando deuda, con esos mismos dos estados. En Lista de espera no hay lugar y no existen reembolsos; una Cancelada no se cobra. Los pagos que la inscripción ya tuviera se conservan. Restaurar un pago anulado cuenta como registrarlo. | `PagoService` |
+| RN-47 | **Participante con inscripciones activas.** Activa es la que no está Cancelada ni en la papelera, en un evento sin terminar (Borrador, Abierto o Cerrado) fuera de la papelera. Con alguna, no se elimina al participante. Y uno eliminado no vuelve a quedar activo: no se le inscribe, no se le restaura ni reactiva una inscripción, ni se restaura un evento sin terminar donde la tenga. | `ParticipanteService`, `InscripcionService`, `EstadoInscripcionService`, `EventoService`, con el participante bloqueado |
 
 ---
 
@@ -702,7 +713,7 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 
 **Evento:** `Borrador → Abierto → Cerrado → Finalizado`; `Cancelado` alcanzable desde Borrador, Abierto o Cerrado. Finalizado y Cancelado son terminales.
 
-**Inscripción:** `Pendiente → Confirmada`; `Pendiente ↔ Lista de espera`; `Lista de espera → Confirmada` (al liberarse cupo); cualquiera `→ Cancelada`.
+**Inscripción:** `Pendiente → Confirmada`; `Pendiente ↔ Lista de espera`; `Lista de espera → Confirmada` (al liberarse cupo); cualquiera `→ Cancelada`; `Cancelada → Pendiente` o `→ Lista de espera` (reactivación, RN-39).
 
 **Tarea de comité:** `Pendiente → En proceso → Completada`; cualquiera `→ Cancelada`.
 
@@ -718,7 +729,7 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 | Eventos y agenda | ✓ | ✓ | ✓ | — | — | ver² |
 | Participantes | ✓ | ✓ | ✓¹ | buscar | propio | — |
 | Contactos de emergencia | ✓ | ✓ | ✓ | — | propio | crear² |
-| Inscripciones | ✓ | ✓ | ✓ | ver | propias | crear² |
+| Inscripciones | ✓ | ✓ | ✓¹ | ver | propias | crear² |
 | Pagos | ✓ | ✓ | ✓³ | — | ver propios | — |
 | Asistencia (escanear) | ✓ | ✓ | ✓ | ✓ | — | — |
 | Comités y tareas | ✓ | ✓ | ✓ | — | propias⁴ | — |

@@ -1,8 +1,10 @@
 <?php
 
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * La colección de Postman, corrida entera contra la aplicación: en orden, sobre una base recién sembrada, con sus
@@ -63,6 +65,7 @@ function correrScript(array $peticion, int $codigo, array $cuerpo, array &$varia
 }
 
 it('cada petición de la colección responde como dice su ejemplo', function () {
+    Storage::fake('local');
     $coleccion = json_decode(file_get_contents(base_path('docs/postman/coleccion.json')), true, flags: JSON_THROW_ON_ERROR);
     $variables = array_column($coleccion['variable'], 'value', 'key');
     $variables['password'] = 'clave-de-la-coleccion-1';
@@ -112,6 +115,13 @@ it('cada petición de la colección responde como dice su ejemplo', function () 
         // Cada petición llega sola: sin esto el usuario de la anterior seguiría autenticado.
         Auth::forgetGuards();
         $this->flushHeaders();
+        // La pausa que pide la colección para el Runner: con el límite de 60 por minuto puesto, como en la realidad.
+        $this->travel(1100)->milliseconds();
+
+        // El comprobante de un pago sí va adjunto, con un archivo de mentira: sin él no habría qué pedir después.
+        if ($modo === 'formdata' && collect($solicitud['body']['formdata'])->contains('key', 'comprobante')) {
+            $datos['comprobante'] = UploadedFile::fake()->create('comprobante.pdf', 5, 'application/pdf');
+        }
 
         $respuesta = $modo === 'formdata'
             ? $this->post($url, $datos, $cabeceras)

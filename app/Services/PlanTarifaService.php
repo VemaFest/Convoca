@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
+use App\Support\Bloqueo;
 
 class PlanTarifaService
 {
@@ -28,17 +29,20 @@ class PlanTarifaService
      */
     public function eliminar(PlanTarifa $tarifa): void
     {
-        $usan = $tarifa->organizacionesQueLaUsan()->count();
+        // Bloqueada antes de contar: quien pone una organización en esta tarifa toma el mismo bloqueo.
+        Bloqueo::sobre([$tarifa], function () use ($tarifa): void {
+            $usan = $tarifa->organizacionesQueLaUsan()->count();
 
-        if ($usan > 0) {
-            throw new ReglaDeNegocio(
-                'No se puede eliminar la tarifa «'.$tarifa->modalidad->nombre_modalidad.'»: '
-                .($usan === 1 ? 'la usa 1 organización' : "la usan {$usan} organizaciones")
-                .'. Cambiales la modalidad o el plan primero.'
-            );
-        }
+            if ($usan > 0) {
+                throw new ReglaDeNegocio(
+                    'No se puede eliminar la tarifa «'.$tarifa->modalidad->nombre_modalidad.'»: '
+                    .($usan === 1 ? 'la usa 1 organización' : "la usan {$usan} organizaciones")
+                    .'. Cambiales la modalidad o el plan primero.'
+                );
+            }
 
-        $tarifa->delete();
+            $tarifa->delete();
+        });
     }
 
     public function restaurar(PlanTarifa $tarifa): PlanTarifa

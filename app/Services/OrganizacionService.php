@@ -5,12 +5,16 @@ namespace App\Services;
 use App\Enums\Rol;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Organizacion;
+use App\Models\Plan;
+use App\Models\PlanTarifa;
 use App\Models\User;
+use App\Support\Bloqueo;
 use App\Support\ContrasenaTemporal;
 use App\Support\Inquilino;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 use Throwable;
 
@@ -70,6 +74,7 @@ class OrganizacionService
             $organizacion = DB::transaction(function () use ($datos, $ruta, $administrador): Organizacion {
                 $organizacion = new Organizacion($datos);
                 $organizacion->logo_path = $ruta;
+                $this->exigirTarifaVigente($organizacion);
                 $organizacion->save();
 
                 Inquilino::como($organizacion, fn (): User => app(UserService::class)->crear($administrador, [Rol::AdministradorOrganizacion->value]));
@@ -115,7 +120,14 @@ class OrganizacionService
         }
 
         try {
-            $organizacion->save();
+            DB::transaction(function () use ($organizacion): void {
+                // Conservar el par que ya tenía no es entrar en él: solo se vuelve a ver si cambia.
+                if ($organizacion->isDirty(['id_plan', 'id_modalidad'])) {
+                    $this->exigirTarifaVigente($organizacion);
+                }
+
+                $organizacion->save();
+            });
         } catch (Throwable $error) {
             if ($nueva !== null) {
                 Storage::disk('public')->delete($nueva);
@@ -148,17 +160,42 @@ class OrganizacionService
      */
     public function restaurar(Organizacion $organizacion): Organizacion
     {
-        if ($organizacion->plan->trashed()) {
-            throw new ReglaDeNegocio("No se puede restaurar: su plan «{$organizacion->plan->nombre_plan}» está en la papelera. Restaurá el plan primero.");
+        return Bloqueo::sobre([$organizacion->plan], function () use ($organizacion): Organizacion {
+            if ($organizacion->plan->trashed()) {
+                throw new ReglaDeNegocio("No se puede restaurar: su plan «{$organizacion->plan->nombre_plan}» está en la papelera. Restaurá el plan primero.");
+            }
+
+            if (($tarifa = $organizacion->tarifa()) !== null) {
+                Bloqueo::tomar($tarifa);
+            }
+
+            if ($tarifa?->trashed() !== false) {
+                throw new ReglaDeNegocio("No se puede restaurar: el plan «{$organizacion->plan->nombre_plan}» ya no ofrece la modalidad «{$organizacion->modalidad->nombre_modalidad}». Restaurá la tarifa primero.");
+            }
+
+            $organizacion->restore();
+
+            return $organizacion;
+        });
+    }
+
+    /**
+     * RN-09: el plan y su tarifa siguen activos. El formulario ya lo comprobó, pero pudieron borrarse después: se
+     * vuelve a ver bajo el mismo bloqueo que toma quien los borra. Plan antes que tarifa (orden de Bloqueo).
+     *
+     * @throws ValidationException
+     */
+    private function exigirTarifaVigente(Organizacion $organizacion): void
+    {
+        if (Bloqueo::vigente(Plan::query()->whereKey($organizacion->id_plan)) === null) {
+            throw ValidationException::withMessages(['id_plan' => 'Ese plan ya no está disponible. Elegí otro.']);
         }
 
-        if ($organizacion->tarifa()?->trashed() !== false) {
-            throw new ReglaDeNegocio("No se puede restaurar: el plan «{$organizacion->plan->nombre_plan}» ya no ofrece la modalidad «{$organizacion->modalidad->nombre_modalidad}». Restaurá la tarifa primero.");
+        $tarifa = PlanTarifa::query()->where('id_plan', $organizacion->id_plan)->where('id_modalidad', $organizacion->id_modalidad);
+
+        if (Bloqueo::vigente($tarifa) === null) {
+            throw ValidationException::withMessages(['id_modalidad' => 'Esa tarifa ya no está disponible. Elegí otra.']);
         }
-
-        $organizacion->restore();
-
-        return $organizacion;
     }
 
     /**

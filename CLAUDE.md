@@ -80,6 +80,20 @@ La skill dice que «si no hay reglas de roles, todos los autenticados comparten 
 - Roles: Superadministrador, Administrador de organización, Organizador, Registro de entrada, Participante.
 - Cada entidad nueva lleva su prueba de aislamiento. Ningún usuario puede ver datos de otra organización ni por URL ni por API.
 
+### 3.1.1 Verificar, decidir y escribir: el bloqueo va antes de leer
+
+**Toda regla de la forma «contar o verificar algo relacionado, decidir, escribir» toma el bloqueo antes de leer, y la verificación va dentro del mismo bloqueo.** Cupo, límites del plan, saldo, «no se borra si está en uso», «no se edita si está terminado», «no se asigna si está borrado».
+
+**Excepción:** cuando un `UNIQUE` respalda la comprobación, la base es la garantía y no hace falta.
+
+- **Se hace con `App\Support\Bloqueo`**, no a mano: `sobre([$fila], fn …)` cuando la fila ya se tiene (la que se borra, el evento que se cambia), `vigente($consulta)` cuando llega un id y hay que ver que siga sirviendo, y `tomar($fila)` dentro de una transacción ya abierta. `tomar()` vuelve a cargar el modelo: va antes de `fill()`.
+- **Quien borra y quien usa bloquean la misma fila.** Bloquear solo al que borra no alcanza.
+- **La validación del Form Request no cuenta:** corre antes del bloqueo. El servicio vuelve a comprobar.
+- **El conteo va después del bloqueo.** Con REPEATABLE READ, la primera lectura sin bloqueo fija lo que se ve en toda la transacción.
+- **Orden, para no trabarse:** organización → evento → tipo → sede → participante, y plan → tarifa.
+- El cupo, el saldo, el límite del plan y el último administrador ya cumplían la regla con su propio `lockForUpdate`.
+- **Cada regla nueva lleva su caso en `tests/Concurrencia`** (cómo se escribe: `docs/plan-commits.md` §6).
+
 ### 3.2 Los datos derivados no se recalculan
 
 El esquema trae tres vistas y son la fuente:

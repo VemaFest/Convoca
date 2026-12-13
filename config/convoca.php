@@ -50,6 +50,9 @@ return [
             4 => 'danger',    // Cancelada
         ],
 
+        // El estado de pago sale de la vista como texto (RF-M3-17).
+        'estado_pago' => ['Sin costo' => 'neutral', 'Pagado' => 'success', 'Parcial' => 'warning', 'Pendiente' => 'danger'],
+
         'estado_tarea' => [
             1 => 'neutral',   // Pendiente
             2 => 'info',      // En proceso

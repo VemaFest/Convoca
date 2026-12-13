@@ -320,15 +320,16 @@ describe('el logo (RNF-10)', function () {
     test('si la base falla al guardar, el logo subido se borra para no dejar huérfanos', function () {
         // Fuerza el fallo después de guardar el archivo: el servicio se llama directo, sin validar.
         $servicio = app(OrganizacionService::class);
+        Organizacion::factory()->deTarifa($this->tarifa)->create(['slug' => 'rota']);
         $datos = [
-            'nombre_organizacion' => 'Rota', 'slug' => 'rota',
-            'id_plan' => 9999, 'id_modalidad' => 9999, // la llave compuesta lo rechaza
+            'nombre_organizacion' => 'Rota', 'slug' => 'rota', // repetido: el UNIQUE lo rechaza
+            'id_plan' => $this->tarifa->id_plan, 'id_modalidad' => $this->tarifa->id_modalidad,
             'logo' => UploadedFile::fake()->image('logo.png'),
         ] + datosDelAdministrador();
 
         expect(fn () => $servicio->crear($datos))->toThrow(QueryException::class);
 
-        expect(Storage::disk('public')->allFiles())->toBeEmpty()->and(Organizacion::count())->toBe(0);
+        expect(Storage::disk('public')->allFiles())->toBeEmpty()->and(Organizacion::count())->toBe(1);
     });
 
     test('la ruta guardada es relativa al disco public, que es la que usa <x-ui.org-logo>', function () {

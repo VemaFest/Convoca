@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Sin ruta propia: acá van los comprobantes, que salen solo por la ruta autorizada (RD-14).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

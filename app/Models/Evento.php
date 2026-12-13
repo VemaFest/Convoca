@@ -76,6 +76,18 @@ class Evento extends ModelBase
         return in_array($this->id_estado_evento, EstadoEvento::TERMINALES, true);
     }
 
+    /** RN-16: solo un evento Abierto recibe inscripciones. */
+    public function admiteInscripciones(): bool
+    {
+        return $this->id_estado_evento === EstadoEvento::ABIERTO;
+    }
+
+    /** RN-41: en Abierto y Cerrado sus inscripciones todavía cambian; en Finalizado y Cancelado, no. */
+    public function permiteCambiarInscripciones(): bool
+    {
+        return in_array($this->id_estado_evento, [EstadoEvento::ABIERTO, EstadoEvento::CERRADO], true);
+    }
+
     /**
      * El costo como se muestra: cero es un evento gratuito (RF-M1-06), no un dato que falte.
      */
@@ -116,5 +128,15 @@ class Evento extends ModelBase
     protected function childRouteBindingRelationshipName($childType): string
     {
         return $childType === 'actividad' ? 'actividades' : parent::childRouteBindingRelationshipName($childType);
+    }
+
+    /**
+     * Los inscritos en el evento (RF-M3-01).
+     *
+     * @return HasMany<Inscripcion, $this>
+     */
+    public function inscripciones(): HasMany
+    {
+        return $this->hasMany(Inscripcion::class, 'id_evento', 'id_evento');
     }
 }

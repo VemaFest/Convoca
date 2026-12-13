@@ -4,7 +4,7 @@ Sistema web de gestión de eventos multi-organización. Laravel con Blade SSR y 
 
 ## Base ISC305
 
-Código base de la Fase 0. Las instrucciones del repositorio están en `CLAUDE.md` y el orden de trabajo en `docs/plan-commits.md`.
+Versión, configuración, módulos, API y pruebas. Las instrucciones del repositorio están en `CLAUDE.md` y el orden de trabajo en `docs/plan-commits.md`.
 
 ### Versiones
 
@@ -13,6 +13,8 @@ Código base de la Fase 0. Las instrucciones del repositorio están en `CLAUDE.m
 | PHP | 8.5 |
 | Laravel | 13.46 |
 | Laravel Sanctum | 4.5 |
+| spatie/laravel-permission | 8.6 (roles por organización) |
+| barryvdh/laravel-dompdf | 3.1 (recibos de pago) |
 | Pest | 5.4 |
 | Tailwind CSS | 4 con `@tailwindcss/vite` y Vite 8 |
 | Base de datos | MariaDB 10.11 (compatibilidad con MySQL 8 por verificar antes de la entrega) |
@@ -46,33 +48,74 @@ php artisan storage:link
 
 La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` sin esa variable queda igual en esa zona.
 
-### Qué incluye
+### Módulos
 
-- `ModelBase`: borrado suave y auditoría automática (`created_by`, `updated_by`, `deleted_by`). El actor sale de `Auth::id()`, nunca de la petición. `User` no hereda de ella.
-- Login web con sesión y CSRF (`/login`, `/logout`), límite de 6 intentos fallidos por minuto por usuario y 20 por IP. El área privada está bajo `auth`.
-- API con Sanctum, bajo el prefijo `/api`:
-
-| Método | Ruta | Protección |
+| Módulo | Qué hay | Estado |
 |---|---|---|
-| `POST` | `/api/login` | Pública, 6 por minuto |
-| `GET` | `/api/me` | `auth:sanctum`, 60 por minuto |
-| `POST` | `/api/logout` | `auth:sanctum`, revoca solo el token actual |
+| Base | Login, roles por organización, aislamiento entre organizaciones, auditoría y borrado suave | Hecho |
+| 0. Plataforma | Planes, tarifas, organizaciones (con su primer administrador) y usuarios | Hecho |
+| 1. Eventos | Tipos de evento, sedes, eventos con su ciclo de estados y agenda de actividades | Hecho |
+| 2. Participantes | Participantes, contactos de emergencia e historial de eventos | Hecho (la importación de RF-M2-08 no está) |
+| 3. Inscripciones y pagos | Inscripción con cupo y lista de espera, estados, exoneración, pagos con comprobante, anulación y recibo en PDF | Hecho |
+| 4 a 8 | Asistencia, comités, portal público, gafetes e informes | Pendiente |
 
-El token es de tipo Bearer y dura dos horas. Un usuario inicia sesión con `username`, no con correo.
+El participante todavía no se inscribe solo ni ve su estado de cuenta: ese autoservicio llega con el módulo 7.
 
-- Siete catálogos globales con sus migraciones y modelos: sexo, modalidades de cobro, estados de evento, estados de inscripción, métodos de pago, roles de comité y estados de tarea.
+- `ModelBase` da borrado suave y auditoría (`created_by`, `updated_by`, `deleted_by`). El actor sale de `Auth::id()`, nunca de la petición. `User` no hereda de ella.
+- Cada organización ve solo lo suyo, por un Global Scope (`App\Support\Inquilino`). El Superadministrador «actúa como»: entra a una organización desde su listado.
+- Toda regla de «contar o verificar, decidir, escribir» bloquea antes de leer (`App\Support\Bloqueo`, `CLAUDE.md` §3.1.1).
+- Las pantallas funcionan sin JavaScript; los listados filtran y paginan en el servidor.
+
+### API
+
+Prefijo `/api`. Todo pide `Authorization: Bearer <token>` salvo `POST /login`, que recibe `username` y `password`; el token dura dos horas. Las rutas protegidas admiten 60 peticiones por minuto. El login admite 6 fallos por minuto por usuario y 20 por IP. La web usa sesión y CSRF, no tokens.
+
+| Recurso | Rutas |
+|---|---|
+| Sesión | `POST /login` · `GET /me` · `POST /logout` · `PUT /perfil/password` |
+| Planes y tarifas | CRUD en `/planes` y `/planes/{plan}/tarifas` |
+| Organizaciones | CRUD en `/organizaciones` · `PATCH /organizaciones/{id}/estado` |
+| Usuarios | listar, crear, ver y actualizar en `/usuarios` · `PATCH /usuarios/{id}/password` |
+| Tipos de evento y sedes | CRUD en `/tipos-evento` y `/sedes` |
+| Eventos | CRUD en `/eventos` · `PATCH /eventos/{id}/estado` |
+| Actividades | CRUD en `/eventos/{evento}/actividades` |
+| Participantes | CRUD en `/participantes` · `GET /participantes/buscar` · `GET /participantes/{id}/historial` |
+| Contactos | `GET\|POST /participantes/{id}/contactos` · `GET\|PUT\|DELETE /contactos/{id}` |
+| Inscripciones | `POST /inscripciones` · `GET\|DELETE /inscripciones/{id}` · `GET /eventos/{evento}/inscripciones` · `GET /eventos/{evento}/lista-espera` · `GET /inscripciones/{id}/saldo` · `PATCH /inscripciones/{id}/estado` · `POST /inscripciones/{id}/promover` · `POST /inscripciones/{id}/exonerar` |
+| Pagos | `GET\|POST /inscripciones/{id}/pagos` · `GET\|DELETE /pagos/{id}` · `GET /pagos/{id}/comprobante` · `GET /pagos/{id}/recibo` |
+
+En los recursos con papelera (todos menos usuarios) hay además `GET …/papelera` y `POST …/{id}/restaurar`. La lista exacta sale de `php artisan route:list --path=api`.
+
+### Comandos
+
+```bash
+composer run dev                                 # servidor y Vite a la vez
+npm run build                                    # compilar el frontend
+php artisan route:list --path=api -v             # rutas y su protección
+php artisan db:seed --class=OrganizacionesDemoSeeder   # dos organizaciones de demostración
+php artisan db:seed --class=InscripcionesDemoSeeder    # eventos, inscripciones y pagos en demo-estandar
+vendor/bin/pint --dirty                          # formato de lo cambiado
+```
 
 ### Pruebas
 
 ```bash
-php artisan test
+php artisan test                                 # todo, unos tres minutos
+php artisan test tests/Feature/Inscripciones     # una carpeta o un archivo
+php artisan test tests/Concurrencia              # dos conexiones a MariaDB a la vez
 ```
 
 Las pruebas corren contra MariaDB, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
 
 **No corras la suite dos veces a la vez.** Todas las pruebas usan la misma base `convoca_test` y `RefreshDatabase` la reconstruye: dos corridas simultáneas (por ejemplo, una en segundo plano y otra en primer plano) se pisan y dan fallos que no son reales. Si una corrida falla de forma rara, esperá a que no haya otra en marcha y repetila antes de buscar el error en el código.
 
-Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.101.63 (Chromium 159), a 1280 y 375 px. Se comprobó el aspecto de las dos pantallas de los moldes; el listado con JS actualizando la tabla sin recargar; el camino sin JS con «Aplicar» y la paginación; el riel plegado a 375 px con la tabla haciendo scroll dentro de su caja; el orden de tabulación con el salto al contenido; y el anillo de foco visible. Las pruebas automáticas (`ListadoSinJsTest`, `MarcadoAccesibleTest`) validan el HTML del servidor, no anchos ni foco.
+`tests/mutaciones/mutlib.sh` rompe a propósito lo que una prueba dice cubrir y comprueba que caiga; su cabecera explica cómo usarlo.
+
+Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.101.63 (Chromium 159), a 1280 y 375 px. Se comprobó el aspecto de las dos pantallas de los moldes; el listado con JS actualizando la tabla sin recargar; el camino sin JS con «Aplicar» y la paginación; el riel plegado a 375 px con la tabla haciendo scroll dentro de su caja; el orden de tabulación con el salto al contenido; y el anillo de foco visible. Las pruebas automáticas (`ListadoSinJsTest`, `MarcadoAccesibleTest`) validan el HTML del servidor, no anchos ni foco. Las pantallas posteriores a esa fecha no tienen una prueba manual anotada.
+
+### Comprobantes de pago
+
+Se guardan en `storage/app/private/comprobantes` (nunca en `public`) y se ven solo por la aplicación. PHP trae `upload_max_filesize = 2M`: para admitir los 4 MB de RF-M3-18 hay que poner en `php.ini` `upload_max_filesize = 4M` (y `post_max_size` de 8M o más) y reiniciar el servidor. Mientras no se cambie, un archivo mayor se rechaza diciendo que es muy grande.
 
 ### Postman
 
@@ -80,9 +123,11 @@ Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una
 
 1. Antes de sembrar, definí `SEED_ADMIN_PASSWORD` en `.env`. En las variables de la colección, poné esa contraseña en `password` y revisá `base_url`. `username` ya trae `superadmin`.
 2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer. La colección **no cambia la contraseña del Superadministrador**. Sí cambia la del administrador de organización que ella misma crea (es generada, y el sistema obliga a cambiarla antes de usarla): esa cuenta es desechable. Si `SEED_ADMIN_PASSWORD` quedó vacía, antes de correrla entrá una vez por la web, cambiá la contraseña generada y poné la nueva en `password`.
-3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`, `sede_id`, `evento_id`, `actividad_id`, `participante_id`) y las demás lo usan: no hay ids que escribir.
-4. Usuarios, Tipos de evento, Sedes, Eventos, Actividades y Participantes los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
+3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`, `sede_id`, `evento_id`, `actividad_id`, `participante_id`, `contacto_id`, `inscripcion_id`, `pagador_id`, `pago_inscripcion_id`, `pago_id`) y las demás lo usan: no hay ids que escribir.
+4. De Usuarios a Pagos, las carpetas las atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
 5. `Logout` va al final a propósito: revoca el token.
+
+Para correrla entera con el Runner, poné un **Delay de 1100 ms**: la API admite 60 peticiones por minuto por usuario y sin pausa responde 429.
 
 La colección no guarda tokens ni contraseñas reales: `password` y `admin_password` vienen vacías, y el ejemplo guardado del 201 lleva «(se muestra una sola vez)» en lugar de una contraseña. Al regenerar ejemplos, no guardar la respuesta real de `Crear organización`. Cada petición trae un ejemplo por escenario (éxito, validación, permiso, otra organización); su código y su forma se comprobaron contra el servidor real. Los de Sedes y Eventos se generaron ejecutando cada escenario contra la aplicación desde una prueba. La suite corre la colección entera en cada ejecución (`tests/Feature/Base/ColeccionPostmanTest.php`), así que no hace falta recorrerla a mano.
 
@@ -90,63 +135,3 @@ La colección no guarda tokens ni contraseñas reales: `password` y `admin_passw
 
 La configuración inicial del proyecto (`.env.example` y metadatos de `composer.json`) quedó dentro del commit `f090aa3`, junto a los documentos, y no tiene un commit propio.
 
----
-
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

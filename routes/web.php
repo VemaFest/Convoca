@@ -6,8 +6,11 @@ use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
+use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
+use App\Http\Controllers\Web\PagoController;
 use App\Http\Controllers\Web\ParticipanteController;
+use App\Http\Controllers\Web\ParticipanteHistorialController;
 use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
@@ -83,6 +86,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('participante')->name('participantes.eliminar');
         Route::post('participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
             ->whereNumber('participante')->withTrashed()->name('participantes.restaurar');
+        Route::get('participantes/{participante}/historial', [ParticipanteHistorialController::class, 'index'])
+            ->whereNumber('participante')->name('participantes.historial');
         Route::resource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
             ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('participante');
 
@@ -135,6 +140,47 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->whereNumber(['evento', 'actividad'])
             ->scoped();
+    });
+
+    // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('eventos/{evento}/inscripciones/crear', [InscripcionController::class, 'create'])
+            ->whereNumber('evento')->name('eventos.inscripciones.create');
+        Route::get('eventos/{evento}/inscripciones/papelera', [InscripcionController::class, 'papelera'])
+            ->whereNumber('evento')->name('eventos.inscripciones.papelera');
+        Route::get('inscripciones/{inscripcion}/eliminar', [InscripcionController::class, 'eliminar'])
+            ->whereNumber('inscripcion')->name('inscripciones.eliminar');
+        Route::delete('inscripciones/{inscripcion}', [InscripcionController::class, 'destroy'])
+            ->whereNumber('inscripcion')->name('inscripciones.destroy');
+        Route::post('inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
+            ->whereNumber('inscripcion')->withTrashed()->name('inscripciones.restaurar');
+        Route::get('eventos/{evento}/inscripciones', [InscripcionController::class, 'index'])
+            ->whereNumber('evento')->name('eventos.inscripciones.index');
+        Route::post('eventos/{evento}/inscripciones', [InscripcionController::class, 'store'])
+            ->whereNumber('evento')->name('eventos.inscripciones.store');
+        Route::get('inscripciones/{inscripcion}/pagos/crear', [PagoController::class, 'create'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.create');
+        Route::get('inscripciones/{inscripcion}/pagos', [PagoController::class, 'index'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.index');
+        Route::post('inscripciones/{inscripcion}/pagos', [PagoController::class, 'store'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.store');
+        Route::get('pagos/{pago}/comprobante', [PagoController::class, 'comprobante'])
+            ->whereNumber('pago')->withTrashed()->name('pagos.comprobante');
+        Route::get('inscripciones/{inscripcion}/pagos/papelera', [PagoController::class, 'papelera'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.papelera');
+        Route::get('pagos/{pago}/recibo', [PagoController::class, 'recibo'])->whereNumber('pago')->name('pagos.recibo');
+        Route::get('pagos/{pago}/anular', [PagoController::class, 'anular'])->whereNumber('pago')->name('pagos.anular');
+        Route::delete('pagos/{pago}', [PagoController::class, 'destroy'])->whereNumber('pago')->name('pagos.destroy');
+        Route::post('pagos/{pago}/restaurar', [PagoController::class, 'restaurar'])
+            ->whereNumber('pago')->withTrashed()->name('pagos.restaurar');
+        Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
+            ->whereNumber('inscripcion')->name('inscripciones.show');
+        Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])
+            ->whereNumber('inscripcion')->name('inscripciones.estado');
+        Route::get('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'formularioExonerar'])
+            ->whereNumber('inscripcion')->name('inscripciones.exonerar.formulario');
+        Route::post('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])
+            ->whereNumber('inscripcion')->name('inscripciones.exonerar');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

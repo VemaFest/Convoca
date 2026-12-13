@@ -457,31 +457,49 @@ test(actividades): cubrir permisos y aislamiento en la API
 >   módulo 3: dependen de `inscripciones` y de `vista_inscripciones_saldo`, que no existen todavía.
 > - **Importar participantes (RF-M2-08)** va al módulo 8, donde entra `maatwebsite/excel` y cubre CSV y Excel de una vez.
 
-### Módulo 3 — Inscripciones y pagos (19 commits)
+### Módulo 3 — Inscripciones y pagos (24 commits)
 
 ```
 feat(inscripciones): crear migración y modelo con auditoría
 feat(inscripciones): definir relaciones con evento, participante y estado
 feat(inscripciones): generar token QR único al inscribir
+docs(inscripciones): escribir en el ERS las reglas de inscripciones y pagos
+
+feat(pagos): crear migración y modelo con auditoría
+feat(pagos): definir relaciones con inscripción y método de pago
+feat(pagos): crear las vistas de saldo y de resumen de eventos
+
 feat(inscripciones): agregar inscripción con copia del costo del evento
 feat(inscripciones): validar cupo y derivar a lista de espera
-feat(inscripciones): agregar listado con filtros de estado, pago y asistencia
+feat(inscripciones): agregar listado con filtros de estado y pago
 feat(inscripciones): agregar cambio de estado y promoción desde lista de espera
 feat(inscripciones): agregar exoneración de monto con observación
 feat(inscripciones): agregar borrado suave y papelera
 feat(inscripciones): exponer API protegida y documentar en Postman
 
-feat(pagos): crear migración y modelo con auditoría
-feat(pagos): definir relaciones con inscripción y método de pago
 feat(pagos): agregar registro de pago con comprobante
 feat(pagos): validar que la suma de pagos no supere el monto
-feat(pagos): agregar vista de saldo desde vista_inscripciones_saldo
-feat(pagos): agregar anulación de pago y recibo imprimible
+feat(pagos): mostrar saldo y estado de pago desde vista_inscripciones_saldo
+feat(pagos): agregar anulación de pagos y papelera
+feat(pagos): emitir recibo imprimible
 feat(pagos): exponer API protegida y documentar en Postman
 
 feat(participantes): agregar historial de eventos del participante
 feat(participantes): impedir borrar con inscripciones activas
+docs(base): actualizar README con módulos, endpoints y comandos
+chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
+
+> **Reordenado** (13 dic 2026): los pagos (tabla y vistas) van antes del listado de inscripciones, que filtra por estado de
+> pago, y del cupo, que se lee de `vista_eventos_resumen`. `vista_asistencia_evento` necesita `asistencias_evento`: se
+> crea en el módulo 4, **y con ella el filtro por asistencia del listado (RF-M3-11)**.
+
+> **Historial sin asistencia** (13 dic 2026): el historial de RF-M2-06 muestra evento, estado y saldo; la asistencia se
+> agrega en el módulo 4, con `vista_asistencia_evento`.
+
+> **Autoservicio del participante diferido al módulo 7** (13 dic 2026): RF-M3-13 (inscribirse solo), RF-M3-21 (estado de
+> cuenta) y `/mis-inscripciones` van con `/mi-perfil`. La superficie del participante es **un bloque único** y su contenido
+> principal es el gafete, que llega en ese módulo.
 
 ### Módulo 4 — Asistencia (7 commits)
 
@@ -560,9 +578,10 @@ feat(gafetes): exponer API de gafetes y documentar en Postman
 ```
 
 > **`/mi-perfil`, el panel del participante, se difiere acá** (13 dic 2026): commit
-> `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7. El ERS lo nombra en las rutas
-> (§6), en el rol Participante y como «propio» en §8.4, sin número de requisito. Lo que ese panel muestra (inscripciones,
-> saldo, gafete y tareas de comité) no existe antes; hacerlo tras «vincular usuario» sería una pantalla casi vacía.
+> `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7, junto con el autoservicio del
+> módulo 3 (RF-M3-13, RF-M3-21, `/mis-inscripciones`). La razón: la superficie del participante es un bloque único y su
+> contenido principal es el gafete, que llega en este módulo. El ERS lo nombra en las rutas (§6), en el rol
+> Participante y como «propio» en §8.4, sin número de requisito.
 
 ### Módulo 8 — Dashboards e informes (9 commits)
 
@@ -634,9 +653,17 @@ La arquitectura se repite 25 veces. Un error de patrón detectado en una entidad
 - La revisión no cambia: entidad por entidad, con su reporte al cerrar.
 
 **Límites conocidos de la suite** (lo que ninguna prueba cubre, aceptado):
-- **Altas simultáneas y el límite del plan:** quitar el `lockForUpdate` de `LimiteDelPlan` no hace caer ninguna prueba; con una sola conexión no se puede simular.
+- ~~Altas simultáneas y los bloqueos de fila~~ **cubierto** (13 dic 2026): `tests/Concurrencia` usa dos conexiones reales a MariaDB; «otra petición» confirma justo después de la primera consulta de la transacción. Cae si se quita el `lockForUpdate` del cupo, del límite del plan o del último administrador, o si algo se lee antes de bloquear. **Todo contar-decidir-escribir nuevo lleva su caso ahí.**
 - **El JavaScript** no tiene prueba automática: se comprueba a mano con las listas de cada pantalla.
 - **Lo que depende del host** es invisible: el cliente de pruebas usa `localhost`.
+
+**Pruebas de concurrencia (`tests/Concurrencia`).** Para toda regla de `CLAUDE.md` §3.1.1.
+- **Primero en rojo**, antes de tocar el código. Si no se puede reproducir, se dice y no se arregla a ciegas: puede que el invariante lo sostenga otra cosa.
+- No usan `RefreshDatabase`: los datos se confirman de verdad para que la segunda conexión los vea. `tests/Pest.php` prepara la conexión `otra` y hace reconstruir la base después.
+- `mientrasOtraPeticion($otra, $accion, $tras)` (`tests/Concurrencia/Ayuda.php`) corre `$otra` en la segunda conexión, con los servicios de verdad, a mitad de `$accion`: después de la primera consulta de su transacción, o de la primera que contenga `$tras`. Que `$otra` quede esperando el bloqueo (1 s) es el resultado correcto. Se afirma **cómo quedó la base**.
+- Los dos órdenes: la otra borra mientras esta usa, y la otra usa mientras esta borra. En «usar», además, que la otra entre **después de la comprobación y antes de guardar** (`$tras` = `from `tabla``): sin ese caso, quitar el bloqueo de `vigente()` no hacía caer nada.
+- Aparte, sin carrera: el dato cambia entre la validación del formulario y la escritura.
+- **Trampa:** un modelo creado en la primera conexión la conserva. Dentro de `$otra` se carga por id (`Plan::findOrFail($id)`), nunca por la relación de un modelo ya cargado: el bloqueo correría en la propia transacción y no esperaría a nadie.
 
 **Fuera de la secuencia.**
 - Cualquier commit que no esté en este plan (un `fix`, un `chore`, algo improvisado) **necesita autorización antes de commitear**. La libertad es para los siete planificados, no para lo que surja.
@@ -694,3 +721,5 @@ Una rama por módulo. `main` solo recibe lo que ya fue revisado y fusionado. Si 
 - [ ] No hay `.env` ni credenciales en el commit
 - [ ] El commit va encadenado a la suite, para que una en rojo lo impida: `set -o pipefail; php artisan test --compact | tail -1 && git add … && git commit …`. Sin `pipefail` el `tail` devuelve 0 y el commit pasa igual
 - [ ] Una prueba que depende del límite del plan lo fija ella misma; no lo hereda del valor que sortee la fábrica
+- [ ] `git add` con **rutas explícitas**, nunca `-A` ni `.`: con ellos entra lo que esté en el árbol, incluido lo que nadie está mirando. Después, `git show --name-status HEAD`
+- [ ] Ningún archivo se saca del árbol para acotar una corrida. Se le pasa la ruta al corredor (`php artisan test <archivo>`, `mut_iniciar <archivo>`) o se excluye con `--exclude-filter`

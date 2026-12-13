@@ -5,7 +5,9 @@ use App\Models\User;
 use App\Support\Inquilino;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
@@ -26,6 +28,16 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// Las de dos conexiones confirman sus datos de verdad: no pueden ir dentro de la transacción de RefreshDatabase.
+require_once __DIR__.'/Concurrencia/Ayuda.php';
+
+pest()->extend(TestCase::class)
+    ->use(DatabaseTruncation::class)
+    ->beforeEach(fn () => prepararOtraConexion())
+    // La siguiente prueba normal reconstruye la base: acá quedan filas confirmadas de verdad.
+    ->afterAll(fn () => RefreshDatabaseState::$migrated = false)
+    ->in('Concurrencia');
 
 /*
 |--------------------------------------------------------------------------
