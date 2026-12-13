@@ -733,6 +733,8 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 
 **Aclaración a la fila «Participantes» (13 dic 2026).** La nota ¹ se le aplica también: eliminar, ver la papelera y restaurar un participante son del Administrador de organización. Un participante pesa más que un catálogo, porque arrastra inscripciones, asistencia y pagos.
 
+**Aclaración a la fila «Contactos de emergencia» (13 dic 2026).** El Organizador **sí** elimina contactos; la papelera y restaurar son del Administrador. La diferencia con «Participantes» es deliberada: un contacto es un dato subordinado, que no arrastra inscripciones ni pagos, y corregirlo es parte de mantener el padrón.
+
 ---
 
 **Fin del documento.**
