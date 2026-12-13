@@ -28,6 +28,7 @@ class InscripcionService
 
         return DB::transaction(function () use ($evento, $participante, $datos): Inscripcion {
             $this->cupo->bloquear($evento);
+            $this->exigirAbierto($evento->refresh()); // pudo cerrarse mientras se esperaba el bloqueo.
             $this->exigirSinInscripcion($evento, $participante);
 
             $inscripcion = new Inscripcion([
@@ -52,8 +53,11 @@ class InscripcionService
      */
     public function exonerar(Inscripcion $inscripcion, string $motivo): void
     {
-        DB::transaction(function () use ($inscripcion, $motivo): void {
-            $this->cupo->bloquear($inscripcion->evento);
+        $evento = $inscripcion->evento; // antes de la transacción: adentro, primero el bloqueo.
+
+        DB::transaction(function () use ($inscripcion, $evento, $motivo): void {
+            $this->cupo->bloquear($evento);
+            $evento->refresh();
             $this->exigirExonerable($inscripcion);
 
             $inscripcion->monto = 0;
@@ -86,8 +90,11 @@ class InscripcionService
      */
     public function eliminar(Inscripcion $inscripcion): void
     {
-        DB::transaction(function () use ($inscripcion): void {
-            $this->cupo->bloquear($inscripcion->evento);
+        $evento = $inscripcion->evento; // antes de la transacción: adentro, primero el bloqueo.
+
+        DB::transaction(function () use ($inscripcion, $evento): void {
+            $this->cupo->bloquear($evento);
+            $evento->refresh();
             $this->exigirEliminable($inscripcion);
             $inscripcion->delete();
         });
@@ -114,10 +121,11 @@ class InscripcionService
      */
     public function restaurar(Inscripcion $inscripcion): ?string
     {
-        return DB::transaction(function () use ($inscripcion): ?string {
-            $evento = $inscripcion->evento;
+        $evento = $inscripcion->evento; // antes de la transacción: adentro, primero el bloqueo.
+
+        return DB::transaction(function () use ($inscripcion, $evento): ?string {
             $this->cupo->bloquear($evento);
-            $this->estados->exigirModificable($evento);
+            $this->estados->exigirModificable($evento->refresh());
             $participante = $inscripcion->participante;
 
             if ($participante->trashed()) {
