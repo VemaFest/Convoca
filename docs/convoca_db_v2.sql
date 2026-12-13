@@ -23,6 +23,11 @@
 --   * tareas_comite: la llave compuesta (id_comite, id_miembro) garantiza en la base
 --     que el responsable pertenece al comité de la tarea.
 --
+-- Cambios posteriores a v2.0:
+--   * 2026-12-12, sedes.chk_sede_coordenadas: la segunda rama exige las dos coordenadas
+--     con IS NOT NULL. Motivo: con una NULL la expresión daba NULL, no FALSE, y MySQL
+--     acepta la fila; el CHECK no hacía cumplir «ambas o ninguna» (RN-17).
+--
 -- MULTI-ORGANIZACIÓN: una sola base de datos. Tienen id_organizacion las tablas que
 -- son propias de una organización: sedes, catalogo_tipos_evento, eventos, participantes
 -- (y users). Las demás tablas la heredan por su evento o participante. Las llaves
@@ -287,7 +292,8 @@ CREATE TABLE sedes (
     UNIQUE KEY uq_sede_nombre (id_organizacion, nombre_sede),
     CONSTRAINT chk_sede_coordenadas CHECK (
         (latitud IS NULL AND longitud IS NULL)
-        OR (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180)
+        OR (latitud IS NOT NULL AND longitud IS NOT NULL
+            AND latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180)
     )
 );
 
