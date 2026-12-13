@@ -93,6 +93,7 @@ composer run dev                                 # servidor y Vite a la vez
 npm run build                                    # compilar el frontend
 php artisan route:list --path=api -v             # rutas y su protección
 php artisan db:seed --class=OrganizacionesDemoSeeder   # dos organizaciones de demostración
+php artisan db:seed --class=InscripcionesDemoSeeder    # eventos, inscripciones y pagos en demo-estandar
 vendor/bin/pint --dirty                          # formato de lo cambiado
 ```
 
