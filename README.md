@@ -15,6 +15,8 @@ Versión, configuración, módulos, API y pruebas. Las instrucciones del reposit
 | Laravel Sanctum | 4.5 |
 | spatie/laravel-permission | 8.6 (roles por organización) |
 | barryvdh/laravel-dompdf | 3.1 (recibos de pago) |
+| bacon/bacon-qr-code | 3.1 (códigos QR) |
+| jsQR | 1.4 (lectura con la cámara) |
 | Pest | 5.4 |
 | Tailwind CSS | 4 con `@tailwindcss/vite` y Vite 8 |
 | Base de datos | MariaDB 10.11 (compatibilidad con MySQL 8 por verificar antes de la entrega) |
@@ -57,7 +59,8 @@ La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` s
 | 1. Eventos | Tipos de evento, sedes, eventos con su ciclo de estados y agenda de actividades | Hecho |
 | 2. Participantes | Participantes, contactos de emergencia e historial de eventos | Hecho (la importación de RF-M2-08 no está) |
 | 3. Inscripciones y pagos | Inscripción con cupo y lista de espera, estados, exoneración, pagos con comprobante, anulación y recibo en PDF | Hecho |
-| 4 a 8 | Asistencia, comités, portal público, gafetes e informes | Pendiente |
+| 4. Asistencia | Registro de entrada por código QR o por nombre, anulación, presentes y ausentes | Hecho (la cámara falta probarla en un teléfono) |
+| 5 a 8 | Comités, portal público, gafetes e informes | Pendiente |
 
 El participante todavía no se inscribe solo ni ve su estado de cuenta: ese autoservicio llega con el módulo 7.
 
@@ -83,6 +86,7 @@ Prefijo `/api`. Todo pide `Authorization: Bearer <token>` salvo `POST /login`, q
 | Contactos | `GET\|POST /participantes/{id}/contactos` · `GET\|PUT\|DELETE /contactos/{id}` |
 | Inscripciones | `POST /inscripciones` · `GET\|DELETE /inscripciones/{id}` · `GET /eventos/{evento}/inscripciones` · `GET /eventos/{evento}/lista-espera` · `GET /inscripciones/{id}/saldo` · `PATCH /inscripciones/{id}/estado` · `POST /inscripciones/{id}/promover` · `POST /inscripciones/{id}/exonerar` |
 | Pagos | `GET\|POST /inscripciones/{id}/pagos` · `GET\|DELETE /pagos/{id}` · `GET /pagos/{id}/comprobante` · `GET /pagos/{id}/recibo` |
+| Asistencia | `POST /asistencias/escanear` · `GET /inscripciones/buscar?q=` · `GET /eventos/{id}/asistencia` · `GET /eventos/{id}/asistencia/totales` · `DELETE /asistencias/{id}` |
 
 En los recursos con papelera (todos menos usuarios) hay además `GET …/papelera` y `POST …/{id}/restaurar`. La lista exacta sale de `php artisan route:list --path=api`.
 
@@ -94,6 +98,7 @@ npm run build                                    # compilar el frontend
 php artisan route:list --path=api -v             # rutas y su protección
 php artisan db:seed --class=OrganizacionesDemoSeeder   # dos organizaciones de demostración
 php artisan db:seed --class=InscripcionesDemoSeeder    # eventos, inscripciones y pagos en demo-estandar
+php artisan convoca:qr-demo                      # solo local: QR de prueba para la cámara
 vendor/bin/pint --dirty                          # formato de lo cambiado
 ```
 
@@ -113,6 +118,12 @@ Las pruebas corren contra MariaDB, en la base aparte `convoca_test` definida en 
 
 Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.101.63 (Chromium 159), a 1280 y 375 px. Se comprobó el aspecto de las dos pantallas de los moldes; el listado con JS actualizando la tabla sin recargar; el camino sin JS con «Aplicar» y la paginación; el riel plegado a 375 px con la tabla haciendo scroll dentro de su caja; el orden de tabulación con el salto al contenido; y el anillo de foco visible. Las pruebas automáticas (`ListadoSinJsTest`, `MarcadoAccesibleTest`) validan el HTML del servidor, no anchos ni foco. Las pantallas posteriores a esa fecha no tienen una prueba manual anotada.
 
+### Registro de entrada
+
+Se registra en eventos Abiertos o Cerrados y solo a inscripciones Confirmadas. El código se escribe o se escanea; sin gafete se busca por nombre o identidad.
+
+**La cámara exige HTTPS o `localhost`**; abriendo la aplicación por una IP de la red no aparece. En Android se puede probar con el cable USB: en `chrome://inspect` de la computadora, reenviar el puerto 8000 y abrir `http://localhost:8000` en el teléfono. En iPhone hace falta un túnel HTTPS. Mientras no existan los gafetes (módulo 7), `php artisan convoca:qr-demo` genera en `storage/app/private/qr-demo.html` los QR de algunas inscripciones de demostración: se abre en la computadora y se escanea desde el teléfono. Los códigos son credenciales, así que el comando solo corre en local.
+
 ### Comprobantes de pago
 
 Se guardan en `storage/app/private/comprobantes` (nunca en `public`) y se ven solo por la aplicación. PHP trae `upload_max_filesize = 2M`: para admitir los 4 MB de RF-M3-18 hay que poner en `php.ini` `upload_max_filesize = 4M` (y `post_max_size` de 8M o más) y reiniciar el servidor. Mientras no se cambie, un archivo mayor se rechaza diciendo que es muy grande.
@@ -123,8 +134,8 @@ Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una
 
 1. Antes de sembrar, definí `SEED_ADMIN_PASSWORD` en `.env`. En las variables de la colección, poné esa contraseña en `password` y revisá `base_url`. `username` ya trae `superadmin`.
 2. `Login` guarda el token en `token`; las demás peticiones lo envían como Bearer. La colección **no cambia la contraseña del Superadministrador**. Sí cambia la del administrador de organización que ella misma crea (es generada, y el sistema obliga a cambiarla antes de usarla): esa cuenta es desechable. Si `SEED_ADMIN_PASSWORD` quedó vacía, antes de correrla entrá una vez por la web, cambiá la contraseña generada y poné la nueva en `password`.
-3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`, `sede_id`, `evento_id`, `actividad_id`, `participante_id`, `contacto_id`, `inscripcion_id`, `pagador_id`, `pago_inscripcion_id`, `pago_id`) y las demás lo usan: no hay ids que escribir.
-4. De Usuarios a Pagos, las carpetas las atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
+3. Los `Crear…` guardan el id que crean (`plan_id`, `tarifa_id`, `organizacion_id`, `usuario_id`, `tipo_evento_id`, `sede_id`, `evento_id`, `actividad_id`, `participante_id`, `contacto_id`, `inscripcion_id`, `pagador_id`, `pago_inscripcion_id`, `pago_id`, `asistencia_id`) y las demás lo usan: no hay ids que escribir.
+4. De Usuarios a Asistencia, las carpetas las atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios abre con `Login como administrador de la organización`, que usa el administrador que creó `Crear organización`: su contraseña la genera el sistema, llega una sola vez en el bloque `credenciales` del 201 y el script la guarda en `admin_password`.
 5. `Logout` va al final a propósito: revoca el token.
 
 Para correrla entera con el Runner, poné un **Delay de 1100 ms**: la API admite 60 peticiones por minuto por usuario y sin pausa responde 429.
