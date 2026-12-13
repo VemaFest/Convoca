@@ -118,6 +118,14 @@ function sedeEn(Organizacion $org, array $atributos, bool $conCoordenadas = fals
     return $sede;
 }
 
+/**
+ * @return array<int, string> los nombres que trae la tabla de un listado, en orden
+ */
+function nombresEnLista(string $url): array
+{
+    return test()->get($url)->assertOk()->viewData('sedes')->pluck('nombre_sede')->all();
+}
+
 describe('listado', function () {
     beforeEach(function () {
         sedeEn($this->orgA, ['nombre_sede' => 'Anexo Norte', 'direccion' => 'Avenida Real']);
@@ -154,6 +162,12 @@ describe('listado', function () {
         DB::enableQueryLog();
         $this->get(route('sedes.index', ['q' => 'Aula', 'per_page' => 10]))->assertSee('de 11')->assertSee('q=Aula', false);
         expect(collect(DB::getQueryLog())->pluck('query')->contains(fn ($sql) => str_contains($sql, 'from `sedes`') && str_contains($sql, 'order by `id_sede` asc')))->toBeTrue();
+    });
+
+    it('buscar y filtrar por ubicación a la vez exige las dos condiciones', function () {
+        // «Salón» está en el nombre de la que tiene coordenadas: el filtro «sin coordenadas» tiene que excluirla igual.
+        expect(nombresEnLista(route('sedes.index', ['q' => 'Salón', 'coordenadas' => '0'])))->toBe([])
+            ->and(nombresEnLista(route('sedes.index', ['q' => 'Avenida', 'coordenadas' => '1'])))->toBe([]);
     });
 
     it('el menú ofrece Sedes a quien las gestiona y no a los demás', function (string $propiedad, bool $visible) {
@@ -279,12 +293,23 @@ describe('borrado suave y papelera', function () {
         expect(filaDeSede('Salón de B')->deleted_at)->toBeNull();
     });
 
+    it('la papelera ordena por id', function () {
+        // Con la papelera vacía `paginate()` solo cuenta y no llega a lanzar la consulta con el orden.
+        $this->actingAs($this->adminA)->delete(route('sedes.destroy', $this->salonA));
+        DB::enableQueryLog();
+        $this->get(route('sedes.papelera'));
+
+        // Inspeccionando el SQL: MySQL devuelve en orden de llave primaria también sin el orderBy (CLAUDE.md §3.7).
+        expect(collect(DB::getQueryLog())->pluck('query')->contains(fn ($sql) => str_contains($sql, 'from `sedes`') && str_contains($sql, '`deleted_at` is not null') && str_contains($sql, 'order by `id_sede` asc')))->toBeTrue();
+    });
+
     it('la papelera busca y filtra por fecha de eliminación, no de creación', function () {
         $this->actingAs($this->adminA)->delete(route('sedes.destroy', $this->salonA));
         DB::table('sedes')->where('id_sede', $this->salonA->getKey())->update(['created_at' => '2020-01-01 10:00:00', 'deleted_at' => '2026-03-10 10:00:00']);
 
-        $this->get(route('sedes.papelera', ['desde' => '2026-03-10', 'hasta' => '2026-03-10']))->assertSee('Salón central');
-        $this->get(route('sedes.papelera', ['desde' => '2026-03-11']))->assertDontSee('Salón central');
+        // Se miran los datos de la tabla y no el texto de la página: el flash de «enviada a la papelera» nombra la sede.
+        expect(nombresEnLista(route('sedes.papelera', ['desde' => '2026-03-10', 'hasta' => '2026-03-10'])))->toBe(['Salón central'])
+            ->and(nombresEnLista(route('sedes.papelera', ['desde' => '2026-03-11'])))->toBe([]);
         $this->get(route('sedes.papelera', ['q' => 'no existe']))->assertSee('Ninguna sede de la papelera coincide');
     });
 });
