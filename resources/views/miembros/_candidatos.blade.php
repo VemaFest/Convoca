@@ -28,11 +28,13 @@
                                 @csrf
                                 <input type="hidden" name="id_participante" value="{{ $participante->getKey() }}">
                                 <label for="rol-{{ $participante->getKey() }}" class="sr-only">Rol de {{ $participante->nombreCompleto() }}</label>
-                                <select id="rol-{{ $participante->getKey() }}" name="id_rol_comite" class="select">
-                                    @foreach ($roles as $id => $nombre)
-                                        <option value="{{ $id }}" @selected($id === App\Models\RolComite::MIEMBRO)>{{ $nombre }}</option>
-                                    @endforeach
-                                </select>
+                                <div class="filter-item">
+                                    <select id="rol-{{ $participante->getKey() }}" name="id_rol_comite" class="select">
+                                        @foreach ($roles as $id => $nombre)
+                                            <option value="{{ $id }}" @selected($id === App\Models\RolComite::MIEMBRO)>{{ $nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                                 <button type="submit" class="btn btn-secondary">Agregar</button>
                             </form>
                         </td>
