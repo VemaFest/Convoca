@@ -74,6 +74,10 @@ Las pruebas corren contra MariaDB, en la base aparte `convoca_test` definida en 
 
 Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.101.63 (Chromium 159), a 1280 y 375 px. Se comprobó el aspecto de las dos pantallas de los moldes; el listado con JS actualizando la tabla sin recargar; el camino sin JS con «Aplicar» y la paginación; el riel plegado a 375 px con la tabla haciendo scroll dentro de su caja; el orden de tabulación con el salto al contenido; y el anillo de foco visible. Las pruebas automáticas (`ListadoSinJsTest`, `MarcadoAccesibleTest`) validan el HTML del servidor, no anchos ni foco.
 
+### Comprobantes de pago
+
+Se guardan en `storage/app/private/comprobantes` (nunca en `public`) y se ven solo por la aplicación. PHP trae `upload_max_filesize = 2M`: para admitir los 4 MB de RF-M3-18 hay que poner en `php.ini` `upload_max_filesize = 4M` (y `post_max_size` de 8M o más) y reiniciar el servidor.
+
 ### Postman
 
 Importar `docs/postman/coleccion.json` y correrla **en orden, una vez, sobre una base recién sembrada** (`php artisan migrate --seed`).

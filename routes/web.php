@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
+use App\Http\Controllers\Web\PagoController;
 use App\Http\Controllers\Web\ParticipanteController;
 use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
@@ -154,6 +155,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('evento')->name('eventos.inscripciones.index');
         Route::post('eventos/{evento}/inscripciones', [InscripcionController::class, 'store'])
             ->whereNumber('evento')->name('eventos.inscripciones.store');
+        Route::get('inscripciones/{inscripcion}/pagos/crear', [PagoController::class, 'create'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.create');
+        Route::post('inscripciones/{inscripcion}/pagos', [PagoController::class, 'store'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.store');
+        Route::get('pagos/{pago}/comprobante', [PagoController::class, 'comprobante'])
+            ->whereNumber('pago')->name('pagos.comprobante');
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.show');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])
