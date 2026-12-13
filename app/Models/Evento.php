@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAOrganizacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Evento de una organización. Tiene `id_organizacion` propio, así que lleva el Global Scope.
@@ -97,5 +98,23 @@ class Evento extends ModelBase
             'cupo' => 'integer',
             'costo' => 'decimal:2',
         ];
+    }
+
+    /**
+     * La agenda (RF-M1-11).
+     *
+     * @return HasMany<ActividadEvento, $this>
+     */
+    public function actividades(): HasMany
+    {
+        return $this->hasMany(ActividadEvento::class, 'id_evento', 'id_evento');
+    }
+
+    /**
+     * El binding anidado de `{actividad}` busca en `actividades`: el plural en inglés daría «actividads».
+     */
+    protected function childRouteBindingRelationshipName($childType): string
+    {
+        return $childType === 'actividad' ? 'actividades' : parent::childRouteBindingRelationshipName($childType);
     }
 }
