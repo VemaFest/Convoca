@@ -25,6 +25,8 @@ class EventoQuery
     public function paginar(array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
         return $this->filtrar(Evento::query(), $filtros)
+            ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate('fecha_fin', '>=', $filtros['desde']))
+            ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate('fecha_inicio', '<=', $filtros['hasta']))
             ->with(['tipoEvento', 'estado'])
             ->orderBy('id_evento')
             ->paginate($porPagina)
@@ -32,6 +34,25 @@ class EventoQuery
     }
 
     /**
+     * En la papelera el rango mide la fecha de eliminación.
+     *
+     * @param  array{q?: ?string, estado?: ?string, tipo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Evento>
+     */
+    public function paginarPapelera(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar(Evento::onlyTrashed(), $filtros)
+            ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate('deleted_at', '>=', $filtros['desde']))
+            ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate('deleted_at', '<=', $filtros['hasta']))
+            ->with(['tipoEvento', 'estado'])
+            ->orderBy('id_evento')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * Lo común al listado y a la papelera; el rango de fechas lo pone cada uno sobre su columna.
+     *
      * @param  Builder<Evento>  $consulta
      * @param  array{q?: ?string, estado?: ?string, tipo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
      * @return Builder<Evento>
@@ -42,9 +63,7 @@ class EventoQuery
             // filled(), no una prueba de verdad: buscar «0» tiene que filtrar.
             ->when(filled($filtros['q'] ?? null), fn ($consulta) => $consulta->where('nombre_evento', 'like', '%'.$this->escaparLike($filtros['q']).'%'))
             ->when(filled($filtros['estado'] ?? null), fn ($consulta) => $consulta->where('id_estado_evento', $filtros['estado']))
-            ->when(filled($filtros['tipo'] ?? null), fn ($consulta) => $consulta->where('id_tipo_evento', $filtros['tipo']))
-            ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate('fecha_fin', '>=', $filtros['desde']))
-            ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate('fecha_inicio', '<=', $filtros['hasta']));
+            ->when(filled($filtros['tipo'] ?? null), fn ($consulta) => $consulta->where('id_tipo_evento', $filtros['tipo']));
     }
 
     /**

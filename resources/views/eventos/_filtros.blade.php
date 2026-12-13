@@ -1,18 +1,21 @@
-{{-- Filtros del listado de eventos (RF-M1-13). Recibe $region (id de la región), $limpiar (URL de «Limpiar»), $estados y $tipos. --}}
+{{-- Filtros del listado de eventos (RF-M1-13). Recibe $region (id de la región), $limpiar (URL de «Limpiar»), $estados, $tipos y $papelera (bool):
+     el listado filtra por estado y por las fechas del evento; la papelera, por fecha de eliminación. --}}
 <form data-list-form data-region="{{ $region }}" method="get" class="list-filters">
     <div class="filter-search">
         <label for="q" class="label">Buscar</label>
         <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100" placeholder="Nombre del evento">
     </div>
-    <div class="filter-item">
-        <label for="estado" class="label">Estado</label>
-        <select id="estado" name="estado" class="select">
-            <option value="">Todos</option>
-            @foreach ($estados as $id => $nombre)
-                <option value="{{ $id }}" @selected(request('estado') === (string) $id)>{{ $nombre }}</option>
-            @endforeach
-        </select>
-    </div>
+    @unless ($papelera)
+        <div class="filter-item">
+            <label for="estado" class="label">Estado</label>
+            <select id="estado" name="estado" class="select">
+                <option value="">Todos</option>
+                @foreach ($estados as $id => $nombre)
+                    <option value="{{ $id }}" @selected(request('estado') === (string) $id)>{{ $nombre }}</option>
+                @endforeach
+            </select>
+        </div>
+    @endunless
     <div class="filter-item">
         <label for="tipo" class="label">Tipo</label>
         <select id="tipo" name="tipo" class="select">
@@ -23,11 +26,11 @@
         </select>
     </div>
     <div class="filter-item">
-        <label for="desde" class="label">Fecha desde</label>
+        <label for="desde" class="label">{{ $papelera ? 'Eliminado desde' : 'Fecha desde' }}</label>
         <input id="desde" type="date" name="desde" value="{{ request('desde') }}" class="input">
     </div>
     <div class="filter-item">
-        <label for="hasta" class="label">Fecha hasta</label>
+        <label for="hasta" class="label">{{ $papelera ? 'Eliminado hasta' : 'Fecha hasta' }}</label>
         <input id="hasta" type="date" name="hasta" value="{{ request('hasta') }}" class="input">
     </div>
     <div class="filter-item-sm">

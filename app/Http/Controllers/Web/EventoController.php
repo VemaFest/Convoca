@@ -39,6 +39,19 @@ class EventoController extends Controller
         ]);
     }
 
+    public function papelera(IndexEventoRequest $request, EventoQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', Evento::class);
+
+        $eventos = $consulta->paginarPapelera($request->filtros(), $request->porPagina());
+
+        if ($request->ajax()) {
+            return view('eventos._tabla_papelera', ['eventos' => $eventos]);
+        }
+
+        return view('eventos.papelera', ['eventos' => $eventos, 'estados' => collect(), 'tipos' => $this->opciones()['tipos']]);
+    }
+
     public function show(Evento $evento, EventoEstadoService $estados): View
     {
         Gate::authorize('view', $evento);
@@ -73,6 +86,36 @@ class EventoController extends Controller
         $eventos->actualizar($evento, $request->datos(), $request->file('logo'), $request->boolean('quitar_logo'));
 
         return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» actualizado.");
+    }
+
+    public function eliminar(Evento $evento): View
+    {
+        Gate::authorize('delete', $evento);
+
+        return view('eventos.eliminar', ['evento' => $evento]);
+    }
+
+    public function destroy(Evento $evento, EventoService $eventos): RedirectResponse
+    {
+        Gate::authorize('delete', $evento);
+
+        $eventos->eliminar($evento);
+
+        return redirect()->route('eventos.index')
+            ->with('ok', "Evento «{$evento->nombre_evento}» enviado a la papelera. Podés restaurarlo desde ahí.");
+    }
+
+    public function restaurar(Evento $evento, EventoService $eventos): RedirectResponse
+    {
+        Gate::authorize('restore', $evento);
+
+        if (! $evento->trashed()) {
+            return redirect()->route('eventos.index')->with('aviso', 'Ese evento ya estaba activo.');
+        }
+
+        $eventos->restaurar($evento);
+
+        return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» restaurado.");
     }
 
     /**

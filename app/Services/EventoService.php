@@ -80,6 +80,34 @@ class EventoService
     }
 
     /**
+     * Baja suave, en cualquier estado. El logo se conserva: restaurarlo tiene que devolverlo entero.
+     */
+    public function eliminar(Evento $evento): void
+    {
+        $evento->delete();
+    }
+
+    /**
+     * RN-36: no vuelve un evento cuyo tipo o cuya sede están en la papelera.
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function restaurar(Evento $evento): Evento
+    {
+        if ($evento->tipoEvento->trashed()) {
+            throw new ReglaDeNegocio("No se puede restaurar: su tipo «{$evento->tipoEvento->nombre_tipo_evento}» está en la papelera. Restauralo primero.");
+        }
+
+        if ($evento->sede?->trashed()) {
+            throw new ReglaDeNegocio("No se puede restaurar: su sede «{$evento->sede->nombre_sede}» está en la papelera. Restaurala primero.");
+        }
+
+        $evento->restore();
+
+        return $evento;
+    }
+
+    /**
      * La regla vive en el servicio y no en la policy: `Gate::before` le concede todo al Superadministrador, y
      * un evento terminado tampoco lo edita él.
      */

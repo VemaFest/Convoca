@@ -2,14 +2,12 @@
 
 namespace App\Services;
 
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Sede;
 
 /**
  * Altas y bajas de las sedes de la organización en la que se actúa. La organización la fija
  * `PerteneceAOrganizacion` desde el inquilino, nunca la petición; el actor lo asigna ModelBase.
- *
- * Baja de una sede con eventos: el ERS no tiene regla y no hay eventos todavía. Se decide en el bloque de
- * `eventos`, cuando haya contra qué validar (igual que la baja de un tipo de evento).
  */
 class SedeService
 {
@@ -31,8 +29,19 @@ class SedeService
         return $sede;
     }
 
+    /**
+     * RN-36: no se elimina mientras la use algún evento fuera de la papelera.
+     *
+     * @throws ReglaDeNegocio
+     */
     public function eliminar(Sede $sede): void
     {
+        $eventos = $sede->eventos()->count();
+
+        if ($eventos > 0) {
+            throw new ReglaDeNegocio("No se puede eliminar: la usan {$eventos} evento(s). Cambiales la sede o mandalos a la papelera primero.");
+        }
+
         $sede->delete();
     }
 

@@ -85,8 +85,13 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
 
     // Eventos de la organización en la que se actúa (RF-M1-04).
     Route::middleware('inquilino')->group(function (): void {
+        // «papelera» va antes del resource para no caer en eventos/{evento}.
+        Route::get('eventos/papelera', [EventoController::class, 'papelera'])->name('eventos.papelera');
+        Route::get('eventos/{evento}/eliminar', [EventoController::class, 'eliminar'])->whereNumber('evento')->name('eventos.eliminar');
+        Route::post('eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
+            ->whereNumber('evento')->withTrashed()->name('eventos.restaurar');
         Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
-            ->only(['index', 'create', 'store', 'show', 'edit', 'update'])->whereNumber('evento');
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('evento');
         Route::get('eventos/{evento}/estado', [EventoEstadoController::class, 'confirmar'])->whereNumber('evento')->name('eventos.estado');
         Route::patch('eventos/{evento}/estado', [EventoEstadoController::class, 'update'])->whereNumber('evento')->name('eventos.estado.update');
     });

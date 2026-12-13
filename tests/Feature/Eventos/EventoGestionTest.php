@@ -492,3 +492,116 @@ describe('estados (RF-M1-08)', function () {
         $this->withHeaders($cabeceras)->patch(route('eventos.estado.update', $evento), ['estado' => 2])->assertNoContent();
     });
 });
+
+describe('eliminar y papelera', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $de = Evento::factory()->deOrganizacion($this->orgA);
+        $this->evento = $de->create(['nombre_evento' => 'Retiro anual', 'id_tipo_evento' => $this->retiroA->getKey(), 'id_sede' => $this->salonA->getKey()]);
+        $this->otro = $de->create(['nombre_evento' => 'Sigue activo']);
+        $this->actingAs($this->adminA);
+    });
+
+    function eliminarEvento(Evento $evento): void
+    {
+        test()->delete(route('eventos.destroy', $evento))->assertRedirect(route('eventos.index'));
+    }
+
+    it('eliminar es suave y queda atribuido; el Organizador también puede', function () {
+        $this->actingAs($this->organizadorA)->delete(route('eventos.destroy', $this->evento))->assertSessionHas('ok');
+
+        expect(filaDeEvento()->deleted_at)->not->toBeNull()->and(filaDeEvento()->deleted_by)->toBe($this->organizadorA->id);
+        expect(eventosListados())->toBe(['Sigue activo']);
+    });
+
+    it('un evento de solo lectura también se puede eliminar', function () {
+        $this->actingAs($this->superadmin);
+        $cerrado = Evento::factory()->deOrganizacion($this->orgA)->enEstado(EstadoEvento::FINALIZADO)->create();
+        $this->actingAs($this->adminA);
+
+        assertEnLista($this->get(route('eventos.index')), route('eventos.eliminar', $cerrado));
+        eliminarEvento($cerrado);
+        expect(DB::table('eventos')->where('id_evento', $cerrado->getKey())->value('deleted_at'))->not->toBeNull();
+    });
+
+    it('la confirmación no borra nada', function () {
+        $this->get(route('eventos.eliminar', $this->evento))->assertOk()->assertSee('¿Eliminar «Retiro anual»?');
+
+        expect(filaDeEvento()->deleted_at)->toBeNull();
+    });
+
+    it('la papelera lista solo lo borrado de la organización, con su filtro y su orden', function () {
+        eliminarEvento($this->evento);
+        // Creado mucho antes de borrarlo: así el rango de la papelera no puede acertar por la fecha de creación.
+        DB::table('eventos')->where('id_evento', $this->evento->getKey())->update(['created_at' => '2020-01-01 00:00:00']);
+        DB::enableQueryLog();
+
+        assertEnLista($this->get(route('eventos.papelera')), 'Retiro anual', 'Retiro', route('eventos.restaurar', $this->evento))
+            ->assertOk()->assertDontSee('Sigue activo')->assertSee('Mostrando 1–1 de 1');
+
+        expect(collect(DB::getQueryLog())->pluck('query')->first(fn ($sql) => str_contains($sql, 'from `eventos`') && str_contains($sql, 'limit')))->toContain('order by `id_evento` asc');
+
+        $hoy = now()->format('Y-m-d');
+        foreach ([['q' => 'retiro'], ['desde' => $hoy, 'hasta' => $hoy], ['tipo' => $this->retiroA->getKey()]] as $filtro) {
+            expect($this->get(route('eventos.papelera', $filtro))->viewData('eventos')->pluck('nombre_evento')->all())->toBe(['Retiro anual']);
+        }
+        foreach ([['q' => 'zzz'], ['desde' => now()->addDay()->format('Y-m-d')], ['hasta' => now()->subDay()->format('Y-m-d')]] as $filtro) {
+            expect($this->get(route('eventos.papelera', $filtro))->viewData('eventos')->total())->toBe(0);
+        }
+    });
+
+    it('la papelera y restaurar son solo del Administrador', function () {
+        eliminarEvento($this->evento);
+
+        $this->actingAs($this->organizadorA)->get(route('eventos.papelera'))->assertForbidden();
+        $this->actingAs($this->organizadorA)->post(route('eventos.restaurar', $this->evento))->assertForbidden();
+        $this->actingAs($this->organizadorA)->get(route('eventos.index'))->assertDontSee(route('eventos.papelera'), false);
+        $this->actingAs($this->registroA)->delete(route('eventos.destroy', $this->otro))->assertForbidden();
+        $this->actingAs($this->registroA)->get(route('eventos.eliminar', $this->otro))->assertForbidden();
+    });
+
+    it('restaurar lo devuelve al listado; repetirlo avisa', function () {
+        eliminarEvento($this->evento);
+
+        $this->post(route('eventos.restaurar', $this->evento))->assertSessionHas('ok');
+        expect(filaDeEvento()->deleted_at)->toBeNull()->and(filaDeEvento()->deleted_by)->toBeNull();
+
+        $this->post(route('eventos.restaurar', $this->evento))->assertSessionHas('aviso');
+    });
+
+    it('lo de otra organización es 404 al eliminar y al restaurar', function () {
+        $deB = User::factory()->deOrganizacion($this->orgB)->conRol(Rol::AdministradorOrganizacion)->create();
+        $this->actingAs($deB)->delete(route('eventos.destroy', $this->evento))->assertNotFound();
+        expect(filaDeEvento()->deleted_at)->toBeNull();
+
+        $this->actingAs($this->adminA);
+        eliminarEvento($this->evento);
+        $this->actingAs($deB)->post(route('eventos.restaurar', $this->evento))->assertNotFound();
+        expect(filaDeEvento()->deleted_at)->not->toBeNull();
+    });
+
+    it('no se elimina la sede ni el tipo que un evento usa (RN-36)', function (string $ruta, string $cual, string $tabla, string $mensaje) {
+        $registro = $this->{$cual};
+
+        $this->from(route('eventos.index'))->delete(route($ruta, $registro))->assertSessionHas('error', $mensaje);
+        expect(DB::table($tabla)->where($registro->getKeyName(), $registro->getKey())->value('deleted_at'))->toBeNull();
+
+        eliminarEvento($this->evento);
+        $this->delete(route($ruta, $registro))->assertSessionHas('ok');
+    })->with([
+        ['sedes.destroy', 'salonA', 'sedes', 'No se puede eliminar: la usan 1 evento(s). Cambiales la sede o mandalos a la papelera primero.'],
+        ['tipos-evento.destroy', 'retiroA', 'catalogo_tipos_evento', 'No se puede eliminar: lo usan 1 evento(s). Cambiales el tipo o mandalos a la papelera primero.'],
+    ]);
+
+    it('no se restaura un evento cuya sede o cuyo tipo están en la papelera (RN-36)', function (string $ruta, string $cual, string $mensaje) {
+        eliminarEvento($this->evento);
+        $this->delete(route($ruta, $this->{$cual}))->assertSessionHas('ok');
+
+        $this->from(route('eventos.papelera'))->post(route('eventos.restaurar', $this->evento))->assertSessionHas('error', $mensaje);
+
+        expect(filaDeEvento()->deleted_at)->not->toBeNull();
+    })->with([
+        ['sedes.destroy', 'salonA', 'No se puede restaurar: su sede «Salón central» está en la papelera. Restaurala primero.'],
+        ['tipos-evento.destroy', 'retiroA', 'No se puede restaurar: su tipo «Retiro» está en la papelera. Restauralo primero.'],
+    ]);
+});
