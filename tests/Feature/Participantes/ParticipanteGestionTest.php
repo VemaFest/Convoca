@@ -80,3 +80,58 @@ describe('crear', function () {
         $this->actingAs($this->registroA)->post(route('participantes.store'), datosDeParticipante())->assertForbidden();
     });
 });
+
+/** Los apellidos que trae la tabla, en su orden. */
+function participantesListados(array $parametros = []): array
+{
+    return test()->get(route('participantes.index', $parametros))->assertOk()->viewData('participantes')->pluck('apellidos')->all();
+}
+
+describe('listado', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $de = Participante::factory()->deOrganizacion($this->orgA);
+        $de->create(['nombres' => 'Luis', 'apellidos' => 'Zelaya', 'identidad' => '0601', 'correo_electronico' => 'luis@x.test', 'id_sexo' => 1]);
+        $de->create(['nombres' => 'Ana', 'apellidos' => 'Paz', 'identidad' => '0801', 'correo_electronico' => 'ana_p@x.test', 'id_sexo' => 2]);
+        $de->create(['nombres' => 'Berta', 'apellidos' => 'Paz', 'identidad' => null, 'correo_electronico' => null, 'id_sexo' => 2]);
+        Participante::factory()->deOrganizacion($this->orgB)->create(['nombres' => 'Ana', 'apellidos' => 'Ajena', 'identidad' => '0801']);
+        $this->actingAs($this->organizadorA);
+    });
+
+    it('ordena por apellidos y nombres, solo los de la organización', function () {
+        expect($this->get(route('participantes.index'))->viewData('participantes')->pluck('nombres')->all())->toBe(['Ana', 'Berta', 'Luis']);
+        assertEnLista($this->get(route('participantes.index')), 'Paz, Ana', '0801', 'Sin identidad', 'luis@x.test')
+            ->assertDontSee('Ajena')->assertSee('Mostrando 1–3 de 3');
+    });
+
+    it('busca por nombre, apellido, nombre completo, identidad o correo, sin salirse de la organización', function (string $texto, array $esperados) {
+        expect(participantesListados(['q' => $texto]))->toBe($esperados);
+    })->with([
+        'apellido' => ['zela', ['Zelaya']],
+        'nombre completo' => ['ana paz', ['Paz']],
+        'identidad repetida en otra organización' => ['0801', ['Paz']],
+        'correo' => ['luis@', ['Zelaya']],
+        'guion bajo literal' => ['_', ['Paz']],
+        'porcentaje literal' => ['%', []],
+    ]);
+
+    it('filtra por sexo y por fecha de registro', function () {
+        DB::table('participantes')->where('apellidos', 'Zelaya')->update(['created_at' => '2020-01-15 10:00:00']);
+
+        expect(participantesListados(['sexo' => 2]))->toBe(['Paz', 'Paz'])
+            ->and(participantesListados(['desde' => '2020-01-15', 'hasta' => '2020-01-15']))->toBe(['Zelaya']);
+    });
+
+    it('pagina conservando filtros; AJAX recibe solo la tabla', function () {
+        $pagina = $this->get(route('participantes.index', ['q' => 'a', 'per_page' => 10]))->viewData('participantes');
+        expect($pagina->url(2))->toContain('q=a')->toContain('per_page=10');
+
+        $this->get(route('participantes.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertDontSee('<html', false);
+        $this->get(route('participantes.index', ['per_page' => 1000]), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
+    });
+
+    it('Registro de entrada busca, sin botón de crear', function () {
+        $this->actingAs($this->registroA)->get(route('participantes.index', ['q' => 'Paz']))
+            ->assertOk()->assertSee('Paz, Ana')->assertDontSee(route('participantes.create'), false);
+    });
+});

@@ -24,6 +24,9 @@
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Evento::class)) {
         $navegacion[] = ['nombre' => 'Eventos', 'icono' => 'calendar', 'ruta' => 'eventos.index', 'activa' => 'eventos.*'];
     }
+    if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Participante::class)) {
+        $navegacion[] = ['nombre' => 'Participantes', 'icono' => 'users', 'ruta' => 'participantes.index', 'activa' => 'participantes.*'];
+    }
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Sede::class)) {
         $navegacion[] = ['nombre' => 'Sedes', 'icono' => 'pin', 'ruta' => 'sedes.index', 'activa' => 'sedes.*'];
     }

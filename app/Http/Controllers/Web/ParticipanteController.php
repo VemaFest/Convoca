@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Participante\IndexParticipanteRequest;
 use App\Http\Requests\Participante\StoreParticipanteRequest;
 use App\Models\Participante;
 use App\Models\Sexo;
+use App\Queries\ParticipanteQuery;
 use App\Services\ParticipanteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -18,6 +20,18 @@ use Illuminate\View\View;
  */
 class ParticipanteController extends Controller
 {
+    public function index(IndexParticipanteRequest $request, ParticipanteQuery $consulta): View
+    {
+        $participantes = $consulta->paginar($request->filtros(), $request->porPagina());
+
+        // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
+        if ($request->ajax()) {
+            return view('participantes._tabla', ['participantes' => $participantes]);
+        }
+
+        return view('participantes.index', ['participantes' => $participantes, 'sexos' => $this->sexos()]);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Participante::class);
@@ -29,7 +43,7 @@ class ParticipanteController extends Controller
     {
         $participante = $participantes->crear($request->validated());
 
-        return redirect()->route('participantes.create')->with('ok', "Participante «{$participante->nombreCompleto()}» registrado.");
+        return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» registrado.");
     }
 
     /**

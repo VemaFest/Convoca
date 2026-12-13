@@ -77,7 +77,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     // Participantes de la organización en la que se actúa (RF-M2-01).
     Route::middleware('inquilino')->group(function (): void {
         Route::resource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
-            ->only(['create', 'store'])->whereNumber('participante');
+            ->only(['index', 'create', 'store'])->whereNumber('participante');
     });
 
     // Sedes de la organización en la que se actúa (RF-M1-01).

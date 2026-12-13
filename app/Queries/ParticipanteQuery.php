@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Queries;
+
+use App\Models\Participante;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * Consulta compartida del listado de participantes (web y API). La organización la pone el Global Scope.
+ *
+ * Filtros: `q` (nombres, apellidos, nombre completo, identidad o correo), `sexo` y un rango `desde`–`hasta` sobre
+ * la fecha de registro. Orden: por apellidos y nombres, con el id de desempate (RF-M2-05).
+ */
+class ParticipanteQuery
+{
+    /**
+     * @param  array{q?: ?string, sexo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Participante>
+     */
+    public function paginar(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->ordenarYPaginar($this->filtrar(Participante::query(), $filtros, 'created_at'), $porPagina);
+    }
+
+    /**
+     * @param  Builder<Participante>  $consulta
+     * @return LengthAwarePaginator<int, Participante>
+     */
+    private function ordenarYPaginar(Builder $consulta, int $porPagina): LengthAwarePaginator
+    {
+        return $consulta->orderBy('apellidos')->orderBy('nombres')->orderBy('id_participante')->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * @param  Builder<Participante>  $consulta
+     * @param  array{q?: ?string, sexo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return Builder<Participante>
+     */
+    private function filtrar(Builder $consulta, array $filtros, string $campoDeFecha): Builder
+    {
+        return $consulta
+            // filled(), no una prueba de verdad: buscar «0» tiene que filtrar. Los comodines se toman literales.
+            ->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {
+                $patron = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filtros['q']).'%';
+
+                // Agrupado: sin el paréntesis, el `orWhere` se saltaría la organización y la papelera.
+                $consulta->where(fn ($grupo) => $grupo
+                    // El nombre completo cubre también «nombres» y «apellidos» sueltos.
+                    ->whereRaw("CONCAT(nombres, ' ', apellidos) LIKE ?", [$patron])
+                    ->orWhere('identidad', 'like', $patron)
+                    ->orWhere('correo_electronico', 'like', $patron));
+            })
+            ->when(filled($filtros['sexo'] ?? null), fn ($consulta) => $consulta->where('id_sexo', $filtros['sexo']))
+            ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate($campoDeFecha, '>=', $filtros['desde']))
+            ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate($campoDeFecha, '<=', $filtros['hasta']));
+    }
+}
