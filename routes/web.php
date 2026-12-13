@@ -19,6 +19,7 @@ use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\PublicoOrganizacionController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
 use App\Http\Controllers\Web\TableroComiteController;
@@ -29,6 +30,12 @@ use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/inicio');
+
+// Portal público (módulo 6): sin sesión, abierto a internet. Todo cuelga de /org/{slug} (RN-34). El middleware
+// `portal` fija la organización desde el slug y `throttle:portal` limita por IP (RNF-09).
+Route::prefix('org/{slug}')->where(['slug' => '[a-z0-9-]+'])->middleware(['throttle:portal', 'portal'])->group(function (): void {
+    Route::get('/', [PublicoOrganizacionController::class, 'cartelera'])->name('portal.cartelera');
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
