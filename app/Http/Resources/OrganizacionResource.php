@@ -36,6 +36,12 @@ class OrganizacionResource extends JsonResource
             'activa' => $this->activa,
             'estado' => $this->estado(),
             'fecha_vencimiento' => $this->fecha_vencimiento?->toDateString(),
+            // Solo en el listado, que es donde se cuentan (RF-M0-06).
+            $this->mergeWhen(isset($this->resource->eventos_count), fn () => [
+                'eventos' => $this->eventos_count,
+                'participantes' => $this->participantes_count,
+                'limites_superados' => $this->limitesSuperados(),
+            ]),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'deleted_at' => $this->deleted_at?->toIso8601String(),

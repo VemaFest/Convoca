@@ -151,4 +151,26 @@ class Organizacion extends ModelBase
             'fecha_vencimiento' => 'date',
         ];
     }
+
+    /**
+     * @return HasMany<Participante, $this>
+     */
+    public function participantes(): HasMany
+    {
+        return $this->hasMany(Participante::class, 'id_organizacion', 'id_organizacion');
+    }
+
+    /**
+     * Qué límites del plan supera (RF-M0-06). Estar justo en el límite no es superarlo, y null es sin límite.
+     * Necesita `plan` y los conteos de eventos y participantes cargados.
+     *
+     * @return list<string> «eventos», «participantes», ambos o ninguno
+     */
+    public function limitesSuperados(): array
+    {
+        return array_values(array_filter([
+            $this->plan->max_eventos !== null && $this->eventos_count > $this->plan->max_eventos ? 'eventos' : null,
+            $this->plan->max_participantes !== null && $this->participantes_count > $this->plan->max_participantes ? 'participantes' : null,
+        ]));
+    }
 }

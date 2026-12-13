@@ -428,7 +428,6 @@ feat(participantes): agregar creación con unicidad por organización
 feat(participantes): agregar listado con búsqueda, filtro y paginación
 feat(participantes): agregar edición
 feat(participantes): agregar borrado suave y papelera
-feat(participantes): agregar historial de eventos del participante
 feat(participantes): validar límite de participantes del plan
 feat(participantes): exponer API protegida y documentar en Postman
 
@@ -439,11 +438,26 @@ feat(usuarios): vincular usuario con participante
 feat(contactos): crear migración y modelo con auditoría
 feat(contactos): agregar gestión de contactos de emergencia
 feat(contactos): exponer API protegida y documentar en Postman
+
+test(actividades): cubrir permisos y aislamiento en la API
 ```
 
-> **RF-M0-06 queda abierto hasta ese commit.** El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
+> **`test(actividades)`** (13 dic 2026) es del módulo 1 y entra en esta rama: la API de actividades no probaba quién ve
+> la papelera y restaura, ni que la actividad de otro evento dé 404. Tres huecos de autorización y aislamiento ya en
+> `main`, hallados al romper las reglas a propósito.
 
-### Módulo 3 — Inscripciones y pagos (17 commits)
+> **Anotado, sin hacer:** el selector «Participante vinculado» del formulario de usuarios es un `<select>` sin búsqueda.
+> Con muchos participantes va a ser incómodo. La pantalla se usa poco y resolverlo bien sin JavaScript no es barato:
+> se hace cuando moleste.
+
+> **RF-M0-06 quedó cerrado con ese commit** (13 dic 2026). Lo que se anotó mientras estaba abierto: El listado de organizaciones (módulo 0) muestra plan, estado y vencimiento, pero no los conteos de eventos y participantes ni señala las que superan los límites del plan: esas tablas no existen hasta los módulos 1 y 2. El commit `feat(organizaciones): completar el listado…`, que va tras el bloque de participantes, agrega los conteos, la marca de «supera el límite» (`max_eventos`, `max_participantes`; `NULL` = sin límite) y sus pruebas. No se cierra el módulo 2 sin él.
+
+> **Movido fuera del módulo 2** (decidido el 13 dic 2026):
+> - **Historial de eventos del participante (RF-M2-06) y el bloqueo de borrado con inscripciones activas (RF-M2-09)** van al
+>   módulo 3: dependen de `inscripciones` y de `vista_inscripciones_saldo`, que no existen todavía.
+> - **Importar participantes (RF-M2-08)** va al módulo 8, donde entra `maatwebsite/excel` y cubre CSV y Excel de una vez.
+
+### Módulo 3 — Inscripciones y pagos (19 commits)
 
 ```
 feat(inscripciones): crear migración y modelo con auditoría
@@ -464,6 +478,9 @@ feat(pagos): validar que la suma de pagos no supere el monto
 feat(pagos): agregar vista de saldo desde vista_inscripciones_saldo
 feat(pagos): agregar anulación de pago y recibo imprimible
 feat(pagos): exponer API protegida y documentar en Postman
+
+feat(participantes): agregar historial de eventos del participante
+feat(participantes): impedir borrar con inscripciones activas
 ```
 
 ### Módulo 4 — Asistencia (7 commits)
@@ -542,6 +559,11 @@ feat(gafetes): agregar regeneración del token QR con registro en auditoría
 feat(gafetes): exponer API de gafetes y documentar en Postman
 ```
 
+> **`/mi-perfil`, el panel del participante, se difiere acá** (13 dic 2026): commit
+> `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7. El ERS lo nombra en las rutas
+> (§6), en el rol Participante y como «propio» en §8.4, sin número de requisito. Lo que ese panel muestra (inscripciones,
+> saldo, gafete y tareas de comité) no existe antes; hacerlo tras «vincular usuario» sería una pantalla casi vacía.
+
 ### Módulo 8 — Dashboards e informes (9 commits)
 
 > El panel usa el molde **P1** de `docs/diseno.md` §4.10 y §5. El gráfico de línea es un SVG calculado en PHP, sin librería: llega dibujado y funciona sin JS.
@@ -556,6 +578,7 @@ feat(informes): agregar informe de pagos por método y rango de fechas
 feat(informes): agregar informe de tareas por comité
 feat(informes): restringir informes al plan que los incluye
 docs(informes): documentar endpoints de informes en Postman
+feat(participantes): importar participantes desde CSV o Excel
 ```
 
 ---
@@ -669,3 +692,5 @@ Una rama por módulo. `main` solo recibe lo que ya fue revisado y fusionado. Si 
 - [ ] La pantalla usa un molde de `docs/diseno.md` §5 y pasó su lista de revisión de la §10
 - [ ] Sin estilos en línea ni valores arbitrarios; badges con la clase escrita completa
 - [ ] No hay `.env` ni credenciales en el commit
+- [ ] El commit va encadenado a la suite, para que una en rojo lo impida: `set -o pipefail; php artisan test --compact | tail -1 && git add … && git commit …`. Sin `pipefail` el `tail` devuelve 0 y el commit pasa igual
+- [ ] Una prueba que depende del límite del plan lo fija ella misma; no lo hereda del valor que sortee la fábrica

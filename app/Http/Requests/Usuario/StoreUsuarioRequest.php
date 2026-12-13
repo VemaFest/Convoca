@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Usuario;
 
+use App\Models\Participante;
 use App\Models\User;
 use App\Rules\PasswordCabeEnBcrypt;
 use App\Services\UserService;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,6 +39,7 @@ class StoreUsuarioRequest extends FormRequest
             'password' => ['required', 'string', 'min:8', new PasswordCabeEnBcrypt, 'confirmed'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['string', Rule::in(self::rolesPermitidos())],
+            'id_participante' => self::reglasDeParticipante(),
         ];
     }
 
@@ -45,6 +48,27 @@ class StoreUsuarioRequest extends FormRequest
      *
      * @return array<string, string>
      */
+    /**
+     * RF-M0-08 / RN-10: un participante de la organización (el Global Scope deja fuera los ajenos y los de la
+     * papelera) que no esté vinculado a otro usuario. El que el usuario ya tenía se acepta siempre.
+     *
+     * @return array<int, mixed>
+     */
+    public static function reglasDeParticipante(?User $actual = null): array
+    {
+        return ['sometimes', 'bail', 'nullable', 'integer', function (string $atributo, mixed $valor, Closure $fallar) use ($actual): void {
+            if ($actual !== null && (int) $valor === $actual->id_participante) {
+                return;
+            }
+
+            if (! Participante::query()->whereKey($valor)->exists()) {
+                $fallar('Elegí un participante de tu organización.');
+            } elseif (User::where('id_participante', $valor)->exists()) {
+                $fallar('Ese participante ya está vinculado a otro usuario.');
+            }
+        }];
+    }
+
     public function messages(): array
     {
         return [

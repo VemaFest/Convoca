@@ -4,10 +4,12 @@ use App\Enums\Rol;
 use App\Models\EstadoEvento;
 use App\Models\Evento;
 use App\Models\Organizacion;
+use App\Models\Participante;
 use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Models\TipoEvento;
 use App\Models\User;
+use Database\Factories\ParticipanteFactory;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\Storage;
 
@@ -46,6 +48,12 @@ function datosDeEventoParaDialogo(): array
     ];
 }
 
+/** Un único participante de la organización por prueba. */
+function participanteParaDialogo(): Participante
+{
+    return Participante::first() ?? Participante::factory()->deOrganizacion(test()->org)->create();
+}
+
 /** Un único evento de la organización por prueba, con las fechas que usa el caso de actividades. */
 function eventoParaDialogo(): Evento
 {
@@ -71,6 +79,26 @@ function entidadesConDialogo(): array
             'error' => 'El campo nombre del tipo de evento es obligatorio.',
             'titulo' => 'Nuevo tipo de evento',
             'mensaje' => 'creado',
+        ]],
+        'participantes' => [[
+            'actor' => 'admin',
+            'pantalla' => fn () => route('participantes.create'),
+            'envio' => fn () => route('participantes.store'),
+            'vacio' => ['nombres' => ''],
+            'bien' => fn () => ['nombres' => 'Ana', 'apellidos' => 'Paz', 'id_sexo' => ParticipanteFactory::asegurarSexo(1)],
+            'error' => 'El campo nombres es obligatorio.',
+            'titulo' => 'Nuevo participante',
+            'mensaje' => 'registrado',
+        ]],
+        'contactos' => [[
+            'actor' => 'admin',
+            'pantalla' => fn () => route('participantes.contactos.create', participanteParaDialogo()),
+            'envio' => fn () => route('participantes.contactos.store', participanteParaDialogo()),
+            'vacio' => ['nombre_contacto' => ''],
+            'bien' => ['nombre_contacto' => 'Rosa Paz', 'telefono' => '9999-0000'],
+            'error' => 'El campo nombre del contacto es obligatorio.',
+            'titulo' => 'Nuevo contacto',
+            'mensaje' => 'agregado',
         ]],
         'actividades' => [[
             'actor' => 'admin',

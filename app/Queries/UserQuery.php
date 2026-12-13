@@ -24,7 +24,7 @@ class UserQuery
      */
     public function paginar(array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
-        return $this->filtrar($this->base()->with('roles'), $filtros)
+        return $this->filtrar($this->base()->with(['roles', 'participante']), $filtros)
             ->orderBy('id')
             ->paginate($porPagina)
             ->withQueryString();

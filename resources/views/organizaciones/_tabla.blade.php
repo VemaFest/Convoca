@@ -21,6 +21,8 @@
                     <th scope="col">Organización</th>
                     <th scope="col" class="hidden md:table-cell">Plan</th>
                     <th scope="col">Estado</th>
+                    <th scope="col" class="num hidden md:table-cell">Eventos</th>
+                    <th scope="col" class="num hidden md:table-cell">Participantes</th>
                     <th scope="col" class="hidden lg:table-cell">Vence</th>
                     <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
@@ -41,7 +43,14 @@
                             {{ $organizacion->plan->nombre_plan }}
                             <span class="text-meta text-ink-muted">· {{ $organizacion->modalidad->nombre_modalidad }}</span>
                         </td>
-                        <td><x-ui.badge :tono="$organizacion->tonoEstado()">{{ $organizacion->estado() }}</x-ui.badge></td>
+                        <td>
+                            <x-ui.badge :tono="$organizacion->tonoEstado()">{{ $organizacion->estado() }}</x-ui.badge>
+                            @if ($organizacion->limitesSuperados() !== [])
+                                <x-ui.badge tono="warning">Supera el límite de {{ implode(' y ', $organizacion->limitesSuperados()) }}</x-ui.badge>
+                            @endif
+                        </td>
+                        <td class="num hidden md:table-cell">{{ $organizacion->eventos_count }} de {{ $organizacion->plan->max_eventos ?? '∞' }}</td>
+                        <td class="num hidden md:table-cell">{{ $organizacion->participantes_count }} de {{ $organizacion->plan->max_participantes ?? '∞' }}</td>
                         <td class="hidden lg:table-cell {{ $organizacion->fecha_vencimiento === null ? 'cell-empty' : '' }}">
                             {{ $organizacion->fecha_vencimiento?->format('d/m/Y') ?? 'No vence' }}
                         </td>

@@ -43,6 +43,7 @@ class UserService
         return DB::transaction(function () use ($datos, $roles, $organizacion): User {
             $usuario = new User(['name' => $datos['name'], 'username' => $datos['username'], 'password' => $datos['password']]);
             $usuario->id_organizacion = $organizacion;
+            $usuario->id_participante = $datos['id_participante'] ?? null;
             $usuario->save();
 
             $this->asignarRoles($usuario, $roles);
@@ -66,7 +67,14 @@ class UserService
             $actuales = $this->nombresDeRol($usuario);
             $this->validarQuitaDeAdministrador($usuario, $actuales, $roles);
 
-            $usuario->fill(['name' => $datos['name']])->save();
+            $usuario->fill(['name' => $datos['name']]);
+
+            // Sin la clave (una petición de la API que no lo menciona) el vínculo queda como estaba; vacía lo quita.
+            if (array_key_exists('id_participante', $datos)) {
+                $usuario->id_participante = $datos['id_participante'];
+            }
+
+            $usuario->save();
             $this->asignarRoles($usuario, $roles);
 
             return $usuario;

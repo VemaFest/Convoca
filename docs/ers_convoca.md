@@ -479,7 +479,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RN-05 | La suma de los pagos de una inscripción no puede superar su monto. | Form Request |
 | RN-06 | `inscripciones.monto` es el precio acordado al inscribirse, no un dato derivado del costo actual del evento. | Servicio de inscripción (copia al crear) |
 | RN-07 | El estado de pago no se almacena: se calcula como *Sin costo*, *Pagado*, *Parcial* o *Pendiente*. | Vista `vista_inscripciones_saldo` |
-| RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. Para `max_eventos` cuentan todos los eventos fuera de la papelera, en cualquier estado, y no se restaura uno que no quepa. | Form Request + servicio de plan |
+| RN-08 | Una organización no puede exceder `max_eventos` ni `max_participantes` de su plan; un límite nulo significa sin límite. Para `max_eventos` cuentan todos los eventos fuera de la papelera, en cualquier estado; para `max_participantes`, todos los participantes fuera de la papelera. No se restaura uno que no quepa. | Form Request + servicio de plan |
 | RN-09 | Una organización no puede tener un plan en una modalidad de cobro para la que no exista tarifa. | Llave foránea compuesta a `plan_tarifas` |
 | RN-10 | `users.id_organizacion` debe coincidir con la organización del participante vinculado, si lo hay. | Form Request |
 | RN-11 | Un usuario con `id_organizacion` nulo es Superadministrador. | Lógica de autorización |
@@ -716,7 +716,7 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 | Usuarios y roles | ✓ | ✓ | — | — | — | — |
 | Sedes y tipos de evento | ✓ | ✓ | ✓¹ | — | — | — |
 | Eventos y agenda | ✓ | ✓ | ✓ | — | — | ver² |
-| Participantes | ✓ | ✓ | ✓ | buscar | propio | — |
+| Participantes | ✓ | ✓ | ✓¹ | buscar | propio | — |
 | Contactos de emergencia | ✓ | ✓ | ✓ | — | propio | crear² |
 | Inscripciones | ✓ | ✓ | ✓ | ver | propias | crear² |
 | Pagos | ✓ | ✓ | ✓³ | — | ver propios | — |
@@ -730,6 +730,10 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 ² Solo para eventos en estado Abierto y mediante el portal público.
 ³ Registrar pagos; la anulación queda reservada al Administrador de organización.
 ⁴ Solo el cambio de estado de las tareas de las que es responsable.
+
+**Aclaración a la fila «Participantes» (13 dic 2026).** La nota ¹ se le aplica también: eliminar, ver la papelera y restaurar un participante son del Administrador de organización. Un participante pesa más que un catálogo, porque arrastra inscripciones, asistencia y pagos.
+
+**Aclaración a la fila «Contactos de emergencia» (13 dic 2026).** El Organizador **sí** elimina contactos; la papelera y restaurar son del Administrador. La diferencia con «Participantes» es deliberada: un contacto es un dato subordinado, que no arrastra inscripciones ni pagos, y corregirlo es parte de mantener el padrón.
 
 ---
 

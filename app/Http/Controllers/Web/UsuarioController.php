@@ -8,10 +8,12 @@ use App\Http\Requests\Usuario\IndexUsuarioRequest;
 use App\Http\Requests\Usuario\RestablecerPasswordRequest;
 use App\Http\Requests\Usuario\StoreUsuarioRequest;
 use App\Http\Requests\Usuario\UpdateUsuarioRequest;
+use App\Models\Participante;
 use App\Models\User;
 use App\Queries\UserQuery;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -37,12 +39,12 @@ class UsuarioController extends Controller
     {
         Gate::authorize('create', User::class);
 
-        return view('usuarios.create', ['usuario' => new User, 'rolesAsignables' => $usuarios->rolesAsignables(), 'rolesDelUsuario' => []]);
+        return view('usuarios.create', ['usuario' => new User, 'rolesAsignables' => $usuarios->rolesAsignables(), 'rolesDelUsuario' => [], 'participantes' => $this->participantesVinculables(new User)]);
     }
 
     public function store(StoreUsuarioRequest $request, UserService $usuarios): RedirectResponse
     {
-        $usuario = $usuarios->crear($request->safe()->only(['name', 'username', 'password']), $request->validated('roles'));
+        $usuario = $usuarios->crear($request->safe()->only(['name', 'username', 'password', 'id_participante']), $request->validated('roles'));
 
         return redirect()->route('usuarios.index')->with('ok', "Usuario «{$usuario->name}» creado.");
     }
@@ -55,12 +57,13 @@ class UsuarioController extends Controller
             'usuario' => $usuario,
             'rolesAsignables' => $usuarios->rolesAsignables(),
             'rolesDelUsuario' => $usuario->getRoleNames()->all(),
+            'participantes' => $this->participantesVinculables($usuario),
         ]);
     }
 
     public function update(UpdateUsuarioRequest $request, User $usuario, UserService $usuarios): RedirectResponse
     {
-        $usuarios->actualizar($usuario, $request->safe()->only(['name']), $request->validated('roles'));
+        $usuarios->actualizar($usuario, $request->safe()->only(['name', 'id_participante']), $request->validated('roles'));
 
         return redirect()->route('usuarios.index')->with('ok', "Usuario «{$usuario->name}» actualizado.");
     }
@@ -78,5 +81,22 @@ class UsuarioController extends Controller
 
         return redirect()->route('usuarios.index')
             ->with('ok', "Contraseña de «{$usuario->name}» restablecida. Sus sesiones abiertas se cerraron.");
+    }
+
+    /**
+     * Lo que ofrece el selector: los participantes de la organización sin usuario, más el que este ya tiene.
+     *
+     * @return Collection<int, string>
+     */
+    private function participantesVinculables(User $usuario): Collection
+    {
+        $tomados = User::whereNotNull('id_participante')->whereKeyNot($usuario->id)->pluck('id_participante');
+
+        return Participante::withTrashed()
+            ->where(fn ($consulta) => $consulta->whereNull('deleted_at')->orWhere('id_participante', $usuario->id_participante))
+            ->whereNotIn('id_participante', $tomados)
+            ->orderBy('apellidos')->orderBy('nombres')
+            ->get()
+            ->mapWithKeys(fn (Participante $p) => [$p->id_participante => "{$p->apellidos}, {$p->nombres}".($p->identidad ? " · {$p->identidad}" : '').($p->trashed() ? ' (eliminado)' : '')]);
     }
 }

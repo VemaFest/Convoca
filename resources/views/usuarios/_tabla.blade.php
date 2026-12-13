@@ -29,6 +29,9 @@
                         <td>
                             <div class="cell-title">{{ $usuario->name }}</div>
                             <div class="text-meta text-ink-muted">{{ $usuario->username }}</div>
+                            @if ($usuario->participante)
+                                <div class="text-meta text-ink-muted">Participante: {{ $usuario->participante->nombreCompleto() }}</div>
+                            @endif
                         </td>
                         <td>
                             @forelse ($usuario->roles as $rol)

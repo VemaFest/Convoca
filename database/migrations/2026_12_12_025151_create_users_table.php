@@ -19,11 +19,9 @@ return new class extends Migration
      *   son BIGINT sin llave foránea y comparan bien contra él.
      * - `id_organizacion` NULL es el Superadministrador (RN-11). Es `unsignedInteger`,
      *   nunca `foreignId()`, para coincidir con `organizaciones.id_organizacion`.
-     * - `id_participante` NO está todavía: llega con el módulo 2, editando este
-     *   mismo archivo para agregar la COLUMNA (UNIQUE). Su LLAVE FORÁNEA a
-     *   `participantes` NO va acá: se declara dentro del `create` de
-     *   `participantes`, donde ambas tablas ya existen (CLAUDE.md §2). Quien lea este
-     *   archivo y no vea la restricción, que la busque allá.
+     * - `id_participante` (UNIQUE) vincula opcionalmente un usuario con un participante. Su LLAVE FORÁNEA a
+     *   `participantes` NO está acá: se declara dentro del `create` de `participantes`, donde ambas tablas ya
+     *   existen (CLAUDE.md §2). Quien lea este archivo y no vea la restricción, que la busque allá.
      * - `password_changed_at` nula = el usuario nunca cambió su contraseña él mismo y tiene que hacerlo antes
      *   de usar el sistema (RN-33, RD-15).
      * - `username` es único en toda la plataforma, no por organización (decisión
@@ -34,6 +32,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->increments('id');
             $table->unsignedInteger('id_organizacion')->nullable();
+            $table->unsignedInteger('id_participante')->nullable()->unique();
             $table->string('name', 150);
             $table->string('username', 50)->unique();
             $table->string('password');
