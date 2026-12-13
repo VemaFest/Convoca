@@ -7,6 +7,7 @@ use Database\Factories\ParticipanteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -69,5 +70,13 @@ class Participante extends ModelBase
     public function usuario(): HasOne
     {
         return $this->hasOne(User::class, 'id_participante', 'id_participante');
+    }
+
+    /**
+     * @return HasMany<ContactoEmergencia, $this>
+     */
+    public function contactos(): HasMany
+    {
+        return $this->hasMany(ContactoEmergencia::class, 'id_participante', 'id_participante');
     }
 }
