@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\Plan;
+use App\Support\Bloqueo;
 
 class PlanService
 {
@@ -37,16 +38,19 @@ class PlanService
      */
     public function eliminar(Plan $plan): void
     {
-        $usan = $plan->organizaciones()->count();
+        // Bloqueado antes de contar: quien pone una organización en el plan toma el mismo bloqueo.
+        Bloqueo::sobre([$plan], function () use ($plan): void {
+            $usan = $plan->organizaciones()->count();
 
-        if ($usan > 0) {
-            throw new ReglaDeNegocio(
-                "No se puede eliminar el plan «{$plan->nombre_plan}»: ".($usan === 1 ? 'lo usa 1 organización' : "lo usan {$usan} organizaciones")
-                .'. Cambiales el plan primero.'
-            );
-        }
+            if ($usan > 0) {
+                throw new ReglaDeNegocio(
+                    "No se puede eliminar el plan «{$plan->nombre_plan}»: ".($usan === 1 ? 'lo usa 1 organización' : "lo usan {$usan} organizaciones")
+                    .'. Cambiales el plan primero.'
+                );
+            }
 
-        $plan->delete();
+            $plan->delete();
+        });
     }
 
     public function restaurar(Plan $plan): Plan

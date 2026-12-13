@@ -249,9 +249,10 @@ describe('el logo', function () {
 
     test('si la base falla al actualizar, el logo nuevo se descarta y el anterior sigue', function () {
         $actual = ponerLogo($this->organizacion);
+        Organizacion::factory()->create(['slug' => 'ocupado']);
 
         expect(fn () => app(OrganizacionService::class)->actualizar($this->organizacion, [
-            'id_plan' => 9999, 'id_modalidad' => 9999, 'logo' => UploadedFile::fake()->image('nuevo.png'),
+            'slug' => 'ocupado', 'logo' => UploadedFile::fake()->image('nuevo.png'),
         ]))->toThrow(QueryException::class);
 
         Storage::disk('public')->assertExists($actual);

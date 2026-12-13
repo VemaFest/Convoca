@@ -183,8 +183,9 @@ describe('la transacción', function () {
     });
 
     it('si falla la organización, no queda el usuario', function () {
-        $datos = organizacionNueva($this->tarifa, ['id_plan' => 9999, 'id_modalidad' => 9999]);
+        $datos = organizacionNueva($this->tarifa);
         unset($datos['activa']);
+        Organizacion::factory()->deTarifa($this->tarifa)->create(['slug' => $datos['slug']]); // el UNIQUE rechaza la segunda
 
         expect(fn () => app(OrganizacionService::class)->crear($datos))->toThrow(QueryException::class);
 
