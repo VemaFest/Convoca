@@ -376,6 +376,22 @@ feat(actividades): exponer API protegida y documentar en Postman
 > pública: se decide una vez, con el portal delante, en vez de dos veces y después hacerlas coincidir. Es el mismo
 > criterio con el que se difirieron la presentación y el login.
 
+> **Campo de pegado de coordenadas (fuera de secuencia, pedido por Victor).** Nadie va a teclear `14.0818`: el
+> formulario de sede gana «Pegá las coordenadas o el enlace de Google Maps». Es un auxiliar de entrada, **no una
+> columna**: no se guarda ni toca el esquema. El servidor lo parte al enviar; con JavaScript llena latitud y
+> longitud mientras se pega y deja de hacerlo si se tocan a mano (el patrón del slug y el usuario). Los dos campos
+> siguen visibles y editables. Lo escrito a mano manda sobre lo pegado; «a mano» es un valor distinto del guardado,
+> para que al editar sin JavaScript las coordenadas que ya estaban no tapen lo pegado.
+> Acepta el par `14.0818, -87.2068` y los enlaces completos de Google Maps (`/maps/@…`, `?q=…`,
+> `/maps/place/…/@…`). **En un enlace de lugar manda el marcador (`!3d…!4d…`) y `@` es el respaldo**, porque `@` es
+> el centro de la vista. Los enlaces cortos (`maps.app.goo.gl`, `goo.gl/maps`) se rechazan diciendo qué hacer:
+> resolverlos exigiría pedírselos a Google en medio de guardar una sede. La API no tiene este campo. Rangos y
+> ambas-o-ninguna no cambian.
+> Comprobación manual (el JavaScript no tiene prueba automática): pegar llena los campos en la página y en el
+> diálogo; tocar un campo corta el seguimiento; pegar un enlace corto deja los campos como estaban y al guardar
+> sale el mensaje; en un enlace de lugar queda el marcador.
+> **El selector con mapa y marcador se difiere al módulo 6**, junto con el mapa incrustado y por la misma razón.
+
 > **Barrido de los `CHECK` del `.sql` (12 dic 2026), pedido por Victor al aparecer el agujero de `sedes`.**
 > La clase de error: en SQL un `CHECK` solo rechaza cuando da FALSE; si da NULL, la fila pasa. Falla todo `CHECK`
 > con un `OR` entre ramas donde una columna nullable puede dejar una rama en NULL y las otras en FALSE.
@@ -498,6 +514,8 @@ feat(portal): exponer API pública limitada y documentar en Postman
 > - Victor quiere apoyarse en la skill **impeccable**. Hoy **no está** en `.claude/skills/` del proyecto.
 > - **El mapa incrustado de la sede se decide acá** (RF-M6-02 y RF-M1-03, diferido desde el módulo 1). En el panel
 >   la sede muestra las coordenadas y un enlace a OpenStreetMap.
+> - **Y con él, el selector de ubicación con mapa y marcador** en el formulario de sede: se decide una vez, con el
+>   portal delante. Hoy se pegan las coordenadas o el enlace de Google Maps.
 > - **La cartelera va en `/org/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
 
 ### Módulo 7 — Gafetes (6 commits)

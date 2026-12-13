@@ -202,6 +202,7 @@ return [
         'latitud' => 'latitud',
         'longitud' => 'longitud',
         'coordenadas' => 'ubicación',
+        'coordenadas_pegadas' => 'coordenadas o enlace pegado',
         'desde' => 'fecha inicial',
         'hasta' => 'fecha final',
         'admin_name' => 'nombre del administrador',

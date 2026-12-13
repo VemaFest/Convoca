@@ -43,14 +43,14 @@ class SedeController extends Controller
 
     public function store(StoreSedeRequest $request, SedeService $sedes): JsonResponse
     {
-        return (new SedeResource($sedes->crear($request->validated())))
+        return (new SedeResource($sedes->crear($request->datos())))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
     public function update(UpdateSedeRequest $request, Sede $sede, SedeService $sedes): SedeResource
     {
-        return new SedeResource($sedes->actualizar($sede, $request->validated()));
+        return new SedeResource($sedes->actualizar($sede, $request->datos()));
     }
 
     public function destroy(Sede $sede, SedeService $sedes): Response

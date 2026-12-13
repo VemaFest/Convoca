@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Sede;
 
 use App\Models\Sede;
+use App\Support\CoordenadasPegadas;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 /**
  * No lleva `id_organizacion`: la fija el modelo desde el inquilino y la petición no la decide.
@@ -14,6 +16,70 @@ class StoreSedeRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()->can('create', Sede::class);
+    }
+
+    /**
+     * Cuando manda lo pegado, lo que se valida son sus coordenadas. Se hace acá y no en la petición para que,
+     * al volver con errores, los campos reflejen lo que se envió y no lo que se sacó de lo pegado.
+     *
+     * @return array<string, mixed>
+     */
+    public function validationData(): array
+    {
+        $datos = parent::validationData();
+
+        if (! $this->mandaLoPegado()) {
+            return $datos;
+        }
+
+        return array_merge($datos, CoordenadasPegadas::partir($this->input('coordenadas_pegadas')) ?? []);
+    }
+
+    /**
+     * Lo validado sin el auxiliar de entrada, que no es una columna.
+     *
+     * @return array<string, mixed>
+     */
+    public function datos(): array
+    {
+        return Arr::except($this->validated(), 'coordenadas_pegadas');
+    }
+
+    /**
+     * Lo escrito a mano manda sobre lo pegado. «A mano» es una coordenada con valor distinto del guardado: al
+     * editar sin JavaScript los campos viajan con lo que ya había, y eso no puede tapar lo que se pegó. El
+     * auxiliar es del formulario: la API no lo usa.
+     */
+    private function mandaLoPegado(): bool
+    {
+        if ($this->is('api/*') || ! is_string($this->input('coordenadas_pegadas'))) {
+            return false;
+        }
+
+        $sede = $this->route('sede');
+
+        foreach (['latitud', 'longitud'] as $campo) {
+            $escrito = $this->input($campo);
+
+            if (filled($escrito) && $escrito !== ($sede instanceof Sede ? $sede->{$campo} : null)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function seEntiendeLoPegado(string $atributo, mixed $valor, Closure $fallar): void
+    {
+        if (! $this->mandaLoPegado() || CoordenadasPegadas::partir($valor) !== null) {
+            return;
+        }
+
+        $comoCopiarlas = 'En Google Maps, hacé clic derecho sobre el lugar y copiá las coordenadas que aparecen arriba del menú.';
+
+        $fallar(CoordenadasPegadas::esEnlaceCorto($valor)
+            ? 'Ese es el enlace corto del botón Compartir y no trae las coordenadas. '.$comoCopiarlas
+            : 'No encontré coordenadas en ese texto. '.$comoCopiarlas);
     }
 
     /**
@@ -28,6 +94,7 @@ class StoreSedeRequest extends FormRequest
         return [
             'nombre_sede' => ['required', 'string', 'max:150', $this->nombreDisponible(...)],
             'direccion' => ['nullable', 'string', 'max:255'],
+            'coordenadas_pegadas' => ['bail', 'nullable', 'string', 'max:4000', $this->seEntiendeLoPegado(...)],
             'latitud' => ['present_with:longitud', 'nullable', 'required_with:longitud', 'numeric', 'between:-90,90'],
             'longitud' => ['present_with:latitud', 'nullable', 'required_with:latitud', 'numeric', 'between:-180,180'],
         ];

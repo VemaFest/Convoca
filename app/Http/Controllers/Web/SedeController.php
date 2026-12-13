@@ -60,7 +60,7 @@ class SedeController extends Controller
 
     public function store(StoreSedeRequest $request, SedeService $sedes): RedirectResponse
     {
-        $sede = $sedes->crear($request->validated());
+        $sede = $sedes->crear($request->datos());
 
         return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» creada.");
     }
@@ -74,7 +74,7 @@ class SedeController extends Controller
 
     public function update(UpdateSedeRequest $request, Sede $sede, SedeService $sedes): RedirectResponse
     {
-        $sedes->actualizar($sede, $request->validated());
+        $sedes->actualizar($sede, $request->datos());
 
         return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» actualizada.");
     }
