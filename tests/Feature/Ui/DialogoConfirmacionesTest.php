@@ -145,3 +145,16 @@ test('el JS avisa al servidor cuando la página no tiene lista y obedece el dest
         ->and($js)->toContain('window.location.replace(url)')
         ->and($js)->toContain("error: 'alert alert-danger mb-4'");
 });
+
+test('el JS no cancela el envío antes de decidir si lo atiende: un action de otro origen lo resuelve el navegador', function () {
+    $js = file_get_contents(resource_path('js/dialogo.js'));
+    $envio = substr($js, strpos($js, 'async function alEnviar'));
+
+    // preventDefault() después de la guarda de origen: si se cancela primero y luego se descarta, el botón queda muerto.
+    expect(strpos($envio, 'url.origin !== window.location.origin'))->toBeInt()
+        ->and(strpos($envio, 'evento.preventDefault()'))->toBeGreaterThan(strpos($envio, 'url.origin !== window.location.origin'));
+
+    // abrir(): su guarda de origen degrada a la página, no a un descarte silencioso.
+    $abrir = substr($js, strpos($js, 'async function abrir'), 700);
+    expect($abrir)->toContain('if (url.origin !== window.location.origin) return irALaPagina(url);');
+});

@@ -169,10 +169,14 @@ function irAlDestino(destino) {
 async function alEnviar(evento) {
     const formulario = evento.target;
     if (!(formulario instanceof HTMLFormElement)) return;
-    evento.preventDefault();
-    if (ocupado) return;
     const url = new URL(formulario.action, window.location.href);
+    // OJO con el orden: `preventDefault()` va DESPUÉS de las guardas que descartan el envío. Si se cancela primero y
+    // luego se descarta, el navegador tampoco envía: el botón no hace nada y la consola queda limpia (pasa cuando
+    // APP_URL no coincide con la dirección por la que se navega: el `action` es de otro origen). Una guarda que no
+    // atiende el envío lo deja al navegador, que recarga la página completa: ese es el respaldo que el bloque promete.
     if (url.origin !== window.location.origin) return;
+    evento.preventDefault();
+    if (ocupado) return; // un segundo clic mientras se envía: se traga a propósito, ya hay un envío en curso
     ocupado = true;
     const boton = formulario.querySelector('[type="submit"]');
     boton?.setAttribute('disabled', '');
