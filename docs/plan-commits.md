@@ -549,6 +549,11 @@ feat(gafetes): agregar regeneración del token QR con registro en auditoría
 feat(gafetes): exponer API de gafetes y documentar en Postman
 ```
 
+> **`/mi-perfil`, el panel del participante, se difiere acá** (13 dic 2026): commit
+> `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7. El ERS lo nombra en las rutas
+> (§6), en el rol Participante y como «propio» en §8.4, sin número de requisito. Lo que ese panel muestra (inscripciones,
+> saldo, gafete y tareas de comité) no existe antes; hacerlo tras «vincular usuario» sería una pantalla casi vacía.
+
 ### Módulo 8 — Dashboards e informes (9 commits)
 
 > El panel usa el molde **P1** de `docs/diseno.md` §4.10 y §5. El gráfico de línea es un SVG calculado en PHP, sin librería: llega dibujado y funciona sin JS.

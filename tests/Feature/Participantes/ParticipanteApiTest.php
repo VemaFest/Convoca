@@ -54,6 +54,8 @@ test('Registro de entrada solo busca; sin token 401 y lo ajeno 404', function ()
 
 test('la papelera y restaurar son solo del Administrador, y restaurar lo activo es 404', function () {
     $organizador = User::factory()->deOrganizacion($this->adminA->organizacion)->conRol(Rol::Organizador)->create();
+    Sanctum::actingAs($organizador);
+    $this->deleteJson($this->url)->assertForbidden();
     Sanctum::actingAs($this->adminA);
     $this->postJson($this->url.'/restaurar')->assertNotFound();
     $this->deleteJson($this->url)->assertNoContent();

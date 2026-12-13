@@ -716,7 +716,7 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 | Usuarios y roles | ✓ | ✓ | — | — | — | — |
 | Sedes y tipos de evento | ✓ | ✓ | ✓¹ | — | — | — |
 | Eventos y agenda | ✓ | ✓ | ✓ | — | — | ver² |
-| Participantes | ✓ | ✓ | ✓ | buscar | propio | — |
+| Participantes | ✓ | ✓ | ✓¹ | buscar | propio | — |
 | Contactos de emergencia | ✓ | ✓ | ✓ | — | propio | crear² |
 | Inscripciones | ✓ | ✓ | ✓ | ver | propias | crear² |
 | Pagos | ✓ | ✓ | ✓³ | — | ver propios | — |
@@ -730,6 +730,8 @@ Global Scope aplicado a los modelos con `id_organizacion` propio (`Sede`, `TipoE
 ² Solo para eventos en estado Abierto y mediante el portal público.
 ³ Registrar pagos; la anulación queda reservada al Administrador de organización.
 ⁴ Solo el cambio de estado de las tareas de las que es responsable.
+
+**Aclaración a la fila «Participantes» (13 dic 2026).** La nota ¹ se le aplica también: eliminar, ver la papelera y restaurar un participante son del Administrador de organización. Un participante pesa más que un catálogo, porque arrastra inscripciones, asistencia y pagos.
 
 ---
 
