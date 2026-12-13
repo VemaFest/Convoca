@@ -46,6 +46,8 @@ const TABLAS_CON_DUENO = [
     'sedes', 'catalogo_tipos_evento', 'eventos', 'participantes',
     'actividades_evento', 'contactos_emergencia', 'inscripciones', 'pagos',
     'asistencias_evento', 'comites_evento', 'comite_miembros', 'tareas_comite',
+    // Las vistas no llevan scope: leerlas sueltas mostraría las de todas las organizaciones.
+    'vista_inscripciones_saldo', 'vista_eventos_resumen', 'vista_asistencia_evento',
 ];
 
 /**
