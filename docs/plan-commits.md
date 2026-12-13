@@ -366,6 +366,26 @@ feat(actividades): agregar edición y borrado suave
 feat(actividades): exponer API protegida y documentar en Postman
 ```
 
+> **Barrido de los `CHECK` del `.sql` (12 dic 2026), pedido por Victor al aparecer el agujero de `sedes`.**
+> La clase de error: en SQL un `CHECK` solo rechaza cuando da FALSE; si da NULL, la fila pasa. Falla todo `CHECK`
+> con un `OR` entre ramas donde una columna nullable puede dejar una rama en NULL y las otras en FALSE.
+>
+> | Restricción | Columnas | ¿Nullables? | Veredicto |
+> |---|---|---|---|
+> | `chk_plan_limites` | `max_eventos`, `max_participantes` | sí | Bien: cada `OR` es `X IS NULL OR condición(X)` sobre la misma columna, nunca da NULL |
+> | `chk_tarifa_precio` | `precio` | sí | Bien: la misma forma |
+> | `chk_sede_coordenadas` | `latitud`, `longitud` | sí | **Roto** (el `OR` cruza dos columnas). Corregido |
+> | `chk_evento_fechas` | `fecha_inicio`, `fecha_fin` | no | Bien |
+> | `chk_evento_cupo` | `cupo` | sí | Bien: `cupo IS NULL OR cupo > 0` |
+> | `chk_evento_costo` | `costo` | no | Bien |
+> | `chk_actividad_horas` | `fecha_hora_inicio`, `fecha_hora_fin` | no | Bien |
+> | `chk_inscripcion_monto` | `monto` | no | Bien |
+> | `chk_pago_monto` | `monto` | no | Bien |
+>
+> Resultado: 1 de 9, sin arreglos pendientes. El módulo 3 (montos) queda cubierto por sus `NOT NULL`, y
+> `asistencias_evento` (módulo 4) no tiene ningún `CHECK`. Las dos condiciones que lo mantienen: un `CHECK` nuevo, o
+> una columna de esta tabla que pase a ser nullable, se revisa con esta misma regla.
+
 ### Módulo 2 — Participantes (14 commits)
 
 ```
