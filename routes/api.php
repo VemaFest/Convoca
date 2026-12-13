@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\PlanController;
@@ -60,6 +61,16 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
             ->whereNumber('tipo_evento')->withTrashed()->name('api.tipos-evento.restaurar');
         Route::apiResource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
             ->whereNumber('tipo_evento')->names('api.tipos-evento');
+    });
+
+    // Eventos de la organización del token (RF-M1-04). «papelera» va antes del resource.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/eventos/papelera', [EventoController::class, 'papelera'])->name('api.eventos.papelera');
+        Route::post('/eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
+            ->whereNumber('evento')->withTrashed()->name('api.eventos.restaurar');
+        Route::patch('/eventos/{evento}/estado', [EventoController::class, 'estado'])->whereNumber('evento')->name('api.eventos.estado');
+        Route::apiResource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
+            ->whereNumber('evento')->names('api.eventos');
     });
 
     // Sedes de la organización del token (RF-M1-01). «papelera» va antes del resource.
