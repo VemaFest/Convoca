@@ -412,7 +412,12 @@ feat(actividades): exponer API protegida y documentar en Postman
 > `asistencias_evento` (módulo 4) no tiene ningún `CHECK`. Las dos condiciones que lo mantienen: un `CHECK` nuevo, o
 > una columna de esta tabla que pase a ser nullable, se revisa con esta misma regla.
 
-> **Corrida de Postman.** Las carpetas de las entidades del módulo 1 (Sedes incluida) se corren en Postman al cerrar el módulo, todas en una sola pasada.
+> **Corrida de Postman: la hace la suite** (13 dic 2026, commit propio `test(base): correr la colección Postman en la suite`).
+> `tests/Feature/Base/ColeccionPostmanTest.php` siembra una base limpia, corre `docs/postman/coleccion.json` en orden con
+> sus variables y afirma que cada petición devuelve el código de su ejemplo de éxito. Ya no se corre a mano.
+> **Lo único que queda manual**, porque depende de Postman: que sus scripts (JavaScript) corran en la aplicación (la
+> prueba entiende solo las formas que la colección usa hoy y falla ante otra) y adjuntar un archivo de logo. Los
+> ejemplos de 422, 403 y 404 son documentación: los cubren las pruebas de API, no esta corrida.
 
 ### Módulo 2 — Participantes (14 commits)
 
