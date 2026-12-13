@@ -142,6 +142,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     Route::middleware('inquilino')->group(function (): void {
         Route::get('eventos/{evento}/inscripciones/crear', [InscripcionController::class, 'create'])
             ->whereNumber('evento')->name('eventos.inscripciones.create');
+        Route::get('eventos/{evento}/inscripciones', [InscripcionController::class, 'index'])
+            ->whereNumber('evento')->name('eventos.inscripciones.index');
         Route::post('eventos/{evento}/inscripciones', [InscripcionController::class, 'store'])
             ->whereNumber('evento')->name('eventos.inscripciones.store');
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])

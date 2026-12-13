@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inscripcion\IndexInscripcionRequest;
 use App\Http\Requests\Inscripcion\StoreInscripcionRequest;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
 use App\Models\EstadoInscripcion;
@@ -24,6 +25,16 @@ use Illuminate\View\View;
  */
 class InscripcionController extends Controller
 {
+    public function index(IndexInscripcionRequest $request, Evento $evento, InscripcionQuery $consulta, CupoService $cupo): View
+    {
+        $datos = ['evento' => $evento, 'inscripciones' => $consulta->paginar($evento, $request->filtros(), $request->porPagina())];
+
+        // Petición AJAX del listado dinámico: solo la parcial.
+        return $request->ajax()
+            ? view('inscripciones._tabla', $datos)
+            : view('inscripciones.index', $datos + ['confirmados' => $cupo->confirmados($evento), 'estados' => EstadoInscripcion::orderBy('id_estado_inscripcion')->pluck('nombre_estado_inscripcion', 'id_estado_inscripcion')]);
+    }
+
     /**
      * Dos pasos, sin JS: primero se busca y elige al participante (un listado con su búsqueda y paginación, que
      * aguanta miles) y después se confirman los datos de la inscripción.

@@ -2,8 +2,10 @@
 
 namespace App\Queries;
 
+use App\Models\Evento;
 use App\Models\Inscripcion;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Las consultas de inscripciones. El total pagado, el saldo y el estado de pago salen de
@@ -12,6 +14,36 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class InscripcionQuery
 {
+    /**
+     * Las inscripciones de un evento (RF-M3-11), por fecha de inscripción y con el id de desempate: filtradas por
+     * Lista de espera, ese es el orden de la cola (RF-M3-08).
+     *
+     * Filtros: `q` (nombre, identidad o correo del participante), `estado` y `pago`.
+     *
+     * @param  array{q?: ?string, estado?: ?string, pago?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Inscripcion>
+     */
+    public function paginar(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->unirSaldo($evento->inscripciones()->getQuery())
+            // filled(), no una prueba de verdad: buscar «0» tiene que filtrar. Los comodines se toman literales.
+            ->when(filled($filtros['q'] ?? null), function ($consulta) use ($filtros): void {
+                $patron = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filtros['q']).'%';
+
+                $consulta->whereHas('participante', fn ($participante) => $participante->where(fn ($grupo) => $grupo
+                    ->whereRaw("CONCAT(nombres, ' ', apellidos) LIKE ?", [$patron])
+                    ->orWhere('identidad', 'like', $patron)
+                    ->orWhere('correo_electronico', 'like', $patron)));
+            })
+            ->when(filled($filtros['estado'] ?? null), fn ($consulta) => $consulta->where('id_estado_inscripcion', (int) $filtros['estado']))
+            ->when(filled($filtros['pago'] ?? null), fn ($consulta) => $consulta->where('v.estado_pago', $filtros['pago']))
+            ->with(['participante', 'estado'])
+            ->orderBy('fecha_inscripcion')
+            ->orderBy('inscripciones.id_inscripcion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
     /**
      * La inscripción con `total_pagado`, `saldo` y `estado_pago`.
      */
