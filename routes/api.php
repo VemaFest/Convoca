@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
+use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\ParticipanteController;
 use App\Http\Controllers\Api\PerfilController;
@@ -119,6 +120,25 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
             ->whereNumber('sede')->withTrashed()->name('api.sedes.restaurar');
         Route::apiResource('sedes', SedeController::class)->parameters(['sedes' => 'sede'])
             ->whereNumber('sede')->names('api.sedes');
+    });
+
+    // Inscripciones (ERS §6.5): se listan bajo el evento y se crean con `id_evento`; lo demás, por su id.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/eventos/{evento}/inscripciones/papelera', [InscripcionController::class, 'papelera'])
+            ->whereNumber('evento')->name('api.eventos.inscripciones.papelera');
+        Route::get('/eventos/{evento}/inscripciones', [InscripcionController::class, 'index'])
+            ->whereNumber('evento')->name('api.eventos.inscripciones.index');
+        Route::get('/eventos/{evento}/lista-espera', [InscripcionController::class, 'listaEspera'])
+            ->whereNumber('evento')->name('api.eventos.lista-espera');
+        Route::post('/inscripciones', [InscripcionController::class, 'store'])->name('api.inscripciones.store');
+        Route::get('/inscripciones/{inscripcion}', [InscripcionController::class, 'show'])->whereNumber('inscripcion')->name('api.inscripciones.show');
+        Route::delete('/inscripciones/{inscripcion}', [InscripcionController::class, 'destroy'])->whereNumber('inscripcion')->name('api.inscripciones.destroy');
+        Route::get('/inscripciones/{inscripcion}/saldo', [InscripcionController::class, 'saldo'])->whereNumber('inscripcion')->name('api.inscripciones.saldo');
+        Route::patch('/inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])->whereNumber('inscripcion')->name('api.inscripciones.estado');
+        Route::post('/inscripciones/{inscripcion}/promover', [InscripcionController::class, 'promover'])->whereNumber('inscripcion')->name('api.inscripciones.promover');
+        Route::post('/inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])->whereNumber('inscripcion')->name('api.inscripciones.exonerar');
+        Route::post('/inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
+            ->whereNumber('inscripcion')->withTrashed()->name('api.inscripciones.restaurar');
     });
 
     // Tarifas de un plan: siempre anidadas, sin listado global.

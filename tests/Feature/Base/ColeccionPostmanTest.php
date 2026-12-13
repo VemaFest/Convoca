@@ -112,6 +112,8 @@ it('cada petición de la colección responde como dice su ejemplo', function () 
         // Cada petición llega sola: sin esto el usuario de la anterior seguiría autenticado.
         Auth::forgetGuards();
         $this->flushHeaders();
+        // La pausa que pide la colección para el Runner: con el límite de 60 por minuto puesto, como en la realidad.
+        $this->travel(1100)->milliseconds();
 
         $respuesta = $modo === 'formdata'
             ? $this->post($url, $datos, $cabeceras)

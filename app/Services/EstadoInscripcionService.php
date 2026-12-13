@@ -97,6 +97,20 @@ class EstadoInscripcionService
     }
 
     /**
+     * Promover es confirmar a quien está en la lista de espera (RF-M3-08).
+     *
+     * @throws ReglaDeNegocio
+     */
+    public function promover(Inscripcion $inscripcion): ?string
+    {
+        if ($inscripcion->id_estado_inscripcion !== EstadoInscripcion::LISTA_ESPERA) {
+            throw new ReglaDeNegocio('Solo se promueve desde la Lista de espera.');
+        }
+
+        return $this->cambiar($inscripcion, EstadoInscripcion::CONFIRMADA);
+    }
+
+    /**
      * RN-41.
      *
      * @throws ReglaDeNegocio

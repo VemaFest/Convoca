@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Convoca API",
-    "description": "Colección de la API de Convoca. Pensada para correrse en orden, una vez, sobre una base recién sembrada (php artisan migrate --seed).\n\n1. Importar y, en las variables de la colección, definir base_url y password (la contraseña del Superadministrador: SEED_ADMIN_PASSWORD o la que mostró el seeder). username ya trae «superadmin».\n2. Ejecutar «Login»: guarda el token en la variable token y las demás requests lo envían como Bearer.\n3. Los requests «Crear…» guardan el id creado (plan_id, tarifa_id, organizacion_id, usuario_id, tipo_evento_id, sede_id) y los demás lo usan: no hay ids que escribir a mano.\n4. Usuarios, Tipos de evento y Sedes los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios empieza con «Login como administrador de la organización», que usa el administrador creado por «Crear organización» (admin_username y admin_password).\n5. Cada request trae sus ejemplos de respuesta, uno por escenario (éxito, validación, permiso, otra organización).\nNo se guardan tokens ni contraseñas reales en la colección: lo que trae son valores de ejemplo.",
+    "description": "Colección de la API de Convoca. Pensada para correrse en orden, una vez, sobre una base recién sembrada (php artisan migrate --seed).\n\n1. Importar y, en las variables de la colección, definir base_url y password (la contraseña del Superadministrador: SEED_ADMIN_PASSWORD o la que mostró el seeder). username ya trae «superadmin».\n2. Ejecutar «Login»: guarda el token en la variable token y las demás requests lo envían como Bearer.\n3. Los requests «Crear…» guardan el id creado (plan_id, tarifa_id, organizacion_id, usuario_id, tipo_evento_id, sede_id) y los demás lo usan: no hay ids que escribir a mano.\n4. Usuarios, Tipos de evento y Sedes los atiende solo el administrador de una organización (el Superadministrador recibe 409): la carpeta Usuarios empieza con «Login como administrador de la organización», que usa el administrador creado por «Crear organización» (admin_username y admin_password).\n5. Cada request trae sus ejemplos de respuesta, uno por escenario (éxito, validación, permiso, otra organización).\n6. Para correrla entera con el Runner, poné un Delay de 1100 ms: la API admite 60 peticiones por minuto por usuario.\nNo se guardan tokens ni contraseñas reales en la colección: lo que trae son valores de ejemplo.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -67,6 +67,10 @@
     },
     {
       "key": "contacto_id",
+      "value": ""
+    },
+    {
+      "key": "inscripcion_id",
       "value": ""
     }
   ],
@@ -12686,6 +12690,1294 @@
                 }
               ],
               "body": "{\n    \"message\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inscripciones",
+      "description": "Inscripciones de un evento. Las gestionan el Administrador y el Organizador; Registro de entrada solo las ve. Se inscribe en un evento Abierto; con el cupo lleno de confirmadas, nace en Lista de espera. Estados: 1 Pendiente, 2 Confirmada, 3 Lista de espera, 4 Cancelada.",
+      "item": [
+        {
+          "name": "Crear inscripción",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones"
+              ]
+            },
+            "description": "Obligatorios: id_evento e id_participante. El monto se copia del costo del evento.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id_evento\": \"{{evento_id}}\",\n    \"id_participante\": \"{{participante_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Creada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones"
+                  ]
+                },
+                "description": "Obligatorios: id_evento e id_participante. El monto se copia del costo del evento.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_evento\": \"{{evento_id}}\",\n    \"id_participante\": \"{{participante_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"id_evento\": 1,\n        \"id_participante\": 1,\n        \"participante\": \"María José Cruz\",\n        \"fecha_inscripcion\": \"2026-12-13\",\n        \"id_estado_inscripcion\": 1,\n        \"estado\": \"Pendiente\",\n        \"monto\": \"350.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"350.00\",\n        \"estado_pago\": \"Pendiente\",\n        \"observaciones\": null,\n        \"created_at\": \"2026-12-13T04:08:00-06:00\",\n        \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 Ya inscrito",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones"
+                  ]
+                },
+                "description": "Obligatorios: id_evento e id_participante. El monto se copia del costo del evento.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id_evento\": \"{{evento_id}}\",\n    \"id_participante\": \"{{participante_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"María José Cruz ya tiene una inscripción en este evento.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('inscripcion_id', pm.response.json().data.id_inscripcion);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar inscripciones",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/inscripciones?q=&estado=&pago=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "inscripciones"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "estado",
+                  "value": ""
+                },
+                {
+                  "key": "pago",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Filtros: q (participante), estado y pago (Sin costo, Pendiente, Parcial, Pagado)."
+          },
+          "response": [
+            {
+              "name": "200 Listado",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/inscripciones?q=&estado=&pago=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "inscripciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "estado",
+                      "value": ""
+                    },
+                    {
+                      "key": "pago",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Filtros: q (participante), estado y pago (Sin costo, Pendiente, Parcial, Pagado)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_inscripcion\": 1,\n            \"id_evento\": 1,\n            \"id_participante\": 1,\n            \"participante\": \"María José Cruz\",\n            \"fecha_inscripcion\": \"2026-12-13\",\n            \"id_estado_inscripcion\": 1,\n            \"estado\": \"Pendiente\",\n            \"monto\": \"350.00\",\n            \"total_pagado\": \"0.00\",\n            \"saldo\": \"350.00\",\n            \"estado_pago\": \"Pendiente\",\n            \"observaciones\": null,\n            \"created_at\": \"2026-12-13T04:08:00-06:00\",\n            \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n            \"deleted_at\": null\n        }\n    ],\n    \"links\": {\n        \"first\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones?page=1\",\n        \"last\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ver inscripción",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}"
+              ]
+            },
+            "description": "Detalle, con el saldo."
+          },
+          "response": [
+            {
+              "name": "200 Detalle",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}"
+                  ]
+                },
+                "description": "Detalle, con el saldo."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"id_evento\": 1,\n        \"id_participante\": 1,\n        \"participante\": \"María José Cruz\",\n        \"fecha_inscripcion\": \"2026-12-13\",\n        \"id_estado_inscripcion\": 1,\n        \"estado\": \"Pendiente\",\n        \"monto\": \"350.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"350.00\",\n        \"estado_pago\": \"Pendiente\",\n        \"observaciones\": null,\n        \"created_at\": \"2026-12-13T04:08:00-06:00\",\n        \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "404 De otra organización o inexistente",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}"
+                  ]
+                },
+                "description": "Detalle, con el saldo."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Inscripcion] 999999\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\NotFoundHttpException\",\n    \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 749,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 219,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\app\\\\Http\\\\Middleware\\\\RequiereInquilino.php\",\n            \"line\": 21,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"App\\\\Http\\\\Middleware\\\\RequiereInquilino\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\app\\\\Http\\\\Middleware\\\\ExigeCambioDePassword.php\",\n            \"line\": 23,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"App\\\\Http\\\\Middleware\\\\ExigeCambioDePassword\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\app\\\\Http\\\\Middleware\\\\OrganizacionActiva.php\",\n            \"line\": 26,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"App\\\\Http\\\\Middleware\\\\OrganizacionActiva\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"{closure:Illuminate\\\\Foundation\\\\Http\\\\Kernel::dispatchToRouter():194}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\mcp\\\\src\\\\Server\\\\Middleware\\\\AddAuthorizationFramingHeaders.php\",\n            \"line\": 18,\n            \"function\": \"{closure:Illuminate\\\\Pipeline\\\\Pipeline::prepareDestination():173}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Laravel\\\\Mcp\\\\Server\\\\Middleware\\\\AddAuthorizationFramingHeaders\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\mcp\\\\src\\\\Server\\\\Middleware\\\\AddWwwAuthenticateHeader.php\",\n            \"line\": 28,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Laravel\\\\Mcp\\\\Server\\\\Middleware\\\\AddWwwAuthenticateHeader\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Testing\\\\Concerns\\\\MakesHttpRequests.php\",\n            \"line\": 591,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Testing\\\\Concerns\\\\MakesHttpRequests.php\",\n            \"line\": 557,\n            \"function\": \"call\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Testing\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Testing\\\\Concerns\\\\MakesHttpRequests.php\",\n            \"line\": 361,\n            \"function\": \"json\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Testing\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\tests\\\\Feature\\\\ZzTmp\\\\GenTest.php\",\n            \"line\": 37,\n            \"function\": \"getJson\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Testing\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Factories\\\\TestCaseMethodFactory.php\",\n            \"line\": 130,\n            \"function\": \"{closure:C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\tests\\\\Feature\\\\ZzTmp\\\\GenTest.php:13}\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"function\": \"{closure:Pest\\\\Factories\\\\TestCaseMethodFactory::getClosure():120}\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Concerns\\\\Testable.php\",\n            \"line\": 509,\n            \"function\": \"call_user_func_array\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Support\\\\ExceptionTrace.php\",\n            \"line\": 24,\n            \"function\": \"{closure:Pest\\\\Concerns\\\\Testable::__callClosure():509}\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Concerns\\\\Testable.php\",\n            \"line\": 509,\n            \"function\": \"ensure\",\n            \"class\": \"Pest\\\\Support\\\\ExceptionTrace\",\n            \"type\": \"::\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Concerns\\\\Testable.php\",\n            \"line\": 323,\n            \"function\": \"__callClosure\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Factories\\\\TestCaseFactory.php(175) : eval()'d code\",\n            \"line\": 22,\n            \"function\": \"__runTest\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 1137,\n            \"function\": \"__pest_evaluable_it_genera_los_ejemplos\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 1495,\n            \"function\": \"invokeTestMethod\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 399,\n            \"function\": \"runTest\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestRunner\\\\TestRunner.php\",\n            \"line\": 161,\n            \"function\": \"runLifecycle\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestRunner\\\\TestRunner.php\",\n            \"line\": 88,\n            \"function\": \"runInProcess\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestRunner\\\\TestRunner\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 290,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestRunner\\\\TestRunner\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestSuite.php\",\n            \"line\": 654,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestSuite.php\",\n            \"line\": 430,\n            \"function\": \"runTests\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestSuite\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\TextUI\\\\TestRunner.php\",\n            \"line\": 72,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestSuite\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\TextUI\\\\Application.php\",\n            \"line\": 283,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\TextUI\\\\TestRunner\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Kernel.php\",\n            \"line\": 104,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\TextUI\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\bin\\\\pest\",\n            \"line\": 253,\n            \"function\": \"handle\",\n            \"class\": \"Pest\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\bin\\\\pest\",\n            \"line\": 261,\n            \"function\": \"{closure:C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\bin\\\\pest:22}\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Saldo de la inscripción",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/saldo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}",
+                "saldo"
+              ]
+            },
+            "description": "Monto, total pagado, saldo y estado de pago."
+          },
+          "response": [
+            {
+              "name": "200 Saldo",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/saldo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "saldo"
+                  ]
+                },
+                "description": "Monto, total pagado, saldo y estado de pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"monto\": \"350.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"350.00\",\n        \"estado_pago\": \"Pendiente\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar estado de la inscripción",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}",
+                "estado"
+              ]
+            },
+            "description": "Confirmar asigna el lugar: si ya no hay cupo, pasa a Lista de espera y la respuesta lo dice en aviso.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"estado\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 En Lista de espera",
+              "originalRequest": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/estado",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "estado"
+                  ]
+                },
+                "description": "Confirmar asigna el lugar: si ya no hay cupo, pasa a Lista de espera y la respuesta lo dice en aviso.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"estado\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"id_evento\": 1,\n        \"id_participante\": 1,\n        \"participante\": \"María José Cruz\",\n        \"fecha_inscripcion\": \"2026-12-13\",\n        \"id_estado_inscripcion\": 3,\n        \"estado\": \"Lista de espera\",\n        \"monto\": \"350.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"350.00\",\n        \"estado_pago\": \"Pendiente\",\n        \"observaciones\": null,\n        \"created_at\": \"2026-12-13T04:08:00-06:00\",\n        \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Lista de espera",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/lista-espera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "lista-espera"
+              ]
+            },
+            "description": "La cola del evento, en orden de inscripción."
+          },
+          "response": [
+            {
+              "name": "200 Cola",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/lista-espera",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "lista-espera"
+                  ]
+                },
+                "description": "La cola del evento, en orden de inscripción."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_inscripcion\": 1,\n            \"id_evento\": 1,\n            \"id_participante\": 1,\n            \"participante\": \"María José Cruz\",\n            \"fecha_inscripcion\": \"2026-12-13\",\n            \"id_estado_inscripcion\": 3,\n            \"estado\": \"Lista de espera\",\n            \"monto\": \"350.00\",\n            \"total_pagado\": \"0.00\",\n            \"saldo\": \"350.00\",\n            \"estado_pago\": \"Pendiente\",\n            \"observaciones\": null,\n            \"created_at\": \"2026-12-13T04:08:00-06:00\",\n            \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n            \"deleted_at\": null\n        }\n    ],\n    \"links\": {\n        \"first\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/lista-espera?page=1\",\n        \"last\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/lista-espera?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/lista-espera?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/lista-espera\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Promover inscripción",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/promover",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}",
+                "promover"
+              ]
+            },
+            "description": "Confirma a quien está en Lista de espera, si hay lugar."
+          },
+          "response": [
+            {
+              "name": "200 Promovida",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/promover",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "promover"
+                  ]
+                },
+                "description": "Confirma a quien está en Lista de espera, si hay lugar."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"id_evento\": 1,\n        \"id_participante\": 1,\n        \"participante\": \"María José Cruz\",\n        \"fecha_inscripcion\": \"2026-12-13\",\n        \"id_estado_inscripcion\": 2,\n        \"estado\": \"Confirmada\",\n        \"monto\": \"350.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"350.00\",\n        \"estado_pago\": \"Pendiente\",\n        \"observaciones\": null,\n        \"created_at\": \"2026-12-13T04:08:00-06:00\",\n        \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 No está en lista de espera",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/promover",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "promover"
+                  ]
+                },
+                "description": "Confirma a quien está en Lista de espera, si hay lugar."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"Solo se promueve desde la Lista de espera.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Exonerar inscripción",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/exonerar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}",
+                "exonerar"
+              ]
+            },
+            "description": "Pone el monto en cero; exige el motivo. No procede con pagos registrados.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"observaciones\": \"Beca completa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Exonerada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/exonerar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "exonerar"
+                  ]
+                },
+                "description": "Pone el monto en cero; exige el motivo. No procede con pagos registrados.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"observaciones\": \"Beca completa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"id_evento\": 1,\n        \"id_participante\": 1,\n        \"participante\": \"María José Cruz\",\n        \"fecha_inscripcion\": \"2026-12-13\",\n        \"id_estado_inscripcion\": 2,\n        \"estado\": \"Confirmada\",\n        \"monto\": \"0.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"0.00\",\n        \"estado_pago\": \"Sin costo\",\n        \"observaciones\": \"Beca completa\",\n        \"created_at\": \"2026-12-13T04:08:00-06:00\",\n        \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            },
+            {
+              "name": "422 Falta el motivo",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/exonerar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "exonerar"
+                  ]
+                },
+                "description": "Pone el monto en cero; exige el motivo. No procede con pagos registrados.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"observaciones\": \"Beca completa\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"Escribí por qué se exonera.\",\n    \"errors\": {\n        \"observaciones\": [\n            \"Escribí por qué se exonera.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar inscripción",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}"
+              ]
+            },
+            "description": "Borrado suave. Solo el Administrador, y sin pagos."
+          },
+          "response": [
+            {
+              "name": "403 Sin permiso",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}"
+                  ]
+                },
+                "description": "Borrado suave. Solo el Administrador, y sin pagos."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 753,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 699,\n            \"function\": \"prepareException\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Pipeline.php\",\n            \"line\": 50,\n            \"function\": \"render\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Exceptions\\\\Handler\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 177,\n            \"function\": \"handleException\",\n            \"class\": \"Illuminate\\\\Routing\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings.php\",\n            \"line\": 49,\n            \"function\": \"{closure:Illuminate\\\\Pipeline\\\\Pipeline::prepareDestination():173}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\app\\\\Http\\\\Middleware\\\\RequiereInquilino.php\",\n            \"line\": 21,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"App\\\\Http\\\\Middleware\\\\RequiereInquilino\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\app\\\\Http\\\\Middleware\\\\ExigeCambioDePassword.php\",\n            \"line\": 23,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"App\\\\Http\\\\Middleware\\\\ExigeCambioDePassword\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\app\\\\Http\\\\Middleware\\\\OrganizacionActiva.php\",\n            \"line\": 26,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"App\\\\Http\\\\Middleware\\\\OrganizacionActiva\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 161,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests.php\",\n            \"line\": 90,\n            \"function\": \"handleRequest\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\ThrottleRequests\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Auth\\\\Middleware\\\\Authenticate.php\",\n            \"line\": 60,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 808,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 789,\n            \"function\": \"runRouteWithinStack\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 755,\n            \"function\": \"runRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Routing\\\\Router.php\",\n            \"line\": 745,\n            \"function\": \"dispatchToRoute\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 197,\n            \"function\": \"dispatch\",\n            \"class\": \"Illuminate\\\\Routing\\\\Router\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 175,\n            \"function\": \"{closure:Illuminate\\\\Foundation\\\\Http\\\\Kernel::dispatchToRouter():194}\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\mcp\\\\src\\\\Server\\\\Middleware\\\\AddAuthorizationFramingHeaders.php\",\n            \"line\": 18,\n            \"function\": \"{closure:Illuminate\\\\Pipeline\\\\Pipeline::prepareDestination():173}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Laravel\\\\Mcp\\\\Server\\\\Middleware\\\\AddAuthorizationFramingHeaders\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\mcp\\\\src\\\\Server\\\\Middleware\\\\AddWwwAuthenticateHeader.php\",\n            \"line\": 28,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Laravel\\\\Mcp\\\\Server\\\\Middleware\\\\AddWwwAuthenticateHeader\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull.php\",\n            \"line\": 30,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest.php\",\n            \"line\": 37,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings.php\",\n            \"line\": 50,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize.php\",\n            \"line\": 26,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance.php\",\n            \"line\": 107,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\HandleCors.php\",\n            \"line\": 70,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\TrustProxies.php\",\n            \"line\": 58,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks.php\",\n            \"line\": 20,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding.php\",\n            \"line\": 26,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 214,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePathEncoding\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Pipeline\\\\Pipeline.php\",\n            \"line\": 134,\n            \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():189}:190}\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 172,\n            \"function\": \"then\",\n            \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Http\\\\Kernel.php\",\n            \"line\": 141,\n            \"function\": \"sendRequestThroughRouter\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Testing\\\\Concerns\\\\MakesHttpRequests.php\",\n            \"line\": 591,\n            \"function\": \"handle\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Testing\\\\Concerns\\\\MakesHttpRequests.php\",\n            \"line\": 557,\n            \"function\": \"call\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Testing\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Testing\\\\Concerns\\\\MakesHttpRequests.php\",\n            \"line\": 465,\n            \"function\": \"json\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Testing\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\tests\\\\Feature\\\\ZzTmp\\\\GenTest.php\",\n            \"line\": 46,\n            \"function\": \"deleteJson\",\n            \"class\": \"Illuminate\\\\Foundation\\\\Testing\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Factories\\\\TestCaseMethodFactory.php\",\n            \"line\": 130,\n            \"function\": \"{closure:C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\tests\\\\Feature\\\\ZzTmp\\\\GenTest.php:13}\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"function\": \"{closure:Pest\\\\Factories\\\\TestCaseMethodFactory::getClosure():120}\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Concerns\\\\Testable.php\",\n            \"line\": 509,\n            \"function\": \"call_user_func_array\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Support\\\\ExceptionTrace.php\",\n            \"line\": 24,\n            \"function\": \"{closure:Pest\\\\Concerns\\\\Testable::__callClosure():509}\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Concerns\\\\Testable.php\",\n            \"line\": 509,\n            \"function\": \"ensure\",\n            \"class\": \"Pest\\\\Support\\\\ExceptionTrace\",\n            \"type\": \"::\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Concerns\\\\Testable.php\",\n            \"line\": 323,\n            \"function\": \"__callClosure\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Factories\\\\TestCaseFactory.php(175) : eval()'d code\",\n            \"line\": 22,\n            \"function\": \"__runTest\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 1137,\n            \"function\": \"__pest_evaluable_it_genera_los_ejemplos\",\n            \"class\": \"P\\\\Tests\\\\Feature\\\\ZzTmp\\\\GenTest\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 1495,\n            \"function\": \"invokeTestMethod\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 399,\n            \"function\": \"runTest\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestRunner\\\\TestRunner.php\",\n            \"line\": 161,\n            \"function\": \"runLifecycle\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestRunner\\\\TestRunner.php\",\n            \"line\": 88,\n            \"function\": \"runInProcess\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestRunner\\\\TestRunner\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestCase.php\",\n            \"line\": 290,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestRunner\\\\TestRunner\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestSuite.php\",\n            \"line\": 654,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestCase\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\Framework\\\\TestSuite.php\",\n            \"line\": 430,\n            \"function\": \"runTests\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestSuite\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\TextUI\\\\TestRunner.php\",\n            \"line\": 72,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\Framework\\\\TestSuite\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\phpunit\\\\phpunit\\\\src\\\\TextUI\\\\Application.php\",\n            \"line\": 283,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\TextUI\\\\TestRunner\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\src\\\\Kernel.php\",\n            \"line\": 104,\n            \"function\": \"run\",\n            \"class\": \"PHPUnit\\\\TextUI\\\\Application\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\bin\\\\pest\",\n            \"line\": 253,\n            \"function\": \"handle\",\n            \"class\": \"Pest\\\\Kernel\",\n            \"type\": \"->\"\n        },\n        {\n            \"file\": \"C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\bin\\\\pest\",\n            \"line\": 261,\n            \"function\": \"{closure:C:\\\\Users\\\\vemaf\\\\OneDrive\\\\Documentos\\\\Proyecto_de_web\\\\Convoca\\\\vendor\\\\pestphp\\\\pest\\\\bin\\\\pest:22}\"\n        }\n    ]\n}"
+            },
+            {
+              "name": "204 Eliminada",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}"
+                  ]
+                },
+                "description": "Borrado suave. Solo el Administrador, y sin pagos."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Papelera de inscripciones",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/inscripciones/papelera?q=&estado=&per_page=15&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "inscripciones",
+                "papelera"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "estado",
+                  "value": ""
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Solo el Administrador."
+          },
+          "response": [
+            {
+              "name": "200 Papelera",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/inscripciones/papelera?q=&estado=&per_page=15&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "inscripciones",
+                    "papelera"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": ""
+                    },
+                    {
+                      "key": "estado",
+                      "value": ""
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Solo el Administrador."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": [\n        {\n            \"id_inscripcion\": 1,\n            \"id_evento\": 1,\n            \"id_participante\": 1,\n            \"participante\": \"María José Cruz\",\n            \"fecha_inscripcion\": \"2026-12-13\",\n            \"id_estado_inscripcion\": 2,\n            \"estado\": \"Confirmada\",\n            \"monto\": \"0.00\",\n            \"observaciones\": \"Beca completa\",\n            \"created_at\": \"2026-12-13T04:08:00-06:00\",\n            \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n            \"deleted_at\": \"2026-12-13T04:08:00-06:00\"\n        }\n    ],\n    \"links\": {\n        \"first\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones\\/papelera?page=1\",\n        \"last\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones\\/papelera?page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"page\": null,\n                \"active\": false\n            },\n            {\n                \"url\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones\\/papelera?page=1\",\n                \"label\": \"1\",\n                \"page\": 1,\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"page\": null,\n                \"active\": false\n            }\n        ],\n        \"path\": \"http:\\/\\/localhost:8000\\/api\\/eventos\\/1\\/inscripciones\\/papelera\",\n        \"per_page\": 15,\n        \"to\": 1,\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Restaurar inscripción",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{inscripcion_id}}",
+                "restaurar"
+              ]
+            },
+            "description": "Solo el Administrador. Una confirmada que ya no cabe vuelve en Lista de espera."
+          },
+          "response": [
+            {
+              "name": "200 Restaurada",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/inscripciones/{{inscripcion_id}}/restaurar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "inscripciones",
+                    "{{inscripcion_id}}",
+                    "restaurar"
+                  ]
+                },
+                "description": "Solo el Administrador. Una confirmada que ya no cabe vuelve en Lista de espera."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_inscripcion\": 1,\n        \"id_evento\": 1,\n        \"id_participante\": 1,\n        \"participante\": \"María José Cruz\",\n        \"fecha_inscripcion\": \"2026-12-13\",\n        \"id_estado_inscripcion\": 2,\n        \"estado\": \"Confirmada\",\n        \"monto\": \"0.00\",\n        \"total_pagado\": \"0.00\",\n        \"saldo\": \"0.00\",\n        \"estado_pago\": \"Sin costo\",\n        \"observaciones\": \"Beca completa\",\n        \"created_at\": \"2026-12-13T04:08:00-06:00\",\n        \"updated_at\": \"2026-12-13T04:08:00-06:00\",\n        \"deleted_at\": null\n    }\n}"
             }
           ]
         }
