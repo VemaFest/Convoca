@@ -10,6 +10,15 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 #[Fillable(['nombre_estado_inscripcion'])]
 class EstadoInscripcion extends ModelBase
 {
+    /** Ids fijos de la siembra (CatalogosSeeder): la máquina de estados decide por ellos. */
+    public const PENDIENTE = 1;
+
+    public const CONFIRMADA = 2;
+
+    public const LISTA_ESPERA = 3;
+
+    public const CANCELADA = 4;
+
     protected $table = 'catalogo_estados_inscripcion';
 
     protected $primaryKey = 'id_estado_inscripcion';
