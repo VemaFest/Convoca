@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\EstadoEvento;
 use App\Models\Sede;
+use App\Support\Bloqueo;
 
 /**
  * Altas y bajas de las sedes de la organización en la que se actúa. La organización la fija
@@ -38,13 +39,16 @@ class SedeService
      */
     public function eliminar(Sede $sede): void
     {
-        $eventos = $sede->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count();
+        // Bloqueada antes de contar: quien crea o edita un evento con ella toma el mismo bloqueo.
+        Bloqueo::sobre([$sede], function () use ($sede): void {
+            $eventos = $sede->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count();
 
-        if ($eventos > 0) {
-            throw new ReglaDeNegocio("No se puede eliminar: la usan {$eventos} evento(s) sin terminar. Cambiales la sede o mandalos a la papelera primero.");
-        }
+            if ($eventos > 0) {
+                throw new ReglaDeNegocio("No se puede eliminar: la usan {$eventos} evento(s) sin terminar. Cambiales la sede o mandalos a la papelera primero.");
+            }
 
-        $sede->delete();
+            $sede->delete();
+        });
     }
 
     public function restaurar(Sede $sede): Sede

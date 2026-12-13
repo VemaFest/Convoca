@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\EstadoEvento;
 use App\Models\TipoEvento;
+use App\Support\Bloqueo;
 
 /**
  * Altas y bajas de los tipos de evento de la organización en la que se actúa. La organización la fija
@@ -38,13 +39,16 @@ class TipoEventoService
      */
     public function eliminar(TipoEvento $tipo): void
     {
-        $eventos = $tipo->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count();
+        // Bloqueado antes de contar: quien crea o edita un evento con él toma el mismo bloqueo.
+        Bloqueo::sobre([$tipo], function () use ($tipo): void {
+            $eventos = $tipo->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count();
 
-        if ($eventos > 0) {
-            throw new ReglaDeNegocio("No se puede eliminar: lo usan {$eventos} evento(s) sin terminar. Cambiales el tipo o mandalos a la papelera primero.");
-        }
+            if ($eventos > 0) {
+                throw new ReglaDeNegocio("No se puede eliminar: lo usan {$eventos} evento(s) sin terminar. Cambiales el tipo o mandalos a la papelera primero.");
+            }
 
-        $tipo->delete();
+            $tipo->delete();
+        });
     }
 
     public function restaurar(TipoEvento $tipo): TipoEvento
