@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,6 +31,26 @@ class AsistenciaQuery
             ->when(filled($filtros['asistencia'] ?? null), fn ($consulta) => $consulta->where('v.asistencia', $filtros['asistencia']))
             ->with(['participante', 'asistencia.registrador'])
             ->orderBy('inscripciones.id_inscripcion')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
+     * Las Confirmadas de los eventos que registran entrada, por nombre o identidad (RF-M4-11).
+     *
+     * @param  array{q: string, id_evento?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Inscripcion>
+     */
+    public function buscar(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        $consulta = Inscripcion::query()
+            ->whereHas('evento', fn ($evento) => $evento->whereIn('id_estado_evento', RegistroEntradaQuery::ESTADOS))
+            ->where('id_estado_inscripcion', EstadoInscripcion::CONFIRMADA)
+            ->when(filled($filtros['id_evento'] ?? null), fn ($consulta) => $consulta->where('id_evento', (int) $filtros['id_evento']));
+
+        return $this->inscripciones->porParticipante($consulta, $filtros['q'])
+            ->with(['participante', 'asistencia.registrador'])
+            ->orderBy('id_inscripcion')
             ->paginate($porPagina)
             ->withQueryString();
     }

@@ -23,6 +23,8 @@ class EscanearRequest extends FormRequest
         return [
             'codigo_qr' => ['required_without:id_inscripcion', 'string', 'max:64'],
             'id_inscripcion' => ['nullable', 'integer'],
+            // Solo la API: el evento en cuya puerta se está. La web lo toma de la dirección.
+            'id_evento' => ['nullable', 'integer'],
         ];
     }
 }
