@@ -157,6 +157,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('evento')->name('eventos.inscripciones.store');
         Route::get('inscripciones/{inscripcion}/pagos/crear', [PagoController::class, 'create'])
             ->whereNumber('inscripcion')->name('inscripciones.pagos.create');
+        Route::get('inscripciones/{inscripcion}/pagos', [PagoController::class, 'index'])
+            ->whereNumber('inscripcion')->name('inscripciones.pagos.index');
         Route::post('inscripciones/{inscripcion}/pagos', [PagoController::class, 'store'])
             ->whereNumber('inscripcion')->name('inscripciones.pagos.store');
         Route::get('pagos/{pago}/comprobante', [PagoController::class, 'comprobante'])

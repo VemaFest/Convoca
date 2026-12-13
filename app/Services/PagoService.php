@@ -99,6 +99,17 @@ class PagoService
     }
 
     /**
+     * RN-46 como sí o no, para decidir si se ofrece el botón.
+     */
+    public function admiteCobro(Inscripcion $inscripcion, Evento $evento): bool
+    {
+        return $evento->id_estado_evento !== EstadoEvento::CANCELADO
+            && Inscripcion::query()->whereKey($inscripcion->getKey())
+                ->whereIn('id_estado_inscripcion', [EstadoInscripcion::PENDIENTE, EstadoInscripcion::CONFIRMADA])
+                ->exists();
+    }
+
+    /**
      * RN-46, las dos condiciones a la vez: el evento no está Cancelado y la inscripción está Pendiente o
      * Confirmada. El estado de la inscripción se relee de la base.
      *
@@ -110,11 +121,7 @@ class PagoService
             throw new ReglaDeNegocio('En un evento Cancelado no se registran pagos.');
         }
 
-        $cobrable = Inscripcion::query()->whereKey($inscripcion->getKey())
-            ->whereIn('id_estado_inscripcion', [EstadoInscripcion::PENDIENTE, EstadoInscripcion::CONFIRMADA])
-            ->exists();
-
-        if (! $cobrable) {
+        if (! $this->admiteCobro($inscripcion, $evento)) {
             throw new ReglaDeNegocio('Solo se cobra una inscripción Pendiente o Confirmada: en Lista de espera no hay lugar y una Cancelada no se cobra.');
         }
     }

@@ -35,10 +35,8 @@
         @endcan
     </div>
 
-    @can('create', App\Models\Pago::class)
-        @if ($inscripcion->evento->id_estado_evento !== App\Models\EstadoEvento::CANCELADO && in_array($inscripcion->id_estado_inscripcion, [App\Models\EstadoInscripcion::PENDIENTE, App\Models\EstadoInscripcion::CONFIRMADA], true))
-            <p class="mb-4"><a href="{{ route('inscripciones.pagos.create', $inscripcion) }}" class="btn btn-primary">Registrar pago</a></p>
-        @endif
+    @can('viewAny', App\Models\Pago::class)
+        <p class="mb-4"><a href="{{ route('inscripciones.pagos.index', $inscripcion) }}" class="btn btn-primary">Pagos</a></p>
     @endcan
 
     <section class="card card-body w-full max-w-form" aria-labelledby="datos-inscripcion">

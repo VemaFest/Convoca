@@ -119,8 +119,8 @@ it('solo si el evento no está Cancelado y la inscripción está Pendiente o Con
     $respuesta->assertSessionHas($cobra ? 'ok' : 'error');
     expect(($this->pagos)())->toBe($cobra ? 1 : 0)->and(count(Storage::disk('local')->allFiles()))->toBe($cobra ? 1 : 0);
     $boton = route('inscripciones.pagos.create', $this->inscripcion);
-    $detalle = $this->get(route('inscripciones.show', $this->inscripcion));
-    $cobra ? $detalle->assertSee($boton, false) : $detalle->assertDontSee($boton, false);
+    $pantalla = $this->get(route('inscripciones.pagos.index', $this->inscripcion));
+    $cobra ? $pantalla->assertSee($boton, false) : $pantalla->assertDontSee($boton, false);
     $this->get($boton)->assertStatus($cobra ? 200 : 302);
 })->with([
     'abierto, pendiente' => [EstadoEvento::ABIERTO, EstadoInscripcion::PENDIENTE, true],
@@ -137,7 +137,8 @@ it('Registro de entrada no registra pagos', function () {
 
     $this->get(route('inscripciones.pagos.create', $this->inscripcion))->assertForbidden();
     ($this->pagar)()->assertForbidden();
-    $this->get(route('inscripciones.show', $this->inscripcion))->assertDontSee('Registrar pago');
+    $this->get(route('inscripciones.show', $this->inscripcion))->assertDontSee(route('inscripciones.pagos.index', $this->inscripcion), false);
+    $this->get(route('inscripciones.pagos.index', $this->inscripcion))->assertForbidden();
     expect(($this->pagos)())->toBe(0);
 });
 
