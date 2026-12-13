@@ -128,6 +128,16 @@ class Evento extends ModelBase
     }
 
     /**
+     * El equipo de trabajo del evento (RF-M5-01).
+     *
+     * @return HasMany<ComiteEvento, $this>
+     */
+    public function comites(): HasMany
+    {
+        return $this->hasMany(ComiteEvento::class, 'id_evento', 'id_evento');
+    }
+
+    /**
      * El binding anidado de `{actividad}` busca en `actividades`: el plural en inglés daría «actividads».
      */
     protected function childRouteBindingRelationshipName($childType): string
