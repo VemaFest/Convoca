@@ -457,31 +457,46 @@ test(actividades): cubrir permisos y aislamiento en la API
 >   módulo 3: dependen de `inscripciones` y de `vista_inscripciones_saldo`, que no existen todavía.
 > - **Importar participantes (RF-M2-08)** va al módulo 8, donde entra `maatwebsite/excel` y cubre CSV y Excel de una vez.
 
-### Módulo 3 — Inscripciones y pagos (19 commits)
+### Módulo 3 — Inscripciones y pagos (24 commits)
 
 ```
 feat(inscripciones): crear migración y modelo con auditoría
 feat(inscripciones): definir relaciones con evento, participante y estado
 feat(inscripciones): generar token QR único al inscribir
+docs(inscripciones): escribir en el ERS las reglas de inscripciones y pagos
+
+feat(pagos): crear migración y modelo con auditoría
+feat(pagos): definir relaciones con inscripción y método de pago
+feat(pagos): crear las vistas de saldo y de resumen de eventos
+
 feat(inscripciones): agregar inscripción con copia del costo del evento
 feat(inscripciones): validar cupo y derivar a lista de espera
-feat(inscripciones): agregar listado con filtros de estado, pago y asistencia
+feat(inscripciones): agregar listado con filtros de estado y pago
 feat(inscripciones): agregar cambio de estado y promoción desde lista de espera
 feat(inscripciones): agregar exoneración de monto con observación
 feat(inscripciones): agregar borrado suave y papelera
 feat(inscripciones): exponer API protegida y documentar en Postman
 
-feat(pagos): crear migración y modelo con auditoría
-feat(pagos): definir relaciones con inscripción y método de pago
 feat(pagos): agregar registro de pago con comprobante
 feat(pagos): validar que la suma de pagos no supere el monto
-feat(pagos): agregar vista de saldo desde vista_inscripciones_saldo
-feat(pagos): agregar anulación de pago y recibo imprimible
+feat(pagos): mostrar saldo y estado de pago desde vista_inscripciones_saldo
+feat(pagos): agregar anulación de pagos y papelera
+feat(pagos): emitir recibo imprimible
 feat(pagos): exponer API protegida y documentar en Postman
 
 feat(participantes): agregar historial de eventos del participante
 feat(participantes): impedir borrar con inscripciones activas
+docs(base): actualizar README con módulos, endpoints y comandos
+chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
+
+> **Reordenado** (13 dic 2026): los pagos (tabla y vistas) van antes del listado de inscripciones, que filtra por estado de
+> pago, y del cupo, que se lee de `vista_eventos_resumen`. `vista_asistencia_evento` necesita `asistencias_evento`: se
+> crea en el módulo 4, **y con ella el filtro por asistencia del listado (RF-M3-11)**.
+
+> **Autoservicio del participante diferido al módulo 7** (13 dic 2026): RF-M3-13 (inscribirse solo), RF-M3-21 (estado de
+> cuenta) y `/mis-inscripciones` van con `/mi-perfil`. La superficie del participante es **un bloque único** y su contenido
+> principal es el gafete, que llega en ese módulo.
 
 ### Módulo 4 — Asistencia (7 commits)
 
@@ -560,9 +575,10 @@ feat(gafetes): exponer API de gafetes y documentar en Postman
 ```
 
 > **`/mi-perfil`, el panel del participante, se difiere acá** (13 dic 2026): commit
-> `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7. El ERS lo nombra en las rutas
-> (§6), en el rol Participante y como «propio» en §8.4, sin número de requisito. Lo que ese panel muestra (inscripciones,
-> saldo, gafete y tareas de comité) no existe antes; hacerlo tras «vincular usuario» sería una pantalla casi vacía.
+> `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7, junto con el autoservicio del
+> módulo 3 (RF-M3-13, RF-M3-21, `/mis-inscripciones`). La razón: la superficie del participante es un bloque único y su
+> contenido principal es el gafete, que llega en este módulo. El ERS lo nombra en las rutas (§6), en el rol
+> Participante y como «propio» en §8.4, sin número de requisito.
 
 ### Módulo 8 — Dashboards e informes (9 commits)
 
