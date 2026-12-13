@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActividadController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\OrganizacionController;
@@ -71,6 +72,17 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::patch('/eventos/{evento}/estado', [EventoController::class, 'estado'])->whereNumber('evento')->name('api.eventos.estado');
         Route::apiResource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
             ->whereNumber('evento')->names('api.eventos');
+    });
+
+    // Agenda de un evento (RF-M1-11), siempre anidada. «papelera» va antes del resource.
+    Route::middleware('inquilino')->group(function (): void {
+        Route::get('/eventos/{evento}/actividades/papelera', [ActividadController::class, 'papelera'])
+            ->whereNumber('evento')->name('api.eventos.actividades.papelera');
+        Route::post('/eventos/{evento}/actividades/{actividad}/restaurar', [ActividadController::class, 'restaurar'])
+            ->whereNumber(['evento', 'actividad'])->scopeBindings()->withTrashed()->name('api.eventos.actividades.restaurar');
+        Route::apiResource('eventos.actividades', ActividadController::class)
+            ->parameters(['eventos' => 'evento', 'actividades' => 'actividad'])
+            ->whereNumber(['evento', 'actividad'])->scoped()->names('api.eventos.actividades');
     });
 
     // Sedes de la organización del token (RF-M1-01). «papelera» va antes del resource.
