@@ -150,6 +150,10 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->name('inscripciones.show');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])
             ->whereNumber('inscripcion')->name('inscripciones.estado');
+        Route::get('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'formularioExonerar'])
+            ->whereNumber('inscripcion')->name('inscripciones.exonerar.formulario');
+        Route::post('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])
+            ->whereNumber('inscripcion')->name('inscripciones.exonerar');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inscripcion\CambiarEstadoInscripcionRequest;
+use App\Http\Requests\Inscripcion\ExonerarInscripcionRequest;
 use App\Http\Requests\Inscripcion\IndexInscripcionRequest;
 use App\Http\Requests\Inscripcion\StoreInscripcionRequest;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
@@ -88,5 +89,20 @@ class InscripcionController extends Controller
         return $aviso === null
             ? $respuesta->with('ok', "{$inscripcion->participante->nombreCompleto()}: inscripción {$inscripcion->estado->nombre_estado_inscripcion}.")
             : $respuesta->with('aviso', $aviso);
+    }
+
+    public function formularioExonerar(Inscripcion $inscripcion, InscripcionService $inscripciones): View
+    {
+        Gate::authorize('exonerar', $inscripcion);
+        $inscripciones->exigirExonerable($inscripcion);
+
+        return view('inscripciones.exonerar', ['inscripcion' => $inscripcion]);
+    }
+
+    public function exonerar(ExonerarInscripcionRequest $request, Inscripcion $inscripcion, InscripcionService $inscripciones): RedirectResponse
+    {
+        $inscripciones->exonerar($inscripcion, $request->validated('observaciones'));
+
+        return redirect()->route('inscripciones.show', $inscripcion)->with('ok', "{$inscripcion->participante->nombreCompleto()} quedó exonerado.");
     }
 }

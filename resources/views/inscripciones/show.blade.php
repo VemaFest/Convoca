@@ -13,6 +13,11 @@
         </div>
         @can('cambiarEstado', $inscripcion)
             <div class="flex flex-wrap items-center gap-3">
+                @can('exonerar', $inscripcion)
+                    @if ($inscripcion->evento->permiteCambiarInscripciones() && $inscripcion->estado_pago === 'Pendiente')
+                        <a href="{{ route('inscripciones.exonerar.formulario', $inscripcion) }}" class="btn btn-secondary" data-dialogo>Exonerar</a>
+                    @endif
+                @endcan
                 @foreach ($acciones as $destino => $accion)
                     <form method="POST" action="{{ route('inscripciones.estado', $inscripcion) }}">
                         @csrf

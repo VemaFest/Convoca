@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class InscripcionService
 {
-    public function __construct(private CupoService $cupo) {}
+    public function __construct(private CupoService $cupo, private EstadoInscripcionService $estados) {}
 
     /**
      * @param  array{fecha_inscripcion?: ?string, observaciones?: ?string}  $datos
@@ -43,6 +43,40 @@ class InscripcionService
 
             return $inscripcion;
         });
+    }
+
+    /**
+     * RF-M3-04: el monto pasa a cero, con la observación que lo justifica.
+     *
+     * @throws ReglaDeNegocio si el evento ya no admite cambios, hay pagos registrados (RN-42) o no hay monto
+     */
+    public function exonerar(Inscripcion $inscripcion, string $motivo): void
+    {
+        DB::transaction(function () use ($inscripcion, $motivo): void {
+            $this->cupo->bloquear($inscripcion->evento);
+            $this->exigirExonerable($inscripcion);
+
+            $inscripcion->monto = 0;
+            $inscripcion->observaciones = $motivo;
+            $inscripcion->save();
+        });
+    }
+
+    /**
+     * @throws ReglaDeNegocio
+     */
+    public function exigirExonerable(Inscripcion $inscripcion): void
+    {
+        $this->estados->exigirModificable($inscripcion->evento);
+
+        if ($inscripcion->pagos()->exists()) {
+            throw new ReglaDeNegocio('Con pagos registrados no se exonera: anulá primero los pagos, o cancelá la inscripción.');
+        }
+
+        // Releído de la base: `monto` es DECIMAL y se compara ahí, no con floats.
+        if (! Inscripcion::query()->whereKey($inscripcion->getKey())->where('monto', '>', 0)->exists()) {
+            throw new ReglaDeNegocio('Esta inscripción no tiene monto que exonerar.');
+        }
     }
 
     /**

@@ -52,4 +52,9 @@ class InscripcionPolicy
     {
         return $this->create($user);
     }
+
+    public function exonerar(User $user, Inscripcion $inscripcion): bool
+    {
+        return $this->create($user);
+    }
 }
