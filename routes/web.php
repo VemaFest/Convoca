@@ -76,8 +76,14 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
 
     // Participantes de la organización en la que se actúa (RF-M2-01).
     Route::middleware('inquilino')->group(function (): void {
+        // «papelera» va antes del resource para no caer en participantes/{participante}.
+        Route::get('participantes/papelera', [ParticipanteController::class, 'papelera'])->name('participantes.papelera');
+        Route::get('participantes/{participante}/eliminar', [ParticipanteController::class, 'eliminar'])
+            ->whereNumber('participante')->name('participantes.eliminar');
+        Route::post('participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
+            ->whereNumber('participante')->withTrashed()->name('participantes.restaurar');
         Route::resource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
-            ->only(['index', 'create', 'store', 'show', 'edit', 'update'])->whereNumber('participante');
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('participante');
     });
 
     // Sedes de la organización en la que se actúa (RF-M1-01).

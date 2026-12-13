@@ -68,6 +68,49 @@ class ParticipanteController extends Controller
         return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» actualizado.");
     }
 
+    public function eliminar(Participante $participante): View
+    {
+        Gate::authorize('delete', $participante);
+
+        return view('participantes.eliminar', ['participante' => $participante]);
+    }
+
+    public function destroy(Participante $participante, ParticipanteService $participantes): RedirectResponse
+    {
+        Gate::authorize('delete', $participante);
+
+        $participantes->eliminar($participante);
+
+        return redirect()->route('participantes.index')
+            ->with('ok', "Participante «{$participante->nombreCompleto()}» enviado a la papelera. Podés restaurarlo desde ahí.");
+    }
+
+    public function papelera(IndexParticipanteRequest $request, ParticipanteQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', Participante::class);
+
+        $participantes = $consulta->paginarPapelera($request->filtros(), $request->porPagina());
+
+        if ($request->ajax()) {
+            return view('participantes._tabla_papelera', ['participantes' => $participantes]);
+        }
+
+        return view('participantes.papelera', ['participantes' => $participantes, 'sexos' => $this->sexos()]);
+    }
+
+    public function restaurar(Participante $participante, ParticipanteService $participantes): RedirectResponse
+    {
+        Gate::authorize('restore', $participante);
+
+        if (! $participante->trashed()) {
+            return redirect()->route('participantes.index')->with('aviso', 'Ese participante ya estaba activo.');
+        }
+
+        $participantes->restaurar($participante);
+
+        return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» restaurado.");
+    }
+
     /**
      * @return Collection<int, string>
      */

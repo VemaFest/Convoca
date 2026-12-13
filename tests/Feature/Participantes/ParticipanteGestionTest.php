@@ -168,3 +168,29 @@ describe('ver y editar', function () {
         $this->actingAs($this->adminA)->put(route('participantes.update', $this->ajeno), datosDeParticipante())->assertNotFound();
     });
 });
+
+describe('eliminar y papelera', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->ana = Participante::factory()->deOrganizacion($this->orgA)->create(['nombres' => 'Ana', 'apellidos' => 'Paz']);
+        $this->ajeno = Participante::factory()->deOrganizacion($this->orgB)->create(['apellidos' => 'Ajena']);
+        DB::table('participantes')->where('id_participante', $this->ajeno->getKey())->update(['deleted_at' => now()]);
+        $this->actingAs($this->adminA);
+    });
+
+    it('borra suave, lo lista en la papelera y lo restaura', function () {
+        $this->delete(route('participantes.destroy', $this->ana))->assertSessionHas('ok');
+        assertEnLista($this->get(route('participantes.papelera')), 'Paz, Ana')->assertDontSee('Ajena')->assertSee('Mostrando 1–1 de 1');
+        $this->post(route('participantes.restaurar', $this->ana))->assertSessionHas('ok');
+
+        expect(DB::table('participantes')->where('id_participante', $this->ana->getKey())->value('deleted_at'))->toBeNull();
+    });
+
+    it('la papelera y restaurar son solo del Administrador, y lo ajeno es 404', function () {
+        $this->actingAs($this->registroA)->delete(route('participantes.destroy', $this->ana))->assertForbidden();
+        $this->actingAs($this->organizadorA)->delete(route('participantes.destroy', $this->ana))->assertSessionHas('ok');
+        $this->actingAs($this->organizadorA)->get(route('participantes.papelera'))->assertForbidden();
+        $this->actingAs($this->organizadorA)->post(route('participantes.restaurar', $this->ana))->assertForbidden();
+        $this->actingAs($this->adminA)->post(route('participantes.restaurar', $this->ajeno))->assertNotFound();
+    });
+});

@@ -6,6 +6,9 @@
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <h1 class="text-2xl font-bold">Participantes</h1>
         <div class="flex flex-wrap items-center gap-3">
+            @can('viewTrash', App\Models\Participante::class)
+                <a href="{{ route('participantes.papelera') }}" class="btn btn-secondary">Papelera</a>
+            @endcan
             @can('create', App\Models\Participante::class)
                 <a href="{{ route('participantes.create') }}" class="btn btn-primary" data-dialogo>Nuevo participante</a>
             @endcan

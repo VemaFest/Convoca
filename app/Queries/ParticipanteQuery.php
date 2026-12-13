@@ -24,6 +24,17 @@ class ParticipanteQuery
     }
 
     /**
+     * En la papelera el rango mide la fecha de eliminación.
+     *
+     * @param  array{q?: ?string, sexo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Participante>
+     */
+    public function paginarPapelera(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->ordenarYPaginar($this->filtrar(Participante::onlyTrashed(), $filtros, 'deleted_at'), $porPagina);
+    }
+
+    /**
      * @param  Builder<Participante>  $consulta
      * @return LengthAwarePaginator<int, Participante>
      */

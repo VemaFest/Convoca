@@ -26,4 +26,16 @@ class ParticipanteService
 
         return $participante;
     }
+
+    public function eliminar(Participante $participante): void
+    {
+        $participante->delete();
+    }
+
+    public function restaurar(Participante $participante): Participante
+    {
+        $participante->restore();
+
+        return $participante;
+    }
 }
