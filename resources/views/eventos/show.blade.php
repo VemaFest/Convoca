@@ -36,6 +36,9 @@
                     <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => $estado]) }}" class="btn btn-secondary" data-dialogo>{{ config('convoca.cambios_de_estado_evento.'.$estado.'.accion') }}</a>
                 @endforeach
             @endcan
+            @can('duplicar', $evento)
+                <a href="{{ route('eventos.duplicar', $evento) }}" class="btn btn-secondary" data-dialogo>Duplicar</a>
+            @endcan
             @can('update', $evento)
                 @unless ($evento->esSoloLectura())
                     <a href="{{ route('eventos.edit', $evento) }}" class="btn btn-secondary" data-dialogo>Editar</a>

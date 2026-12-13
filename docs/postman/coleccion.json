@@ -19574,6 +19574,92 @@
       ]
     },
     {
+      "name": "Duplicar evento",
+      "description": "RF-M1-14. Va después de comités y tareas para que la copia tenga qué llevarse.",
+      "item": [
+        {
+          "name": "Duplicar evento",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/duplicar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "duplicar"
+              ]
+            },
+            "description": "Crea una copia en Borrador con la agenda, los comités, su gente y sus tareas (Pendientes y sin fecha límite), sin inscripciones. Cuenta para el límite de eventos del plan; si no cabe, o su tipo o su sede están en la papelera, responde 422."
+          },
+          "response": [
+            {
+              "name": "201 · duplicado",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/eventos/{{evento_id}}/duplicar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "eventos",
+                    "{{evento_id}}",
+                    "duplicar"
+                  ]
+                },
+                "description": "Crea una copia en Borrador con la agenda, los comités, su gente y sus tareas (Pendientes y sin fecha límite), sin inscripciones. Cuenta para el límite de eventos del plan; si no cabe, o su tipo o su sede están en la papelera, responde 422."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n    \"data\": {\n        \"id_evento\": 2,\n        \"id_organizacion\": 1,\n        \"id_tipo_evento\": 1,\n        \"tipo\": \"hic numquam\",\n        \"tipo_eliminado\": false,\n        \"id_sede\": null,\n        \"sede\": null,\n        \"sede_eliminada\": false,\n        \"id_estado_evento\": 1,\n        \"estado\": \"Borrador\",\n        \"nombre_evento\": \"Retiro anual (copia)\",\n        \"descripcion\": \"Ut accusamus nemo temporibus cupiditate cupiditate aut veritatis.\",\n        \"fecha_inicio\": \"2026-12-20 16:00\",\n        \"fecha_fin\": \"2026-12-20 19:00\",\n        \"cupo\": null,\n        \"costo\": \"0.00\",\n        \"logo_url\": null,\n        \"created_at\": \"2026-12-13T16:24:06-06:00\",\n        \"updated_at\": \"2026-12-13T16:24:06-06:00\",\n        \"deleted_at\": null\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Cuenta propia y cierre de sesión",
       "description": "Corre con el token del administrador de la organización. «Logout» va último: revoca el token y lo que se ejecute después daría 401.",
       "item": [

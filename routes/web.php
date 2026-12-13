@@ -129,6 +129,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         // «papelera» va antes del resource para no caer en eventos/{evento}.
         Route::get('eventos/papelera', [EventoController::class, 'papelera'])->name('eventos.papelera');
         Route::get('eventos/{evento}/eliminar', [EventoController::class, 'eliminar'])->whereNumber('evento')->name('eventos.eliminar');
+        Route::get('eventos/{evento}/duplicar', [EventoController::class, 'confirmarDuplicado'])->whereNumber('evento')->name('eventos.duplicar');
+        Route::post('eventos/{evento}/duplicar', [EventoController::class, 'duplicar'])->whereNumber('evento')->name('eventos.duplicar.store');
         Route::post('eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
             ->whereNumber('evento')->withTrashed()->name('eventos.restaurar');
         Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])

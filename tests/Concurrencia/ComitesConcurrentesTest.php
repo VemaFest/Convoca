@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\ComiteMiembroService;
 use App\Services\ComiteService;
 use App\Services\EventoEstadoService;
+use App\Services\EventoService;
 use App\Services\ParticipanteService;
 use App\Services\TareaService;
 use Database\Factories\ComiteMiembroFactory;
@@ -143,3 +144,26 @@ it('tareas: no se cambia el estado de una que se elimina a la vez', function () 
     expect(fn () => app(TareaService::class)->cambiarEstado($leida, 2))->toThrow(ReglaDeNegocio::class, 'Esa tarea ya no está')
         ->and(DB::table('tareas_comite')->value('id_estado_tarea'))->toBe(1);
 });
+
+it('duplicar: no copia a alguien que se elimina a la vez', function (string $tras) {
+    ComiteMiembroFactory::asegurarRol(RolComite::MIEMBRO);
+    // De origen Finalizado, para que estar en su comité no impida eliminar a la persona. La copia nace en Borrador:
+    // los dos estados tienen que estar en el catálogo.
+    Evento::factory()->deOrganizacion($this->org)->enEstado(EstadoEvento::FINALIZADO)->create();
+    Evento::factory()->deOrganizacion($this->org)->create();
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $persona = Participante::factory()->deOrganizacion($this->org)->create();
+    app(ComiteMiembroService::class)->agregar($comite, $persona->getKey(), RolComite::MIEMBRO);
+    DB::table('eventos')->where('id_evento', $this->evento->getKey())->update(['id_estado_evento' => EstadoEvento::FINALIZADO]);
+
+    mientrasOtraPeticion(
+        fn () => app(ParticipanteService::class)->eliminar(Participante::findOrFail($persona->getKey())),
+        fn () => app(EventoService::class)->duplicar(Evento::findOrFail($this->evento->getKey())),
+        $tras,
+    );
+
+    $borrada = DB::table('participantes')->where('id_participante', $persona->getKey())->value('deleted_at') !== null;
+    $enLaCopia = DB::table('comite_miembros')->join('comites_evento', 'comites_evento.id_comite', '=', 'comite_miembros.id_comite')
+        ->where('id_evento', '!=', $this->evento->getKey())->where('id_participante', $persona->getKey())->exists();
+    expect($borrada && $enLaCopia)->toBeFalse();
+})->with(['antes de bloquear a la gente' => 'from `comite_miembros`', 'después' => 'from `participantes`']);

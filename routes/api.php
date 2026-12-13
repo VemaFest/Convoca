@@ -79,6 +79,7 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::get('/eventos/papelera', [EventoController::class, 'papelera'])->name('api.eventos.papelera');
         Route::post('/eventos/{evento}/restaurar', [EventoController::class, 'restaurar'])
             ->whereNumber('evento')->withTrashed()->name('api.eventos.restaurar');
+        Route::post('/eventos/{evento}/duplicar', [EventoController::class, 'duplicar'])->whereNumber('evento')->name('api.eventos.duplicar');
         Route::patch('/eventos/{evento}/estado', [EventoController::class, 'estado'])->whereNumber('evento')->name('api.eventos.estado');
         Route::apiResource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
             ->whereNumber('evento')->names('api.eventos');

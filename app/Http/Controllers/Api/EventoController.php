@@ -30,6 +30,13 @@ class EventoController extends Controller
         return $this->coleccion($consulta->paginar($request->filtros(), $request->porPagina()));
     }
 
+    public function duplicar(Evento $evento, EventoService $eventos): JsonResponse
+    {
+        Gate::authorize('duplicar', $evento);
+
+        return (new EventoResource($eventos->duplicar($evento)->load(['tipoEvento', 'sede', 'estado'])))->response()->setStatusCode(Response::HTTP_CREATED);
+    }
+
     public function papelera(IndexEventoRequest $request, EventoQuery $consulta): AnonymousResourceCollection
     {
         Gate::authorize('viewTrash', Evento::class);
