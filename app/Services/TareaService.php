@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\ComiteEvento;
 use App\Models\ComiteMiembro;
+use App\Models\EstadoTarea;
 use App\Models\TareaComite;
 use App\Support\Bloqueo;
+use Database\Seeders\CatalogosSeeder;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -43,6 +45,34 @@ class TareaService
             $vigente = $this->vigente($tarea);
             $vigente->fill($datos);
             $vigente->id_miembro = $this->responsable($vigente->id_comite, $idMiembro);
+            $vigente->save();
+
+            return $vigente;
+        });
+    }
+
+    /**
+     * Cambia el estado (RF-M5-07, 08). La transición y, si actúa el responsable, que la tarea siga a su cargo se
+     * comprueban dentro del bloqueo, sobre la fila recién leída.
+     *
+     * @param  int|null  $soloResponsable  el participante que actúa sobre una tarea propia; null si la gestiona
+     */
+    public function cambiarEstado(TareaComite $tarea, int $estado, ?int $soloResponsable = null): TareaComite
+    {
+        return $this->comites->enComiteEditable($tarea->comite, function () use ($tarea, $estado, $soloResponsable): TareaComite {
+            $vigente = $this->vigente($tarea);
+
+            if ($soloResponsable !== null && (int) $vigente->responsable?->id_participante !== $soloResponsable) {
+                throw new ReglaDeNegocio('Esa tarea ya no está a tu cargo.');
+            }
+
+            if (! $vigente->puedePasarA($estado)) {
+                $nombres = CatalogosSeeder::CATALOGOS[EstadoTarea::class];
+
+                throw new ReglaDeNegocio("Una tarea {$nombres[$vigente->id_estado_tarea]} no puede pasar a {$nombres[$estado]}.");
+            }
+
+            $vigente->id_estado_tarea = $estado;
             $vigente->save();
 
             return $vigente;

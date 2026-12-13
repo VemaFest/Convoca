@@ -24,12 +24,35 @@ class TareaQuery
      */
     public function paginar(ComiteEvento $comite, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
-        return $this->filtrar($comite->tareas()->getQuery(), $filtros)
+        return $this->pagina($comite->tareas()->getQuery(), $filtros, $porPagina);
+    }
+
+    /**
+     * Las tareas a cargo de un participante, en todos sus comités (RF-M5-08). Sin participante no hay ninguna.
+     *
+     * @param  array{q?: ?string, estado?: ?int, vencidas?: ?bool}  $filtros
+     * @return LengthAwarePaginator<int, TareaComite>
+     */
+    public function paginarDe(?int $idParticipante, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        $consulta = TareaComite::query()->whereHas('responsable', fn ($miembro) => $miembro->where('id_participante', $idParticipante ?? 0));
+
+        return $this->pagina($consulta, $filtros, $porPagina);
+    }
+
+    /**
+     * @param  Builder<TareaComite>  $consulta
+     * @param  array{q?: ?string, estado?: ?int, vencidas?: ?bool}  $filtros
+     * @return LengthAwarePaginator<int, TareaComite>
+     */
+    private function pagina(Builder $consulta, array $filtros, int $porPagina): LengthAwarePaginator
+    {
+        return $this->filtrar($consulta, $filtros)
             ->orderBy('id_estado_tarea')
             ->orderByRaw('fecha_limite is null')
             ->orderBy('fecha_limite')
             ->orderBy('id_tarea')
-            ->with(['responsable.participante', 'estado'])
+            ->with(['responsable.participante', 'estado', 'comite.evento.estado'])
             ->paginate($porPagina)
             ->withQueryString();
     }

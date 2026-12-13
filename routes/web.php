@@ -22,6 +22,7 @@ use App\Http\Controllers\Web\PreferenciaController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
 use App\Http\Controllers\Web\TareaComiteController;
+use App\Http\Controllers\Web\TareaEstadoController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -177,6 +178,9 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::post('comites/{comite}/tareas', [TareaComiteController::class, 'store'])->whereNumber('comite')->name('comites.tareas.store');
         Route::get('tareas/{tarea}/edit', [TareaComiteController::class, 'edit'])->whereNumber('tarea')->name('tareas.edit');
         Route::put('tareas/{tarea}', [TareaComiteController::class, 'update'])->whereNumber('tarea')->name('tareas.update');
+        Route::get('tareas/{tarea}/cancelar', [TareaEstadoController::class, 'confirmarCancelacion'])->whereNumber('tarea')->name('tareas.cancelar');
+        Route::patch('tareas/{tarea}/estado', [TareaEstadoController::class, 'update'])->whereNumber('tarea')->name('tareas.estado');
+        Route::get('mis-tareas', [TareaEstadoController::class, 'mias'])->name('mis-tareas');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.

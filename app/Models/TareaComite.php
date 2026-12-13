@@ -18,6 +18,14 @@ class TareaComite extends ModelBase
     /** @use HasFactory<TareaComiteFactory> */
     use HasFactory, PerteneceAUnComite;
 
+    /** ERS §Estados: Pendiente → En proceso → Completada; cualquiera → Cancelada, que es el final. */
+    public const TRANSICIONES = [
+        EstadoTarea::PENDIENTE => [EstadoTarea::EN_PROCESO, EstadoTarea::CANCELADA],
+        EstadoTarea::EN_PROCESO => [EstadoTarea::COMPLETADA, EstadoTarea::CANCELADA],
+        EstadoTarea::COMPLETADA => [EstadoTarea::CANCELADA],
+        EstadoTarea::CANCELADA => [],
+    ];
+
     protected $table = 'tareas_comite';
 
     protected $primaryKey = 'id_tarea';
@@ -45,6 +53,11 @@ class TareaComite extends ModelBase
     public function estado(): BelongsTo
     {
         return $this->belongsTo(EstadoTarea::class, 'id_estado_tarea', 'id_estado_tarea')->withTrashed();
+    }
+
+    public function puedePasarA(int $estado): bool
+    {
+        return in_array($estado, self::TRANSICIONES[$this->id_estado_tarea], true);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Rol;
 use App\Models\ComiteEvento;
 use App\Models\TareaComite;
 use App\Models\User;
@@ -45,5 +46,24 @@ class TareaComitePolicy
     public function restore(User $user, TareaComite $tarea): bool
     {
         return $this->viewTrash($user);
+    }
+
+    /** «Mis tareas» (RF-M5-08). */
+    public function viewOwn(User $user): bool
+    {
+        return $user->hasRole(Rol::Participante->value);
+    }
+
+    /** Quien gestiona el comité, o el responsable de la tarea (matriz §8.4, nota 4: solo el estado). */
+    public function cambiarEstado(User $user, TareaComite $tarea): bool
+    {
+        return $this->update($user, $tarea) || $this->esPropia($user, $tarea);
+    }
+
+    private function esPropia(User $user, TareaComite $tarea): bool
+    {
+        return $this->viewOwn($user)
+            && $user->id_participante !== null
+            && (int) $tarea->responsable?->id_participante === (int) $user->id_participante;
     }
 }

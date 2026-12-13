@@ -9,6 +9,7 @@ use App\Models\Evento;
 use App\Models\Organizacion;
 use App\Models\Participante;
 use App\Models\RolComite;
+use App\Models\TareaComite;
 use App\Models\User;
 use App\Services\ComiteMiembroService;
 use App\Services\ComiteService;
@@ -106,3 +107,26 @@ it('tareas: no queda a cargo de alguien a quien se quita a la vez', function (st
     $quitado = DB::table('comite_miembros')->where('id_miembro', $miembro->getKey())->value('deleted_at') !== null;
     expect($quitado && DB::table('tareas_comite')->whereNotNull('id_miembro')->count() > 0)->toBeFalse();
 })->with(['crear', 'quitar']);
+
+it('tareas: completar no pisa una cancelación hecha a la vez', function () {
+    ComiteMiembroFactory::asegurarRol(RolComite::MIEMBRO);
+    foreach ([1, 2, 3, 4] as $estado) {
+        TareaComiteFactory::asegurarEstado($estado);
+    }
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $tarea = app(TareaService::class)->crear($comite, ['titulo' => 'X'], null);
+    app(TareaService::class)->cambiarEstado($tarea, 2);
+    $cancelada = false;
+
+    mientrasOtraPeticion(
+        function () use ($tarea, &$cancelada): void {
+            app(TareaService::class)->cambiarEstado(TareaComite::findOrFail($tarea->getKey()), 4);
+            $cancelada = true;
+        },
+        fn () => app(TareaService::class)->cambiarEstado(TareaComite::findOrFail($tarea->getKey()), 3),
+        'from `tareas_comite` where `tareas_comite`.`id_tarea` = ? and exists',
+    );
+
+    // Si la cancelación llegó a escribirse, completar no puede haberla pisado.
+    expect(DB::table('tareas_comite')->value('id_estado_tarea'))->toBe($cancelada ? 4 : 3);
+});

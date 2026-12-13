@@ -34,6 +34,9 @@
         @case('scan')
             <path d="M4 8V5a1 1 0 0 1 1-1h3" /><path d="M16 4h3a1 1 0 0 1 1 1v3" /><path d="M20 16v3a1 1 0 0 1-1 1h-3" /><path d="M8 20H5a1 1 0 0 1-1-1v-3" /><path d="M4 12h16" />
             @break
+        @case('check')
+            <rect x="3" y="3" width="18" height="18" rx="2" /><path d="m8 12 3 3 5-6" />
+            @break
         @case('menu')
             <path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" />
             @break

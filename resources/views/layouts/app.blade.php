@@ -36,6 +36,9 @@
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\AsistenciaEvento::class)) {
         $navegacion[] = ['nombre' => 'Registro de entrada', 'icono' => 'scan', 'ruta' => 'registro-entrada.index', 'activa' => 'registro-entrada.*'];
     }
+    if (! $esDeLaPlataforma && ! auth()->user()->esSuperadministrador() && auth()->user()->can('viewOwn', App\Models\TareaComite::class)) {
+        $navegacion[] = ['nombre' => 'Mis tareas', 'icono' => 'check', 'ruta' => 'mis-tareas', 'activa' => 'mis-tareas'];
+    }
     $nombreDelContexto = $actuandoComo?->nombre_organizacion ?? config('app.name');
     $contraido = (bool) session('menu_contraido', false);
 @endphp
