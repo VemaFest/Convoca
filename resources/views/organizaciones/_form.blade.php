@@ -21,7 +21,7 @@
                    aria-describedby="slug-ayuda slug-direccion @error('slug') slug-error @enderror"
                    @error('slug') aria-invalid="true" @enderror>
             {{-- RN-30: la dirección pública que va a quedar, para que se vea que es permanente. Sin JavaScript muestra la forma; con él, sigue lo que se escribe. --}}
-            <p id="slug-direccion" class="help break-all">Quedará en {{ url('/') }}/<strong data-slug-destino>{{ old('slug') ?: 'tu-slug' }}</strong></p>
+            <p id="slug-direccion" class="help break-all">Quedará en {{ url('/o') }}/<strong data-slug-destino>{{ old('slug') ?: 'tu-slug' }}</strong></p>
         </x-ui.field>
     @endif
 

@@ -332,6 +332,8 @@ feat(usuarios): cambio de contraseña obligatorio al primer ingreso (users.passw
 > - **Orden de middlewares:** organización activa, cambio de contraseña, inquilino, binding. Las rutas exentas lo declaran con `withoutMiddleware` en `routes/`, así que una ruta nueva nace cubierta (lo vigila una prueba sobre la tabla de rutas).
 > - **La colección Postman** lleva el paso de cambio de contraseña solo después del login del administrador de organización que ella misma crea (contraseña generada, cuenta desechable). No toca la del Superadministrador; por eso presupone `SEED_ADMIN_PASSWORD` definida, o que la generada ya se haya cambiado por la web.
 
+> **Commit propio antes del módulo 1, pedido por Victor: `fix(organizaciones): poner la dirección pública de las organizaciones bajo /o/{slug}`.** Al anotar el módulo 6 apareció que `/{slug}` (ERS §6) deja a las organizaciones en la raíz del espacio de nombres: un slug como `login` o `planes` chocaba con la aplicación, y el slug no se cambia. Se descartó reservar nombres (incluso derivándolos de las rutas registradas): el choque volvía con cada ruta nueva. Cambia el ERS (glosario, §6 módulos 6 y 7, RN-34 con la razón) y la dirección que muestra el formulario de organización; las rutas del portal no existen todavía. `docs/diseno.md` se revisó y no traía la forma vieja.
+
 ### Módulo 1 — Eventos (21 commits)
 
 ```
@@ -460,7 +462,7 @@ feat(portal): exponer API pública limitada y documentar en Postman
 > - **Página de presentación del proyecto en `/`**, con su enlace al inicio de sesión (hoy `/` redirige a `/inicio`), y **rediseño de la pantalla de login**.
 > - **Por qué acá y no antes:** el portal público es la única superficie abierta a internet y ya está marcado para revisión a fondo (§6). La presentación y el login son esa misma superficie: diseñarlos ahora sería inventar dos veces el lenguaje visual público. Además, con el portal habrá eventos públicos reales que mostrar en la presentación en lugar de una descripción abstracta del sistema.
 > - Victor quiere apoyarse en la skill **impeccable**. Hoy **no está** en `.claude/skills/` del proyecto.
-> - **A resolver al empezar (detectado al anotar esto):** la cartelera es `GET /{slug}` y hoy ningún slug está reservado. Una organización con el slug `login`, `inicio`, `planes`, `usuarios`, `organizaciones`, `configuracion`, `perfil`, `up`, `storage` o `api` chocaría con las rutas de la aplicación, y el slug no se puede cambiar después.
+> - **La cartelera va en `/o/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
 
 ### Módulo 7 — Gafetes (6 commits)
 
