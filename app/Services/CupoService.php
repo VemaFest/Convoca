@@ -22,9 +22,17 @@ class CupoService
 
     public function hayLugar(Evento $evento): bool
     {
+        $libres = $this->disponibles($evento);
+
+        return $libres === null || $libres > 0;
+    }
+
+    /** Lugares libres, o null si el evento no tiene límite de cupo. */
+    public function disponibles(Evento $evento): ?int
+    {
         $libres = $this->resumen($evento, 'r.cupos_disponibles');
 
-        return $libres === null || (int) $libres > 0; // null: sin límite de cupo.
+        return $libres === null ? null : max(0, (int) $libres);
     }
 
     public function confirmados(Evento $evento): int

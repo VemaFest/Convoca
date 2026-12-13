@@ -19,6 +19,7 @@ use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\PublicoEventoController;
 use App\Http\Controllers\Web\PublicoOrganizacionController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
@@ -35,6 +36,7 @@ Route::redirect('/', '/inicio');
 // `portal` fija la organización desde el slug y `throttle:portal` limita por IP (RNF-09).
 Route::prefix('org/{slug}')->where(['slug' => '[a-z0-9-]+'])->middleware(['throttle:portal', 'portal'])->group(function (): void {
     Route::get('/', [PublicoOrganizacionController::class, 'cartelera'])->name('portal.cartelera');
+    Route::get('eventos/{evento}', [PublicoEventoController::class, 'show'])->whereNumber('evento')->name('portal.evento');
 });
 
 Route::middleware('guest')->group(function (): void {

@@ -7,6 +7,7 @@ use App\Models\Evento;
 use App\Models\TipoEvento;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -35,6 +36,16 @@ class CarteleraQuery
             ->orderBy('id_evento')
             ->paginate($porPagina)
             ->withQueryString();
+    }
+
+    /**
+     * Un evento publicado, con lo que muestra su página.
+     *
+     * @throws ModelNotFoundException si no está Abierto o es de otra organización
+     */
+    public function evento(int $id): Evento
+    {
+        return $this->publicados()->with(['tipoEvento', 'sede'])->findOrFail($id);
     }
 
     /**

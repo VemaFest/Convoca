@@ -42,7 +42,6 @@ class Sede extends ModelBase
 
     /**
      * Enlace a OpenStreetMap con un marcador (RF-M1-03), o null si la sede no tiene las dos coordenadas.
-     * El mapa incrustado se decide en el módulo 6 (docs/plan-commits.md).
      */
     public function urlDelMapa(): ?string
     {
@@ -51,6 +50,28 @@ class Sede extends ModelBase
         }
 
         return "https://www.openstreetmap.org/?mlat={$this->latitud}&mlon={$this->longitud}#map=17/{$this->latitud}/{$this->longitud}";
+    }
+
+    /**
+     * La misma ubicación para un iframe: unos 500 m a cada lado del marcador. Null sin las dos coordenadas. Acá sí
+     * se usan floats: es un encuadre, no un dato que se guarde.
+     */
+    public function urlDelMapaIncrustado(): ?string
+    {
+        if ($this->latitud === null || $this->longitud === null) {
+            return null;
+        }
+
+        $latitud = (float) $this->latitud;
+        $longitud = (float) $this->longitud;
+        $recuadro = implode(',', array_map(
+            fn (float $grado) => number_format($grado, 6, '.', ''),
+            [$longitud - 0.005, $latitud - 0.003, $longitud + 0.005, $latitud + 0.003],
+        ));
+
+        return 'https://www.openstreetmap.org/export/embed.html?'.http_build_query([
+            'bbox' => $recuadro, 'layer' => 'mapnik', 'marker' => "{$this->latitud},{$this->longitud}",
+        ]);
     }
 
     /**
