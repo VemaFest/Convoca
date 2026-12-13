@@ -41,6 +41,11 @@
                             @can('view', $evento)
                                 <a href="{{ route('eventos.show', $evento) }}" class="btn-link">Ver</a>
                             @endcan
+                            @can('update', $evento)
+                                @unless ($evento->esSoloLectura())
+                                    <a href="{{ route('eventos.edit', $evento) }}" class="btn-link" data-dialogo>Editar</a>
+                                @endunless
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

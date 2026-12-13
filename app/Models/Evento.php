@@ -68,6 +68,14 @@ class Evento extends ModelBase
     }
 
     /**
+     * Finalizado y Cancelado son terminales y de solo lectura (RN-35): se ven y se pueden borrar, no editar.
+     */
+    public function esSoloLectura(): bool
+    {
+        return in_array($this->id_estado_evento, [EstadoEvento::FINALIZADO, EstadoEvento::CANCELADO], true);
+    }
+
+    /**
      * El costo como se muestra: cero es un evento gratuito (RF-M1-06), no un dato que falte.
      */
     public function costoParaMostrar(): string
@@ -85,6 +93,7 @@ class Evento extends ModelBase
         return [
             'fecha_inicio' => 'datetime',
             'fecha_fin' => 'datetime',
+            'id_estado_evento' => 'integer',
             'cupo' => 'integer',
             'costo' => 'decimal:2',
         ];

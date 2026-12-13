@@ -301,3 +301,93 @@ describe('listado', function () {
         $this->get(route('eventos.index'))->assertSee('data-tip="Eventos"', false);
     });
 });
+
+describe('editar', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->evento = Evento::factory()->deOrganizacion($this->orgA)->create(['nombre_evento' => 'Original', 'id_tipo_evento' => $this->retiroA->getKey(), 'cupo' => 50]);
+        $this->actingAs($this->organizadorA);
+    });
+
+    it('guarda los cambios y quién los hizo, sin mover el evento de organización ni de estado', function () {
+        $this->put(route('eventos.update', $this->evento), eventoValido(['id_organizacion' => $this->orgB->id_organizacion, 'id_estado_evento' => 4]))
+            ->assertRedirect(route('eventos.index'))->assertSessionHas('ok');
+
+        $fila = filaDeEvento();
+        expect($fila->id_organizacion)->toBe($this->orgA->id_organizacion)
+            ->and($fila->id_estado_evento)->toBe(EstadoEvento::BORRADOR)
+            ->and($fila->updated_by)->toBe($this->organizadorA->id)
+            ->and($fila->costo)->toBe('350.50');
+    });
+
+    it('el formulario llega con lo guardado', function () {
+        $this->get(route('eventos.edit', $this->evento))->assertOk()
+            ->assertSee('value="Original"', false)->assertSee('value="50"', false)
+            ->assertSee('value="'.$this->evento->fecha_inicio->format('Y-m-d\TH:i').'"', false);
+    });
+
+    it('vaciar el cupo y la sede los deja sin definir', function () {
+        $this->put(route('eventos.update', $this->evento), eventoValido(['cupo' => '', 'id_sede' => '']))->assertSessionHasNoErrors();
+
+        expect(filaDeEvento()->cupo)->toBeNull()->and(filaDeEvento()->id_sede)->toBeNull();
+    });
+
+    it('valida igual que al crear, también la organización del tipo', function () {
+        $this->put(route('eventos.update', $this->evento), eventoValido(['id_tipo_evento' => $this->retiroB->getKey(), 'fecha_fin' => '2027-03-01T08:00']))
+            ->assertSessionHasErrors(['id_tipo_evento', 'fecha_fin']);
+
+        expect(filaDeEvento('Original'))->not->toBeNull();
+    });
+
+    it('los roles sin permiso no editan, y el de otra organización da 404', function () {
+        $this->actingAs($this->registroA)->get(route('eventos.edit', $this->evento))->assertForbidden();
+        $this->actingAs($this->registroA)->put(route('eventos.update', $this->evento), eventoValido())->assertForbidden();
+
+        $deB = User::factory()->deOrganizacion($this->orgB)->conRol(Rol::AdministradorOrganizacion)->create();
+        $this->actingAs($deB)->put(route('eventos.update', $this->evento), eventoValido())->assertNotFound();
+
+        expect(filaDeEvento('Original'))->not->toBeNull();
+    });
+
+    it('cambia el logo, borra el anterior y permite quitarlo', function () {
+        $this->put(route('eventos.update', $this->evento), eventoValido(['logo' => UploadedFile::fake()->image('uno.png')]));
+        $primero = filaDeEvento()->logo_path;
+
+        $this->put(route('eventos.update', $this->evento), eventoValido(['logo' => UploadedFile::fake()->image('dos.png')]));
+        $segundo = filaDeEvento()->logo_path;
+
+        Storage::disk('public')->assertMissing($primero);
+        Storage::disk('public')->assertExists($segundo);
+
+        $this->put(route('eventos.update', $this->evento), eventoValido());
+        expect(filaDeEvento()->logo_path)->toBe($segundo);
+
+        $this->put(route('eventos.update', $this->evento), eventoValido(['quitar_logo' => '1']));
+        expect(filaDeEvento()->logo_path)->toBeNull();
+        Storage::disk('public')->assertMissing($segundo);
+    });
+
+    it('un evento Finalizado o Cancelado no se edita, ni siquiera por el Superadministrador (RN-35)', function (int $estado, string $nombre) {
+        $this->actingAs($this->superadmin);
+        $cerrado = Evento::factory()->deOrganizacion($this->orgA)->enEstado($estado)->create(['nombre_evento' => 'Terminado']);
+
+        foreach ([$this->organizadorA, $this->superadmin] as $actor) {
+            $this->actingAs($actor)->withSession([Inquilino::SESION => $this->orgA->id_organizacion]);
+
+            $this->from(route('eventos.index'))->get(route('eventos.edit', $cerrado))
+                ->assertRedirect(route('eventos.index'))->assertSessionHas('error', "No se puede editar un evento {$nombre}.");
+            $this->from(route('eventos.index'))->put(route('eventos.update', $cerrado), eventoValido())->assertSessionHas('error');
+        }
+
+        expect(filaDeEvento('Terminado'))->not->toBeNull()->and(filaDeEvento())->toBeNull();
+    })->with([[EstadoEvento::FINALIZADO, 'Finalizado'], [EstadoEvento::CANCELADO, 'Cancelado']]);
+
+    it('la tabla y el detalle no ofrecen editar lo que es de solo lectura', function () {
+        $this->actingAs($this->superadmin);
+        $cerrado = Evento::factory()->deOrganizacion($this->orgA)->enEstado(EstadoEvento::FINALIZADO)->create();
+        $this->actingAs($this->organizadorA);
+
+        assertEnLista($this->get(route('eventos.index')), route('eventos.edit', $this->evento))->assertDontSee(route('eventos.edit', $cerrado), false);
+        $this->get(route('eventos.show', $cerrado))->assertOk()->assertDontSee(route('eventos.edit', $cerrado), false);
+    });
+});

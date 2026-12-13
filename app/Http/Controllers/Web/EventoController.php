@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Evento\IndexEventoRequest;
 use App\Http\Requests\Evento\StoreEventoRequest;
+use App\Http\Requests\Evento\UpdateEventoRequest;
 use App\Models\EstadoEvento;
 use App\Models\Evento;
 use App\Models\Sede;
@@ -56,6 +57,21 @@ class EventoController extends Controller
         $evento = $eventos->crear($request->datos(), $request->file('logo'));
 
         return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» creado en Borrador.");
+    }
+
+    public function edit(Evento $evento, EventoService $eventos): View
+    {
+        Gate::authorize('update', $evento);
+        $eventos->exigirEditable($evento);
+
+        return view('eventos.edit', ['evento' => $evento] + $this->opciones());
+    }
+
+    public function update(UpdateEventoRequest $request, Evento $evento, EventoService $eventos): RedirectResponse
+    {
+        $eventos->actualizar($evento, $request->datos(), $request->file('logo'), $request->boolean('quitar_logo'));
+
+        return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» actualizado.");
     }
 
     /**

@@ -16,6 +16,13 @@
                 <p class="mt-1"><x-ui.badge :tono="$evento->estado->tono()">{{ $evento->estado->nombre_estado_evento }}</x-ui.badge></p>
             </div>
         </div>
+        <div class="flex flex-wrap items-center gap-3">
+            @can('update', $evento)
+                @unless ($evento->esSoloLectura())
+                    <a href="{{ route('eventos.edit', $evento) }}" class="btn btn-secondary" data-dialogo>Editar</a>
+                @endunless
+            @endcan
+        </div>
     </div>
 
     <section class="card card-body w-full max-w-form" aria-labelledby="datos-evento">

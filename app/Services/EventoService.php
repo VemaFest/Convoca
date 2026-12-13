@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Evento;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
- * Altas de los eventos de la organización en la que se actúa. La organización la fija
+ * Altas y cambios de los eventos de la organización en la que se actúa. La organización la fija
  * `PerteneceAOrganizacion` desde el inquilino y el estado nace en Borrador: ninguno viene de la petición.
  */
 class EventoService
@@ -39,5 +40,53 @@ class EventoService
         }
 
         return $evento;
+    }
+
+    /**
+     * @param  array<string, mixed>  $datos  lo validado, sin el archivo
+     *
+     * @throws ReglaDeNegocio si el evento está en un estado de solo lectura
+     */
+    public function actualizar(Evento $evento, array $datos, ?UploadedFile $logo = null, bool $quitarLogo = false): Evento
+    {
+        $this->exigirEditable($evento);
+
+        $anterior = $evento->logo_path;
+        $nueva = $logo?->store(self::CARPETA_LOGOS, 'public') ?: null;
+
+        $evento->fill($datos);
+
+        if ($nueva !== null) {
+            $evento->logo_path = $nueva;
+        } elseif ($quitarLogo) {
+            $evento->logo_path = null;
+        }
+
+        try {
+            $evento->save();
+        } catch (Throwable $error) {
+            if ($nueva !== null) {
+                Storage::disk('public')->delete($nueva);
+            }
+
+            throw $error;
+        }
+
+        if ($anterior !== null && $anterior !== $evento->logo_path) {
+            Storage::disk('public')->delete($anterior);
+        }
+
+        return $evento;
+    }
+
+    /**
+     * La regla vive en el servicio y no en la policy: `Gate::before` le concede todo al Superadministrador, y
+     * un evento terminado tampoco lo edita él.
+     */
+    public function exigirEditable(Evento $evento): void
+    {
+        if ($evento->esSoloLectura()) {
+            throw new ReglaDeNegocio("No se puede editar un evento {$evento->estado->nombre_estado_evento}.");
+        }
     }
 }

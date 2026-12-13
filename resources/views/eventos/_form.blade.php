@@ -65,9 +65,22 @@
                @error('costo') aria-invalid="true" @enderror>
     </x-ui.field>
 
-    <x-ui.field name="logo" label="Logo" class="field-row field-wide" help="PNG, JPG o WebP, hasta 2 MB. Si hay errores, volvé a seleccionar el archivo.">
-        <input id="logo" name="logo" type="file" class="input-file" accept="image/png,image/jpeg,image/webp"
-               aria-describedby="logo-ayuda @error('logo') logo-error @enderror"
-               @error('logo') aria-invalid="true" @enderror>
-    </x-ui.field>
+    <div class="field-row field-wide flex items-start gap-4">
+        @if ($evento->logo_path)
+            <x-ui.org-logo :path="$evento->logo_path" :nombre="$evento->nombre_evento" :size="64" />
+        @endif
+        <div class="grid flex-1 gap-3">
+            <x-ui.field name="logo" :label="$evento->logo_path ? 'Cambiar logo' : 'Logo'" help="PNG, JPG o WebP, hasta 2 MB. Si hay errores, volvé a seleccionar el archivo.">
+                <input id="logo" name="logo" type="file" class="input-file" accept="image/png,image/jpeg,image/webp"
+                       aria-describedby="logo-ayuda @error('logo') logo-error @enderror"
+                       @error('logo') aria-invalid="true" @enderror>
+            </x-ui.field>
+            @if ($evento->logo_path)
+                <div class="flex min-h-control items-center gap-3">
+                    <input id="quitar_logo" type="checkbox" name="quitar_logo" value="1" class="checkbox" @checked(old('quitar_logo'))>
+                    <label for="quitar_logo" class="text-sm">Quitar logo</label>
+                </div>
+            @endif
+        </div>
+    </div>
 </div>
