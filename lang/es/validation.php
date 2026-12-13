@@ -201,6 +201,7 @@ return [
         'direccion' => 'dirección',
         'latitud' => 'latitud',
         'longitud' => 'longitud',
+        'coordenadas' => 'ubicación',
         'desde' => 'fecha inicial',
         'hasta' => 'fecha final',
         'admin_name' => 'nombre del administrador',

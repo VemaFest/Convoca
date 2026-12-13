@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Sede\IndexSedeRequest;
 use App\Http\Requests\Sede\StoreSedeRequest;
 use App\Models\Sede;
+use App\Queries\SedeQuery;
 use App\Services\SedeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -16,6 +18,25 @@ use Illuminate\View\View;
  */
 class SedeController extends Controller
 {
+    public function index(IndexSedeRequest $request, SedeQuery $consulta): View
+    {
+        $sedes = $consulta->paginar($request->filtros(), $request->porPagina());
+
+        // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
+        if ($request->ajax()) {
+            return view('sedes._tabla', ['sedes' => $sedes]);
+        }
+
+        return view('sedes.index', ['sedes' => $sedes]);
+    }
+
+    public function show(Sede $sede): View
+    {
+        Gate::authorize('view', $sede);
+
+        return view('sedes.show', ['sede' => $sede]);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Sede::class);
@@ -27,6 +48,6 @@ class SedeController extends Controller
     {
         $sede = $sedes->crear($request->validated());
 
-        return redirect()->route('sedes.create')->with('ok', "Sede «{$sede->nombre_sede}» creada.");
+        return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» creada.");
     }
 }

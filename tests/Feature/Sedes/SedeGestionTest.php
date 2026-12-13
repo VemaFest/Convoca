@@ -103,3 +103,89 @@ describe('crear', function () {
         expect(DB::table('sedes')->where('nombre_sede', 'Salón de B')->count())->toBe(2);
     });
 });
+
+/**
+ * Crea una sede en la organización pedida sin perder el usuario con el que se venía navegando.
+ */
+function sedeEn(Organizacion $org, array $atributos, bool $conCoordenadas = false): Sede
+{
+    $actor = Auth::user();
+    test()->actingAs(test()->superadmin);
+    $fabrica = Sede::factory()->deOrganizacion($org);
+    $sede = ($conCoordenadas ? $fabrica->conCoordenadas() : $fabrica)->create($atributos);
+    $actor ? test()->actingAs($actor) : Auth::forgetGuards();
+
+    return $sede;
+}
+
+describe('listado', function () {
+    beforeEach(function () {
+        sedeEn($this->orgA, ['nombre_sede' => 'Anexo Norte', 'direccion' => 'Avenida Real']);
+        $this->actingAs($this->adminA);
+    });
+
+    it('muestra solo las sedes de la organización', function () {
+        $this->get(route('sedes.index'))->assertOk()->assertSee('Salón central')->assertSee('Anexo Norte')->assertDontSee('Salón de B');
+    });
+
+    it('busca por nombre y por dirección, sin salirse de la organización', function (string $texto, string $encontrada, string $ausente) {
+        $this->get(route('sedes.index', ['q' => $texto]))->assertSee($encontrada)->assertDontSee($ausente);
+    })->with([['central', 'Salón central', 'Anexo Norte'], ['Avenida', 'Anexo Norte', 'Salón central'], ['Salón', 'Salón central', 'Salón de B']]);
+
+    it('buscar «0» filtra, y los comodines se toman literales', function (string $texto) {
+        $this->get(route('sedes.index', ['q' => $texto]))->assertSee('Ninguna sede coincide con la búsqueda');
+    })->with(['0', '%', '_']);
+
+    it('filtra por ubicación: con y sin coordenadas', function () {
+        $this->get(route('sedes.index', ['coordenadas' => '1']))->assertSee('Salón central')->assertDontSee('Anexo Norte');
+        $this->get(route('sedes.index', ['coordenadas' => '0']))->assertSee('Anexo Norte')->assertDontSee('Salón central');
+    });
+
+    it('la petición AJAX devuelve solo la tabla y un filtro inválido responde 422', function () {
+        $this->get(route('sedes.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertDontSee('<html', false)->assertSee('Salón central');
+        $this->get(route('sedes.index', ['coordenadas' => '2']), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
+    });
+
+    it('pagina conservando los filtros y ordena por id', function () {
+        foreach (range(1, 11) as $n) {
+            sedeEn($this->orgA, ['nombre_sede' => "Aula $n", 'direccion' => null]);
+        }
+
+        DB::enableQueryLog();
+        $this->get(route('sedes.index', ['q' => 'Aula', 'per_page' => 10]))->assertSee('de 11')->assertSee('q=Aula', false);
+        expect(collect(DB::getQueryLog())->pluck('query')->contains(fn ($sql) => str_contains($sql, 'from `sedes`') && str_contains($sql, 'order by `id_sede` asc')))->toBeTrue();
+    });
+
+    it('el menú ofrece Sedes a quien las gestiona y no a los demás', function (string $propiedad, bool $visible) {
+        $respuesta = $this->actingAs($this->{$propiedad})->get(route('inicio'));
+
+        $visible ? $respuesta->assertSee(route('sedes.index'), false) : $respuesta->assertDontSee(route('sedes.index'), false);
+    })->with([['adminA', true], ['organizadorA', true], ['registroA', false], ['participanteA', false]]);
+});
+
+describe('detalle y mapa (RF-M1-03)', function () {
+    it('muestra las coordenadas como texto y el enlace a OpenStreetMap en pestaña nueva', function () {
+        $this->actingAs($this->organizadorA)->get(route('sedes.show', $this->salonA))->assertOk()
+            ->assertSee('14.081700, -87.206800')
+            ->assertSee('href="https://www.openstreetmap.org/?mlat=14.081700&amp;mlon=-87.206800#map=17/14.081700/-87.206800" class="btn-link" target="_blank" rel="noopener"', false);
+    });
+
+    it('sin coordenadas no hay enlace', function () {
+        $sede = sedeEn($this->orgA, ['nombre_sede' => 'Sin mapa']);
+
+        $this->actingAs($this->adminA)->get(route('sedes.show', $sede))->assertOk()
+            ->assertSee('Sin coordenadas')->assertDontSee('openstreetmap', false);
+    });
+
+    it('la coordenada cero cuenta como coordenada', function () {
+        $sede = sedeEn($this->orgA, ['nombre_sede' => 'Ecuador', 'latitud' => '0', 'longitud' => '0']);
+
+        expect($sede->urlDelMapa())->toContain('mlat=0.000000&mlon=0.000000');
+    });
+
+    it('la sede de otra organización da 404 y un rol sin permiso, 403', function () {
+        $this->actingAs($this->adminA)->get(route('sedes.show', $this->salonB))->assertNotFound();
+        $this->actingAs($this->registroA)->get(route('sedes.show', $this->salonA))->assertForbidden();
+        $this->actingAs($this->registroA)->get(route('sedes.index'))->assertForbidden();
+    });
+});

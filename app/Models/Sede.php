@@ -32,6 +32,19 @@ class Sede extends ModelBase
     }
 
     /**
+     * Enlace a OpenStreetMap con un marcador (RF-M1-03), o null si la sede no tiene las dos coordenadas.
+     * El mapa incrustado se decide en el módulo 6 (docs/plan-commits.md).
+     */
+    public function urlDelMapa(): ?string
+    {
+        if ($this->latitud === null || $this->longitud === null) {
+            return null;
+        }
+
+        return "https://www.openstreetmap.org/?mlat={$this->latitud}&mlon={$this->longitud}#map=17/{$this->latitud}/{$this->longitud}";
+    }
+
+    /**
      * DECIMAL(9,6): Laravel las devuelve como string, sin error de redondeo.
      *
      * @return array<string, string>

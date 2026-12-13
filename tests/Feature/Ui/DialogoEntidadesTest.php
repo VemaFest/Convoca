@@ -45,6 +45,16 @@ function entidadesConDialogo(): array
             'titulo' => 'Nuevo tipo de evento',
             'mensaje' => 'creado',
         ]],
+        'sedes' => [[
+            'actor' => 'admin',
+            'pantalla' => fn () => route('sedes.create'),
+            'envio' => fn () => route('sedes.store'),
+            'vacio' => ['nombre_sede' => ''],
+            'bien' => ['nombre_sede' => 'Auditorio'],
+            'error' => 'El campo nombre de la sede es obligatorio.',
+            'titulo' => 'Nueva sede',
+            'mensaje' => 'creada',
+        ]],
         'usuarios' => [[
             'actor' => 'admin',
             'pantalla' => fn () => route('usuarios.create'),

@@ -73,7 +73,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     // Sedes de la organización en la que se actúa (RF-M1-01).
     Route::middleware('inquilino')->group(function (): void {
         Route::resource('sedes', SedeController::class)->parameters(['sedes' => 'sede'])
-            ->only(['create', 'store'])->whereNumber('sede');
+            ->only(['index', 'create', 'store', 'show'])->whereNumber('sede');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.
