@@ -542,6 +542,16 @@ feat(tareas): exponer API protegida y documentar en Postman
 feat(eventos): duplicar un evento con su agenda y sus comités
 ```
 
+> **Decisiones del módulo 5 (Victor, 13 dic 2026).** En un evento Finalizado o Cancelado, comités, miembros y tareas
+> son de solo lectura (como RN-35). No se elimina un participante que es miembro de un comité de un evento sin terminar:
+> primero se lo saca, y al sacarlo sus tareas quedan sin responsable. Duplicar copia agenda, comités, miembros y tareas;
+> las tareas nacen Pendientes y sin fecha límite. `feat(comites): agregar avance por comité` va **después de las
+> tareas**, porque cuenta tareas que todavía no existen.
+>
+> Se evaluó diferir RF-M5-08 y «mis tareas» y **se descartó**: dejaba RF-M5-08 sin poder implementarse y el rol
+> «Participante» sin uso. Los asistentes no reciben cuenta; los miembros de comité sí (RF-M0-08, ya entregado en el
+> módulo 2).
+
 > **RF-M1-14 (duplicar un evento, prioridad Baja) se hace acá y no en el módulo 1** (decidido el 13 dic 2026): copia la
 > agenda **y los comités**, que no existen hasta este módulo. Se implementa completo una sola vez: el duplicado nace en
 > Borrador y sin inscripciones, por la web y la API, y respeta el límite del plan (RN-08).
@@ -579,6 +589,9 @@ feat(gafetes): agregar regeneración del token QR con registro en auditoría
 feat(gafetes): exponer API de gafetes y documentar en Postman
 ```
 
+> **Notificación por correo (ERS §2.7):** bloque propio **después de este módulo**; SMTP de Gmail con contraseña de
+> aplicación solo en el `.env` de Victor, `MAIL_MAILER=log` en desarrollo, y cola o sincrónico se decide al empezarlo.
+>
 > **`/mi-perfil`, el panel del participante, se difiere acá** (13 dic 2026): commit
 > `feat(participantes): agregar panel propio del participante`, al cerrar el módulo 7, junto con el autoservicio del
 > módulo 3 (RF-M3-13, RF-M3-21, `/mis-inscripciones`). La razón: la superficie del participante es un bloque único y su
