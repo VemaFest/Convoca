@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\ComiteMiembroService;
 use App\Services\ComiteService;
 use App\Services\EventoEstadoService;
+use App\Services\ParticipanteService;
 use Database\Factories\ComiteMiembroFactory;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
@@ -71,3 +72,18 @@ it('miembros: no se suma a un comité que otra petición ya mandó a la papelera
         ->toThrow($que === 'comité' ? ReglaDeNegocio::class : ValidationException::class)
         ->and(DB::table('comite_miembros')->count())->toBe(0);
 })->with(['comité', 'persona']);
+
+it('miembros: no queda en un comité alguien que se elimina a la vez', function (string $primero) {
+    ComiteMiembroFactory::asegurarRol(RolComite::MIEMBRO);
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $persona = Participante::factory()->deOrganizacion($this->org)->create();
+    $sumar = fn () => app(ComiteMiembroService::class)->agregar(ComiteEvento::findOrFail($comite->getKey()), $persona->getKey(), RolComite::MIEMBRO);
+    $eliminar = fn () => app(ParticipanteService::class)->eliminar(Participante::findOrFail($persona->getKey()));
+
+    $primero === 'sumar'
+        ? mientrasOtraPeticion($eliminar, $sumar, 'from `participantes`')
+        : mientrasOtraPeticion($sumar, $eliminar);
+
+    $eliminada = DB::table('participantes')->where('id_participante', $persona->getKey())->value('deleted_at') !== null;
+    expect($eliminada && DB::table('comite_miembros')->whereNull('deleted_at')->count() > 0)->toBeFalse();
+})->with(['sumar', 'eliminar']);

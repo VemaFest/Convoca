@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\ComiteEvento;
 use App\Models\Evento;
+use App\Models\Participante;
 use App\Support\Bloqueo;
 use Closure;
 
@@ -43,6 +44,14 @@ class ComiteService
     {
         return $this->enEventoEditable($comite->evento, function () use ($comite): ComiteEvento {
             $comite->restore();
+
+            // En la papelera no contaba para impedir que se eliminara a su gente: se mira ahora, con sus filas
+            // bloqueadas. Si falta alguien, la transacción deshace la restauración.
+            $equipo = $comite->miembros()->pluck('id_participante');
+
+            if (Participante::query()->whereKey($equipo)->lockForUpdate()->pluck('id_participante')->count() < $equipo->count()) {
+                throw new ReglaDeNegocio('No se puede restaurar: alguien de su equipo ya no está entre tus participantes. Restauralo primero.');
+            }
 
             return $comite;
         });

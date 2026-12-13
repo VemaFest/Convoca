@@ -165,6 +165,10 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::post('comites/{comite}/miembros', [ComiteMiembroController::class, 'store'])->whereNumber('comite')->name('comites.miembros.store');
         Route::get('miembros/{miembro}/edit', [ComiteMiembroController::class, 'edit'])->whereNumber('miembro')->name('miembros.edit');
         Route::put('miembros/{miembro}', [ComiteMiembroController::class, 'update'])->whereNumber('miembro')->name('miembros.update');
+        Route::get('comites/{comite}/miembros/papelera', [ComiteMiembroController::class, 'papelera'])->whereNumber('comite')->name('comites.miembros.papelera');
+        Route::get('miembros/{miembro}/eliminar', [ComiteMiembroController::class, 'eliminar'])->whereNumber('miembro')->name('miembros.eliminar');
+        Route::delete('miembros/{miembro}', [ComiteMiembroController::class, 'destroy'])->whereNumber('miembro')->name('miembros.destroy');
+        Route::post('miembros/{miembro}/restaurar', [ComiteMiembroController::class, 'restaurar'])->whereNumber('miembro')->withTrashed()->name('miembros.restaurar');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.

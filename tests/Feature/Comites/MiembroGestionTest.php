@@ -149,3 +149,90 @@ describe('el equipo en la pantalla del comité', function () {
         $this->get(route('comites.show', [$this->comite, 'per_page' => 1000]), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
     });
 });
+
+describe('quitar, papelera y restaurar', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->miembro = ComiteMiembro::factory()->deComite($this->comite)->deParticipante($this->ana)->create();
+        $this->segundo = ComiteMiembro::factory()->deComite($this->comite)->deParticipante($this->beto)->coordinador()->create();
+        $this->actingAs($this->adminA);
+    });
+
+    it('quita con borrado suave, lo muestra en la papelera y lo restaura', function () {
+        $this->get(route('miembros.eliminar', $this->miembro))->assertOk();
+        $this->delete(route('miembros.destroy', $this->miembro))->assertSessionHas('ok', 'Ana Prueba salió del comité.');
+
+        expect(DB::table('comite_miembros')->where('id_miembro', $this->miembro->getKey())->value('deleted_by'))->toBe($this->adminA->id);
+        assertEnLista($this->get(route('comites.miembros.papelera', $this->comite)), 'Ana Prueba')->assertSee('Mostrando 1–1 de 1');
+
+        $this->post(route('miembros.restaurar', $this->miembro))->assertSessionHas('ok', 'Ana Prueba volvió al comité.');
+        $this->post(route('miembros.restaurar', $this->miembro))->assertSessionHas('aviso');
+        expect(DB::table('comite_miembros')->whereNull('deleted_at')->count())->toBe(2);
+    });
+
+    it('la papelera busca, filtra por rol y ordena por id', function () {
+        $this->delete(route('miembros.destroy', $this->segundo));
+        $this->delete(route('miembros.destroy', $this->miembro));
+        $nombres = fn (array $filtros = []) => $this->get(route('comites.miembros.papelera', [$this->comite] + $filtros))->assertOk()
+            ->viewData('miembros')->map(fn (ComiteMiembro $m) => $m->participante->nombres)->all();
+
+        DB::enableQueryLog();
+        expect($nombres())->toBe(['Ana', 'Beto']);
+        expect(collect(DB::getQueryLog())->pluck('query')->implode(' '))->toContain('order by `id_miembro` asc');
+        expect($nombres(['q' => 'beto']))->toBe(['Beto'])->and($nombres(['rol' => RolComite::MIEMBRO]))->toBe(['Ana']);
+    });
+
+    it('en un evento terminado no se quita ni se restaura', function () {
+        $this->actingAs($this->superadmin);
+        $viejo = ComiteMiembro::factory()->deComite($this->viejo)->create();
+        $this->actingAs($this->adminA);
+        $mensaje = 'Los comités de un evento Cancelado son de solo lectura.';
+
+        $this->get(route('miembros.eliminar', $viejo))->assertSessionHas('error', $mensaje);
+        $this->delete(route('miembros.destroy', $viejo))->assertSessionHas('error', $mensaje);
+        DB::table('comite_miembros')->where('id_miembro', $viejo->getKey())->update(['deleted_at' => now()]);
+        $this->post(route('miembros.restaurar', $viejo))->assertSessionHas('error', $mensaje);
+    });
+
+    it('no se elimina a un participante que está en un comité de un evento sin terminar', function () {
+        $mensaje = 'No se puede eliminar a Ana Prueba: está en 1 comité de eventos sin terminar. Sacá a esa persona del equipo primero.';
+        $this->delete(route('participantes.destroy', $this->ana))->assertSessionHas('error', $mensaje);
+
+        $this->delete(route('miembros.destroy', $this->miembro));
+        $this->delete(route('participantes.destroy', $this->ana))->assertSessionHas('ok');
+
+        // Ya eliminada, no vuelve al equipo hasta que se la restaure como participante.
+        $this->post(route('miembros.restaurar', $this->miembro))->assertSessionHas('error');
+        expect(DB::table('comite_miembros')->where('id_miembro', $this->miembro->getKey())->value('deleted_at'))->not->toBeNull();
+    });
+
+    it('en un evento terminado o con el comité en la papelera sí se elimina, y el comité no vuelve con un eliminado', function () {
+        $this->actingAs($this->superadmin);
+        $carla = Participante::factory()->deOrganizacion($this->orgA)->create();
+        ComiteMiembro::factory()->deComite($this->viejo)->deParticipante($carla)->create();
+        $this->actingAs($this->adminA);
+        $this->delete(route('participantes.destroy', $carla))->assertSessionHas('ok');
+
+        $this->delete(route('comites.destroy', $this->comite));
+        $this->delete(route('participantes.destroy', $this->ana))->assertSessionHas('ok');
+        $this->post(route('comites.restaurar', $this->comite))->assertSessionHas('error');
+        expect(DB::table('comites_evento')->where('id_comite', $this->comite->getKey())->value('deleted_at'))->not->toBeNull();
+
+        DB::table('participantes')->where('id_participante', $this->ana->getKey())->update(['deleted_at' => null]);
+        $this->post(route('comites.restaurar', $this->comite))->assertSessionHas('ok');
+    });
+
+    it('la papelera y restaurar son solo del Administrador; lo ajeno es 404', function () {
+        $this->actingAs($this->superadmin);
+        $deAjeno = ComiteMiembro::factory()->deComite($this->ajeno)->create();
+
+        $this->actingAs($this->organizadorA)->delete(route('miembros.destroy', $this->miembro))->assertSessionHas('ok');
+        $this->actingAs($this->organizadorA)->get(route('comites.miembros.papelera', $this->comite))->assertForbidden();
+        $this->actingAs($this->organizadorA)->post(route('miembros.restaurar', $this->miembro))->assertForbidden();
+        $this->actingAs($this->registroA)->get(route('miembros.eliminar', $this->segundo))->assertForbidden();
+        $this->actingAs($this->registroA)->delete(route('miembros.destroy', $this->segundo))->assertForbidden();
+        $this->actingAs($this->adminA)->delete(route('miembros.destroy', $deAjeno))->assertNotFound();
+        $this->actingAs($this->adminA)->post(route('miembros.restaurar', $deAjeno))->assertNotFound();
+        $this->actingAs($this->adminA)->get(route('comites.miembros.papelera', $this->ajeno))->assertNotFound();
+    });
+});

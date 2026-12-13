@@ -20,11 +20,16 @@
     <section aria-labelledby="equipo">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id="equipo" class="section-title">Equipo</h2>
-            @can('create', App\Models\ComiteMiembro::class)
-                @unless ($evento->esSoloLectura())
-                    <a href="{{ route('comites.miembros.create', $comite) }}" class="btn btn-primary">Sumar personas</a>
-                @endunless
-            @endcan
+            <div class="flex flex-wrap items-center gap-3">
+                @can('viewTrash', App\Models\ComiteMiembro::class)
+                    <a href="{{ route('comites.miembros.papelera', $comite) }}" class="btn btn-secondary">Papelera</a>
+                @endcan
+                @can('create', App\Models\ComiteMiembro::class)
+                    @unless ($evento->esSoloLectura())
+                        <a href="{{ route('comites.miembros.create', $comite) }}" class="btn btn-primary">Sumar personas</a>
+                    @endunless
+                @endcan
+            </div>
         </div>
 
         @include('miembros._filtros', ['region' => 'lista-miembros', 'limpiar' => route('comites.show', $comite)])

@@ -46,4 +46,25 @@ class ComiteMiembroService
             return $vigente;
         });
     }
+
+    public function eliminar(ComiteMiembro $miembro): void
+    {
+        $this->comites->enComiteEditable($miembro->comite, fn () => $miembro->delete());
+    }
+
+    /**
+     * No vuelve quien ya fue eliminado como participante: se bloquea su fila, la misma que bloquea quien lo elimina.
+     */
+    public function restaurar(ComiteMiembro $miembro): ComiteMiembro
+    {
+        return $this->comites->enComiteEditable($miembro->comite, function () use ($miembro): ComiteMiembro {
+            if (Bloqueo::vigente(Participante::query()->whereKey($miembro->id_participante)) === null) {
+                throw new ReglaDeNegocio('No se puede restaurar: esa persona ya no está entre tus participantes. Restaurala primero.');
+            }
+
+            $miembro->restore();
+
+            return $miembro;
+        });
+    }
 }

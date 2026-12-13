@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Miembro\IndexMiembroRequest;
 use App\Http\Requests\Miembro\StoreMiembroRequest;
 use App\Http\Requests\Miembro\UpdateMiembroRequest;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
@@ -10,6 +11,7 @@ use App\Models\ComiteEvento;
 use App\Models\ComiteMiembro;
 use App\Models\RolComite;
 use App\Models\Sexo;
+use App\Queries\ComiteMiembroQuery;
 use App\Queries\ParticipanteQuery;
 use App\Services\ComiteMiembroService;
 use App\Services\ComiteService;
@@ -60,6 +62,47 @@ class ComiteMiembroController extends Controller
         $miembros->cambiarRol($miembro, (int) $request->validated('id_rol_comite'));
 
         return redirect()->route('comites.show', $miembro->id_comite)->with('ok', "Rol de {$miembro->participante->nombreCompleto()} actualizado.");
+    }
+
+    public function eliminar(ComiteMiembro $miembro, ComiteService $comites): View
+    {
+        Gate::authorize('delete', $miembro);
+        $comites->exigirEditable($miembro->comite->evento);
+
+        return view('miembros.eliminar', ['miembro' => $miembro, 'comite' => $miembro->comite]);
+    }
+
+    public function destroy(ComiteMiembro $miembro, ComiteMiembroService $miembros): RedirectResponse
+    {
+        Gate::authorize('delete', $miembro);
+        $miembros->eliminar($miembro);
+
+        return redirect()->route('comites.show', $miembro->id_comite)->with('ok', "{$miembro->participante->nombreCompleto()} salió del comité.");
+    }
+
+    public function papelera(IndexMiembroRequest $request, ComiteEvento $comite, ComiteMiembroQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', ComiteMiembro::class);
+
+        $datos = ['comite' => $comite, 'miembros' => $consulta->paginarPapelera($comite, $request->filtros(), $request->porPagina())];
+
+        return $request->ajax()
+            ? view('miembros._tabla_papelera', $datos)
+            : view('miembros.papelera', $datos + ['roles' => $this->roles()]);
+    }
+
+    public function restaurar(ComiteMiembro $miembro, ComiteMiembroService $miembros): RedirectResponse
+    {
+        Gate::authorize('restore', $miembro);
+        $respuesta = redirect()->route('comites.show', $miembro->id_comite);
+
+        if (! $miembro->trashed()) {
+            return $respuesta->with('aviso', 'Esa persona no estaba en la papelera.');
+        }
+
+        $miembros->restaurar($miembro);
+
+        return $respuesta->with('ok', "{$miembro->participante->nombreCompleto()} volvió al comité.");
     }
 
     /**

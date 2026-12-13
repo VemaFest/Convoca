@@ -30,6 +30,19 @@ class ComiteMiembroQuery
     }
 
     /**
+     * @param  array{q?: ?string, rol?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, ComiteMiembro>
+     */
+    public function paginarPapelera(ComiteEvento $comite, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar($comite->miembros()->onlyTrashed()->getQuery(), $filtros)
+            ->orderBy('id_miembro')
+            ->with(['participante', 'rol'])
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
      * @param  Builder<ComiteMiembro>  $consulta
      * @param  array{q?: ?string, rol?: ?string}  $filtros
      * @return Builder<ComiteMiembro>

@@ -34,6 +34,9 @@
                                 @can('update', $miembro)
                                     <a href="{{ route('miembros.edit', $miembro) }}" class="btn-link" data-dialogo>Cambiar rol</a>
                                 @endcan
+                                @can('delete', $miembro)
+                                    <a href="{{ route('miembros.eliminar', $miembro) }}" class="btn-link" data-dialogo>Quitar</a>
+                                @endcan
                             @endunless
                         </td>
                     </tr>
