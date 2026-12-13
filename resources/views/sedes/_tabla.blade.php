@@ -39,6 +39,9 @@
                             @can('update', $sede)
                                 <a href="{{ route('sedes.edit', $sede) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
+                            @can('delete', $sede)
+                                <a href="{{ route('sedes.eliminar', $sede) }}" class="btn-link" data-dialogo>Eliminar</a>
+                            @endcan
                         </td>
                     </tr>
                 @endforeach

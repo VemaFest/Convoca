@@ -31,6 +31,19 @@ class SedeController extends Controller
         return view('sedes.index', ['sedes' => $sedes]);
     }
 
+    public function papelera(IndexSedeRequest $request, SedeQuery $consulta): View
+    {
+        Gate::authorize('viewTrash', Sede::class);
+
+        $sedes = $consulta->paginarPapelera($request->filtros(), $request->porPagina());
+
+        if ($request->ajax()) {
+            return view('sedes._tabla_papelera', ['sedes' => $sedes]);
+        }
+
+        return view('sedes.papelera', ['sedes' => $sedes]);
+    }
+
     public function show(Sede $sede): View
     {
         Gate::authorize('view', $sede);
@@ -64,5 +77,35 @@ class SedeController extends Controller
         $sedes->actualizar($sede, $request->validated());
 
         return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» actualizada.");
+    }
+
+    public function eliminar(Sede $sede): View
+    {
+        Gate::authorize('delete', $sede);
+
+        return view('sedes.eliminar', ['sede' => $sede]);
+    }
+
+    public function destroy(Sede $sede, SedeService $sedes): RedirectResponse
+    {
+        Gate::authorize('delete', $sede);
+
+        $sedes->eliminar($sede);
+
+        return redirect()->route('sedes.index')
+            ->with('ok', "Sede «{$sede->nombre_sede}» enviada a la papelera. Podés restaurarla desde ahí.");
+    }
+
+    public function restaurar(Sede $sede, SedeService $sedes): RedirectResponse
+    {
+        Gate::authorize('restore', $sede);
+
+        if (! $sede->trashed()) {
+            return redirect()->route('sedes.index')->with('aviso', 'Esa sede ya estaba activa.');
+        }
+
+        $sedes->restaurar($sede);
+
+        return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» restaurada.");
     }
 }

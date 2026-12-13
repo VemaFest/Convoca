@@ -71,9 +71,14 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     });
 
     // Sedes de la organización en la que se actúa (RF-M1-01).
+    // Con borrado suave y papelera propia. «papelera» va antes del resource para no caer en sedes/{sede}.
     Route::middleware('inquilino')->group(function (): void {
+        Route::get('sedes/papelera', [SedeController::class, 'papelera'])->name('sedes.papelera');
+        Route::get('sedes/{sede}/eliminar', [SedeController::class, 'eliminar'])->whereNumber('sede')->name('sedes.eliminar');
+        Route::post('sedes/{sede}/restaurar', [SedeController::class, 'restaurar'])
+            ->whereNumber('sede')->withTrashed()->name('sedes.restaurar');
         Route::resource('sedes', SedeController::class)->parameters(['sedes' => 'sede'])
-            ->only(['index', 'create', 'store', 'show', 'edit', 'update'])->whereNumber('sede');
+            ->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy'])->whereNumber('sede');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

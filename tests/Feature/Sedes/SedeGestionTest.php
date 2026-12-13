@@ -234,3 +234,57 @@ describe('editar', function () {
         expect(filaDeSede('Salón de B')->updated_by)->toBeNull()->and(filaDeSede('Auditorio'))->toBeNull();
     });
 });
+
+describe('borrado suave y papelera', function () {
+    it('el Administrador elimina: pasa a la papelera y queda quién la borró', function () {
+        $this->actingAs($this->adminA);
+
+        $this->get(route('sedes.eliminar', $this->salonA))->assertOk()->assertSee('¿Eliminar «Salón central»?');
+        $this->delete(route('sedes.destroy', $this->salonA))->assertRedirect(route('sedes.index'))->assertSessionHas('ok');
+
+        $fila = filaDeSede('Salón central');
+        expect($fila->deleted_at)->not->toBeNull()->and($fila->deleted_by)->toBe($this->adminA->id);
+        $this->get(route('sedes.show', $this->salonA))->assertNotFound();
+        $this->get(route('sedes.papelera'))->assertOk()->assertSee('Salón central')->assertDontSee('Salón de B');
+    });
+
+    it('restaurar la devuelve al listado; restaurar una activa solo avisa', function () {
+        $this->actingAs($this->adminA)->delete(route('sedes.destroy', $this->salonA));
+
+        $this->post(route('sedes.restaurar', $this->salonA))->assertRedirect(route('sedes.index'))->assertSessionHas('ok');
+        expect(filaDeSede('Salón central')->deleted_at)->toBeNull()->and(filaDeSede('Salón central')->deleted_by)->toBeNull();
+
+        $this->post(route('sedes.restaurar', $this->salonA))->assertSessionHas('aviso');
+    });
+
+    it('el Organizador no elimina, ni ve la papelera, ni restaura (nota 1 de la matriz)', function () {
+        $this->actingAs($this->organizadorA);
+
+        $this->get(route('sedes.eliminar', $this->salonA))->assertForbidden();
+        $this->delete(route('sedes.destroy', $this->salonA))->assertForbidden();
+        $this->get(route('sedes.papelera'))->assertForbidden();
+        $this->post(route('sedes.restaurar', $this->salonA))->assertForbidden();
+        $this->get(route('sedes.index'))->assertDontSee(route('sedes.papelera'), false)->assertDontSee('/eliminar', false);
+
+        expect(filaDeSede('Salón central')->deleted_at)->toBeNull();
+    });
+
+    it('la sede de otra organización no se elimina ni se restaura: 404', function () {
+        $this->actingAs($this->adminA);
+
+        $this->get(route('sedes.eliminar', $this->salonB))->assertNotFound();
+        $this->delete(route('sedes.destroy', $this->salonB))->assertNotFound();
+        $this->post(route('sedes.restaurar', $this->salonB))->assertNotFound();
+
+        expect(filaDeSede('Salón de B')->deleted_at)->toBeNull();
+    });
+
+    it('la papelera busca y filtra por fecha de eliminación, no de creación', function () {
+        $this->actingAs($this->adminA)->delete(route('sedes.destroy', $this->salonA));
+        DB::table('sedes')->where('id_sede', $this->salonA->getKey())->update(['created_at' => '2020-01-01 10:00:00', 'deleted_at' => '2026-03-10 10:00:00']);
+
+        $this->get(route('sedes.papelera', ['desde' => '2026-03-10', 'hasta' => '2026-03-10']))->assertSee('Salón central');
+        $this->get(route('sedes.papelera', ['desde' => '2026-03-11']))->assertDontSee('Salón central');
+        $this->get(route('sedes.papelera', ['q' => 'no existe']))->assertSee('Ninguna sede de la papelera coincide');
+    });
+});

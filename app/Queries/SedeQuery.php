@@ -25,6 +25,15 @@ class SedeQuery
     }
 
     /**
+     * @param  array{q?: ?string, coordenadas?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, Sede>
+     */
+    public function paginarPapelera(array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar(Sede::onlyTrashed(), $filtros, 'deleted_at')->orderBy('id_sede')->paginate($porPagina)->withQueryString();
+    }
+
+    /**
      * @param  Builder<Sede>  $consulta
      * @param  array{q?: ?string, coordenadas?: ?string, desde?: ?string, hasta?: ?string}  $filtros
      * @return Builder<Sede>
