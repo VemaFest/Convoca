@@ -6,6 +6,7 @@ use App\Models\Concerns\PerteneceAUnEvento;
 use Database\Factories\ComiteEventoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Un comité de un evento (RF-M5-01): su equipo de trabajo.
@@ -19,4 +20,14 @@ class ComiteEvento extends ModelBase
     protected $table = 'comites_evento';
 
     protected $primaryKey = 'id_comite';
+
+    /**
+     * El equipo del comité (RF-M5-02).
+     *
+     * @return HasMany<ComiteMiembro, $this>
+     */
+    public function miembros(): HasMany
+    {
+        return $this->hasMany(ComiteMiembro::class, 'id_comite', 'id_comite');
+    }
 }

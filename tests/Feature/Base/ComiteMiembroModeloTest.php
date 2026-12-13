@@ -86,3 +86,33 @@ it('una persona no está dos veces en un comité, ni con la anterior quitada; en
     expect(fn () => $sumar($this->comite))->toThrow(UniqueConstraintViolationException::class);
     expect($sumar($this->otroComite)->exists)->toBeTrue();
 });
+
+it('no suma a un participante de otra organización, ni sin scope, ni deja cambiarlo (RN-02)', function () {
+    $ajeno = DB::table('comite_miembros')->where('id_miembro', $this->deB->getKey())->value('id_participante');
+
+    $sumar = function () use ($ajeno) {
+        $miembro = $this->otroComite->miembros()->make();
+        $miembro->id_participante = $ajeno;
+        $miembro->save();
+    };
+    expect($sumar)->toThrow(LogicException::class, 'no es de la organización');
+    $this->actingAs($this->superadmin);
+    expect(fn () => Inquilino::entreOrganizaciones($sumar))->toThrow(LogicException::class, 'no es de la organización');
+
+    Inquilino::como($this->orgA, function () use ($ajeno) {
+        $this->deA->id_participante = $ajeno;
+        expect(fn () => $this->deA->save())->toThrow(LogicException::class, 'no se puede cambiar');
+    });
+    expect(DB::table('comite_miembros')->count())->toBe(2);
+});
+
+it('el comité tiene sus miembros, y cada uno su persona, su rol y su comité', function () {
+    $miembro = $this->comite->miembros()->sole();
+
+    expect($miembro->participante->is($this->ana))->toBeTrue()
+        ->and($miembro->rol->nombre_rol_comite)->toBe('Miembro')
+        ->and($miembro->comite->is($this->comite))->toBeTrue();
+
+    $this->ana->delete();
+    expect($this->comite->miembros()->sole()->participante)->not->toBeNull();
+});
