@@ -153,16 +153,16 @@ Cualquier otra dependencia se pregunta antes de instalarla. La versión se fija 
 
 Instalar una dependencia puede correr `boost:update`, que reescribe las guías de Laravel Boost al final de este archivo. Se revisa el diff de `CLAUDE.md` y se descarta lo que no se pidió.
 
-### 3.6 Base de datos: MySQL 8, nunca SQLite
+### 3.6 Base de datos: MariaDB 10.11, nunca SQLite
 
-Laravel 13 arranca con SQLite y el proyecto **está así ahora mismo**. Hay que pasarlo a **MySQL 8** antes de ejecutar la primera migración, porque el esquema de `docs/convoca_db_v2.sql` usa cosas que SQLite no soporta:
+El motor de desarrollo es **MariaDB 10.11**, que es lo que de verdad corre (lo habitual con XAMPP). **MySQL 8 es un objetivo de compatibilidad**: se verifica una vez antes de entregar (`docs/plan-commits.md` §5) y mientras tanto no se afirma que el sistema corra en él. SQLite no sirve, porque el esquema de `docs/convoca_db_v2.sql` usa cosas que no soporta:
 
 - **Llaves foráneas compuestas** como `(id_organizacion, id_sede)`, que son lo que impide que un evento tome la sede de otra organización (RN-01).
 - **Restricciones `CHECK`** con nombre (`chk_evento_fechas`, `chk_pago_monto`, `chk_sede_coordenadas`).
 - La distinción entre `TIMESTAMP` y `DATETIME`, que SQLite no hace.
 - Las tres vistas (`vista_inscripciones_saldo`, `vista_eventos_resumen`, `vista_asistencia_evento`).
 
-En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MySQL**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
+En `.env`: `DB_CONNECTION=mysql`, `DB_DATABASE=convoca_db`. Y **las pruebas también corren contra MariaDB**, en una base de pruebas aparte, nunca contra SQLite en memoria: sobre SQLite pasarían pruebas que en producción fallan.
 
 ### 3.7 Plantilla de los listados
 

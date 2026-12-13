@@ -3,6 +3,9 @@
 -- Gestión de eventos multi-organización: eventos, participantes, inscripciones y
 -- pagos, asistencia con QR, comités y tareas (Laravel Blade SSR + API Sanctum)
 --
+-- MOTOR: MariaDB 10.11 (el de desarrollo). MySQL 8 es un objetivo de compatibilidad
+-- que se verifica antes de entregar; las vistas y los CHECK son donde pueden diferir.
+--
 -- v2.0: rediseño para cumplir la 3FN. Cambios respecto a v1.0:
 --   * 1FN: planes.precio_mensual / precio_anual / precio_por_evento eran columnas
 --     repetidas. Ahora hay catalogo_modalidades_cobro y plan_tarifas (un precio por
@@ -35,6 +38,8 @@
 --     exige el mismo tipo en los dos lados.
 --   * 2026-12-12, comentario de "users": ya no dice que se le agreguen columnas con
 --     ALTER TABLE. Motivo: contradecía la regla de no parchear una tabla creada.
+--   * 2026-12-12, motor: se declara MariaDB 10.11 (antes MySQL 8). Motivo: es donde
+--     se desarrolla y se prueba.
 --
 -- DIFERENCIA DELIBERADA CON LAS MIGRACIONES (no «arreglarla» en ninguno de los dos lados):
 -- acá created_at y updated_at llevan DEFAULT CURRENT_TIMESTAMP (y ON UPDATE) y en las

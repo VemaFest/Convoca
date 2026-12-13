@@ -15,7 +15,7 @@ Código base de la Fase 0. Las instrucciones del repositorio están en `CLAUDE.m
 | Laravel Sanctum | 4.5 |
 | Pest | 5.4 |
 | Tailwind CSS | 4 con `@tailwindcss/vite` y Vite 8 |
-| Base de datos | MySQL 8 (en desarrollo local se usó MariaDB 10.11) |
+| Base de datos | MariaDB 10.11 (compatibilidad con MySQL 8 por verificar antes de la entrega) |
 
 ### Puesta en marcha
 
@@ -68,7 +68,7 @@ El token es de tipo Bearer y dura dos horas. Un usuario inicia sesión con `user
 php artisan test
 ```
 
-Las pruebas corren contra MySQL, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
+Las pruebas corren contra MariaDB, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
 
 **No corras la suite dos veces a la vez.** Todas las pruebas usan la misma base `convoca_test` y `RefreshDatabase` la reconstruye: dos corridas simultáneas (por ejemplo, una en segundo plano y otra en primer plano) se pisan y dan fallos que no son reales. Si una corrida falla de forma rara, esperá a que no haya otra en marcha y repetila antes de buscar el error en el código.
 

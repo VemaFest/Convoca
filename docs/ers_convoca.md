@@ -118,7 +118,7 @@ Convoca es un producto nuevo y autocontenido, no el reemplazo de un sistema exis
 └────────────────────────────┬───────────────────────────────────┘
                              │  Eloquent
 ┌────────────────────────────▼───────────────────────────────────┐
-│                      MySQL 8 — convoca_db                      │
+│                   MariaDB 10.11 — convoca_db                   │
 │  Catálogos · Planes y tarifas · Organizaciones · Eventos ·     │
 │  Participantes · Inscripciones y pagos · Asistencias ·         │
 │  Comités y tareas · 3 vistas de consulta                       │
@@ -161,7 +161,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RD-01 | Backend en **Laravel 13.46**, la versión instalada en el proyecto, sobre la versión de PHP que ese framework exige (confirmar con `php -v` y anotarla acá). El frontend usa **Tailwind 4** con `@tailwindcss/vite`; no hay `tailwind.config.js`. |
 | RD-02 | Interfaz interna y portal público en **Blade con renderizado del lado del servidor (SSR)**. |
 | RD-03 | **API REST en JSON** autenticada con **Laravel Sanctum** por tokens personales. |
-| RD-04 | Motor de base de datos **MySQL 8** con `utf8mb4_unicode_ci`. El esquema está en **tercera forma normal**. |
+| RD-04 | Motor de base de datos **MariaDB 10.11** con `utf8mb4_unicode_ci`; la compatibilidad con **MySQL 8** se verifica antes de la entrega. El esquema está en **tercera forma normal**. |
 | RD-05 | Roles y permisos con **`spatie/laravel-permission`** usando la opción *teams* vinculada a `id_organizacion`. |
 | RD-06 | Historial de cambios con **`spatie/laravel-activitylog`**. |
 | RD-07 | **Todas** las tablas del sistema implementan borrado suave y auditoría (`created_by`, `updated_by`, `deleted_by`, `created_at`, `updated_at`, `deleted_at`) mediante una clase base `ModelBase` que llena los campos con `Auth::id()`. |
@@ -176,7 +176,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 
 ## 2.5 Suposiciones y dependencias
 
-- El servidor cuenta con PHP 8.2+, Composer, MySQL 8 y la extensión GD o Imagick para generar los códigos QR y los PDF.
+- El servidor cuenta con PHP 8.2+, Composer, MariaDB 10.11 y la extensión GD o Imagick para generar los códigos QR y los PDF.
 - Las organizaciones son creadas por el Superadministrador tras un acuerdo externo al sistema; el cobro del plan a la organización se gestiona fuera de Convoca.
 - Los precios de los planes quedan por definir según el costo del hosting; el esquema admite `precio NULL`.
 - El personal de registro de entrada dispone de un teléfono con cámara y conexión a internet durante el evento.
@@ -450,7 +450,7 @@ Todas las organizaciones comparten la base de datos `convoca_db`. El aislamiento
 | RNF-25 | El código deberá seguir las convenciones de Laravel y el estándar PSR-12, con nombres en español para el dominio y en inglés para la estructura del framework. |
 | RNF-26 | Toda la estructura de la base de datos deberá crearse mediante **migraciones**, y los datos maestros mediante **seeders** que reproduzcan los catálogos del script de referencia. |
 | RNF-27 | La lógica de negocio deberá residir en controladores, servicios, Form Requests y Policies, no en las vistas Blade. |
-| RNF-28 | El sistema deberá poder instalarse en cualquier servidor con PHP 8.2+ y MySQL 8, sin dependencias de sistema operativo. |
+| RNF-28 | El sistema deberá poder instalarse en cualquier servidor con PHP 8.2+ y MariaDB 10.11 (MySQL 8 como objetivo de compatibilidad por verificar), sin dependencias de sistema operativo. |
 | RNF-29 | Deberán existir pruebas automatizadas de las reglas críticas: aislamiento entre organizaciones, control de cupo, límite de pagos frente al monto, unicidad de la asistencia y límites del plan. |
 
 ## 4.6 Restricciones legales y de datos

@@ -412,6 +412,8 @@ feat(actividades): exponer API protegida y documentar en Postman
 > `asistencias_evento` (módulo 4) no tiene ningún `CHECK`. Las dos condiciones que lo mantienen: un `CHECK` nuevo, o
 > una columna de esta tabla que pase a ser nullable, se revisa con esta misma regla.
 
+> **Corrida de Postman.** Las carpetas de las entidades del módulo 1 (Sedes incluida) se corren en Postman al cerrar el módulo, todas en una sola pasada.
+
 ### Módulo 2 — Participantes (14 commits)
 
 ```
@@ -554,6 +556,8 @@ test(base): cubrir reglas críticas de cupo, pagos, asistencia y plan
 docs(base): actualizar README con módulos, endpoints y comandos
 chore(base): revisar que no haya secretos ni datos de prueba en el repositorio
 ```
+
+**Compatibilidad con MySQL 8 (antes de entregar).** El desarrollo y las pruebas corren en MariaDB 10.11 (`CLAUDE.md` §3.6). Una vez, al final: crear en un MySQL 8 una base vacía aparte, correr ahí las migraciones, los seeders y la suite completa, y revisar en particular las tres vistas y los `CHECK`, que es donde los dos motores se separan. Se anota el resultado, pase o no. No se instala MySQL 8 antes para desarrollar en dos motores.
 
 **Total aproximado: 161 commits** repartidos en 11 fases.
 
