@@ -578,6 +578,18 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 
 El JS de diseño no agrega más que esto. El de listas es de `isc305` y no se duplica.
 
+### Formularios en diálogo
+
+Es el mismo patrón de mejora progresiva que la skill ya usa en los listados: **el servidor dibuja todo y el JS solo lo mueve de sitio.** Sin librería: un `<dialog>` nativo, `fetch` y `resources/js/dialogo.js` (unas 200 líneas). Sin JavaScript, el mismo enlace navega a la página de siempre, que sigue siendo el respaldo.
+
+- **Una parcial alimenta página y diálogo.** Cada pantalla de formulario o de confirmación tiene su parcial (`_formulario`, `_eliminar`, `_suspender`) y dos secciones: `contenido` (la página, con migas, `h1` y tarjeta) y `dialogo` (el fragmento, con `<x-ui.dialogo>`). La vista extiende `App\Support\Dialogo::layout()`: `layouts.app` normalmente y `layouts.dialogo` (solo el fragmento) cuando llega la cabecera `X-Dialogo`, cuyo valor es la ruta de esa misma pantalla.
+- **Abrir.** Un enlace con `data-dialogo` conserva su `href` real. El JS pide ese `href` con `X-Dialogo`, muestra el fragmento con `showModal()` (foco atrapado, Esc cierra, el resto inerte) y empuja la ruta real a la barra de direcciones con `history.pushState`: recargar muestra la página sana, el enlace se comparte y «atrás» cierra el diálogo. El clic en el fondo **no** cierra (un formulario a medio llenar no se pierde); Esc y «Cancelar» sí. Al cerrar, el foco vuelve al enlace que lo abrió.
+- **Validación del servidor: 422 con el fragmento ya dibujado.** Un envío con errores no redirige (el JS de `isc305` toma toda redirección por una sesión expirada): el manejador de excepciones vuelve a ejecutar la acción `create`/`edit`/`password` del **mismo controlador y con el mismo middleware**, con los errores y los valores escritos, y responde ese fragmento con código 422. Los campos de contraseña nunca se devuelven escritos.
+- **Éxito: 204.** Sin cuerpo; el mensaje viaja en `X-Dialogo-Mensaje` (con `X-Dialogo-Tipo`: `ok`, `aviso` o `error`) y se saca de la sesión para que no reaparezca. El JS cierra el diálogo, muestra el mensaje con las clases del aviso flash de siempre y refresca la región del listado pidiendo su URL actual (con su página y sus filtros): lo hace el propio listado de `isc305`, al que se le avisa con un `popstate`. Si el servidor rechaza una confirmación por una regla de negocio (borrar lo que algo usa), el mismo 204 lleva el mensaje en rojo.
+- **Página sin lista.** Donde no hay región que refrescar (eliminar un plan desde su propio detalle) el JS lo avisa con `X-Dialogo-Sin-Lista`; el 204 trae entonces `X-Dialogo-Destino` y deja el mensaje en la sesión, y el JS navega allá: el aviso sale como siempre.
+- **Cualquier otra respuesta** (redirección, 401, 419, error) se resuelve navegando a la página, que sabe qué hacer. Una pantalla sin sección `dialogo` también cae ahí.
+- **Qué no tiene prueba automática.** El contrato del servidor se prueba con Pest (fragmento, 422, 204, aislamiento, orden de middleware). El JS no: no hay navegador ni se instaló un ejecutor de JavaScript. La lista de comprobaciones a mano está en `docs/plan-commits.md` (bloque del diálogo).
+
 ---
 
 ## 7. Accesibilidad (mínimos verificables)
