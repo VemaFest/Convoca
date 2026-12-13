@@ -1,5 +1,6 @@
 import { iniciarCoordenadasPegadas } from './coordenadas-pegadas';
 import { iniciarDialogo } from './dialogo';
+import { iniciarLectorQr } from './lector-qr';
 import { iniciarListado } from './listado-dinamico';
 import { iniciarUsuarioDerivado } from './usuario-derivado';
 
@@ -8,3 +9,4 @@ iniciarDialogo();
 document.querySelectorAll('[data-list-form]').forEach(iniciarListado);
 iniciarUsuarioDerivado();
 iniciarCoordenadasPegadas();
+iniciarLectorQr();
