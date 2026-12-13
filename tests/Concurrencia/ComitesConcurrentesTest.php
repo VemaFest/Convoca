@@ -2,14 +2,20 @@
 
 use App\Enums\Rol;
 use App\Exceptions\ReglaDeNegocio;
+use App\Models\ComiteEvento;
 use App\Models\EstadoEvento;
 use App\Models\Evento;
 use App\Models\Organizacion;
+use App\Models\Participante;
+use App\Models\RolComite;
 use App\Models\User;
+use App\Services\ComiteMiembroService;
 use App\Services\ComiteService;
 use App\Services\EventoEstadoService;
+use Database\Factories\ComiteMiembroFactory;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->seed(RolesSeeder::class);
@@ -48,3 +54,20 @@ it('comités: no se edita ni se borra en un evento que otra petición ya cancel�
     expect(fn () => $verbo === 'editar' ? $servicio->actualizar($comite, ['nombre_comite' => 'Tarde']) : $servicio->eliminar($comite))->toThrow(ReglaDeNegocio::class)
         ->and(DB::table('comites_evento')->where('nombre_comite', 'Original')->whereNull('deleted_at')->count())->toBe(1);
 })->with(['editar', 'borrar']);
+
+it('miembros: no se suma a un comité que otra petición ya mandó a la papelera, ni a quien ya se eliminó', function (string $que) {
+    ComiteMiembroFactory::asegurarRol(RolComite::MIEMBRO);
+    $comite = app(ComiteService::class)->crear(Evento::findOrFail($this->evento->getKey()), ['nombre_comite' => 'Original']);
+    $persona = Participante::factory()->deOrganizacion($this->org)->create();
+    $comoLlego = ComiteEvento::findOrFail($comite->getKey());
+
+    if ($que === 'comité') {
+        app(ComiteService::class)->eliminar(ComiteEvento::findOrFail($comite->getKey()));
+    } else {
+        $persona->delete();
+    }
+
+    expect(fn () => app(ComiteMiembroService::class)->agregar($comoLlego, $persona->getKey(), RolComite::MIEMBRO))
+        ->toThrow($que === 'comité' ? ReglaDeNegocio::class : ValidationException::class)
+        ->and(DB::table('comite_miembros')->count())->toBe(0);
+})->with(['comité', 'persona']);

@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\ReglaDeNegocio;
+use App\Models\ComiteEvento;
+use App\Models\ComiteMiembro;
+use App\Models\Participante;
+use App\Support\Bloqueo;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Escrituras del equipo de un comité, compartidas por la web y la API. Todas pasan por
+ * `ComiteService::enComiteEditable()`. Quien suma a una persona bloquea su fila, la misma que bloquea quien la
+ * elimina. Que no esté dos veces lo garantiza el UNIQUE de la base.
+ */
+class ComiteMiembroService
+{
+    public function __construct(private readonly ComiteService $comites) {}
+
+    public function agregar(ComiteEvento $comite, int $idParticipante, int $idRol): ComiteMiembro
+    {
+        return $this->comites->enComiteEditable($comite, function () use ($comite, $idParticipante, $idRol): ComiteMiembro {
+            $participante = Bloqueo::vigente(Participante::query()->whereKey($idParticipante));
+
+            if ($participante === null) {
+                throw ValidationException::withMessages(['id_participante' => 'Elegí un participante de tu organización.']);
+            }
+
+            $miembro = $comite->miembros()->make(['id_rol_comite' => $idRol]);
+            $miembro->id_participante = $participante->getKey();
+            $miembro->save();
+
+            return $miembro->setRelation('participante', $participante);
+        });
+    }
+
+    public function cambiarRol(ComiteMiembro $miembro, int $idRol): ComiteMiembro
+    {
+        return $this->comites->enComiteEditable($miembro->comite, function () use ($miembro, $idRol): ComiteMiembro {
+            $vigente = Bloqueo::vigente(ComiteMiembro::query()->whereKey($miembro->getKey()))
+                ?? throw new ReglaDeNegocio('Esa persona ya no está en el comité.');
+
+            $vigente->update(['id_rol_comite' => $idRol]);
+
+            return $vigente;
+        });
+    }
+}

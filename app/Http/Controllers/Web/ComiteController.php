@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Comite\IndexComiteRequest;
 use App\Http\Requests\Comite\StoreComiteRequest;
 use App\Http\Requests\Comite\UpdateComiteRequest;
+use App\Http\Requests\Miembro\IndexMiembroRequest;
 use App\Models\ComiteEvento;
 use App\Models\Evento;
+use App\Models\RolComite;
+use App\Queries\ComiteMiembroQuery;
 use App\Queries\ComiteQuery;
 use App\Services\ComiteService;
 use Illuminate\Http\RedirectResponse;
@@ -43,11 +46,19 @@ class ComiteController extends Controller
         return redirect()->route('eventos.comites.index', $evento)->with('ok', "Comité «{$comite->nombre_comite}» creado.");
     }
 
-    public function show(ComiteEvento $comite): View
+    /**
+     * El comité con su equipo, en una sola pantalla.
+     */
+    public function show(IndexMiembroRequest $request, ComiteEvento $comite, ComiteMiembroQuery $equipo): View
     {
         Gate::authorize('view', $comite);
 
-        return view('comites.show', ['comite' => $comite, 'evento' => $comite->evento]);
+        $datos = ['comite' => $comite, 'evento' => $comite->evento, 'miembros' => $equipo->paginar($comite, $request->filtros(), $request->porPagina())];
+
+        // Petición AJAX del listado dinámico: solo la parcial.
+        return $request->ajax()
+            ? view('miembros._tabla', $datos)
+            : view('comites.show', $datos + ['roles' => RolComite::orderBy('id_rol_comite')->pluck('nombre_rol_comite', 'id_rol_comite')]);
     }
 
     public function edit(ComiteEvento $comite, ComiteService $comites): View

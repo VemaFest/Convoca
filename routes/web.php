@@ -5,6 +5,7 @@ use App\Http\Controllers\Web\AsistenciaController;
 use App\Http\Controllers\Web\AsistenciaEventoController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ComiteController;
+use App\Http\Controllers\Web\ComiteMiembroController;
 use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
@@ -158,6 +159,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::get('comites/{comite}/eliminar', [ComiteController::class, 'eliminar'])->whereNumber('comite')->name('comites.eliminar');
         Route::delete('comites/{comite}', [ComiteController::class, 'destroy'])->whereNumber('comite')->name('comites.destroy');
         Route::post('comites/{comite}/restaurar', [ComiteController::class, 'restaurar'])->whereNumber('comite')->withTrashed()->name('comites.restaurar');
+
+        // Su equipo (RF-M5-02): el listado está en la pantalla del comité.
+        Route::get('comites/{comite}/miembros/create', [ComiteMiembroController::class, 'create'])->whereNumber('comite')->name('comites.miembros.create');
+        Route::post('comites/{comite}/miembros', [ComiteMiembroController::class, 'store'])->whereNumber('comite')->name('comites.miembros.store');
+        Route::get('miembros/{miembro}/edit', [ComiteMiembroController::class, 'edit'])->whereNumber('miembro')->name('miembros.edit');
+        Route::put('miembros/{miembro}', [ComiteMiembroController::class, 'update'])->whereNumber('miembro')->name('miembros.update');
     });
 
     // Inscripciones (RF-M3-01): se crean a través del evento; después tienen su propia dirección.

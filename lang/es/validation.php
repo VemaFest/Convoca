@@ -262,6 +262,7 @@ return [
         'activa' => 'estado',
         'fecha_vencimiento' => 'fecha de vencimiento',
         'nombre_comite' => 'nombre del comité',
+        'id_rol_comite' => 'rol de comité',
     ],
 
 ];

@@ -48,6 +48,26 @@ class ComiteService
         });
     }
 
+    /**
+     * Para escribir en lo que cuelga de un comité (su equipo y sus tareas): el evento tiene que admitir cambios y
+     * el comité seguir ahí. Las dos cosas se miran bajo el bloqueo del evento, que es el que toma quien lo borra.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $accion
+     * @return T
+     */
+    public function enComiteEditable(ComiteEvento $comite, Closure $accion): mixed
+    {
+        return $this->enEventoEditable($comite->evento, function () use ($comite, $accion): mixed {
+            if (Bloqueo::vigente(ComiteEvento::query()->whereKey($comite->getKey())) === null) {
+                throw new ReglaDeNegocio('Ese comité ya no está: fue enviado a la papelera.');
+            }
+
+            return $accion();
+        });
+    }
+
     public function exigirEditable(Evento $evento): void
     {
         if ($evento->esSoloLectura()) {

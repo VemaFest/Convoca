@@ -15,14 +15,25 @@
         @endcan
     </div>
 
-    <section class="card card-body w-full max-w-form" aria-labelledby="datos-comite">
-        <h2 id="datos-comite" class="section-title">Datos del comité</h2>
+    <p class="mb-6 {{ $comite->descripcion === null ? 'cell-empty' : 'text-ink-muted' }}">{{ $comite->descripcion ?? 'Sin descripción' }}</p>
 
-        <dl class="field-grid">
-            <div class="field-wide">
-                <dt class="label">Descripción</dt>
-                <dd class="{{ $comite->descripcion === null ? 'cell-empty' : '' }}">{{ $comite->descripcion ?? 'Sin descripción' }}</dd>
-            </div>
-        </dl>
+    <section aria-labelledby="equipo">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="equipo" class="section-title">Equipo</h2>
+            @can('create', App\Models\ComiteMiembro::class)
+                @unless ($evento->esSoloLectura())
+                    <a href="{{ route('comites.miembros.create', $comite) }}" class="btn btn-primary">Sumar personas</a>
+                @endunless
+            @endcan
+        </div>
+
+        @include('miembros._filtros', ['region' => 'lista-miembros', 'limpiar' => route('comites.show', $comite)])
+
+        {{-- Canal de avisos de isc305: fuera de la región, sin contenido propio. --}}
+        <p data-list-status aria-live="polite" class="mb-3 text-meta text-ink-muted empty:hidden"></p>
+
+        <div data-list-region id="lista-miembros" class="card overflow-hidden">
+            @include('miembros._tabla')
+        </div>
     </section>
 @endsection

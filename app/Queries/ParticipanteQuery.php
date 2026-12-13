@@ -2,6 +2,7 @@
 
 namespace App\Queries;
 
+use App\Models\ComiteEvento;
 use App\Models\Evento;
 use App\Models\Participante;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,14 @@ class ParticipanteQuery
      * @param  array{q?: ?string, sexo?: ?string, desde?: ?string, hasta?: ?string}  $filtros
      * @return LengthAwarePaginator<int, Participante>
      */
+    public function paginarSinComite(ComiteEvento $comite, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        // Con la papelera: a quien se quitó del comité se le restaura, no se le suma otra vez.
+        $consulta = Participante::query()->whereDoesntHave('membresias', fn ($membresias) => $membresias->withTrashed()->where('id_comite', $comite->getKey()));
+
+        return $this->ordenarYPaginar($this->filtrar($consulta, $filtros, 'created_at'), $porPagina);
+    }
+
     public function paginarSinInscripcion(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
         $consulta = Participante::query()->whereDoesntHave('inscripciones', fn ($inscripciones) => $inscripciones->withTrashed()->where('id_evento', $evento->getKey()));
