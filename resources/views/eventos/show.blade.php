@@ -17,10 +17,8 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            @can('create', App\Models\ActividadEvento::class)
-                @unless ($evento->esSoloLectura())
-                    <a href="{{ route('eventos.actividades.create', $evento) }}" class="btn btn-secondary" data-dialogo>Nueva actividad</a>
-                @endunless
+            @can('viewAny', App\Models\ActividadEvento::class)
+                <a href="{{ route('eventos.actividades.index', $evento) }}" class="btn btn-secondary">Agenda</a>
             @endcan
             @can('cambiarEstado', $evento)
                 @foreach ($siguientes as $estado)

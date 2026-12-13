@@ -99,7 +99,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         // Agenda del evento: siempre a través de él.
         Route::resource('eventos.actividades', ActividadController::class)
             ->parameters(['eventos' => 'evento', 'actividades' => 'actividad'])
-            ->only(['create', 'store'])
+            ->only(['index', 'create', 'store'])
             ->whereNumber(['evento', 'actividad'])
             ->scoped();
     });

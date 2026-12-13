@@ -1,7 +1,7 @@
 @extends(App\Support\Dialogo::layout())
 
 @php
-    $formulario = ['accion' => route('eventos.actividades.store', $evento), 'metodo' => 'POST', 'cancelar' => route('eventos.show', $evento), 'boton' => 'Guardar actividad'];
+    $formulario = ['accion' => route('eventos.actividades.store', $evento), 'metodo' => 'POST', 'cancelar' => route('eventos.actividades.index', $evento), 'boton' => 'Guardar actividad'];
 @endphp
 
 @section('titulo', 'Nueva actividad')

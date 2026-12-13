@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Rol;
+use App\Models\ActividadEvento;
 use App\Models\EstadoEvento;
 use App\Models\Evento;
 use App\Models\Organizacion;
@@ -70,7 +71,7 @@ describe('crear', function () {
         $mensaje = 'La agenda de un evento Cancelado es de solo lectura.';
         $this->get(route('eventos.actividades.create', $this->cancelado))->assertSessionHas('error', $mensaje);
         $this->post(route('eventos.actividades.store', $this->cancelado), datosDeActividad())->assertSessionHas('error', $mensaje);
-        $this->get(route('eventos.show', $this->cancelado))->assertDontSee(route('eventos.actividades.create', $this->cancelado), false);
+        $this->get(route('eventos.actividades.index', $this->cancelado))->assertOk()->assertDontSee(route('eventos.actividades.create', $this->cancelado), false);
 
         expect(DB::table('actividades_evento')->count())->toBe(0);
     });
@@ -82,5 +83,75 @@ describe('crear', function () {
         $this->actingAs($this->adminA)->post(route('eventos.actividades.store', $this->eventoB), datosDeActividad())->assertNotFound();
 
         expect(DB::table('actividades_evento')->count())->toBe(0);
+    });
+});
+
+/** Los títulos que trae la tabla, en su orden. */
+function actividadesListadas(array $parametros = []): array
+{
+    return test()->get(route('eventos.actividades.index', [test()->eventoA] + $parametros))->assertOk()->viewData('actividades')->pluck('titulo')->all();
+}
+
+describe('listado', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $de = ActividadEvento::factory()->deEvento($this->eventoA);
+        // Se crean desordenadas y con un empate: el orden no puede salir del id.
+        $de->create(['titulo' => 'Clausura', 'fecha_hora_inicio' => '2027-03-11 16:00', 'fecha_hora_fin' => '2027-03-11 17:00', 'lugar' => 'Cancha', 'expositor' => null]);
+        $de->create(['titulo' => 'Apertura 100%', 'fecha_hora_inicio' => '2027-03-10 09:00', 'fecha_hora_fin' => '2027-03-10 10:00', 'expositor' => 'Pastora Ruiz']);
+        $de->create(['titulo' => 'Taller 0', 'fecha_hora_inicio' => '2027-03-10 09:00', 'fecha_hora_fin' => '2027-03-10 11:00', 'expositor' => null, 'lugar' => null]);
+        ActividadEvento::factory()->deEvento($this->eventoB)->create(['titulo' => 'De B']);
+        ActividadEvento::factory()->deEvento($this->cancelado)->create(['titulo' => 'De otro evento']);
+        $this->actingAs($this->adminA);
+    });
+
+    it('muestra la agenda del evento en orden cronológico, con desempate por id', function () {
+        expect(actividadesListadas())->toBe(['Apertura 100%', 'Taller 0', 'Clausura']);
+        assertEnLista($this->get(route('eventos.actividades.index', $this->eventoA)), 'Pastora Ruiz', 'Cancha', '11/03/2027 16:00', 'Sin definir')
+            ->assertSee('Mostrando 1–3 de 3')->assertDontSee('De B')->assertDontSee('De otro evento')->assertDontSee('Fuera de las fechas');
+    });
+
+    it('marca lo que queda fuera de las fechas del evento', function () {
+        DB::table('eventos')->where('id_evento', $this->eventoA->getKey())->update(['fecha_fin' => '2027-03-10 23:00']);
+
+        assertEnLista($this->get(route('eventos.actividades.index', $this->eventoA)), 'Fuera de las fechas del evento');
+    });
+
+    it('busca en título, expositor y lugar, con comodines literales, sin salirse del evento', function (string $texto, array $esperados) {
+        expect(actividadesListadas(['q' => $texto]))->toBe($esperados);
+    })->with([
+        'título' => ['claus', ['Clausura']],
+        'expositor' => ['ruiz', ['Apertura 100%']],
+        'lugar' => ['cancha', ['Clausura']],
+        'porcentaje' => ['100%', ['Apertura 100%']],
+        'guion bajo' => ['_', []],
+        'cero' => ['0', ['Apertura 100%', 'Taller 0']],
+        'de otro evento' => ['De ', []],
+    ]);
+
+    it('filtra por el día en que empieza, con los extremos incluidos', function (array $rango, array $esperados) {
+        expect(actividadesListadas($rango))->toBe($esperados);
+    })->with([
+        'un día' => [['desde' => '2027-03-11', 'hasta' => '2027-03-11'], ['Clausura']],
+        'solo desde' => [['desde' => '2027-03-11'], ['Clausura']],
+        'solo hasta' => [['hasta' => '2027-03-10'], ['Apertura 100%', 'Taller 0']],
+    ]);
+
+    it('pagina conservando los filtros, y la petición AJAX recibe solo la tabla', function () {
+        $this->actingAs($this->superadmin);
+        ActividadEvento::factory()->deEvento($this->eventoA)->count(9)->create(['titulo' => 'Serie']);
+        $this->actingAs($this->adminA);
+
+        $pagina = $this->get(route('eventos.actividades.index', [$this->eventoA, 'per_page' => 10, 'q' => 'r']))->viewData('actividades');
+        expect($pagina->total())->toBe(12)->and($pagina->url(2))->toContain('q=r')->toContain('per_page=10');
+
+        $this->get(route('eventos.actividades.index', $this->eventoA), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertDontSee('<html', false);
+        $this->get(route('eventos.actividades.index', [$this->eventoA, 'per_page' => 1000]), ['X-Requested-With' => 'XMLHttpRequest'])->assertStatus(422);
+    });
+
+    it('lo ven el Administrador y el Organizador; el resto y lo ajeno, no', function () {
+        $this->actingAs($this->organizadorA)->get(route('eventos.actividades.index', $this->eventoA))->assertOk();
+        $this->actingAs($this->registroA)->get(route('eventos.actividades.index', $this->eventoA))->assertForbidden();
+        $this->actingAs($this->adminA)->get(route('eventos.actividades.index', $this->eventoB))->assertNotFound();
     });
 });
