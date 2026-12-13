@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Models\TipoEvento;
 use App\Models\User;
+use Database\Factories\ParticipanteFactory;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\Storage;
 
@@ -71,6 +72,16 @@ function entidadesConDialogo(): array
             'error' => 'El campo nombre del tipo de evento es obligatorio.',
             'titulo' => 'Nuevo tipo de evento',
             'mensaje' => 'creado',
+        ]],
+        'participantes' => [[
+            'actor' => 'admin',
+            'pantalla' => fn () => route('participantes.create'),
+            'envio' => fn () => route('participantes.store'),
+            'vacio' => ['nombres' => ''],
+            'bien' => fn () => ['nombres' => 'Ana', 'apellidos' => 'Paz', 'id_sexo' => ParticipanteFactory::asegurarSexo(1)],
+            'error' => 'El campo nombres es obligatorio.',
+            'titulo' => 'Nuevo participante',
+            'mensaje' => 'registrado',
         ]],
         'actividades' => [[
             'actor' => 'admin',

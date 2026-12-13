@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\OrganizacionController;
+use App\Http\Controllers\Web\ParticipanteController;
 use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
@@ -71,6 +72,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('tipo_evento')->withTrashed()->name('tipos-evento.restaurar');
         Route::resource('tipos-evento', TipoEventoController::class)->parameters(['tipos-evento' => 'tipo_evento'])
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->whereNumber('tipo_evento');
+    });
+
+    // Participantes de la organización en la que se actúa (RF-M2-01).
+    Route::middleware('inquilino')->group(function (): void {
+        Route::resource('participantes', ParticipanteController::class)->parameters(['participantes' => 'participante'])
+            ->only(['create', 'store'])->whereNumber('participante');
     });
 
     // Sedes de la organización en la que se actúa (RF-M1-01).

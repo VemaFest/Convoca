@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\Rol;
+use App\Models\Participante;
+use App\Models\User;
+
+/**
+ * Participantes (matriz §8.4): los gestionan el Administrador de organización y el Organizador; Registro de entrada
+ * solo los busca, así que entra al listado pero no al detalle. La papelera y restaurar son del Administrador.
+ */
+class ParticipantePolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->hasAnyRole([Rol::AdministradorOrganizacion->value, Rol::Organizador->value, Rol::RegistroEntrada->value]);
+    }
+
+    public function view(User $user, Participante $participante): bool
+    {
+        return $this->create($user);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->hasAnyRole([Rol::AdministradorOrganizacion->value, Rol::Organizador->value]);
+    }
+
+    public function update(User $user, Participante $participante): bool
+    {
+        return $this->create($user);
+    }
+
+    public function delete(User $user, Participante $participante): bool
+    {
+        return $this->create($user);
+    }
+
+    public function viewTrash(User $user): bool
+    {
+        return $user->hasRole(Rol::AdministradorOrganizacion->value);
+    }
+
+    public function restore(User $user, Participante $participante): bool
+    {
+        return $this->viewTrash($user);
+    }
+}
