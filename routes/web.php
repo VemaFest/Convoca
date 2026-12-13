@@ -97,9 +97,15 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::patch('eventos/{evento}/estado', [EventoEstadoController::class, 'update'])->whereNumber('evento')->name('eventos.estado.update');
 
         // Agenda del evento: siempre a través de él.
+        Route::get('eventos/{evento}/actividades/papelera', [ActividadController::class, 'papelera'])
+            ->whereNumber('evento')->name('eventos.actividades.papelera');
+        Route::get('eventos/{evento}/actividades/{actividad}/eliminar', [ActividadController::class, 'eliminar'])
+            ->whereNumber(['evento', 'actividad'])->scopeBindings()->name('eventos.actividades.eliminar');
+        Route::post('eventos/{evento}/actividades/{actividad}/restaurar', [ActividadController::class, 'restaurar'])
+            ->whereNumber(['evento', 'actividad'])->scopeBindings()->withTrashed()->name('eventos.actividades.restaurar');
         Route::resource('eventos.actividades', ActividadController::class)
             ->parameters(['eventos' => 'evento', 'actividades' => 'actividad'])
-            ->only(['index', 'create', 'store'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->whereNumber(['evento', 'actividad'])
             ->scoped();
     });

@@ -32,6 +32,24 @@ class ActividadQuery
     }
 
     /**
+     * En la papelera el rango mide la fecha de eliminación.
+     *
+     * @param  array{q?: ?string, desde?: ?string, hasta?: ?string}  $filtros
+     * @return LengthAwarePaginator<int, ActividadEvento>
+     */
+    public function paginarPapelera(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
+    {
+        return $this->filtrar($evento->actividades()->onlyTrashed(), $filtros)
+            ->when(filled($filtros['desde'] ?? null), fn ($consulta) => $consulta->whereDate('deleted_at', '>=', $filtros['desde']))
+            ->when(filled($filtros['hasta'] ?? null), fn ($consulta) => $consulta->whereDate('deleted_at', '<=', $filtros['hasta']))
+            ->orderBy('fecha_hora_inicio')
+            ->orderBy('id_actividad')
+            ->with('evento')
+            ->paginate($porPagina)
+            ->withQueryString();
+    }
+
+    /**
      * @param  Builder<ActividadEvento>|HasMany<ActividadEvento, Evento>  $consulta
      * @param  array{q?: ?string}  $filtros
      * @return Builder<ActividadEvento>|HasMany<ActividadEvento, Evento>

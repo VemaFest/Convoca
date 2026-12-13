@@ -9,6 +9,9 @@
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <h1 class="text-2xl font-bold">Agenda</h1>
         <div class="flex flex-wrap items-center gap-3">
+            @can('viewTrash', App\Models\ActividadEvento::class)
+                <a href="{{ route('eventos.actividades.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>
+            @endcan
             @can('create', App\Models\ActividadEvento::class)
                 @unless ($evento->esSoloLectura())
                     <a href="{{ route('eventos.actividades.create', $evento) }}" class="btn btn-primary" data-dialogo>Nueva actividad</a>

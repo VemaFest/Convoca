@@ -38,6 +38,14 @@
                         <td class="hidden md:table-cell">{{ $actividad->fecha_hora_fin->format('d/m/Y H:i') }}</td>
                         <td class="hidden md:table-cell {{ $actividad->lugar === null ? 'cell-empty' : '' }}">{{ $actividad->lugar ?? 'Sin definir' }}</td>
                         <td class="cell-actions">
+                            @unless ($evento->esSoloLectura())
+                                @can('update', $actividad)
+                                    <a href="{{ route('eventos.actividades.edit', [$evento, $actividad]) }}" class="btn-link" data-dialogo>Editar</a>
+                                @endcan
+                                @can('delete', $actividad)
+                                    <a href="{{ route('eventos.actividades.eliminar', [$evento, $actividad]) }}" class="btn-link" data-dialogo>Eliminar</a>
+                                @endcan
+                            @endunless
                         </td>
                     </tr>
                 @endforeach

@@ -155,3 +155,49 @@ describe('listado', function () {
         $this->actingAs($this->adminA)->get(route('eventos.actividades.index', $this->eventoB))->assertNotFound();
     });
 });
+
+describe('editar, eliminar y papelera', function () {
+    beforeEach(function () {
+        $this->actingAs($this->superadmin);
+        $this->actividad = ActividadEvento::factory()->deEvento($this->eventoA)->create(['titulo' => 'Apertura']);
+        $this->vieja = ActividadEvento::factory()->deEvento($this->cancelado)->create(['titulo' => 'Vieja']);
+        $this->actingAs($this->adminA);
+    });
+
+    it('edita, elimina con borrado suave y restaura', function () {
+        $ruta = [$this->eventoA, $this->actividad];
+        $this->get(route('eventos.actividades.edit', $ruta))->assertOk()->assertSee('value="Apertura"', false);
+        $this->put(route('eventos.actividades.update', $ruta), datosDeActividad(['titulo' => 'Bienvenida']))->assertSessionHas('ok');
+        $this->delete(route('eventos.actividades.destroy', $ruta))->assertSessionHas('ok');
+        assertEnLista($this->get(route('eventos.actividades.papelera', $this->eventoA)), 'Bienvenida');
+        $this->post(route('eventos.actividades.restaurar', $ruta))->assertSessionHas('ok');
+
+        $fila = DB::table('actividades_evento')->where('id_actividad', $this->actividad->getKey())->first();
+        expect($fila->titulo)->toBe('Bienvenida')->and($fila->deleted_at)->toBeNull()->and($fila->updated_by)->toBe($this->adminA->id);
+    });
+
+    it('la de otro evento es 404 aunque sea de la organización', function () {
+        $this->put(route('eventos.actividades.update', [$this->eventoA, $this->vieja]), datosDeActividad())->assertNotFound();
+        $this->delete(route('eventos.actividades.destroy', [$this->eventoA, $this->vieja]))->assertNotFound();
+        $this->post(route('eventos.actividades.restaurar', [$this->eventoA, $this->vieja]))->assertNotFound();
+    });
+
+    it('en un evento terminado no se edita, borra ni restaura (RN-35)', function () {
+        $ruta = [$this->cancelado, $this->vieja];
+        $this->put(route('eventos.actividades.update', $ruta), datosDeActividad())->assertSessionHas('error');
+        $this->delete(route('eventos.actividades.destroy', $ruta))->assertSessionHas('error');
+        DB::table('actividades_evento')->where('id_actividad', $this->vieja->getKey())->update(['deleted_at' => now()]);
+        $this->post(route('eventos.actividades.restaurar', $ruta))->assertSessionHas('error');
+
+        $fila = DB::table('actividades_evento')->where('id_actividad', $this->vieja->getKey())->first();
+        expect($fila->titulo)->toBe('Vieja')->and($fila->deleted_at)->not->toBeNull();
+    });
+
+    it('la papelera y restaurar son solo del Administrador', function () {
+        $this->delete(route('eventos.actividades.destroy', [$this->eventoA, $this->actividad]));
+
+        $this->actingAs($this->organizadorA)->get(route('eventos.actividades.papelera', $this->eventoA))->assertForbidden();
+        $this->actingAs($this->organizadorA)->post(route('eventos.actividades.restaurar', [$this->eventoA, $this->actividad]))->assertForbidden();
+        $this->actingAs($this->registroA)->delete(route('eventos.actividades.destroy', [$this->cancelado, $this->vieja]))->assertForbidden();
+    });
+});

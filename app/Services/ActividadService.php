@@ -22,6 +22,31 @@ class ActividadService
         return $evento->actividades()->create($datos);
     }
 
+    /**
+     * @param  array<string, mixed>  $datos
+     */
+    public function actualizar(ActividadEvento $actividad, array $datos): ActividadEvento
+    {
+        $this->exigirEditable($actividad->evento);
+        $actividad->update($datos);
+
+        return $actividad;
+    }
+
+    public function eliminar(ActividadEvento $actividad): void
+    {
+        $this->exigirEditable($actividad->evento);
+        $actividad->delete();
+    }
+
+    public function restaurar(ActividadEvento $actividad): ActividadEvento
+    {
+        $this->exigirEditable($actividad->evento);
+        $actividad->restore();
+
+        return $actividad;
+    }
+
     public function exigirEditable(Evento $evento): void
     {
         if ($evento->esSoloLectura()) {
