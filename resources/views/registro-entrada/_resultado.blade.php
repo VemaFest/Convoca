@@ -14,4 +14,7 @@
         <p>{{ $inscripcion->evento->nombre_evento }}</p>
         <p>Pago: {{ $inscripcion->estado_pago }} · Saldo L {{ number_format((float) $inscripcion->saldo, 2) }}</p>
     @endif
+    @if ($entrada['aviso'])
+        <p class="font-semibold">{{ $entrada['aviso'] }}</p>
+    @endif
 </div>

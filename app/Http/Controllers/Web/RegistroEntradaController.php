@@ -8,6 +8,7 @@ use App\Http\Requests\Asistencia\IndexRegistroEntradaRequest;
 use App\Models\AsistenciaEvento;
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use App\Queries\AsistenciaQuery;
 use App\Queries\InscripcionQuery;
 use App\Queries\RegistroEntradaQuery;
 use App\Services\AsistenciaService;
@@ -31,7 +32,7 @@ class RegistroEntradaController extends Controller
             : view('registro-entrada.index', compact('eventos'));
     }
 
-    public function show(Evento $evento, InscripcionQuery $inscripciones): View
+    public function show(Evento $evento, InscripcionQuery $inscripciones, AsistenciaQuery $asistencia): View
     {
         Gate::authorize('create', AsistenciaEvento::class);
         $entrada = session('entrada');
@@ -39,6 +40,7 @@ class RegistroEntradaController extends Controller
         return view('registro-entrada.show', [
             'evento' => $evento,
             'entrada' => $entrada,
+            'totales' => $asistencia->totales($evento),
             'inscripcion' => isset($entrada['inscripcion'])
                 ? $inscripciones->conSaldo(Inscripcion::findOrFail($entrada['inscripcion']))->load(['participante', 'evento'])
                 : null,
@@ -47,10 +49,14 @@ class RegistroEntradaController extends Controller
 
     public function store(EscanearRequest $request, Evento $evento, AsistenciaService $asistencias): RedirectResponse
     {
-        $inscripcion = $asistencias->buscar($request->validated('codigo_qr'));
+        $entrada = $asistencias->registrar($asistencias->buscar($request->validated('codigo_qr')));
 
-        return redirect()->route('registro-entrada.show', $evento)->with('entrada', $inscripcion === null
-            ? ['tono' => 'danger', 'titulo' => 'Código no válido', 'mensaje' => 'No corresponde a ninguna inscripción de esta organización.']
-            : ['tono' => 'success', 'titulo' => 'Gafete reconocido', 'mensaje' => null, 'inscripcion' => $inscripcion->getKey()]);
+        return redirect()->route('registro-entrada.show', $evento)->with('entrada', [
+            'tono' => $entrada->resultado->tono(),
+            'titulo' => $entrada->resultado->titulo(),
+            'mensaje' => $entrada->mensaje,
+            'aviso' => $entrada->aviso,
+            'inscripcion' => $entrada->inscripcion?->getKey(),
+        ]);
     }
 }

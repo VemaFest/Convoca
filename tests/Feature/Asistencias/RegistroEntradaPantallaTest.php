@@ -63,7 +63,7 @@ it('al leer el código muestra nombre, evento y saldo (RF-M4-05)', function () {
     DB::table('inscripciones')->update(['monto' => 350]);
 
     ($this->leer)($this->inscripcion->codigo_qr)->assertOk()
-        ->assertSee('Gafete reconocido')->assertSee('Ana Puerta')->assertSee('Pendiente · Saldo L 350.00')
+        ->assertSee('Entrada registrada')->assertSee('Ana Puerta')->assertSee('Pendiente · Saldo L 350.00')
         ->assertDontSee($this->inscripcion->codigo_qr);
 });
 

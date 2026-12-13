@@ -9,6 +9,7 @@
     <div class="w-full max-w-md">
         <div class="mb-4">
             <h1 class="text-xl font-bold">{{ $evento->nombre_evento }}</h1>
+            <p class="text-meta text-ink-muted">{{ $totales['presentes'] }} de {{ $totales['confirmadas'] }} ingresaron</p>
             <a href="{{ route('registro-entrada.index') }}" class="btn-link">Cambiar de evento</a>
         </div>
 
@@ -30,7 +31,7 @@
                 @error('codigo_qr')
                     <p class="help text-danger-fg">{{ $message }}</p>
                 @enderror
-                <button type="submit" class="btn btn-primary mt-3 w-full">Leer código</button>
+                <button type="submit" class="btn btn-primary mt-3 w-full">Registrar entrada</button>
             </form>
         </div>
     </div>
