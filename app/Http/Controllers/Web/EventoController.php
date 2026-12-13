@@ -11,6 +11,7 @@ use App\Models\Evento;
 use App\Models\Sede;
 use App\Models\TipoEvento;
 use App\Queries\EventoQuery;
+use App\Services\EventoEstadoService;
 use App\Services\EventoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -38,11 +39,11 @@ class EventoController extends Controller
         ]);
     }
 
-    public function show(Evento $evento): View
+    public function show(Evento $evento, EventoEstadoService $estados): View
     {
         Gate::authorize('view', $evento);
 
-        return view('eventos.show', ['evento' => $evento->load(['tipoEvento', 'sede', 'estado'])]);
+        return view('eventos.show', ['evento' => $evento->load(['tipoEvento', 'sede', 'estado']), 'siguientes' => $estados->siguientes($evento)]);
     }
 
     public function create(): View

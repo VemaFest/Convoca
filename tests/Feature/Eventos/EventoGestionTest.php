@@ -391,3 +391,104 @@ describe('editar', function () {
         $this->get(route('eventos.show', $cerrado))->assertOk()->assertDontSee(route('eventos.edit', $cerrado), false);
     });
 });
+
+describe('estados (RF-M1-08)', function () {
+    function eventoEn(int $estado): Evento
+    {
+        test()->actingAs(test()->superadmin);
+        $evento = Evento::factory()->deOrganizacion(test()->orgA)->enEstado($estado)->create(['nombre_evento' => 'Retiro anual']);
+
+        // Los destinos tienen que existir en el catálogo: la suite no lo siembra.
+        foreach ([1 => 'Borrador', 2 => 'Abierto', 3 => 'Cerrado', 4 => 'Finalizado', 5 => 'Cancelado'] as $id => $nombre) {
+            if (! EstadoEvento::whereKey($id)->exists()) {
+                (new EstadoEvento)->forceFill(['id_estado_evento' => $id, 'nombre_estado_evento' => $nombre])->save();
+            }
+        }
+
+        test()->actingAs(test()->organizadorA);
+
+        return $evento;
+    }
+
+    it('permite exactamente las transiciones del ciclo', function (int $desde, int $hacia, bool $permitida) {
+        $evento = eventoEn($desde);
+
+        $respuesta = $this->from(route('eventos.show', $evento))->patch(route('eventos.estado.update', $evento), ['estado' => $hacia]);
+
+        expect(filaDeEvento()->id_estado_evento)->toBe($permitida ? $hacia : $desde);
+        $respuesta->assertSessionHas($permitida ? 'ok' : 'error');
+    })->with(function () {
+        $permitidas = [[1, 2], [1, 5], [2, 3], [2, 5], [3, 4], [3, 5]];
+
+        foreach (range(1, 5) as $desde) {
+            foreach (range(2, 5) as $hacia) {
+                yield "$desde a $hacia" => [$desde, $hacia, in_array([$desde, $hacia], $permitidas, true)];
+            }
+        }
+    });
+
+    it('guarda quién lo cambió y lo dice', function () {
+        $evento = eventoEn(EstadoEvento::BORRADOR);
+
+        $this->patch(route('eventos.estado.update', $evento), ['estado' => EstadoEvento::ABIERTO])
+            ->assertRedirect(route('eventos.show', $evento))->assertSessionHas('ok', 'El evento «Retiro anual» pasó a Abierto.');
+
+        expect(filaDeEvento()->updated_by)->toBe($this->organizadorA->id);
+    });
+
+    it('no acepta Borrador ni un estado que no existe', function (mixed $estado) {
+        $evento = eventoEn(EstadoEvento::ABIERTO);
+
+        $this->patch(route('eventos.estado.update', $evento), ['estado' => $estado])->assertSessionHasErrors('estado');
+
+        expect(filaDeEvento()->id_estado_evento)->toBe(EstadoEvento::ABIERTO);
+    })->with(['borrador' => [1], 'inexistente' => [9], 'vacío' => ['']]);
+
+    it('el detalle ofrece solo los pasos posibles desde su estado', function (int $desde, array $acciones) {
+        $evento = eventoEn($desde);
+        $respuesta = $this->get(route('eventos.show', $evento))->assertOk();
+
+        foreach ([2, 3, 4, 5] as $destino) {
+            $enlace = 'href="'.e(route('eventos.estado', ['evento' => $evento, 'estado' => $destino])).'"';
+            in_array($destino, $acciones, true) ? $respuesta->assertSee($enlace, false) : $respuesta->assertDontSee($enlace, false);
+        }
+    })->with([[1, [2, 5]], [2, [3, 5]], [3, [4, 5]], [4, []], [5, []]]);
+
+    it('la confirmación explica la consecuencia y no cambia nada por sí sola', function () {
+        $evento = eventoEn(EstadoEvento::BORRADOR);
+
+        $this->get(route('eventos.estado', ['evento' => $evento, 'estado' => EstadoEvento::CANCELADO]))
+            ->assertOk()->assertSee('¿Cancelar evento «Retiro anual»?')->assertSee('No se puede deshacer.')->assertSee('name="estado" value="5"', false);
+
+        expect(filaDeEvento()->id_estado_evento)->toBe(EstadoEvento::BORRADOR);
+    });
+
+    it('la confirmación de un paso que no se puede dar vuelve con el aviso', function () {
+        $evento = eventoEn(EstadoEvento::BORRADOR);
+
+        $this->from(route('eventos.show', $evento))->get(route('eventos.estado', ['evento' => $evento, 'estado' => EstadoEvento::FINALIZADO]))
+            ->assertRedirect(route('eventos.show', $evento))->assertSessionHas('error', 'Un evento Borrador no puede pasar a Finalizado.');
+    });
+
+    it('los roles sin permiso no lo cambian, y desde otra organización es 404', function () {
+        $evento = eventoEn(EstadoEvento::BORRADOR);
+        $parametros = ['evento' => $evento, 'estado' => EstadoEvento::ABIERTO];
+
+        $this->actingAs($this->registroA)->get(route('eventos.estado', $parametros))->assertForbidden();
+        $this->actingAs($this->registroA)->patch(route('eventos.estado.update', $evento), ['estado' => 2])->assertForbidden();
+
+        $deB = User::factory()->deOrganizacion($this->orgB)->conRol(Rol::AdministradorOrganizacion)->create();
+        $this->actingAs($deB)->patch(route('eventos.estado.update', $evento), ['estado' => 2])->assertNotFound();
+
+        expect(filaDeEvento()->id_estado_evento)->toBe(EstadoEvento::BORRADOR);
+    });
+
+    it('en el diálogo, confirmar devuelve el fragmento y el cambio responde 204', function () {
+        $evento = eventoEn(EstadoEvento::BORRADOR);
+        $ruta = '/eventos/'.$evento->getKey().'/estado?estado=2';
+        $cabeceras = ['X-Dialogo' => $ruta];
+
+        $this->withHeaders($cabeceras)->get($ruta)->assertOk()->assertSee('data-dialogo-contenido', false)->assertDontSee('<html', false);
+        $this->withHeaders($cabeceras)->patch(route('eventos.estado.update', $evento), ['estado' => 2])->assertNoContent();
+    });
+});

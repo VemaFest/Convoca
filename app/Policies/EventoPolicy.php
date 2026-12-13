@@ -50,4 +50,10 @@ class EventoPolicy
     {
         return $user->hasRole(Rol::AdministradorOrganizacion->value);
     }
+
+    /** Verbo propio del dominio (RF-M1-08): quien gestiona el evento lo mueve en su ciclo. */
+    public function cambiarEstado(User $user, Evento $evento): bool
+    {
+        return $this->viewAny($user);
+    }
 }

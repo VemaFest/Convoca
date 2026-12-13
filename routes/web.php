@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\EventoController;
+use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\OrganizacionController;
 use App\Http\Controllers\Web\PerfilController;
@@ -86,6 +87,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     Route::middleware('inquilino')->group(function (): void {
         Route::resource('eventos', EventoController::class)->parameters(['eventos' => 'evento'])
             ->only(['index', 'create', 'store', 'show', 'edit', 'update'])->whereNumber('evento');
+        Route::get('eventos/{evento}/estado', [EventoEstadoController::class, 'confirmar'])->whereNumber('evento')->name('eventos.estado');
+        Route::patch('eventos/{evento}/estado', [EventoEstadoController::class, 'update'])->whereNumber('evento')->name('eventos.estado.update');
     });
 
     // «papelera» va antes del resource para no caer en organizaciones/{organizacion}.

@@ -23,6 +23,17 @@ return [
         3 => 30,   // Anual
     ],
 
+    /*
+     * Cómo se llama y qué avisa cada paso del ciclo de un evento, indexado por el id del estado de destino. Las
+     * clases van escritas completas: Tailwind no genera las que se arman por partes.
+     */
+    'cambios_de_estado_evento' => [
+        2 => ['accion' => 'Abrir', 'boton' => 'btn-primary', 'consecuencia' => 'El evento acepta inscripciones y aparece en el portal público. No puede volver a Borrador.'],
+        3 => ['accion' => 'Cerrar', 'boton' => 'btn-primary', 'consecuencia' => 'El evento deja de aceptar inscripciones. No se puede volver a abrir.'],
+        4 => ['accion' => 'Finalizar', 'boton' => 'btn-primary', 'consecuencia' => 'El evento queda como Finalizado y de solo lectura. No se puede deshacer.'],
+        5 => ['accion' => 'Cancelar evento', 'boton' => 'btn-danger', 'consecuencia' => 'El evento queda Cancelado y de solo lectura. No se puede deshacer.'],
+    ],
+
     'tonos' => [
         'estado_evento' => [
             1 => 'neutral',   // Borrador
