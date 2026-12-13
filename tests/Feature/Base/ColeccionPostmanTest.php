@@ -98,7 +98,8 @@ it('cada petición de la colección responde como dice su ejemplo', function () 
         $url = conVariables(is_array($solicitud['url']) ? $solicitud['url']['raw'] : $solicitud['url'], ['base_url' => '/api'] + $variables);
         $cabeceras = ['Accept' => 'application/json'];
         if (($solicitud['auth']['type'] ?? null) === 'bearer') {
-            $cabeceras['Authorization'] = 'Bearer '.$variables['token'];
+            // El token que declara la petición: casi siempre {{token}}, y otro cuando la corre otra persona.
+            $cabeceras['Authorization'] = 'Bearer '.conVariables($solicitud['auth']['bearer'][0]['value'], $variables);
         }
 
         $modo = $solicitud['body']['mode'] ?? null;
