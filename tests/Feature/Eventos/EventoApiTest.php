@@ -76,7 +76,7 @@ test('lista y muestra solo los eventos de la organización, con sus nombres y si
     $datos = $this->getJson(urlDeEvento($this->eventoA))->assertOk()->json('data');
 
     expect(array_keys($datos))->toBe([
-        'id_evento', 'id_organizacion', 'id_tipo_evento', 'tipo', 'id_sede', 'sede', 'id_estado_evento', 'estado', 'nombre_evento',
+        'id_evento', 'id_organizacion', 'id_tipo_evento', 'tipo', 'tipo_eliminado', 'id_sede', 'sede', 'sede_eliminada', 'id_estado_evento', 'estado', 'nombre_evento',
         'descripcion', 'fecha_inicio', 'fecha_fin', 'cupo', 'costo', 'logo_url', 'created_at', 'updated_at', 'deleted_at',
     ])->and($datos)->toMatchArray(['tipo' => 'Retiro', 'estado' => 'Borrador', 'fecha_inicio' => '2027-03-10 08:00', 'costo' => '350.50', 'logo_url' => null]);
 });
@@ -155,7 +155,7 @@ test('eliminar, papelera y restaurar', function () {
 test('la sede en uso no se elimina: 422 con el motivo', function () {
     Sanctum::actingAs($this->adminA);
 
-    $this->deleteJson('/api/sedes/'.$this->salonA->getKey())->assertUnprocessable()->assertJsonPath('message', fn (string $mensaje) => str_contains($mensaje, 'la usan 1 evento(s)'));
+    $this->deleteJson('/api/sedes/'.$this->salonA->getKey())->assertUnprocessable()->assertJsonPath('message', fn (string $mensaje) => str_contains($mensaje, 'la usan 1 evento(s) sin terminar'));
 });
 
 test('los permisos por rol se aplican', function () {
@@ -187,4 +187,15 @@ test('lo de otra organización es 404 en todo', function () {
     $this->postJson(urlDeEvento($this->eventoB, '/restaurar'))->assertNotFound();
 
     expect(DB::table('eventos')->where('id_evento', $this->eventoB->getKey())->value('nombre_evento'))->toBe('Evento de B');
+});
+
+test('un evento terminado sigue nombrando su sede y su tipo eliminados, y lo marca', function () {
+    Sanctum::actingAs($this->adminA);
+    $this->patchJson(urlDeEvento($this->eventoA, '/estado'), ['estado' => 5])->assertOk();
+    $this->deleteJson('/api/sedes/'.$this->salonA->getKey())->assertNoContent();
+    $this->deleteJson('/api/tipos-evento/'.$this->tipoA->getKey())->assertNoContent();
+
+    $this->getJson(urlDeEvento($this->eventoA))->assertOk()
+        ->assertJsonPath('data.sede', 'Salón central')->assertJsonPath('data.sede_eliminada', true)
+        ->assertJsonPath('data.tipo', 'Retiro')->assertJsonPath('data.tipo_eliminado', true);
 });

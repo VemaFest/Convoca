@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\ReglaDeNegocio;
+use App\Models\EstadoEvento;
 use App\Models\Sede;
 
 /**
@@ -30,16 +31,17 @@ class SedeService
     }
 
     /**
-     * RN-36: no se elimina mientras la use algún evento fuera de la papelera.
+     * RN-36: no se elimina mientras la use un evento sin terminar (Borrador, Abierto o Cerrado). Los
+     * Finalizados y Cancelados no bloquean: el borrado es suave y siguen nombrando lo que usaron.
      *
      * @throws ReglaDeNegocio
      */
     public function eliminar(Sede $sede): void
     {
-        $eventos = $sede->eventos()->count();
+        $eventos = $sede->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count();
 
         if ($eventos > 0) {
-            throw new ReglaDeNegocio("No se puede eliminar: la usan {$eventos} evento(s). Cambiales la sede o mandalos a la papelera primero.");
+            throw new ReglaDeNegocio("No se puede eliminar: la usan {$eventos} evento(s) sin terminar. Cambiales la sede o mandalos a la papelera primero.");
         }
 
         $sede->delete();

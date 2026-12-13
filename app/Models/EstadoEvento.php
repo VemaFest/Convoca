@@ -22,6 +22,9 @@ class EstadoEvento extends ModelBase
 
     public const CANCELADO = 5;
 
+    /** De acá no se sale: el evento queda de solo lectura (RN-35) y deja de retener su sede y su tipo (RN-36). */
+    public const TERMINALES = [self::FINALIZADO, self::CANCELADO];
+
     protected $table = 'catalogo_estados_evento';
 
     protected $primaryKey = 'id_estado_evento';

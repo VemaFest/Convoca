@@ -40,12 +40,15 @@
             </div>
             <div>
                 <dt class="label">Tipo de evento</dt>
-                <dd>{{ $evento->tipoEvento->nombre_tipo_evento }}</dd>
+                <dd>{{ $evento->tipoEvento->nombre_tipo_evento }}{{ $evento->tipoEvento->trashed() ? ' (eliminado)' : '' }}</dd>
             </div>
             <div>
                 <dt class="label">Sede</dt>
                 @if ($evento->sede === null)
                     <dd class="cell-empty">Sin definir todavía</dd>
+                @elseif ($evento->sede->trashed())
+                    {{-- Sin enlace: el detalle de una sede de la papelera no existe. --}}
+                    <dd>{{ $evento->sede->nombre_sede }} (eliminada)</dd>
                 @else
                     <dd><a href="{{ route('sedes.show', $evento->sede) }}" class="btn-link">{{ $evento->sede->nombre_sede }}</a></dd>
                 @endif

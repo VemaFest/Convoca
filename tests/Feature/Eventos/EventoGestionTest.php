@@ -589,8 +589,8 @@ describe('eliminar y papelera', function () {
         eliminarEvento($this->evento);
         $this->delete(route($ruta, $registro))->assertSessionHas('ok');
     })->with([
-        ['sedes.destroy', 'salonA', 'sedes', 'No se puede eliminar: la usan 1 evento(s). Cambiales la sede o mandalos a la papelera primero.'],
-        ['tipos-evento.destroy', 'retiroA', 'catalogo_tipos_evento', 'No se puede eliminar: lo usan 1 evento(s). Cambiales el tipo o mandalos a la papelera primero.'],
+        ['sedes.destroy', 'salonA', 'sedes', 'No se puede eliminar: la usan 1 evento(s) sin terminar. Cambiales la sede o mandalos a la papelera primero.'],
+        ['tipos-evento.destroy', 'retiroA', 'catalogo_tipos_evento', 'No se puede eliminar: lo usan 1 evento(s) sin terminar. Cambiales el tipo o mandalos a la papelera primero.'],
     ]);
 
     it('no se restaura un evento cuya sede o cuyo tipo están en la papelera (RN-36)', function (string $ruta, string $cual, string $mensaje) {
@@ -674,4 +674,40 @@ describe('límite de eventos del plan (RN-08)', function () {
         $this->withHeaders(['X-Dialogo' => $ruta])->post(route('eventos.store'), eventoValido())
             ->assertStatus(422)->assertSee('permite hasta 2 evento(s)')->assertSee('data-dialogo-contenido', false);
     });
+});
+
+describe('sede y tipo de un evento terminado (RN-36)', function () {
+    function eventoQueUsa(int $estado): Evento
+    {
+        test()->actingAs(test()->superadmin);
+        $evento = Evento::factory()->deOrganizacion(test()->orgA)->enEstado($estado)
+            ->create(['nombre_evento' => 'Retiro anual', 'id_tipo_evento' => test()->retiroA->getKey(), 'id_sede' => test()->salonA->getKey()]);
+        test()->actingAs(test()->adminA);
+
+        return $evento;
+    }
+
+    it('un evento sin terminar retiene su sede y su tipo', function (int $estado) {
+        eventoQueUsa($estado);
+
+        $this->delete(route('sedes.destroy', $this->salonA))->assertSessionHas('error');
+        $this->delete(route('tipos-evento.destroy', $this->retiroA))->assertSessionHas('error');
+    })->with([[EstadoEvento::BORRADOR], [EstadoEvento::ABIERTO], [EstadoEvento::CERRADO]]);
+
+    it('uno terminado no, y los sigue nombrando marcados como eliminados, también tras restaurarlo', function (int $estado) {
+        $evento = eventoQueUsa($estado);
+
+        $this->delete(route('sedes.destroy', $this->salonA))->assertSessionHas('ok');
+        $this->delete(route('tipos-evento.destroy', $this->retiroA))->assertSessionHas('ok');
+
+        assertEnLista($this->get(route('eventos.index')), 'Retiro (eliminado)')->assertOk();
+        $this->get(route('eventos.show', $evento))->assertOk()
+            ->assertSee('Salón central (eliminada)')->assertSee('Retiro (eliminado)')
+            ->assertDontSee(route('sedes.show', $this->salonA), false);
+
+        $this->delete(route('eventos.destroy', $evento));
+        assertEnLista($this->get(route('eventos.papelera')), 'Retiro (eliminado)');
+        $this->post(route('eventos.restaurar', $evento))->assertSessionHas('ok');
+        expect(filaDeEvento()->deleted_at)->toBeNull();
+    })->with([[EstadoEvento::FINALIZADO], [EstadoEvento::CANCELADO]]);
 });

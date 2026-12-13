@@ -105,17 +105,18 @@ class EventoService
     }
 
     /**
-     * RN-36: no vuelve un evento cuyo tipo o cuya sede están en la papelera. RN-08: ni uno que no quepa en el plan.
+     * RN-36: un evento sin terminar no vuelve si su tipo o su sede están en la papelera; uno Finalizado o
+     * Cancelado sí, porque solo los nombra. RN-08: no vuelve ninguno que no quepa en el plan.
      *
      * @throws ReglaDeNegocio
      */
     public function restaurar(Evento $evento): Evento
     {
-        if ($evento->tipoEvento->trashed()) {
+        if (! $evento->esSoloLectura() && $evento->tipoEvento->trashed()) {
             throw new ReglaDeNegocio("No se puede restaurar: su tipo «{$evento->tipoEvento->nombre_tipo_evento}» está en la papelera. Restauralo primero.");
         }
 
-        if ($evento->sede?->trashed()) {
+        if (! $evento->esSoloLectura() && $evento->sede?->trashed()) {
             throw new ReglaDeNegocio("No se puede restaurar: su sede «{$evento->sede->nombre_sede}» está en la papelera. Restaurala primero.");
         }
 

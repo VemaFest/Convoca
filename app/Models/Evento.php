@@ -72,7 +72,7 @@ class Evento extends ModelBase
      */
     public function esSoloLectura(): bool
     {
-        return in_array($this->id_estado_evento, [EstadoEvento::FINALIZADO, EstadoEvento::CANCELADO], true);
+        return in_array($this->id_estado_evento, EstadoEvento::TERMINALES, true);
     }
 
     /**

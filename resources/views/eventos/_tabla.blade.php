@@ -31,7 +31,7 @@
                     <tr>
                         <td>
                             <div class="cell-title">{{ $evento->nombre_evento }}</div>
-                            <div class="text-meta text-ink-muted">{{ $evento->tipoEvento->nombre_tipo_evento }}</div>
+                            <div class="text-meta text-ink-muted">{{ $evento->tipoEvento->nombre_tipo_evento }}{{ $evento->tipoEvento->trashed() ? ' (eliminado)' : '' }}</div>
                         </td>
                         <td class="hidden md:table-cell">{{ $evento->fecha_inicio->format('d/m/Y H:i') }}</td>
                         <td><x-ui.badge :tono="$evento->estado->tono()">{{ $evento->estado->nombre_estado_evento }}</x-ui.badge></td>
