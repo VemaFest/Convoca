@@ -309,3 +309,33 @@ describe('los campos de contraseña vaciados se avisan', function () {
         expect($js)->toContain("invalido.scrollIntoView({ block: 'center' })");
     });
 });
+
+describe('el host de la petición se respeta en el fragmento del 422', function () {
+    /*
+     * ESTA PRUEBA NO PUEDE ESCRIBIRSE COMO LAS DEMÁS. El cliente de pruebas de Laravel usa `localhost` como host, y la
+     * petición interna que dibuja el fragmento del 422 también tomaba `localhost`: coincidían, y el defecto (el `action`
+     * del formulario apuntaba a otro origen cuando se navega por 127.0.0.1:8000) era invisible para toda la suite por
+     * construcción. Acá se FUERZA un host distinto y se afirma que el `action` devuelto apunta a ese mismo host.
+     */
+    it('el action del formulario del 422 apunta al host por el que se navega, no a localhost', function () {
+        $this->actingAs($this->superadmin);
+
+        $respuesta = $this->withServerVariables(['HTTP_HOST' => '127.0.0.1:8000'])
+            ->withHeaders(['X-Dialogo' => '/organizaciones/create'])
+            ->post('http://127.0.0.1:8000/organizaciones', ['nombre_organizacion' => ''])
+            ->assertStatus(422);
+
+        $respuesta->assertSee('action="http://127.0.0.1:8000/organizaciones"', false)
+            ->assertDontSee('http://localhost', false);
+    });
+
+    it('lo mismo con otro esquema y puerto (https)', function () {
+        $this->actingAs($this->superadmin);
+
+        $this->withServerVariables(['HTTP_HOST' => 'convoca.test', 'HTTPS' => 'on'])
+            ->withHeaders(['X-Dialogo' => '/organizaciones/create'])
+            ->post('https://convoca.test/organizaciones', ['nombre_organizacion' => ''])
+            ->assertStatus(422)
+            ->assertSee('action="https://convoca.test/organizaciones"', false);
+    });
+});

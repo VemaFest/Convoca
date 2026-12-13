@@ -100,7 +100,9 @@ final class Dialogo
             ->withInput(Arr::except($peticion->input(), self::NO_REFLEJAR))
             ->withErrors($excepcion->errors(), $excepcion->errorBag);
 
-        $interna = Request::create($url, 'GET', server: ['HTTP_X_DIALOGO' => $url, 'HTTP_ACCEPT' => 'text/html']);
+        // Con el esquema y el host de la petición REAL: una ruta relativa tomaría `http://localhost` y la pantalla se dibujaría
+        // con el `action` de otro origen (otro host o el puerto 80), que el JS descarta con razón y deja el botón sin efecto.
+        $interna = Request::create($peticion->getSchemeAndHttpHost().$url, 'GET', server: ['HTTP_X_DIALOGO' => $url, 'HTTP_ACCEPT' => 'text/html']);
         $interna->setLaravelSession($peticion->session());
         $interna->setUserResolver($peticion->getUserResolver());
         $interna->setRouteResolver(fn () => $destino);
@@ -142,7 +144,7 @@ final class Dialogo
         }
 
         try {
-            $destino = app('router')->getRoutes()->match(Request::create($url, 'GET'));
+            $destino = app('router')->getRoutes()->match(Request::create($peticion->getSchemeAndHttpHost().$url, 'GET')); // mismo host que la real, por consistencia (una ruta con dominio propio lo distingue)
         } catch (HttpExceptionInterface) {
             return null;
         }
