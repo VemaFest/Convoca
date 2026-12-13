@@ -201,7 +201,6 @@ return [
         'hasta' => 'fecha final',
         'admin_name' => 'nombre del administrador',
         'admin_username' => 'nombre de usuario del administrador',
-        'admin_password' => 'contraseña del administrador',
         'roles' => 'roles',
         'rol' => 'rol',
         'page' => 'página',

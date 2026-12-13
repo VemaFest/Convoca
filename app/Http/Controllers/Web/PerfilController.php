@@ -20,11 +20,17 @@ class PerfilController extends Controller
         return view('perfil.password');
     }
 
+    /**
+     * Quien cambió la contraseña porque era obligatorio (primer ingreso, RF-MT-16) va al Panel, que es a donde quería
+     * llegar. Quien vino por su cuenta se queda en la pantalla.
+     */
     public function cambiarPassword(CambiarPasswordRequest $request, PerfilService $perfil): RedirectResponse
     {
+        $eraObligatorio = $request->user()->debeCambiarPassword(); // antes de guardar: el cambio llena la columna
+
         $perfil->cambiarPassword($request->user(), $request->validated('password'), $request->session()->getId(), null);
         $request->limpiarIntentos();
 
-        return redirect()->route('perfil.password')->with('ok', 'Contraseña cambiada. Se cerraron tus otras sesiones.');
+        return redirect()->route($eraObligatorio ? 'inicio' : 'perfil.password')->with('ok', 'Contraseña cambiada. Se cerraron tus otras sesiones.');
     }
 }

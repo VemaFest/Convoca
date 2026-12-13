@@ -12,9 +12,11 @@ use App\Models\Plan;
 use App\Models\PlanTarifa;
 use App\Queries\OrganizacionQuery;
 use App\Services\OrganizacionService;
+use App\Support\Dialogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class OrganizacionController extends Controller
 {
@@ -121,13 +123,17 @@ class OrganizacionController extends Controller
             ->with('ok', $activa ? "Organización «{$nombre}» activada." : "Organización «{$nombre}» suspendida. Sus usuarios no podrán entrar hasta que la actives.");
     }
 
-    public function store(StoreOrganizacionRequest $request, OrganizacionService $organizaciones): RedirectResponse
+    /**
+     * No redirige: la contraseña generada se muestra en la respuesta de este mismo envío y no se guarda (RN-32).
+     */
+    public function store(StoreOrganizacionRequest $request, OrganizacionService $organizaciones): Response
     {
-        $organizacion = $organizaciones->crear($request->validated());
+        $creada = $organizaciones->crear($request->validated());
 
-        return redirect()
-            ->route('organizaciones.index')
-            ->with('ok', "Organización «{$organizacion->nombre_organizacion}» creada.");
+        return Dialogo::panel(
+            view('organizaciones.credenciales', ['creada' => $creada]),
+            "Organización «{$creada->organizacion->nombre_organizacion}» creada.",
+        );
     }
 
     /**

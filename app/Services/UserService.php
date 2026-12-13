@@ -83,6 +83,7 @@ class UserService
 
         DB::transaction(function () use ($usuario, $password): void {
             $usuario->password = $password;
+            $usuario->password_changed_at = null; // RN-33: la puso otra persona, tiene que cambiarla al entrar.
             $usuario->save();
 
             $usuario->tokens()->delete();

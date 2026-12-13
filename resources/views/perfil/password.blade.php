@@ -11,6 +11,13 @@
 
     <x-ui.error-summary />
 
+    {{-- RF-MT-16: hasta cambiarla, ninguna otra pantalla responde (middleware ExigeCambioDePassword). --}}
+    @if (auth()->user()->debeCambiarPassword())
+        <div class="alert alert-warning mb-4 max-w-form" role="alert">
+            Antes de seguir tenés que cambiar tu contraseña. La «actual» es la que te dieron.
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('perfil.password.cambiar') }}" class="card card-body w-full max-w-form" novalidate>
         @csrf
         @method('PUT')

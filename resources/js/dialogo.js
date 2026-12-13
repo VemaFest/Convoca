@@ -5,7 +5,9 @@
 // Contrato con el servidor (ver docs/diseno.md, «Formularios en diálogo»):
 //   - Cualquier enlace con `data-dialogo` sigue teniendo un `href` real (la página). Se pide con la cabecera `X-Dialogo`,
 //     cuyo valor es la ruta de esa misma pantalla, y el servidor responde solo el fragmento (`[data-dialogo-contenido]`).
-//   - Enviar el formulario: 204 = guardó (el mensaje viaja en `X-Dialogo-Mensaje`); 422 = el mismo fragmento con sus errores.
+//   - Enviar el formulario: 204 = guardó (el mensaje viaja en `X-Dialogo-Mensaje`); 422 = el mismo fragmento con sus errores;
+//     200 con `X-Dialogo-Panel` = guardó y hay algo que mostrar una sola vez (las credenciales): se muestra y queda
+//     retenido. Su única salida es el botón del panel: ni Esc ni «atrás» lo cierran, porque lo que muestra no se recupera.
 //   - Cualquier otra cosa (redirección, sesión vencida, error) = se navega a la página, que sabe qué hacer.
 
 const CABECERA = 'X-Dialogo';
@@ -87,6 +89,7 @@ async function abrir(enlace, empujar = true) {
 
         dialogo.addEventListener('cancel', alCancelar); // Esc
         dialogo.addEventListener('close', alCerrarElNavegador); // por si el navegador lo cierra sin pasar por `cancel`
+        dialogo.addEventListener('keydown', alPulsar);
         dialogo.addEventListener('submit', alEnviar);
         dialogo.addEventListener('click', alHacerClic);
     } catch {
@@ -122,14 +125,30 @@ function cerrar() {
     }
 }
 
+function retenido() {
+    return dialogo?.dataset.retenido === '1';
+}
+
+// Lo que muestra el panel no se puede volver a pedir: se cierra solo con su botón (`data-dialogo-cerrar`).
+function retener() {
+    dialogo.dataset.retenido = '1';
+    dialogo.setAttribute('closedby', 'none'); // donde el navegador lo entiende, ya no atiende Esc
+}
+
 function alCancelar(evento) {
     evento.preventDefault();
-    cerrar();
+    if (!retenido()) cerrar();
+}
+
+function alPulsar(evento) {
+    if (evento.key === 'Escape' && retenido()) evento.preventDefault();
 }
 
 // El navegador cerró el diálogo por su cuenta (una segunda pulsación de Esc no se puede cancelar): se sincroniza el historial.
 function alCerrarElNavegador(evento) {
-    if (evento.target === dialogo) cerrar();
+    if (evento.target !== dialogo) return;
+    if (!retenido()) return cerrar();
+    if (!dialogo.open) dialogo.showModal(); // retenido y el navegador lo cerró igual: se vuelve a abrir
 }
 
 function mostrarAviso(texto) {
@@ -191,6 +210,11 @@ async function alEnviar(evento) {
             if (destino) return irAlDestino(destino); // sin lista que refrescar: se navega y el aviso sale allá
             mostrarMensaje(respuesta);
             cerrarYRefrescar();
+        } else if (esFragmento(respuesta) && respuesta.headers.has('X-Dialogo-Panel')) {
+            mostrarMensaje(respuesta);
+            refrescarAlCerrar = true; // la lista se refresca cuando se cierre el panel
+            montar(await respuesta.text());
+            retener();
         } else if (esFragmento(respuesta) && respuesta.status === 422) {
             montar(await respuesta.text());
         } else if (respuesta.redirected || [401, 419].includes(respuesta.status)) {
@@ -221,6 +245,7 @@ function alHacerClic(evento) {
     const cancelar = evento.target.closest('[data-dialogo-cerrar]');
     if (cancelar) {
         evento.preventDefault();
+        delete dialogo.dataset.retenido;
         cerrar();
         return;
     }
@@ -245,7 +270,11 @@ export function iniciarDialogo() {
     // nuestros; el listado de isc305 no debe pedir la ruta del formulario y pintarla dentro de su región.
     window.addEventListener('popstate', evento => {
         const esDialogo = evento.state?.dialogo === true;
-        if (esDialogo && !dialogo) {
+        if (!esDialogo && retenido()) {
+            // «Atrás» sobre un panel retenido: se repone su entrada del historial y sigue abierto.
+            evento.stopImmediatePropagation();
+            window.history.pushState({ dialogo: true }, '', dialogo.dataset.pantalla);
+        } else if (esDialogo && !dialogo) {
             evento.stopImmediatePropagation();
             const enlace = document.createElement('a');
             enlace.href = window.location.href;

@@ -24,11 +24,11 @@ use Illuminate\Support\Facades\Route;
 // el piso grueso por IP, que cuenta toda petición, también la de cuerpo inválido.
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 
-Route::middleware(['auth:sanctum', 'organizacion.activa', 'throttle:60,1'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', 'throttle:60,1'])->group(function (): void {
     Route::get('/me', [AuthController::class, 'me']);
-    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout', [AuthController::class, 'logout'])->withoutMiddleware('password.cambiada');
     // Cuenta propia (RF-MT-14): sin inquilino, también el Superadministrador.
-    Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->name('api.perfil.password');
+    Route::put('/perfil/password', [PerfilController::class, 'cambiarPassword'])->withoutMiddleware('password.cambiada')->name('api.perfil.password');
 
     // Planes. «papelera» va antes del resource para no caer en planes/{plan}.
     Route::get('/planes/papelera', [PlanController::class, 'papelera'])->name('api.planes.papelera');

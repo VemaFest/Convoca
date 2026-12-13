@@ -16,10 +16,12 @@
         </div>
     @else
         <x-ui.field name="slug" label="Slug" required help="Es la dirección pública de la organización y no se puede reutilizar después. Minúsculas, números y guiones.">
-            <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false"
+            <input id="slug" name="slug" type="text" class="input" maxlength="80" required autocapitalize="none" spellcheck="false" data-slug
                    value="{{ old('slug', $organizacion->slug) }}"
-                   aria-describedby="slug-ayuda @error('slug') slug-error @enderror"
+                   aria-describedby="slug-ayuda slug-direccion @error('slug') slug-error @enderror"
                    @error('slug') aria-invalid="true" @enderror>
+            {{-- RN-30: la dirección pública que va a quedar, para que se vea que es permanente. Sin JavaScript muestra la forma; con él, sigue lo que se escribe. --}}
+            <p id="slug-direccion" class="help break-all">Quedará en {{ url('/org') }}/<strong data-slug-destino>{{ old('slug') ?: 'tu-slug' }}</strong></p>
         </x-ui.field>
     @endif
 
@@ -95,7 +97,7 @@
         {{-- RN-29: la organización nace con su primer Administrador. Solo al crear; el rol no se elige, siempre es Administrador de organización. --}}
         <fieldset class="field-row field-wide border-t border-border pt-4">
             <legend class="text-base font-semibold">Primer administrador</legend>
-            <p class="mb-4 text-meta text-ink-muted">Será el Administrador de organización de esta organización y podrá crear al resto del equipo. El nombre de usuario es único en toda la plataforma.</p>
+            <p class="mb-4 text-meta text-ink-muted">Será el Administrador de organización de esta organización y podrá crear al resto del equipo. El nombre de usuario es único en toda la plataforma. La contraseña la genera el sistema y se muestra una sola vez al guardar.</p>
 
             <div class="field-grid">
                 <x-ui.field name="admin_name" label="Nombre completo" required>
@@ -104,21 +106,13 @@
                            @error('admin_name') aria-invalid="true" aria-describedby="admin_name-error" @enderror>
                 </x-ui.field>
 
-                <x-ui.field name="admin_username" label="Nombre de usuario" required help="Letras, números, punto, guion y guion bajo.">
-                    <input id="admin_username" name="admin_username" type="text" class="input" maxlength="50" required autocapitalize="none" spellcheck="false" autocomplete="off"
+                <x-ui.field name="admin_username" label="Nombre de usuario" help="Si lo dejás vacío, será el slug seguido de «-admin». Letras, números, punto, guion y guion bajo.">
+                    <input id="admin_username" name="admin_username" type="text" class="input" maxlength="50" autocapitalize="none" spellcheck="false" autocomplete="off" data-usuario-derivado
                            value="{{ old('admin_username') }}"
                            aria-describedby="admin_username-ayuda @error('admin_username') admin_username-error @enderror"
                            @error('admin_username') aria-invalid="true" @enderror>
                 </x-ui.field>
 
-                <x-ui.field name="admin_password" label="Contraseña" required help="Mínimo 8 caracteres." class="field-row">
-                    <input id="admin_password" name="admin_password" type="password" class="input" maxlength="72" required autocomplete="new-password"
-                           aria-describedby="admin_password-ayuda @error('admin_password') admin_password-error @enderror"
-                           @error('admin_password') aria-invalid="true" @enderror>
-                </x-ui.field>
-                <x-ui.field name="admin_password_confirmation" label="Repetir contraseña" required>
-                    <input id="admin_password_confirmation" name="admin_password_confirmation" type="password" class="input" maxlength="72" required autocomplete="new-password">
-                </x-ui.field>
             </div>
         </fieldset>
     @endunless

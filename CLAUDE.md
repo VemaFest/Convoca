@@ -107,7 +107,7 @@ El `UNIQUE` compuesto tiene que existir en la tabla padre **antes** de crear la 
 
 La skill exige que toda tabla de datos, papelera incluida, tenga paginación de servidor, búsqueda con debounce y al menos un filtro. Eso vale acá: son ~25 pantallas de papelera además de los 25 listados. No las omitas ni las dejes sin filtro.
 
-**Desvío del esquema anotado (bloque «Creación de organizaciones», aún no implementado): `users.password_changed_at`** (`TIMESTAMP NULL`), columna que `docs/convoca_db_v2.sql` no trae, para el cambio de contraseña obligatorio al primer ingreso (ERS RF-MT-16, RN-33, RD-15). Va en el `create` de `users`, nunca en un `add_*`, y sin auditoría (la tabla no hereda de `ModelBase`). No se agrega hasta que el bloque llegue y Victor lo autorice.
+**Desvío del esquema anotado (bloque «Creación de organizaciones»): `users.password_changed_at`** (`TIMESTAMP NULL`), columna que `docs/convoca_db_v2.sql` no trae, para el cambio de contraseña obligatorio al primer ingreso (ERS RF-MT-16, RN-33, RD-15). Va en el `create` de `users`, nunca en un `add_*`, y sin auditoría (la tabla no hereda de `ModelBase`).
 
 **Excepción: `users` no tiene papelera ni borrado suave, y no se le agregan.** `docs/convoca_db_v2.sql` (la autoridad del esquema, §1) define `users` sin auditoría ni `deleted_at`, dice «no hereda de ModelBase» y deja fuera del esquema las tablas de Laravel y de paquetes. Que el ERS diga «todas las tablas» (RF-MT-07, RN-19) no lo cambia: la excepción está escrita ahí. A un usuario se le da de baja **quitándole el rol**; la pantalla de usuarios no lleva botón Eliminar ni papelera. No se le agregan columnas de auditoría ni de borrado suave. Tampoco a `password_reset_tokens`, `sessions`, `personal_access_tokens` ni a las tablas de Spatie.
 

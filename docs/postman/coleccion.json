@@ -27,7 +27,7 @@
     },
     {
       "key": "admin_password",
-      "value": "clave-segura-1"
+      "value": ""
     },
     {
       "key": "plan_id",
@@ -97,7 +97,7 @@
                 "login"
               ]
             },
-            "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+            "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
           },
           "response": [
             {
@@ -130,7 +130,7 @@
                     "login"
                   ]
                 },
-                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
               },
               "status": "OK",
               "code": 200,
@@ -173,7 +173,7 @@
                     "login"
                   ]
                 },
-                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
               },
               "status": "Unauthorized",
               "code": 401,
@@ -216,7 +216,7 @@
                     "login"
                   ]
                 },
-                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD o la que mostró «php artisan db:seed» al sembrar). Las credenciales malas responden 401 y los campos vacíos 422."
+                "description": "Público, limitado a 6 intentos por minuto por usuario. Devuelve un token Bearer de dos horas y lo guarda en la variable token. Usa las variables username y password de la colección: poné en password la contraseña del Superadministrador (la de SEED_ADMIN_PASSWORD. Si quedó vacía y la generó el seeder, primero entrá una vez por la web, cambiala y poné acá la nueva: hasta entonces todo responde 403, RN-33). Las credenciales malas responden 401 y los campos vacíos 422."
               },
               "status": "Unprocessable Content",
               "code": 422,
@@ -346,6 +346,48 @@
                 }
               ],
               "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            },
+            {
+              "name": "403 — contraseña sin cambiar",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "me"
+                  ]
+                },
+                "description": "Usuario del token. Sin token responde 401."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Antes de seguir tenés que cambiar tu contraseña.\"\n}"
             }
           ]
         }
@@ -2572,7 +2614,7 @@
                 "organizaciones"
               ]
             },
-            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+            "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -2627,16 +2669,6 @@
                   "type": "text"
                 },
                 {
-                  "key": "admin_password",
-                  "value": "clave-segura-1",
-                  "type": "text"
-                },
-                {
-                  "key": "admin_password_confirmation",
-                  "value": "clave-segura-1",
-                  "type": "text"
-                },
-                {
                   "key": "logo",
                   "type": "file",
                   "src": []
@@ -2674,7 +2706,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2729,16 +2761,6 @@
                       "type": "text"
                     },
                     {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
                       "key": "logo",
                       "type": "file",
                       "src": []
@@ -2753,9 +2775,13 @@
                 {
                   "key": "Content-Type",
                   "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store, private"
                 }
               ],
-              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id_organizacion\": 1,\n    \"nombre_organizacion\": \"Iglesia Central\",\n    \"slug\": \"iglesia-central\",\n    \"correo_contacto\": \"contacto@iglesia.test\",\n    \"telefono\": \"2222-3333\",\n    \"logo_url\": \"http://localhost:8000/storage/logos/Xk3pQ9aLmN2vB7sT.png\",\n    \"id_plan\": 2,\n    \"plan\": \"Estándar\",\n    \"id_modalidad\": 2,\n    \"modalidad\": \"Mensual\",\n    \"activa\": true,\n    \"estado\": \"Activa\",\n    \"fecha_vencimiento\": \"2027-06-30\",\n    \"created_at\": \"2026-12-12T10:00:00+00:00\",\n    \"updated_at\": \"2026-12-12T10:00:00+00:00\",\n    \"deleted_at\": null\n  },\n  \"credenciales\": {\n    \"username\": \"ana.admin\",\n    \"password\": \"(se muestra una sola vez)\"\n  }\n}"
             },
             {
               "name": "422 · slug repetido",
@@ -2786,7 +2812,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2838,16 +2864,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -2898,7 +2914,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -2950,16 +2966,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -3010,7 +3016,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3062,16 +3068,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -3122,7 +3118,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3174,16 +3170,6 @@
                     {
                       "key": "admin_username",
                       "value": "ana.admin",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
                       "type": "text"
                     },
                     {
@@ -3234,7 +3220,7 @@
                     "organizaciones"
                   ]
                 },
-                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, admin_username y admin_password con su confirmación, obligatorios, en la misma transacción. El nombre de usuario es único en toda la plataforma. La respuesta no trae datos del administrador.",
+                "description": "multipart/form-data para poder subir el logo (opcional). El slug se pasa a minúsculas; solo letras minúsculas, números y guiones. El par id_plan + id_modalidad tiene que existir como tarifa del plan. Sin tokens ni datos reales. La organización se crea junto con su primer Administrador de organización (RN-29): admin_name, obligatorio; admin_username es opcional y, si no llega, se deriva del slug (slug + «-admin», RN-31). Todo en la misma transacción. El nombre de usuario es único en toda la plataforma. La contraseña no se envía: la genera el sistema (RN-32) y solo el 201 la devuelve, en el bloque «credenciales», con Cache-Control: no-store. Si se pierde, se restablece (RF-MT-14). El script guarda admin_username y admin_password para «Login como administrador de la organización».",
                 "body": {
                   "mode": "formdata",
                   "formdata": [
@@ -3289,16 +3275,6 @@
                       "type": "text"
                     },
                     {
-                      "key": "admin_password",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
-                      "key": "admin_password_confirmation",
-                      "value": "clave-segura-1",
-                      "type": "text"
-                    },
-                    {
                       "key": "logo",
                       "type": "file",
                       "src": []
@@ -3325,7 +3301,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('organizacion_id', pm.response.json().data.id_organizacion);",
+                  "  const cuerpo = pm.response.json();",
+                  "  pm.collectionVariables.set('organizacion_id', cuerpo.data.id_organizacion);",
+                  "  pm.collectionVariables.set('admin_username', cuerpo.credenciales.username);",
+                  "  pm.collectionVariables.set('admin_password', cuerpo.credenciales.password);",
                   "}"
                 ]
               }
@@ -4460,6 +4439,113 @@
                 }
               ],
               "body": "{\n  \"message\": \"Tu organización está suspendida. Pedile al administrador de la plataforma que la active.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cambiar la contraseña inicial del administrador",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perfil/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                "password"
+              ]
+            },
+            "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el administrador que creó «Crear organización» recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en admin_password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{admin_password}}\",\n  \"password\": \"{{admin_password}}-nueva\",\n  \"password_confirmation\": \"{{admin_password}}-nueva\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "204",
+              "originalRequest": {
+                "method": "PUT",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/perfil/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "perfil",
+                    "password"
+                  ]
+                },
+                "description": "Obligatorio en el primer ingreso (RF-MT-16, RN-33): hasta cambiarla, el administrador que creó «Crear organización» recibe 403 en todo lo demás. La contraseña nueva es la actual seguida de «-nueva», y el script la deja guardada en admin_password: es la que queda para entrar desde acá en adelante. Conserva el token. Si la cuenta ya la había cambiado, este paso la cambia igual.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{admin_password}}\",\n  \"password\": \"{{admin_password}}-nueva\",\n  \"password_confirmation\": \"{{admin_password}}-nueva\"\n}"
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('admin_password', pm.collectionVariables.get('admin_password') + '-nueva');",
+                  "}"
+                ]
+              }
             }
           ]
         },

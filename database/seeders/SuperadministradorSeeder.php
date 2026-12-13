@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
  * Crea el Superadministrador (users.id_organizacion = NULL), que es el actor
  * que firma los datos maestros. Sin contraseña pública: sale de
  * SEED_ADMIN_PASSWORD o, si falta, se genera al azar y se muestra una sola vez.
+ *
+ * Solo la generada obliga a cambiarla al primer ingreso (RN-33): la que viene de
+ * la variable la eligió quien opera, y no hay nada que forzar.
  */
 class SuperadministradorSeeder extends Seeder
 {
@@ -43,11 +46,11 @@ class SuperadministradorSeeder extends Seeder
             $password = Str::random(20);
         }
 
-        $this->asignarRol(User::create([
-            'name' => 'Superadministrador',
-            'username' => $username,
-            'password' => $password,
-        ]));
+        $usuario = new User(['name' => 'Superadministrador', 'username' => $username, 'password' => $password]);
+        $usuario->password_changed_at = $generada ? null : now();
+        $usuario->save();
+
+        $this->asignarRol($usuario);
 
         $this->command?->info("Superadministrador creado: {$username}");
 
