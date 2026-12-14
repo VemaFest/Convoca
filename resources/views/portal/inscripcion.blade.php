@@ -45,16 +45,17 @@
                     </select>
                 </x-ui.field>
                 @include('portal._campo', ['nombre' => 'fecha_nacimiento', 'etiqueta' => 'Fecha de nacimiento', 'tipo' => 'date', 'autocompletar' => 'bday'])
-                @include('portal._campo', ['nombre' => 'identidad', 'etiqueta' => 'Identidad', 'maximo' => 20, 'ayuda' => 'Escribí tu identidad, tu correo o los dos.'])
-                @include('portal._campo', ['nombre' => 'correo_electronico', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'autocompletar' => 'email'])
+                @include('portal._campo', ['nombre' => 'identidad', 'etiqueta' => 'Identidad', 'maximo' => 20])
+                @include('portal._campo', ['nombre' => 'correo_electronico', 'etiqueta' => 'Correo electrónico', 'tipo' => 'email', 'requerido' => true, 'ayuda' => 'Ahí te llega tu entrada.', 'autocompletar' => 'email'])
                 @include('portal._campo', ['nombre' => 'telefono', 'etiqueta' => 'Teléfono', 'tipo' => 'tel', 'maximo' => 20, 'requerido' => true, 'autocompletar' => 'tel'])
             </div>
 
-            <h2 class="section-title mt-6">Contacto de emergencia</h2>
+            <h2 class="section-title mt-6">Contacto de emergencia (opcional)</h2>
+            <p class="mb-3 text-meta text-ink-muted">Si lo agregás, escribí el nombre y el teléfono.</p>
             <div class="field-grid">
-                @include('portal._campo', ['nombre' => 'nombre_contacto', 'etiqueta' => 'Nombre', 'maximo' => 150, 'requerido' => true])
+                @include('portal._campo', ['nombre' => 'nombre_contacto', 'etiqueta' => 'Nombre', 'maximo' => 150])
                 @include('portal._campo', ['nombre' => 'parentesco', 'etiqueta' => 'Parentesco', 'maximo' => 50])
-                @include('portal._campo', ['nombre' => 'telefono_contacto', 'etiqueta' => 'Teléfono', 'tipo' => 'tel', 'maximo' => 20, 'requerido' => true])
+                @include('portal._campo', ['nombre' => 'telefono_contacto', 'etiqueta' => 'Teléfono', 'tipo' => 'tel', 'maximo' => 20])
             </div>
 
             {{-- RNF-30: qué se hace con estos datos. --}}

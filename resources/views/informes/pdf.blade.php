@@ -5,44 +5,77 @@
     <meta charset="utf-8">
     <title>{{ $titulo }}</title>
     <style>
-        @page { margin: 28pt; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 8pt; color: #0F172A; }
-        h1 { margin: 2pt 0; font-size: 14pt; }
-        .logo { float: right; max-height: 40pt; max-width: 140pt; }
-        .organizacion { margin: 0; font-size: 10pt; font-weight: bold; }
-        .meta { margin: 0; color: #475569; }
-        table { width: 100%; margin-top: 10pt; border-collapse: collapse; }
-        th { text-align: left; border-bottom: 1.5pt solid #0B2A4A; padding: 3pt; }
-        td { border-bottom: 0.5pt solid #E2E8F0; padding: 3pt; vertical-align: top; }
+        @page { margin: 28pt 28pt 40pt; }
+        body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 8pt; color: #0E1726; }
+        .cabecera { width: 100%; border-collapse: collapse; background: #0B2A4A; color: #FFFFFF; }
+        .cabecera td { padding: 10pt 12pt; vertical-align: middle; }
+        .organizacion { margin: 0; font-size: 9pt; font-weight: bold; }
+        h1 { margin: 2pt 0 0; font-size: 17pt; line-height: 1.1; }
+        .logo { max-height: 38pt; max-width: 130pt; padding: 3pt; background: #FFFFFF; }
+        .franja { height: 5pt; background: #FFCC00; }
+        .meta { margin: 8pt 0 0; color: #3D4A5C; }
+        .meta strong { color: #0E1726; }
+        .resumen { margin-top: 8pt; border-collapse: separate; border-spacing: 0; }
+        .resumen td { padding: 6pt 14pt; border: 0.75pt solid #D5DBE3; }
+        .resumen .cifra { display: block; margin-top: 1pt; font-size: 13pt; font-weight: bold; }
+        .datos { width: 100%; margin-top: 10pt; border-collapse: collapse; }
+        .datos th { text-align: left; border-bottom: 2pt solid #0E1726; padding: 4pt 5pt; color: #3D4A5C; }
+        .datos td { border-bottom: 0.5pt solid #D5DBE3; padding: 4pt 5pt; vertical-align: top; }
+        .datos tr.par td { background: #F7F8FA; }
+        .datos th.num, .datos td.num { text-align: right; }
         thead { display: table-header-group; }
         tr { page-break-inside: avoid; }
-        .totales { margin-top: 8pt; }
+        .pie { position: fixed; bottom: -26pt; left: 0; right: 0; border-top: 0.5pt solid #D5DBE3; padding-top: 4pt; color: #566274; }
+        .pie .pagina { float: right; }
+        .pie .pagina:after { content: "Página " counter(page); }
     </style>
 </head>
 <body>
-    @if ($logo !== null)
-        <img class="logo" src="{{ $logo }}" alt="">
-    @endif
-    <p class="organizacion">{{ $organizacion }}</p>
-    <h1>{{ $titulo }}</h1>
-    @foreach ($filtros as $etiqueta => $valor)
-        <p class="meta">{{ $etiqueta }}: {{ $valor }}</p>
-    @endforeach
-    <p class="meta">Generado el {{ $fecha }} por {{ $usuario }} · {{ count($filas) }} filas</p>
+    <div class="pie"><span class="pagina"></span>Generado el {{ $fecha }} por {{ $usuario }}</div>
 
-    <table>
+    <table class="cabecera">
+        <tr>
+            <td>
+                <p class="organizacion">{{ $organizacion }}</p>
+                <h1>{{ $titulo }}</h1>
+            </td>
+            @if ($logo !== null)
+                <td style="text-align: right;"><img class="logo" src="{{ $logo }}" alt=""></td>
+            @endif
+        </tr>
+    </table>
+    <div class="franja"></div>
+
+    @if ($filtros !== [])
+        <p class="meta">
+            @foreach ($filtros as $etiqueta => $valor)
+                {{ $etiqueta }}: <strong>{{ $valor }}</strong>{{ $loop->last ? '' : '  ·  ' }}
+            @endforeach
+        </p>
+    @endif
+
+    <table class="resumen">
+        <tr>
+            <td>Filas<span class="cifra">{{ count($filas) }}</span></td>
+            @foreach ($totales as $etiqueta => $valor)
+                <td>{{ $etiqueta }}<span class="cifra">L {{ number_format($valor, 2) }}</span></td>
+            @endforeach
+        </tr>
+    </table>
+
+    <table class="datos">
         <thead>
             <tr>
                 @foreach ($columnas as $columna)
-                    <th>{{ $columna }}</th>
+                    <th @class(['num' => isset($filas[0]) && is_float(array_values($filas[0])[$loop->index])])>{{ $columna }}</th>
                 @endforeach
             </tr>
         </thead>
         <tbody>
             @forelse ($filas as $fila)
-                <tr>
+                <tr @class(['par' => $loop->even])>
                     @foreach ($fila as $valor)
-                        <td>{{ is_float($valor) ? number_format($valor, 2) : $valor }}</td>
+                        <td @class(['num' => is_float($valor)])>{{ is_float($valor) ? number_format($valor, 2) : $valor }}</td>
                     @endforeach
                 </tr>
             @empty
@@ -50,9 +83,5 @@
             @endforelse
         </tbody>
     </table>
-
-    @foreach ($totales as $etiqueta => $valor)
-        <p class="totales">{{ $etiqueta }}: <strong>L {{ number_format($valor, 2) }}</strong></p>
-    @endforeach
 </body>
 </html>

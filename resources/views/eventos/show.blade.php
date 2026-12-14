@@ -22,7 +22,7 @@
             <div class="min-w-0 flex-1 basis-72">
                 <label for="enlace-publico" class="label">Enlace para inscribirse</label>
                 <div class="flex flex-wrap gap-2">
-                    <input id="enlace-publico" class="input min-w-0 flex-1" readonly value="{{ route('portal.evento', [$evento->organizacion->slug, $evento]) }}">
+                    <input id="enlace-publico" class="input min-w-0 flex-1" readonly value="{{ route('portal.inscripcion.create', [$evento->organizacion->slug, $evento]) }}">
                     <button type="button" class="btn btn-secondary" data-copiar="enlace-publico" hidden>Copiar enlace</button>
                 </div>
                 <p class="text-meta" data-copiar-aviso="enlace-publico" aria-live="polite"></p>

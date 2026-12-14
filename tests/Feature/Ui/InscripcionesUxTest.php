@@ -67,3 +67,16 @@ test('un evento de otra organización en «inscribir_en» no se sigue', function
     $nueva = Inquilino::como($this->org->id_organizacion, fn () => Participante::query()->where('nombres', 'Nueva')->sole());
     $respuesta->assertRedirect(route('participantes.show', $nueva));
 });
+
+test('la lista ofrece registrar el pago solo en las filas que se pueden cobrar', function (int $estado, bool $ofrece) {
+    $inscripcion = ($this->inscribir)($estado);
+    $enlace = 'href="'.route('inscripciones.pagos.create', $inscripcion).'"';
+    $respuesta = $this->get(route('eventos.inscripciones.index', $this->evento))->assertOk();
+
+    $ofrece ? $respuesta->assertSee($enlace, false) : $respuesta->assertDontSee($enlace, false);
+})->with([
+    'pendiente' => [EstadoInscripcion::PENDIENTE, true],
+    'confirmada' => [EstadoInscripcion::CONFIRMADA, true],
+    'lista de espera' => [EstadoInscripcion::LISTA_ESPERA, false],
+    'cancelada' => [EstadoInscripcion::CANCELADA, false],
+]);

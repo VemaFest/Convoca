@@ -1,5 +1,5 @@
 {{-- Encabezado común de las pantallas de un evento: qué evento es, en qué estado está y sus secciones.
-     Recibe $evento y $pestana: datos, panel, inscripciones, agenda o comites. --}}
+     Recibe $evento y $pestana: datos, panel, inscripciones, agenda, comites o entrada. --}}
 <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
     <a href="{{ route('eventos.index') }}">Eventos</a> / <span aria-current="page">{{ $evento->nombre_evento }}</span>
 </nav>
@@ -24,4 +24,10 @@
     @can('viewAny', App\Models\ComiteEvento::class)
         <a href="{{ route('eventos.comites.index', $evento) }}" class="tab" @if ($pestana === 'comites') aria-current="page" @endif>Comités</a>
     @endcan
+    {{-- La puerta de este evento, sin pasar por la lista. Solo mientras admite entradas (Abierto o Cerrado). --}}
+    @if ($evento->admiteRegistroDeEntrada())
+        @can('create', App\Models\AsistenciaEvento::class)
+            <a href="{{ route('registro-entrada.show', $evento) }}" class="tab" @if ($pestana === 'entrada') aria-current="page" @endif>Registrar entrada</a>
+        @endcan
+    @endif
 </nav>

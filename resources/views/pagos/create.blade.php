@@ -15,7 +15,7 @@
             @csrf
             <div class="field-grid">
                 <x-ui.field name="monto" label="Monto (L)" required :help="'Saldo pendiente: L '.number_format((float) $saldo, 2)">
-                    <input id="monto" name="monto" type="number" step="0.01" min="0.01" inputmode="decimal" class="input" required value="{{ old('monto') }}"
+                    <input id="monto" name="monto" type="number" step="0.01" min="0.01" inputmode="decimal" class="input" required value="{{ old('monto', $saldo) }}"
                            aria-describedby="monto-ayuda @error('monto') monto-error @enderror" @error('monto') aria-invalid="true" @enderror>
                 </x-ui.field>
 

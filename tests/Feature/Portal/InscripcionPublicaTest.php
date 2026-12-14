@@ -222,17 +222,21 @@ test('valida los campos y vuelve al formulario', function (array $cambios, strin
     'sin nombres' => [['nombres' => ''], 'nombres'],
     'sin apellidos' => [['apellidos' => ''], 'apellidos'],
     'sexo inexistente' => [['id_sexo' => 99], 'id_sexo'],
-    'sin identidad ni correo' => [['identidad' => '', 'correo_electronico' => ''], 'identidad'],
+    'sin correo, aunque traiga identidad' => [['correo_electronico' => ''], 'correo_electronico'],
     'correo mal escrito' => [['correo_electronico' => 'rosa'], 'correo_electronico'],
     'sin teléfono' => [['telefono' => ''], 'telefono'],
     'nacimiento futuro' => [['fecha_nacimiento' => '2999-01-01'], 'fecha_nacimiento'],
-    'sin contacto' => [['nombre_contacto' => ''], 'nombre_contacto'],
-    'sin teléfono del contacto' => [['telefono_contacto' => ''], 'telefono_contacto'],
+    'contacto sin nombre' => [['nombre_contacto' => ''], 'nombre_contacto'],
+    'contacto sin teléfono' => [['telefono_contacto' => ''], 'telefono_contacto'],
 ]);
 
-test('basta con la identidad o con el correo', function (array $cambios) {
-    ($this->enviar)($cambios)->assertSessionHas('ok');
-})->with([
-    'solo identidad' => [['correo_electronico' => '']],
-    'solo correo' => [['identidad' => '']],
-]);
+test('la identidad es opcional', function () {
+    ($this->enviar)(['identidad' => ''])->assertSessionHas('ok');
+});
+
+test('sin contacto de emergencia se inscribe y no se crea ninguno', function () {
+    ($this->enviar)(['nombre_contacto' => '', 'parentesco' => '', 'telefono_contacto' => ''])->assertSessionHas('ok');
+
+    expect(DB::table('inscripciones')->count())->toBe(1)
+        ->and(DB::table('contactos_emergencia')->count())->toBe(0);
+});

@@ -3,11 +3,15 @@
 @section('titulo', 'Registro de entrada · '.$evento->nombre_evento)
 
 @section('contenido')
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold">{{ $evento->nombre_evento }}</h1>
-            <p class="mt-1 text-meta text-ink-muted">{{ $totales['presentes'] }} de {{ $totales['confirmadas'] }} ingresaron</p>
-        </div>
+    {{-- Quien puede ver el evento conserva su menú; el resto, el encabezado corto de la puerta. --}}
+    @can('view', $evento)
+        @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'entrada'])
+    @else
+        <h1 class="mb-4 text-2xl font-bold">{{ $evento->nombre_evento }}</h1>
+    @endcan
+
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <p class="cifra">{{ $totales['presentes'] }} de {{ $totales['confirmadas'] }} ingresaron</p>
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('eventos.asistencia', $evento) }}" class="btn btn-secondary">Ver asistencia</a>
             <a href="{{ route('registro-entrada.index') }}" class="btn btn-secondary">Cambiar de evento</a>

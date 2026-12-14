@@ -12,20 +12,31 @@
 @else
     <ul class="divide-y divide-border">
         @foreach ($eventos as $evento)
-            <li class="flex flex-wrap items-center gap-4 px-4 py-4">
-                @if ($evento->logo_path)
-                    <x-ui.org-logo :path="$evento->logo_path" :nombre="$evento->nombre_evento" :size="64" />
-                @endif
-                <div class="min-w-0 flex-1">
-                    <h2 class="text-base font-semibold"><a href="{{ route('portal.evento', [$organizacion->slug, $evento->id_evento]) }}" class="btn-link -ml-2">{{ $evento->nombre_evento }}</a></h2>
-                    <p class="text-meta text-ink-muted">
-                        {{ $evento->tipoEvento->nombre_tipo_evento }} · {{ $evento->fecha_inicio->format('d/m/Y H:i') }}
-                        @if ($evento->sede)
-                            · {{ $evento->sede->nombre_sede }}
-                        @endif
-                    </p>
+            <li class="cartelera-fila">
+                {{-- Adorno: la fecha completa va en el texto de la fila. --}}
+                <p class="cartelera-fecha" aria-hidden="true">
+                    <span class="cartelera-dia">{{ $evento->fecha_inicio->format('d') }}</span>
+                    <span>{{ $evento->fecha_inicio->translatedFormat('M') }}</span>
+                </p>
+                <div class="flex min-w-0 items-center gap-3">
+                    @if ($evento->logo_path)
+                        <x-ui.org-logo :path="$evento->logo_path" :nombre="$evento->nombre_evento" :size="44" class="max-sm:hidden" />
+                    @endif
+                    <div class="min-w-0">
+                        <h2 class="titulo-salida"><a href="{{ route('portal.evento', [$organizacion->slug, $evento->id_evento]) }}" class="cartelera-nombre">{{ $evento->nombre_evento }}</a></h2>
+                        <p class="text-meta text-ink-muted">
+                            {{ $evento->tipoEvento->nombre_tipo_evento }} · {{ $evento->fecha_inicio->format('d/m/Y H:i') }}
+                            @if ($evento->sede)
+                                · {{ $evento->sede->nombre_sede }}
+                            @endif
+                        </p>
+                    </div>
                 </div>
-                <p class="font-semibold">{{ $evento->costoParaMostrar() }}</p>
+                <div class="cartelera-accion">
+                    <p class="cifra">{{ $evento->costoParaMostrar() }}</p>
+                    <a href="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="btn btn-primary"
+                       aria-label="Inscribirme a {{ $evento->nombre_evento }}">Inscribirme</a>
+                </div>
             </li>
         @endforeach
     </ul>

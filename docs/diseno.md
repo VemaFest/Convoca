@@ -434,10 +434,26 @@ Molde **P1**. Arriba el nombre (de la organización o «Plataforma») y la fecha
 | **Registro de entrada (QR)** | Pensada primero para teléfono, en una columna y con el menú plegado. En computadora (≥ lg) lleva el riel y dos columnas: a la izquierda el resultado, la cámara y el código; a la derecha la búsqueda por nombre (13 dic 2026: se usaba sin riel a cualquier ancho y en computadora quedaba como un teléfono). Resultado de la lectura en un bloque grande `alert` de ancho completo (`success` «Entrada registrada», `warning` «Ya registró entrada a las 8:12 a. m.», `danger` «Código no válido»), nombre en `text-2xl`. Siempre existe la entrada manual del código como formulario normal: la cámara es la mejora progresiva. |
 | **Portal público** | Sin riel. Encabezado blanco con `org-logo` de 96 px y nombre de la organización. Cuerpo en `text-base`, `max-w-3xl`. Mismos componentes de formulario. |
 | **Gafete PDF** | DomPDF no ejecuta Tailwind. Plantilla propia con CSS en línea que **copia los valores** de los tokens (tinta `#0F172A`, índigo `#4F46E5`, borde `#E2E8F0`, Inter o DejaVu Sans). Si cambia un token, se actualiza aquí a mano. |
-| **Inicio de sesión** | Tarjeta `max-w-sm` centrada sobre `canvas`, con el logo de Convoca, no el de una organización. |
+| **Inicio de sesión** | El gafete (§4.12), con la marca de Convoca, no la de una organización. |
 | **Auditoría** | Listado estándar de solo lectura: sin acción primaria ni acciones de fila, con el filtro de rango de fechas obligatorio. |
 
 ---
+
+### 4.15 Pago
+
+No hay pasarela (decisión de alcance): el pago se registra a mano. La lista de inscripciones ofrece «Registrar pago» en cada fila cobrable. En el enlace de consulta del portal hay una **simulación** (pedido de Victor, 14 dic 2026): tarjeta de muestra de solo lectura, sin formulario ni `name`, que no envía nada ni cambia el saldo, y se anuncia como demostración. Sin JS no aparece.
+
+### 4.14 Gafetes e informes
+
+La entrada con QR y el gafete de recepción repiten el gafete del acceso: cabecera `primary` con la ranura del cordón, franja amarilla, cuerpo blanco y talón punteado («Participante» o «Equipo»). Recepción muestra hasta dos comités y «y N más»; un nombre de más de 24 caracteres baja de tamaño. El informe en PDF lleva la misma cabecera, un resumen (filas y totales), la tabla con filas alternas, las cifras a la derecha y el pie con fecha, quién lo generó y número de página. En pantalla, el conteo, los totales y las descargas van en una barra arriba de la tabla.
+
+### 4.13 Portal público
+
+Barra fina `primary` con el logo y el nombre de la organización. La cartelera (`max-w-5xl`) es una tabla de salidas en filas: día y mes, nombre, datos, precio y «Inscribirme», que va directo al formulario; el nombre lleva a la presentación. La presentación del evento es de dos columnas desde `lg`: descripción y lugar a la izquierda, y la `salida` fija a la derecha con fecha, lugar, costo, cupo y el botón. **No muestra la agenda** (pedido de Victor, 14 dic 2026, sobre RF-M6-02); la API pública la sigue entregando. El enlace que se comparte desde el detalle interno del evento es el del formulario.
+
+### 4.12 Acceso: el gafete
+
+La pantalla de Iniciar sesión usa `layouts/acceso` (las páginas de error siguen en `layouts/minimal`). Fondo `primary`; a la izquierda, el sello, el titular y una línea que dice qué se hace en Convoca; a la derecha, el formulario como gafete: cinta amarilla con la ranura del cordón, cuerpo blanco y talón perforado. En menos de `lg` se apila. Es la única pantalla donde el amarillo identifica la marca en vez de señalar lo actual, y la única tarjeta con sombra además del diálogo. Clases `.acceso-*` y `.gafete*` en `app.css`.
 
 ## 5. Plantillas de pantalla
 

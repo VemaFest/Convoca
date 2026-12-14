@@ -26,7 +26,7 @@ beforeEach(function () {
     $this->url = '/org/alfa/eventos/'.$this->evento->getKey();
 });
 
-test('un visitante ve el detalle: descripción, costo, cupos y agenda en orden', function () {
+test('un visitante ve el detalle: descripción, costo y cupos, sin la agenda (la agenda ordenada queda en la API)', function () {
     Inquilino::como($this->org, function () {
         foreach ([['Cena', 2], ['Apertura', 1]] as [$titulo, $hora]) {
             ActividadEvento::factory()->deEvento($this->evento)->create([
@@ -42,7 +42,10 @@ test('un visitante ve el detalle: descripción, costo, cupos y agenda en orden',
     $this->get($this->url)->assertOk()
         ->assertSee('Tres días en la montaña')->assertSee('L 250.00')
         ->assertSee('Quedan 2 lugares')
-        ->assertSeeInOrder(['Apertura', 'Cena']);
+        ->assertDontSee('Apertura')->assertDontSee('Cena');
+
+    $this->getJson('/api/publico/alfa/eventos/'.$this->evento->getKey())
+        ->assertJsonPath('agenda.0.titulo', 'Apertura')->assertJsonPath('agenda.1.titulo', 'Cena');
 });
 
 test('con el cupo lleno de confirmadas avisa de la lista de espera', function () {

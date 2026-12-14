@@ -2,9 +2,12 @@
 
 @section('titulo', 'Eventos')
 
+@section('ancho', 'max-w-5xl')
+
 @section('contenido')
     <div>
-        <h1 class="text-2xl font-bold">Eventos con inscripciones abiertas</h1>
+        <h1 class="text-3xl font-bold">Eventos con inscripciones abiertas</h1>
+        <p class="mt-1 text-base text-ink-muted">Elegí un evento e inscribite en línea.</p>
 
         <form data-list-form data-region="lista-cartelera" method="get" class="list-filters mt-6">
             <div class="filter-search">

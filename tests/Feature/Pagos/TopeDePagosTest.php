@@ -78,5 +78,5 @@ it('sin monto que cobrar no se registra nada', function () {
 it('el formulario muestra el saldo', function () {
     ($this->pagar)('0.20');
 
-    $this->get(route('inscripciones.pagos.create', $this->inscripcion))->assertSee('Saldo pendiente: L 0.10');
+    $this->get(route('inscripciones.pagos.create', $this->inscripcion))->assertSee('Saldo pendiente: L 0.10')->assertSee('value="0.10"', false);
 });
