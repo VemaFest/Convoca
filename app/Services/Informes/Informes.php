@@ -10,6 +10,7 @@ final class Informes
         'inscripciones' => InformeInscripciones::class,
         'asistencia' => InformeAsistencia::class,
         'pagos' => InformePagos::class,
+        'tareas' => InformeTareas::class,
     ];
 
     /** Cómo se llama cada pestaña. */
@@ -17,5 +18,6 @@ final class Informes
         'inscripciones' => 'Inscripciones',
         'asistencia' => 'Asistencia',
         'pagos' => 'Pagos',
+        'tareas' => 'Tareas',
     ];
 }
