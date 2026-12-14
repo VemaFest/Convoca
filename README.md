@@ -14,12 +14,14 @@ Versión, configuración, módulos, API y pruebas. Las instrucciones del reposit
 | Laravel | 13.46 |
 | Laravel Sanctum | 4.5 |
 | spatie/laravel-permission | 8.6 (roles por organización) |
-| barryvdh/laravel-dompdf | 3.1 (recibos de pago) |
+| barryvdh/laravel-dompdf | 3.1 (recibos, gafetes e informes en PDF) |
+| maatwebsite/excel | 4.0 (informes en Excel) |
 | bacon/bacon-qr-code | 3.1 (códigos QR) |
 | jsQR | 1.4 (lectura con la cámara) |
+| Leaflet | 1.9 (ubicación de la sede en el mapa) |
 | Pest | 5.4 |
 | Tailwind CSS | 4 con `@tailwindcss/vite` y Vite 8 |
-| Base de datos | MariaDB 10.11 (compatibilidad con MySQL 8 por verificar antes de la entrega) |
+| Base de datos | MariaDB 10.11. Compatibilidad con MySQL 8.4 verificada (ver Pruebas) |
 
 ### Puesta en marcha
 
@@ -52,17 +54,20 @@ La zona horaria es `America/Tegucigalpa` y se lee de `APP_TIMEZONE`. Un `.env` s
 
 ### Módulos
 
-| Módulo | Qué hay | Estado |
-|---|---|---|
-| Base | Login, roles por organización, aislamiento entre organizaciones, auditoría y borrado suave | Hecho |
-| 0. Plataforma | Planes, tarifas, organizaciones (con su primer administrador) y usuarios | Hecho |
-| 1. Eventos | Tipos de evento, sedes, eventos con su ciclo de estados y agenda de actividades | Hecho |
-| 2. Participantes | Participantes, contactos de emergencia e historial de eventos | Hecho (la importación de RF-M2-08 no está) |
-| 3. Inscripciones y pagos | Inscripción con cupo y lista de espera, estados, exoneración, pagos con comprobante, anulación y recibo en PDF | Hecho |
-| 4. Asistencia | Registro de entrada por código QR o por nombre, anulación, presentes y ausentes | Hecho (la cámara falta probarla en un teléfono) |
-| 5 a 8 | Comités, portal público, gafetes e informes | Pendiente |
+| Módulo | Qué hay |
+|---|---|
+| Base | Login, roles por organización, aislamiento entre organizaciones, auditoría y borrado suave |
+| 0. Plataforma | Planes, tarifas, organizaciones (con su primer administrador) y usuarios |
+| 1. Eventos | Tipos de evento, sedes con mapa, eventos con su ciclo de estados, agenda y duplicado |
+| 2. Participantes | Participantes, contactos de emergencia, historial e importación desde CSV o Excel |
+| 3. Inscripciones y pagos | Cupo y lista de espera, estados, exoneración, pagos con comprobante, anulación y recibo en PDF |
+| 4. Asistencia | Registro de entrada por código QR o por nombre, anulación, presentes y ausentes |
+| 5. Comités | Comités, miembros, tareas, avance y «mis tareas» |
+| 6. Portal público | Cartelera, detalle, inscripción sin cuenta y consulta por enlace, en `/org/{slug}` |
+| 7. Gafetes | Entrada con QR (PDF y correo), gafete de recepción sin QR (9 por hoja) y regeneración del código |
+| 8. Informes | Paneles con gráficas, informes en PDF y Excel (inscripciones, asistencia, pagos, tareas) |
 
-El participante todavía no se inscribe solo ni ve su estado de cuenta: ese autoservicio llega con el módulo 7.
+Gafetes e informes solo están si el plan de la organización los incluye. Sin implementar: `/mi-perfil` y `/mis-inscripciones`.
 
 - `ModelBase` da borrado suave y auditoría (`created_by`, `updated_by`, `deleted_by`). El actor sale de `Auth::id()`, nunca de la petición. `User` no hereda de ella.
 - Cada organización ve solo lo suyo, por un Global Scope (`App\Support\Inquilino`). El Superadministrador «actúa como»: entra a una organización desde su listado.
@@ -82,11 +87,17 @@ Prefijo `/api`. Todo pide `Authorization: Bearer <token>` salvo `POST /login`, q
 | Tipos de evento y sedes | CRUD en `/tipos-evento` y `/sedes` |
 | Eventos | CRUD en `/eventos` · `PATCH /eventos/{id}/estado` |
 | Actividades | CRUD en `/eventos/{evento}/actividades` |
-| Participantes | CRUD en `/participantes` · `GET /participantes/buscar` · `GET /participantes/{id}/historial` |
+| Participantes | CRUD en `/participantes` · `GET /participantes/buscar` · `GET /participantes/{id}/historial` · `POST /participantes/importar` |
 | Contactos | `GET\|POST /participantes/{id}/contactos` · `GET\|PUT\|DELETE /contactos/{id}` |
 | Inscripciones | `POST /inscripciones` · `GET\|DELETE /inscripciones/{id}` · `GET /eventos/{evento}/inscripciones` · `GET /eventos/{evento}/lista-espera` · `GET /inscripciones/{id}/saldo` · `PATCH /inscripciones/{id}/estado` · `POST /inscripciones/{id}/promover` · `POST /inscripciones/{id}/exonerar` |
 | Pagos | `GET\|POST /inscripciones/{id}/pagos` · `GET\|DELETE /pagos/{id}` · `GET /pagos/{id}/comprobante` · `GET /pagos/{id}/recibo` |
 | Asistencia | `POST /asistencias/escanear` · `GET /inscripciones/buscar?q=` · `GET /eventos/{id}/asistencia` · `GET /eventos/{id}/asistencia/totales` · `DELETE /asistencias/{id}` |
+| Comités | `GET\|POST /eventos/{evento}/comites` · `GET /eventos/{evento}/comites/avance` · `GET\|PUT\|DELETE /comites/{id}` · `GET\|POST /comites/{id}/miembros` · `GET\|POST /comites/{id}/tareas` · `GET\|PUT\|DELETE /tareas/{id}` · `PATCH /tareas/{id}/estado` · `GET /mis-tareas` |
+| Duplicar evento | `POST /eventos/{evento}/duplicar` |
+| Gafetes | `GET /inscripciones/{id}/gafete` · `POST /eventos/{evento}/gafetes` · `GET /inscripciones/{id}/gafete-recepcion` · `POST /eventos/{evento}/gafetes-recepcion` · `POST /inscripciones/{id}/enviar-gafete` · `POST /inscripciones/{id}/regenerar-qr` |
+| Paneles | `GET /dashboard` · `GET /eventos/{id}/dashboard` · `GET /plataforma/dashboard` (Superadministrador) |
+| Informes | `GET /informes/{inscripciones\|asistencia\|pagos\|tareas}` (con `formato=pdf\|xlsx` devuelve el archivo) |
+| Portal público (sin token) | `GET /publico/{slug}/eventos` · `GET /publico/{slug}/eventos/{evento}` · `POST /publico/{slug}/eventos/{evento}/inscripcion` · `GET /publico/inscripcion/{codigo}` |
 
 En los recursos con papelera (todos menos usuarios) hay además `GET …/papelera` y `POST …/{id}/restaurar`. La lista exacta sale de `php artisan route:list --path=api`.
 
@@ -105,12 +116,14 @@ vendor/bin/pint --dirty                          # formato de lo cambiado
 ### Pruebas
 
 ```bash
-php artisan test                                 # todo, unos tres minutos
+php artisan test                                 # todo, unos seis minutos
 php artisan test tests/Feature/Inscripciones     # una carpeta o un archivo
 php artisan test tests/Concurrencia              # dos conexiones a MariaDB a la vez
 ```
 
 Las pruebas corren contra MariaDB, en la base aparte `convoca_test` definida en `phpunit.xml`. Nunca contra SQLite en memoria: el esquema usa llaves foráneas compuestas, restricciones `CHECK`, la diferencia entre `TIMESTAMP` y `DATETIME` y vistas que SQLite no respeta. La clave `APP_KEY` de `phpunit.xml` es solo para pruebas y no es un secreto.
+
+**MySQL 8.** El 13 de diciembre de 2026 las migraciones, los seeders y la suite completa (2208 pruebas) pasaron en MySQL 8.4.9 sin cambiar código, con `DB_CONNECTION=mysql` como variable de entorno. Las tres vistas y los nueve `CHECK` se crean igual. El desarrollo sigue siendo en MariaDB.
 
 **No corras la suite dos veces a la vez.** Todas las pruebas usan la misma base `convoca_test` y `RefreshDatabase` la reconstruye: dos corridas simultáneas (por ejemplo, una en segundo plano y otra en primer plano) se pisan y dan fallos que no son reales. Si una corrida falla de forma rara, esperá a que no haya otra en marcha y repetila antes de buscar el error en el código.
 
@@ -122,7 +135,11 @@ Prueba manual de interfaz (no automatizada): 12 de diciembre de 2026, Brave 1.10
 
 Se registra en eventos Abiertos o Cerrados y solo a inscripciones Confirmadas. El código se escribe o se escanea; sin gafete se busca por nombre o identidad.
 
-**La cámara exige HTTPS o `localhost`**; abriendo la aplicación por una IP de la red no aparece. En Android se puede probar con el cable USB: en `chrome://inspect` de la computadora, reenviar el puerto 8000 y abrir `http://localhost:8000` en el teléfono. En iPhone hace falta un túnel HTTPS. Mientras no existan los gafetes (módulo 7), `php artisan convoca:qr-demo` genera en `storage/app/private/qr-demo.html` los QR de algunas inscripciones de demostración: se abre en la computadora y se escanea desde el teléfono. Los códigos son credenciales, así que el comando solo corre en local.
+**La cámara exige HTTPS o `localhost`**; abriendo la aplicación por una IP de la red no aparece. En Android se puede probar con el cable USB: en `chrome://inspect` de la computadora, reenviar el puerto 8000 y abrir `http://localhost:8000` en el teléfono. En iPhone hace falta un túnel HTTPS. Para probar sin imprimir gafetes, `php artisan convoca:qr-demo` genera en `storage/app/private/qr-demo.html` los QR de algunas inscripciones de demostración: se abre en la computadora y se escanea desde el teléfono. Los códigos son credenciales, así que el comando solo corre en local.
+
+### Correo
+
+Al confirmar una inscripción (y con el botón «Enviar entrada») se manda el PDF con el QR al correo del participante. `.env.example` trae `MAIL_MAILER=log`, que solo lo escribe en el log. Para enviar de verdad, en tu `.env`: `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD` (una contraseña de aplicación de Google) y `MAIL_FROM_ADDRESS`. Esos valores no se versionan.
 
 ### Comprobantes de pago
 
