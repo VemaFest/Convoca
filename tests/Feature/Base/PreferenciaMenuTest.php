@@ -36,9 +36,12 @@ test('las dos plantillas declaran el idioma español', function () {
         ->get('/inicio')->assertSee('<html lang="es">', false);
 });
 
-test('las plantillas cargan Plus Jakarta Sans en el login y en el inicio', function () {
-    $this->get('/login')->assertSee('font-family: "Plus Jakarta Sans"', false);
+test('la tipografía es Barlow, servida desde el propio proyecto y declarada en app.css', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
 
-    $this->actingAs(User::factory()->superadministrador()->create())
-        ->get('/inicio')->assertSee('font-family: "Plus Jakarta Sans"', false);
+    expect($css)->toContain("--font-sans: 'Barlow'")->not->toContain('[data-tema');
+    foreach (['barlow-latin-400', 'barlow-latin-700', 'barlow-semi-condensed-latin-700'] as $fuente) {
+        expect($css)->toContain("../fonts/{$fuente}-normal.woff2")
+            ->and(resource_path("fonts/{$fuente}-normal.woff2"))->toBeFile();
+    }
 });

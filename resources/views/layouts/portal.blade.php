@@ -5,7 +5,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('titulo') · {{ $organizacion->nombre_organizacion }}</title>
         @yield('cabecera')
-        @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-canvas text-ink">

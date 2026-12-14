@@ -2,13 +2,13 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.5 «Horario de andén», **etapa 1, pendiente de aprobación** |
+| Versión | 0.5 «Horario de andén», **tema de toda la interfaz** desde el 14 de diciembre de 2026 |
 | Fecha | 13 de diciembre de 2026 |
 | Stack | Laravel 13 · Blade SSR · Tailwind 4 · `@tailwindcss/forms` · Vite 8 |
 | Archivos | `resources/css/app.css` · `resources/fonts/` · sin `tailwind.config.js` |
-| Superficie | Panel interno (modo *Operate*). El portal público se decide aparte |
+| Superficie | Panel interno (modo *Operate*), portal público y acceso. PDF y correos conservan sus estilos propios |
 
-> **Dos temas conviven hasta la aprobación.** «Horario de andén» se aplica solo a `planes` (con sus tarifas, confirmaciones y papelera), a los paneles de organización y plataforma y a `inicio`: esas vistas declaran `@section('tema', 'anden')`, el layout lo pone en `<body data-tema>` y todo el tema cuelga de `[data-tema='anden']` en `app.css`. El resto sigue con «Azul confianza» (los valores de `:root`). Al aprobarse, los valores del tema pasan a `:root` y `@theme`, se quita el atributo y esta nota.
+> Los colores, radios y la letra base están en `:root` y `@theme` de `app.css`. En el portal, la acción de inscribirse sigue siendo naranja (`btn-cta`). Las secciones de componentes y formularios que aún citan colores de «Azul confianza» describen la forma; el color vigente es el de la sección 2.
 
 ---
 
@@ -507,7 +507,7 @@ Es el mismo patrón de mejora progresiva que la skill ya usa en los listados: **
 
 ## 8. De dónde sale
 
-Dirección elegida por Victor el 13 de diciembre de 2026 entre tres bocetos (`.impeccable/mocks/decision/`). La auditoría que la motivó está en `docs/auditoria-ux-etapa-1.md`. Para recalibrar: se editan los valores del bloque `[data-tema='anden']`, se recalculan los contrastes y se revisan un listado, un formulario y los dos paneles a 1920, 1280 y 375.
+Dirección elegida por Victor el 13 de diciembre de 2026 entre tres bocetos (`.impeccable/mocks/decision/`). La auditoría que la motivó está en `docs/auditoria-ux-etapa-1.md`. Para recalibrar: se editan los valores de `:root` en `app.css`, se recalculan los contrastes y se revisan un listado, un formulario y los dos paneles a 1920, 1280 y 375.
 
 ## 9. Cambios de flujo de la etapa 1
 

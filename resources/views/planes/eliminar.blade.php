@@ -3,7 +3,6 @@
 @php($titulo = $organizaciones->isEmpty() ? '¿Eliminar «'.$plan->nombre_plan.'»?' : '«'.$plan->nombre_plan.'» no se puede eliminar todavía')
 
 @section('titulo', 'Eliminar '.$plan->nombre_plan)
-@section('tema', 'anden')
 
 @section('contenido')
     <div class="card card-body w-full max-w-md">

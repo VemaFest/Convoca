@@ -51,10 +51,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('titulo') · {{ config('app.name') }}</title>
-        @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-canvas text-ink" data-tema="@yield('tema')">
+    <body class="bg-canvas text-ink">
         <a href="#contenido" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Saltar al contenido</a>
 
         {{-- Armazón a todo el ancho con el riel fijo a la izquierda. El ancho máximo vive en la columna de contenido. --}}

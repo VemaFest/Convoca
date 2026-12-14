@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('titulo', $plan->nombre_plan)
-@section('tema', 'anden')
 
 @section('contenido')
     @include('planes._encabezado', ['plan' => $plan, 'pestana' => 'datos'])

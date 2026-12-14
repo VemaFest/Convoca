@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('titulo', 'Panel')
-@section('tema', 'anden')
 
 @php
     $organizacion = App\Support\Inquilino::actuandoComo() ?? auth()->user()->organizacion;

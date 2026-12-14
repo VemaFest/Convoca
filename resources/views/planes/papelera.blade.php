@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('titulo', 'Papelera de planes')
-@section('tema', 'anden')
 
 @section('contenido')
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">

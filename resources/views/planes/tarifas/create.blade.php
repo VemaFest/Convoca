@@ -5,7 +5,6 @@
 @endphp
 
 @section('titulo', 'Nueva tarifa de '.$plan->nombre_plan)
-@section('tema', 'anden')
 
 @section('contenido')
     <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">

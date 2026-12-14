@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('titulo', 'Papelera de tarifas de '.$plan->nombre_plan)
-@section('tema', 'anden')
 
 @section('contenido')
     @include('planes._encabezado', ['plan' => $plan, 'pestana' => 'tarifas'])

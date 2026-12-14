@@ -1,7 +1,6 @@
 @extends(App\Support\Dialogo::layout())
 
 @section('titulo', 'Eliminar tarifa de '.$plan->nombre_plan)
-@section('tema', 'anden')
 
 @section('contenido')
     <div class="card card-body w-full max-w-md">

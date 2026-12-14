@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('titulo', 'Panel de la plataforma')
-@section('tema', 'anden')
 
 @php
     // Primero lo que todavía se puede evitar; después lo vencido, lo más reciente antes.

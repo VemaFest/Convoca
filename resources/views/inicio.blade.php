@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('titulo', 'Inicio')
-@section('tema', 'anden')
 
 @section('contenido')
     <h1 class="mb-4 font-bold">Hola, {{ auth()->user()->name }}</h1>
