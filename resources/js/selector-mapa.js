@@ -33,7 +33,7 @@ async function consultar(ruta, parametros) {
 
 /**
  * Escribe en un campo sin pisar lo que la persona redactó: solo si está vacío o tiene lo que este archivo puso. Elegir
- * un resultado de la búsqueda es una decisión explícita y ahí sí reemplaza (`siempre`).
+ * un lugar (un resultado de la búsqueda o un enlace pegado) es una decisión explícita y ahí sí reemplaza (`siempre`).
  */
 function proponer(campo, valor, siempre = false) {
     if (!campo || !valor || (!siempre && campo.value !== '' && campo.value !== campo.dataset.escrito)) return;
@@ -131,7 +131,7 @@ async function buscar(zona) {
                 lista.replaceChildren();
                 proponer(formulario.querySelector('#direccion'), lugar.display_name, true);
                 // Un resultado sin nombre propio (una dirección) usa su primer tramo.
-                proponer(formulario.querySelector('#nombre_sede'), lugar.name || lugar.display_name.split(',')[0]);
+                proponer(formulario.querySelector('#nombre_sede'), lugar.name || lugar.display_name.split(',')[0], true);
                 (await abrirMapa(zona))?.irA(Number(lugar.lat), Number(lugar.lon));
                 estado.textContent = 'Listo: quedaron el nombre, la dirección y el punto. Si hace falta, tocá el mapa para ajustarlo.';
             });
@@ -185,7 +185,7 @@ function completarLoPegado(campo) {
     clearTimeout(esperaDePegado);
     if (!punto) return;
 
-    proponer(formulario.querySelector('#nombre_sede'), nombreDeEnlace(campo.value));
+    proponer(formulario.querySelector('#nombre_sede'), nombreDeEnlace(campo.value), true);
     esperaDePegado = setTimeout(async () => {
         // Si las coordenadas se tocaron a mano, lo pegado ya no manda.
         if (campoDe(formulario, 'latitud').value !== punto.latitud || campoDe(formulario, 'longitud').value !== punto.longitud) return;
