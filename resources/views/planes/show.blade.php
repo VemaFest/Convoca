@@ -31,7 +31,7 @@
                 <h2 id="quien" class="section-title">Organizaciones que lo usan</h2>
                 @forelse ($organizaciones->take(8) as $organizacion)
                     <div class="dato">
-                        <a href="{{ route('organizaciones.edit', $organizacion) }}" class="min-w-0 break-words" data-dialogo>{{ $organizacion->nombre_organizacion }}</a>
+                        <a href="{{ route('organizaciones.edit', $organizacion) }}" class="inline-flex min-h-control min-w-0 items-center break-words" data-dialogo>{{ $organizacion->nombre_organizacion }}</a>
                         <x-ui.badge :tono="$organizacion->tonoEstado()">{{ $organizacion->estado() }}</x-ui.badge>
                     </div>
                 @empty

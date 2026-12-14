@@ -14,7 +14,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Organizaciones</caption>
             <thead>
                 <tr>
@@ -43,7 +43,7 @@
                             {{ $organizacion->plan->nombre_plan }}
                             <span class="text-meta text-ink-muted">· {{ $organizacion->modalidad->nombre_modalidad }}</span>
                         </td>
-                        <td>
+                        <td data-label="Estado">
                             <x-ui.badge :tono="$organizacion->tonoEstado()">{{ $organizacion->estado() }}</x-ui.badge>
                             @if ($organizacion->limitesSuperados() !== [])
                                 <x-ui.badge tono="warning">Supera el límite de {{ implode(' y ', $organizacion->limitesSuperados()) }}</x-ui.badge>

@@ -221,9 +221,9 @@
   .btn-secondary { @apply border-border-control bg-surface text-ink hover:bg-surface-muted; }
   .btn-ghost     { @apply text-ink-muted hover:bg-surface-sunken hover:text-ink; }
   .btn-danger    { @apply bg-danger-solid text-on-primary hover:opacity-90; }
-  .btn-sm        { @apply min-h-9 px-3 text-meta; }
+  .btn-sm        { @apply px-3 text-meta; }
   /* Acción de fila: texto, no botón lleno. Sigue teniendo área táctil vía padding */
-  .btn-link      { @apply inline-flex min-h-9 items-center rounded-control px-2 text-sm font-medium text-accent hover:bg-surface-sunken hover:no-underline; }
+  .btn-link      { @apply inline-flex min-h-control items-center rounded-control px-2 text-sm font-medium text-accent hover:bg-surface-sunken hover:no-underline; }
 
   /* ---------------------------------------------------------------- Campos */
   .label    { @apply mb-1.5 block text-meta font-semibold text-ink-muted; }
@@ -342,6 +342,18 @@
   .table .cell-empty       { @apply text-ink-subtle; }   /* "Sede por definir", "Sin límite" */
   .table .cell-actions     { @apply text-right sm:whitespace-nowrap; } /* en teléfono las acciones bajan de línea */
 
+  /* En teléfono, las tablas que no caben se apilan: cada fila es un bloque y cada dato lleva su etiqueta (data-label).
+     Los encabezados siguen ahí para el lector de pantalla. */
+  @media (width < 40rem) {
+    .table-apilada thead { @apply sr-only; }
+    .table-apilada, .table-apilada tbody, .table-apilada tr, .table-apilada td { display: block; }
+    .table-apilada tr { @apply border-b border-border py-2 last:border-b-0; }
+    .table-apilada td { border: 0; padding: 0.25rem var(--cell-px); }
+    .table-apilada td[data-label] { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 0.5rem; text-align: right; }
+    .table-apilada td[data-label]::before { content: attr(data-label); margin-right: auto; @apply text-left text-meta text-ink-muted; }
+    .table-apilada td.cell-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  }
+
   .list-footer {
     @apply flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-muted px-4 py-3;
   }
@@ -352,7 +364,7 @@
   /* ---------------------------------------------------------------- Paginación */
   .pagination        { @apply flex flex-wrap items-center gap-1.5; }
   /* v4: `border` sin color usa currentColor, así que cada hijo fija el suyo abajo */
-  .pagination > *    { @apply inline-flex min-h-9 min-w-9 items-center justify-center rounded-control border px-3 text-meta no-underline; }
+  .pagination > *    { @apply inline-flex min-h-control min-w-control items-center justify-center rounded-control border px-3 text-meta no-underline; }
   .pagination a      { @apply border-border-control bg-surface text-ink hover:bg-surface-sunken hover:no-underline; }
   .pagination [aria-current='page'] { @apply border-primary bg-primary font-semibold text-on-primary; }
   .pagination [aria-disabled='true'] { @apply border-border bg-surface text-ink-subtle; }
@@ -386,7 +398,7 @@
 
   /* ---------------------------------------------------------------- Menú móvil (< lg) */
   .nav-group  { @apply px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-ink-subtle; }
-  .nav-link   { @apply flex min-h-10 items-center gap-3 rounded-control px-3 text-sm text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink hover:no-underline; }
+  .nav-link   { @apply flex min-h-control items-center gap-3 rounded-control px-3 text-sm text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink hover:no-underline; }
   .nav-link[aria-current='page'] { @apply bg-accent-soft font-semibold text-accent-strong; }
 
   /* ---------------------------------------------------------------- Panel (molde P1) */
@@ -411,7 +423,7 @@
   .date-chip[aria-current='date'] { @apply border-accent bg-accent text-white; }
 
   /* Bloque de agenda o tarea */
-  .slot      { @apply flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta text-ink no-underline; }
+  .slot      { @apply flex min-h-control items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta text-ink no-underline; }
   .slot:hover { @apply bg-surface-muted no-underline; }
   .slot-past { @apply bg-surface-muted text-ink-subtle line-through; }
   .slot-now  { @apply border-accent ring-1 ring-accent; }

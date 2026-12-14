@@ -11,7 +11,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Eventos del participante</caption>
             <thead>
                 <tr>
@@ -29,9 +29,9 @@
                     <tr>
                         <td><div class="cell-title">{{ $inscripcion->evento->nombre_evento }}</div></td>
                         <td class="hidden lg:table-cell">{{ $inscripcion->evento->fecha_inicio->format('d/m/Y') }}</td>
-                        <td><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></td>
-                        <td><x-ui.badge :tono="config('convoca.tonos.estado_pago.'.$inscripcion->estado_pago, 'neutral')">{{ $inscripcion->estado_pago }}</x-ui.badge></td>
-                        <td>
+                        <td data-label="Estado"><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></td>
+                        <td data-label="Pago"><x-ui.badge :tono="config('convoca.tonos.estado_pago.'.$inscripcion->estado_pago, 'neutral')">{{ $inscripcion->estado_pago }}</x-ui.badge></td>
+                        <td data-label="Asistencia">
                             @if ($inscripcion->asistencia_texto === null)
                                 —
                             @else

@@ -10,7 +10,7 @@
         <p class="card-body cell-empty">No hay resultados con esos filtros.</p>
     @else
         <div class="table-wrap">
-            <table class="table">
+            <table class="table table-apilada">
                 <caption class="sr-only">{{ $informe->titulo() }}</caption>
                 <thead>
                     <tr>
@@ -22,8 +22,8 @@
                 <tbody>
                     @foreach ($registros as $registro)
                         <tr>
-                            @foreach ($informe->fila($registro) as $valor)
-                                <td>{{ is_float($valor) ? number_format($valor, 2) : ($valor === '' ? '—' : $valor) }}</td>
+                            @foreach (array_values($informe->fila($registro)) as $valor)
+                                <td data-label="{{ $informe->columnas()[$loop->index] }}">{{ is_float($valor) ? number_format($valor, 2) : ($valor === '' ? '—' : $valor) }}</td>
                             @endforeach
                         </tr>
                     @endforeach

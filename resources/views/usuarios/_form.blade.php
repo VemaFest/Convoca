@@ -43,9 +43,9 @@
 
     <fieldset class="field-row">
         <legend class="label">Roles <span class="text-danger-fg" aria-hidden="true">*</span></legend>
-        <div class="grid gap-2">
+        <div class="grid">
             @foreach ($rolesAsignables as $rol)
-                <label class="flex items-center gap-3">
+                <label class="flex min-h-control items-center gap-3">
                     <input type="checkbox" name="roles[]" value="{{ $rol->value }}" class="checkbox"
                            @checked(in_array($rol->value, session()->hasOldInput() ? (array) old('roles') : $rolesDelUsuario, true))>
                     <span>{{ $rol->value }}</span>

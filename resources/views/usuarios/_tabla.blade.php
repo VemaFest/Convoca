@@ -14,7 +14,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Usuarios</caption>
             <thead>
                 <tr>
@@ -33,7 +33,7 @@
                                 <div class="text-meta text-ink-muted">Participante: {{ $usuario->participante->nombreCompleto() }}</div>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Roles">
                             @forelse ($usuario->roles as $rol)
                                 <x-ui.badge>{{ $rol->name }}</x-ui.badge>
                             @empty
