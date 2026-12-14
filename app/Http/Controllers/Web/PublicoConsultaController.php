@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\EstadoEvento;
 use App\Models\EstadoInscripcion;
 use App\Queries\ConsultaInscripcionQuery;
+use App\Services\QrService;
 use Illuminate\Http\Response;
 
 /**
@@ -15,7 +16,7 @@ use Illuminate\Http\Response;
  */
 class PublicoConsultaController extends Controller
 {
-    public function show(string $slug, string $codigo, ConsultaInscripcionQuery $consulta): Response
+    public function show(string $slug, string $codigo, ConsultaInscripcionQuery $consulta, QrService $qr): Response
     {
         $inscripcion = $consulta->porCodigo($codigo);
         $cancelado = $inscripcion->evento->id_estado_evento === EstadoEvento::CANCELADO;
@@ -24,6 +25,10 @@ class PublicoConsultaController extends Controller
         return response()->view('portal.consulta', [
             'inscripcion' => $inscripcion,
             'eventoCancelado' => $cancelado,
+            // Solo quien puede entrar ve su código: Confirmada y con el evento en pie.
+            'qr' => ! $cancelado && $inscripcion->id_estado_inscripcion === EstadoInscripcion::CONFIRMADA
+                ? $qr->png($inscripcion->codigo_qr)
+                : null,
             'enEspera' => $inscripcion->id_estado_inscripcion === EstadoInscripcion::LISTA_ESPERA,
             // RN-46: cuándo se puede cobrar. El saldo ya viene calculado por la base.
             'porPagar' => ! $cancelado && (float) $inscripcion->saldo > 0

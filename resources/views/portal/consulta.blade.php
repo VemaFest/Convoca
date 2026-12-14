@@ -33,6 +33,14 @@
         </div>
     </section>
 
+    @if ($qr !== null)
+        <section class="card card-body" aria-labelledby="tu-codigo">
+            <h2 id="tu-codigo" class="section-title">Tu código de entrada</h2>
+            <p>Mostralo en la puerta, desde el teléfono o impreso.</p>
+            <img class="mx-auto mt-3 w-full max-w-64" src="{{ $qr }}" width="480" height="480" alt="Código QR de tu inscripción">
+        </section>
+    @endif
+
     <section class="card card-body" aria-labelledby="datos-inscripcion">
         <h2 id="datos-inscripcion" class="section-title">Detalle</h2>
         <dl class="field-grid">
