@@ -40,6 +40,9 @@
 --     ALTER TABLE. Motivo: contradecía la regla de no parchear una tabla creada.
 --   * 2026-12-12, motor: se declara MariaDB 10.11 (antes MySQL 8). Motivo: es donde
 --     se desarrolla y se prueba.
+--   * 2026-12-13, created_by / updated_by: el valor 0 significa «el portal público», donde
+--     no hay usuario. Sin cambios de tipo ni de columnas. Motivo: RF-M6-04 y 05 crean
+--     participantes, contactos e inscripciones sin sesión.
 --
 -- DIFERENCIA DELIBERADA CON LAS MIGRACIONES (no «arreglarla» en ninguno de los dos lados):
 -- acá created_at y updated_at llevan DEFAULT CURRENT_TIMESTAMP (y ON UPDATE) y en las

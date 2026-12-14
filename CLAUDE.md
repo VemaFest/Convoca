@@ -162,6 +162,7 @@ Reglas que valen desde ahora:
 | Una librería de PDF | módulos 3 y 7 | Recibos de pago y gafetes |
 | `maatwebsite/excel` | ERS §6.10, módulo 8 | Exportación de informes |
 | `@tailwindcss/forms` | diseño | Estilos de formulario. Ya instalada |
+| `leaflet` | RF-M1-03, RF-M6-02 | Selector de ubicación de la sede. Ya instalada |
 
 Cualquier otra dependencia se pregunta antes de instalarla. La versión se fija al instalar y no se actualiza después.
 
@@ -213,6 +214,7 @@ En `.env`: `DB_CONNECTION=mariadb` (el controlador propio de Laravel, no `mysql`
 - **Solo las inscripciones Confirmadas ocupan cupo.** Al llenarse el cupo se ofrece Lista de espera.
 - **La inscripción del portal público nace Pendiente**, nunca Confirmada. La confirma el organizador.
 - **El portal público reutiliza al participante** si la identidad o el correo ya existen en esa organización, y actualiza los datos faltantes. No crea duplicados.
+  **Excepción:** si el correo es de alguien que ya tiene **otra identidad**, no se inscribe a nadie y se le pide escribir a la organización (reutilizar ahí inscribiría a una persona en lugar de otra). Aprobada el 13 dic 2026.
 - **El token QR se genera aleatorio** (`Str::random(64)`, verificado único), nunca derivado del id. Se puede **regenerar** si el gafete se pierde o se filtra, dejando registro en auditoría.
 - **Una sola asistencia por inscripción.** Un reescaneo muestra la hora original; si la asistencia fue anulada, el reescaneo **restaura** el registro en lugar de crear otro.
 - **Solo se registra asistencia de inscripciones Confirmadas.**

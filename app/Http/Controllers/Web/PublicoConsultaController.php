@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\EstadoEvento;
+use App\Models\EstadoInscripcion;
+use App\Queries\ConsultaInscripcionQuery;
+use Illuminate\Http\Response;
+
+/**
+ * La confirmación y consulta de una inscripción (RF-M6-07 y 10). **No muestra ningún dato de la persona:** el
+ * formulario reutiliza participantes por identidad o correo, así que quien conozca los de otro puede llegar a tener
+ * un enlace como este.
+ */
+class PublicoConsultaController extends Controller
+{
+    public function show(string $slug, string $codigo, ConsultaInscripcionQuery $consulta): Response
+    {
+        $inscripcion = $consulta->porCodigo($codigo);
+        $cancelado = $inscripcion->evento->id_estado_evento === EstadoEvento::CANCELADO;
+
+        // La dirección es la credencial: que no quede en cachés, ni viaje como Referer, ni se indexe.
+        return response()->view('portal.consulta', [
+            'inscripcion' => $inscripcion,
+            'eventoCancelado' => $cancelado,
+            'enEspera' => $inscripcion->id_estado_inscripcion === EstadoInscripcion::LISTA_ESPERA,
+            // RN-46: cuándo se puede cobrar. El saldo ya viene calculado por la base.
+            'porPagar' => ! $cancelado && (float) $inscripcion->saldo > 0
+                && in_array($inscripcion->id_estado_inscripcion, [EstadoInscripcion::PENDIENTE, EstadoInscripcion::CONFIRMADA], true),
+        ])->withHeaders([
+            'Cache-Control' => 'no-store, private',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Robots-Tag' => 'noindex, nofollow',
+        ]);
+    }
+}

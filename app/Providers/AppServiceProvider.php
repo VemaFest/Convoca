@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\Inquilino;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +29,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::defaultView('vendor.pagination.convoca');
+
+        // Portal público (RNF-09): por IP. Holgado, porque en una red compartida muchas personas salen por la misma.
+        RateLimiter::for('portal', fn (Request $request) => Limit::perMinute(120)->by('portal|'.$request->ip()));
+        // El envío del formulario es lo que escribe en la base (RF-M6-09): mucho más estricto.
+        RateLimiter::for('inscripcion-publica', fn (Request $request) => [
+            Limit::perMinute(10)->by('inscripcion-minuto|'.$request->ip()),
+            Limit::perHour(60)->by('inscripcion-hora|'.$request->ip()),
+        ]);
 
         // `User` no lleva Global Scope (la autenticación lo consulta antes de que haya inquilino):
         // la ruta busca solo entre los usuarios de la organización en la que se actúa. Otro

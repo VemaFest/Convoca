@@ -19,6 +19,10 @@ use App\Http\Controllers\Web\PerfilController;
 use App\Http\Controllers\Web\PlanController;
 use App\Http\Controllers\Web\PlanTarifaController;
 use App\Http\Controllers\Web\PreferenciaController;
+use App\Http\Controllers\Web\PublicoConsultaController;
+use App\Http\Controllers\Web\PublicoEventoController;
+use App\Http\Controllers\Web\PublicoInscripcionController;
+use App\Http\Controllers\Web\PublicoOrganizacionController;
 use App\Http\Controllers\Web\RegistroEntradaController;
 use App\Http\Controllers\Web\SedeController;
 use App\Http\Controllers\Web\TableroComiteController;
@@ -29,6 +33,17 @@ use App\Http\Controllers\Web\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/inicio');
+
+// Portal público (módulo 6): sin sesión, abierto a internet. Todo cuelga de /org/{slug} (RN-34). El middleware
+// `portal` fija la organización desde el slug y `throttle:portal` limita por IP (RNF-09).
+Route::prefix('org/{slug}')->where(['slug' => '[a-z0-9-]+'])->middleware(['throttle:portal', 'portal'])->group(function (): void {
+    Route::get('/', [PublicoOrganizacionController::class, 'cartelera'])->name('portal.cartelera');
+    Route::get('eventos/{evento}', [PublicoEventoController::class, 'show'])->whereNumber('evento')->name('portal.evento');
+    Route::get('eventos/{evento}/inscribirse', [PublicoInscripcionController::class, 'create'])->whereNumber('evento')->name('portal.inscripcion.create');
+    Route::post('eventos/{evento}/inscribirse', [PublicoInscripcionController::class, 'store'])->whereNumber('evento')->middleware('throttle:inscripcion-publica')->name('portal.inscripcion.store');
+    // El código es la credencial (RN-45): 64 alfanuméricos.
+    Route::get('inscripcion/{codigo}', [PublicoConsultaController::class, 'show'])->where('codigo', '[A-Za-z0-9]{64}')->name('portal.consulta');
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

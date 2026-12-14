@@ -576,6 +576,7 @@ feat(portal): exponer API pública limitada y documentar en Postman
 >   la sede muestra las coordenadas y un enlace a OpenStreetMap.
 > - **Y con él, el selector de ubicación con mapa y marcador** en el formulario de sede: se decide una vez, con el
 >   portal delante. Hoy se pegan las coordenadas o el enlace de Google Maps.
+> - **Hecho (13 dic 2026):** el detalle público lleva el mapa incrustado de OpenStreetMap, sin dependencias, y el formulario de sede el selector con Leaflet (`feat(sedes): agregar selector de ubicación en el mapa`, fuera de la secuencia, autorizado por Victor). Leaflet se carga solo al abrirlo y el JavaScript se comprueba a mano.
 > - **La cartelera va en `/org/{slug}` (RN-34, ya decidido):** ninguna ruta del portal cuelga de la raíz, así que no se reservan slugs.
 
 ### Módulo 7 — Gafetes (6 commits)

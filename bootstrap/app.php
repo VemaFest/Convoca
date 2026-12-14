@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ExigeCambioDePassword;
 use App\Http\Middleware\OrganizacionActiva;
+use App\Http\Middleware\PortalDeOrganizacion;
 use App\Http\Middleware\RequiereInquilino;
 use App\Http\Middleware\ResponderEnDialogo;
 use App\Support\Dialogo;
@@ -24,10 +25,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'inquilino' => RequiereInquilino::class,
             'organizacion.activa' => OrganizacionActiva::class,
             'password.cambiada' => ExigeCambioDePassword::class,
+            'portal' => PortalDeOrganizacion::class,
         ]);
 
         // Servidor del diálogo: `Vary`, y el éxito de un envío del diálogo como 204 (ver App\Support\Dialogo).
         $middleware->web(append: [ResponderEnDialogo::class]);
+
+        // El portal fija el inquilino desde el slug antes de resolver ningún modelo de la URL.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: PortalDeOrganizacion::class);
 
         // Antes del binding de modelos: con el scope, un registro sin inquilino daría un 404
         // engañoso en lugar de la invitación a entrar a una organización.

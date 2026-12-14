@@ -104,6 +104,14 @@
     {
       "key": "tarea_id",
       "value": ""
+    },
+    {
+      "key": "org_slug",
+      "value": ""
+    },
+    {
+      "key": "codigo",
+      "value": ""
     }
   ],
   "item": [
@@ -3361,6 +3369,7 @@
                   "  pm.collectionVariables.set('organizacion_id', cuerpo.data.id_organizacion);",
                   "  pm.collectionVariables.set('admin_username', cuerpo.credenciales.username);",
                   "  pm.collectionVariables.set('admin_password', cuerpo.credenciales.password);",
+                  "  pm.collectionVariables.set('org_slug', cuerpo.data.slug);",
                   "}"
                 ]
               }
@@ -19945,6 +19954,564 @@
                 }
               ],
               "body": "{\n  \"message\": \"Sesión cerrada.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Portal público",
+      "description": "Sin token. Corriendo la colección en orden no hay que escribir nada: org_slug lo guarda «Crear organización» y evento_id es el que quedó Abierto. Límite por IP: 120 peticiones por minuto, y 10 inscripciones por minuto (60 por hora).",
+      "item": [
+        {
+          "name": "Cartelera",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/publico/{{org_slug}}/eventos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "publico",
+                "{{org_slug}}",
+                "eventos"
+              ]
+            },
+            "description": "Eventos Abiertos. Filtros: q, tipo, per_page, page."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos"
+                  ]
+                },
+                "description": "Eventos Abiertos. Filtros: q, tipo, per_page, page."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id_evento\": 1,\n      \"nombre_evento\": \"Retiro anual\",\n      \"descripcion\": \"Tres días\",\n      \"tipo\": \"Retiro\",\n      \"fecha_inicio\": \"2027-03-10 08:00\",\n      \"fecha_fin\": \"2027-03-12 17:00\",\n      \"costo\": \"300.00\",\n      \"sede\": {\n        \"nombre\": \"Salón central\",\n        \"direccion\": \"Choluteca\",\n        \"latitud\": \"13.301000\",\n        \"longitud\": \"-87.190000\"\n      },\n      \"logo_url\": null\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"per_page\": 15,\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "404: organización sin portal",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos"
+                  ]
+                },
+                "description": "Eventos Abiertos. Filtros: q, tipo, per_page, page."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detalle del evento",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "publico",
+                "{{org_slug}}",
+                "eventos",
+                "{{evento_id}}"
+              ]
+            },
+            "description": "Con cupos disponibles (null: sin límite) y agenda."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos",
+                    "{{evento_id}}"
+                  ]
+                },
+                "description": "Con cupos disponibles (null: sin límite) y agenda."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id_evento\": 1,\n    \"nombre_evento\": \"Retiro anual\",\n    \"descripcion\": \"Tres días\",\n    \"tipo\": \"Retiro\",\n    \"fecha_inicio\": \"2027-03-10 08:00\",\n    \"fecha_fin\": \"2027-03-12 17:00\",\n    \"costo\": \"300.00\",\n    \"sede\": {\n      \"nombre\": \"Salón central\",\n      \"direccion\": \"Choluteca\",\n      \"latitud\": \"13.301000\",\n      \"longitud\": \"-87.190000\"\n    },\n    \"logo_url\": null\n  },\n  \"cupos_disponibles\": 12,\n  \"agenda\": []\n}"
+            },
+            {
+              "name": "404: no está Abierto o es de otra organización",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos",
+                    "{{evento_id}}"
+                  ]
+                },
+                "description": "Con cupos disponibles (null: sin límite) y agenda."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Inscribirse",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}/inscripcion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "publico",
+                "{{org_slug}}",
+                "eventos",
+                "{{evento_id}}",
+                "inscripcion"
+              ]
+            },
+            "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}/inscripcion",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos",
+                    "{{evento_id}}",
+                    "inscripcion"
+                  ]
+                },
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"codigo\": \"CODIGO_DE_64_CARACTERES\",\n    \"enlace\": \"http://localhost:8000/org/mi-slug/inscripcion/CODIGO_DE_64_CARACTERES\",\n    \"evento\": \"Retiro anual\",\n    \"fecha_inicio\": \"2027-03-10 08:00\",\n    \"estado_evento\": \"Abierto\",\n    \"estado\": \"Pendiente\",\n    \"monto\": \"300.00\",\n    \"total_pagado\": \"0.00\",\n    \"saldo\": \"300.00\",\n    \"estado_pago\": \"Pendiente\"\n  }\n}"
+            },
+            {
+              "name": "422: validación",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}/inscripcion",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos",
+                    "{{evento_id}}",
+                    "inscripcion"
+                  ]
+                },
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Escribí tu identidad o tu correo.\",\n  \"errors\": {\n    \"identidad\": [\n      \"Escribí tu identidad o tu correo.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422: ya inscrito",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}/inscripcion",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos",
+                    "{{evento_id}}",
+                    "inscripcion"
+                  ]
+                },
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Ya hay una inscripción con esos datos para este evento. Si tenés dudas, escribí a contacto@ejemplo.test.\"\n}"
+            },
+            {
+              "name": "429: demasiados envíos",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/{{org_slug}}/eventos/{{evento_id}}/inscripcion",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "{{org_slug}}",
+                    "eventos",
+                    "{{evento_id}}",
+                    "inscripcion"
+                  ]
+                },
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Too Many Attempts.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('codigo', pm.response.json().data.codigo);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar inscripción por código",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/publico/inscripcion/{{codigo}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "publico",
+                "inscripcion",
+                "{{codigo}}"
+              ]
+            },
+            "description": "El código es la credencial. No devuelve datos de la persona."
+          },
+          "response": [
+            {
+              "name": "200",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/inscripcion/{{codigo}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "inscripcion",
+                    "{{codigo}}"
+                  ]
+                },
+                "description": "El código es la credencial. No devuelve datos de la persona."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"codigo\": \"CODIGO_DE_64_CARACTERES\",\n    \"enlace\": \"http://localhost:8000/org/mi-slug/inscripcion/CODIGO_DE_64_CARACTERES\",\n    \"evento\": \"Retiro anual\",\n    \"fecha_inicio\": \"2027-03-10 08:00\",\n    \"estado_evento\": \"Abierto\",\n    \"estado\": \"Pendiente\",\n    \"monto\": \"300.00\",\n    \"total_pagado\": \"0.00\",\n    \"saldo\": \"300.00\",\n    \"estado_pago\": \"Pendiente\"\n  }\n}"
+            },
+            {
+              "name": "404: no existe",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/publico/inscripcion/{{codigo}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "publico",
+                    "inscripcion",
+                    "{{codigo}}"
+                  ]
+                },
+                "description": "El código es la credencial. No devuelve datos de la persona."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
             }
           ]
         }
