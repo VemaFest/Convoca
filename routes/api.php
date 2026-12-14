@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ComiteController;
 use App\Http\Controllers\Api\ComiteMiembroController;
 use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\EventoController;
+use App\Http\Controllers\Api\GafeteController;
 use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PagoController;
@@ -192,6 +193,13 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::post('/inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'exonerar'])->whereNumber('inscripcion')->name('api.inscripciones.exonerar');
         Route::post('/inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
             ->whereNumber('inscripcion')->withTrashed()->name('api.inscripciones.restaurar');
+    });
+
+    // Gafetes (ERS §6.9): solo si el plan de la organización los incluye.
+    Route::middleware(['inquilino', 'plan.gafetes'])->group(function (): void {
+        Route::get('/inscripciones/{inscripcion}/gafete', [GafeteController::class, 'show'])->whereNumber('inscripcion')->name('api.inscripciones.gafete');
+        Route::post('/inscripciones/{inscripcion}/regenerar-qr', [GafeteController::class, 'regenerar'])->whereNumber('inscripcion')->name('api.inscripciones.regenerar-qr');
+        Route::post('/eventos/{evento}/gafetes', [GafeteController::class, 'lote'])->whereNumber('evento')->name('api.eventos.gafetes');
     });
 
     // Asistencia (ERS §6.6): escanear, buscar en la puerta, listar y anular.

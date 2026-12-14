@@ -17524,6 +17524,265 @@
       ]
     },
     {
+      "name": "Gafetes",
+      "item": [
+        {
+          "name": "Gafete de una inscripción",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{pago_inscripcion_id}}/gafete?formato=credencial",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{pago_inscripcion_id}}",
+                "gafete"
+              ],
+              "query": [
+                {
+                  "key": "formato",
+                  "value": "credencial"
+                }
+              ]
+            },
+            "description": "Devuelve un PDF. formato: credencial o media_carta. Exige que el plan de la organización incluya gafetes."
+          },
+          "response": [
+            {
+              "name": "200 El PDF",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pagos/{{pago_id}}/recibo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pagos",
+                    "{{pago_id}}",
+                    "recibo"
+                  ]
+                },
+                "description": "PDF con el saldo que quedó después de ese pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "(el recibo en PDF)"
+            }
+          ]
+        },
+        {
+          "name": "Gafetes de un evento",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/gafetes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "gafetes"
+              ]
+            },
+            "description": "Devuelve un PDF con hasta 100 gafetes. filtro: confirmadas, todas o sin_saldo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filtro\": \"confirmadas\",\n  \"formato\": \"media_carta\",\n  \"parte\": 1\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 El PDF",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pagos/{{pago_id}}/recibo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pagos",
+                    "{{pago_id}}",
+                    "recibo"
+                  ]
+                },
+                "description": "PDF con el saldo que quedó después de ese pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "(el recibo en PDF)"
+            }
+          ]
+        },
+        {
+          "name": "Regenerar el código QR",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{pago_inscripcion_id}}/regenerar-qr",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{pago_inscripcion_id}}",
+                "regenerar-qr"
+              ]
+            },
+            "description": "Solo el Administrador. El gafete y el enlace anteriores dejan de funcionar."
+          },
+          "response": [
+            {
+              "name": "200 El PDF",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pagos/{{pago_id}}/recibo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pagos",
+                    "{{pago_id}}",
+                    "recibo"
+                  ]
+                },
+                "description": "PDF con el saldo que quedó después de ese pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "(el recibo en PDF)"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Miembros de comité",
       "description": "El equipo de un comité (RF-M5-02). Va después de Participantes porque necesita uno.",
       "item": [
