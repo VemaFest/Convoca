@@ -3,11 +3,9 @@
 @section('titulo', 'Contactos de '.$participante->nombreCompleto())
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('participantes.index') }}">Participantes</a> / <a href="{{ route('participantes.show', $participante) }}">{{ $participante->nombreCompleto() }}</a> / <span aria-current="page">Contactos de emergencia</span>
-    </nav>
+    @include('participantes._encabezado', ['participante' => $participante, 'pestana' => 'contactos'])
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <h1 class="text-2xl font-bold">Contactos de emergencia</h1>
+        <h2 class="text-xl font-bold">Contactos de emergencia</h2>
         <div class="flex flex-wrap items-center gap-3">
             @can('viewTrash', App\Models\ContactoEmergencia::class)
                 <a href="{{ route('participantes.contactos.papelera', $participante) }}" class="btn btn-secondary">Papelera</a>

@@ -7,6 +7,8 @@
 </div>
 
 <div class="field-grid">
+    <h2 class="section-title field-wide mb-0">Quién es</h2>
+
     <x-ui.field name="nombres" label="Nombres" required>
         <input id="nombres" name="nombres" type="text" class="input" maxlength="100" required value="{{ old('nombres', $participante->nombres) }}"
                @error('nombres') aria-invalid="true" aria-describedby="nombres-error" @enderror>
@@ -31,17 +33,20 @@
                @error('fecha_nacimiento') aria-invalid="true" aria-describedby="fecha_nacimiento-error" @enderror>
     </x-ui.field>
 
-    <x-ui.field name="identidad" label="Identidad">
+    <x-ui.field name="identidad" label="Identidad" help="Con la identidad o el correo, el portal reconoce a la persona y no la duplica.">
         <input id="identidad" name="identidad" type="text" class="input" maxlength="20" value="{{ old('identidad', $participante->identidad) }}"
-               @error('identidad') aria-invalid="true" aria-describedby="identidad-error" @enderror>
+               aria-describedby="identidad-ayuda @error('identidad') identidad-error @enderror"
+               @error('identidad') aria-invalid="true" @enderror>
     </x-ui.field>
 
-    <x-ui.field name="telefono" label="Teléfono">
+    <h2 class="section-title field-wide mb-0 mt-2">Cómo se la contacta</h2>
+
+    <x-ui.field name="telefono" label="Teléfono" class="field-row">
         <input id="telefono" name="telefono" type="tel" class="input" maxlength="20" value="{{ old('telefono', $participante->telefono) }}"
                @error('telefono') aria-invalid="true" aria-describedby="telefono-error" @enderror>
     </x-ui.field>
 
-    <x-ui.field name="correo_electronico" label="Correo electrónico" class="field-wide">
+    <x-ui.field name="correo_electronico" label="Correo electrónico">
         <input id="correo_electronico" name="correo_electronico" type="email" class="input" maxlength="100" value="{{ old('correo_electronico', $participante->correo_electronico) }}"
                @error('correo_electronico') aria-invalid="true" aria-describedby="correo_electronico-error" @enderror>
     </x-ui.field>

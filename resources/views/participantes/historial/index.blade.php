@@ -3,12 +3,9 @@
 @section('titulo', 'Historial de '.$participante->nombreCompleto())
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('participantes.index') }}">Participantes</a> / <a href="{{ route('participantes.show', $participante) }}">{{ $participante->nombreCompleto() }}</a> / <span aria-current="page">Historial</span>
-    </nav>
+    @include('participantes._encabezado', ['participante' => $participante, 'pestana' => 'historial'])
     <div class="mb-6">
-        <h1 class="text-2xl font-bold">Historial de eventos</h1>
-        <p class="mt-1 text-meta text-ink-muted">{{ $participante->nombreCompleto() }}</p>
+        <h2 class="text-xl font-bold">Historial de eventos</h2>
     </div>
 
     <form data-list-form data-region="lista-historial" method="get" class="list-filters">
