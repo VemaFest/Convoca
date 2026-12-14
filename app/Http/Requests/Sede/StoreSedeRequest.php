@@ -32,7 +32,14 @@ class StoreSedeRequest extends FormRequest
             return $datos;
         }
 
-        return array_merge($datos, CoordenadasPegadas::partir($this->input('coordenadas_pegadas')) ?? []);
+        $pegado = $this->input('coordenadas_pegadas');
+
+        // Sin nombre escrito, el del lugar que trae el enlace. Con JavaScript ya viene puesto.
+        if (blank($datos['nombre_sede'] ?? null) && ($nombre = CoordenadasPegadas::nombre($pegado)) !== null) {
+            $datos['nombre_sede'] = $nombre;
+        }
+
+        return array_merge($datos, CoordenadasPegadas::partir($pegado) ?? []);
     }
 
     /**

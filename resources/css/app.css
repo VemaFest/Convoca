@@ -281,6 +281,12 @@
   .input-group .addon    { @apply flex items-center rounded-l-control border border-r-0 border-border-control bg-surface-sunken px-3 text-sm text-ink-muted; }
   .input-group .input    { @apply rounded-l-none; }
 
+  /* Resultado de la búsqueda de un lugar (selector-mapa.js): el texto es largo y baja de línea. */
+  .resultado-lugar {
+    @apply flex min-h-control w-full cursor-pointer items-center rounded-control border border-border bg-surface px-3 py-2
+           text-left text-sm text-ink hover:border-accent hover:bg-accent-soft;
+  }
+
   /* ---------------------------------------------------------------- Superficies */
   /* Sombra suave en lugar de borde. El borde transparente conserva el tamaño y aparece en modo de alto contraste */
   .card         { @apply rounded-card border border-border bg-surface shadow-card; }
