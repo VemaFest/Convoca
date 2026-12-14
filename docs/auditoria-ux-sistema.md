@@ -1,6 +1,6 @@
 # Auditoría de la interfaz con el tema «Horario de andén»
 
-14 de diciembre de 2026. Solo documenta: nada de lo de abajo está corregido.
+14 de diciembre de 2026. Los hallazgos 1 a 7 se corrigieron el mismo día, después de medir; siguen abiertos el 8 y el 9. El puntaje es el de antes de corregir.
 
 **Cómo se midió:** Edge sin ventana contra una copia de la base, a 1280 y 375 px, con Superadministrador, Administrador de organización y visitante (220 capturas en `.impeccable/review/sistema/`), más el detector de `impeccable` sobre vistas y CSS. Contraste medido solo en texto sobre fondo liso (no en los gráficos SVG). No se probó en un teléfono físico, con lector de pantalla ni con los demás roles.
 

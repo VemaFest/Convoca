@@ -12,6 +12,7 @@
                 <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100"
                        placeholder="Nombre del evento">
             </div>
+            <x-ui.mas-filtros />
             <div class="filter-item">
                 <label for="tipo" class="label">Tipo de evento</label>
                 <select id="tipo" name="tipo" class="select">
@@ -29,7 +30,7 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Aplicar</button>
+            <button type="submit" class="btn btn-secondary">Aplicar</button>
             <a href="{{ route('portal.cartelera', $organizacion->slug) }}" class="btn btn-secondary">Limpiar</a>
         </form>
 

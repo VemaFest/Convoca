@@ -17,23 +17,6 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            @can('ver-panel')
-                <a href="{{ route('eventos.dashboard', $evento) }}" class="btn btn-secondary">Panel</a>
-            @endcan
-            @can('viewAny', App\Models\Inscripcion::class)
-                <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="btn btn-secondary">Inscripciones</a>
-            @endcan
-            @can('generarGafetes', App\Models\Inscripcion::class)
-                @unless (! app(App\Services\GafetePdfService::class)->incluidosEnElPlan() || $evento->id_estado_evento === App\Models\EstadoEvento::CANCELADO || $evento->id_estado_evento === App\Models\EstadoEvento::BORRADOR)
-                    <a href="{{ route('eventos.gafetes', $evento) }}" class="btn btn-secondary">Gafetes</a>
-                @endunless
-            @endcan
-            @can('viewAny', App\Models\ActividadEvento::class)
-                <a href="{{ route('eventos.actividades.index', $evento) }}" class="btn btn-secondary">Agenda</a>
-            @endcan
-            @can('viewAny', App\Models\ComiteEvento::class)
-                <a href="{{ route('eventos.comites.index', $evento) }}" class="btn btn-secondary">Comités</a>
-            @endcan
             @can('create', App\Models\Inscripcion::class)
                 @if ($evento->admiteInscripciones())
                     <a href="{{ route('eventos.inscripciones.create', $evento) }}" class="btn btn-primary">Inscribir participante</a>
@@ -41,19 +24,42 @@
             @endcan
             @can('cambiarEstado', $evento)
                 @foreach ($siguientes as $estado)
-                    <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => $estado]) }}" class="btn btn-secondary" data-dialogo>{{ config('convoca.cambios_de_estado_evento.'.$estado.'.accion') }}</a>
+                    @if ($estado !== App\Models\EstadoEvento::CANCELADO)
+                        <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => $estado]) }}" class="btn btn-secondary" data-dialogo>{{ config('convoca.cambios_de_estado_evento.'.$estado.'.accion') }}</a>
+                    @endif
                 @endforeach
-            @endcan
-            @can('duplicar', $evento)
-                <a href="{{ route('eventos.duplicar', $evento) }}" class="btn btn-secondary" data-dialogo>Duplicar</a>
             @endcan
             @can('update', $evento)
                 @unless ($evento->esSoloLectura())
                     <a href="{{ route('eventos.edit', $evento) }}" class="btn btn-secondary" data-dialogo>Editar</a>
                 @endunless
             @endcan
+            @can('duplicar', $evento)
+                <a href="{{ route('eventos.duplicar', $evento) }}" class="btn btn-secondary" data-dialogo>Duplicar</a>
+            @endcan
+            @can('generarGafetes', App\Models\Inscripcion::class)
+                @unless (! app(App\Services\GafetePdfService::class)->incluidosEnElPlan() || $evento->id_estado_evento === App\Models\EstadoEvento::CANCELADO || $evento->id_estado_evento === App\Models\EstadoEvento::BORRADOR)
+                    <a href="{{ route('eventos.gafetes', $evento) }}" class="btn btn-secondary">Gafetes</a>
+                @endunless
+            @endcan
         </div>
     </div>
+
+    <nav class="tabs" aria-label="Secciones del evento">
+        <a href="{{ route('eventos.show', $evento) }}" class="tab" aria-current="page">Datos</a>
+        @can('ver-panel')
+            <a href="{{ route('eventos.dashboard', $evento) }}" class="tab">Panel</a>
+        @endcan
+        @can('viewAny', App\Models\Inscripcion::class)
+            <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="tab">Inscripciones</a>
+        @endcan
+        @can('viewAny', App\Models\ActividadEvento::class)
+            <a href="{{ route('eventos.actividades.index', $evento) }}" class="tab">Agenda</a>
+        @endcan
+        @can('viewAny', App\Models\ComiteEvento::class)
+            <a href="{{ route('eventos.comites.index', $evento) }}" class="tab">Comités</a>
+        @endcan
+    </nav>
 
     <section class="card card-body w-full max-w-form" aria-labelledby="datos-evento">
         <h2 id="datos-evento" class="section-title">Datos del evento</h2>
@@ -96,4 +102,13 @@
             </div>
         </dl>
     </section>
+
+    @can('cambiarEstado', $evento)
+        @if (collect($siguientes)->contains(App\Models\EstadoEvento::CANCELADO))
+            <div class="zona-peligro mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <p class="text-ink-muted">Cancelarlo lo deja de solo lectura. No se puede deshacer.</p>
+                <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => App\Models\EstadoEvento::CANCELADO]) }}" class="btn btn-secondary" data-dialogo>Cancelar evento</a>
+            </div>
+        @endif
+    @endcan
 @endsection

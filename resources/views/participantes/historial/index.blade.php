@@ -16,6 +16,7 @@
             <label for="q" class="label">Buscar</label>
             <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100" placeholder="Nombre del evento">
         </div>
+        <x-ui.mas-filtros />
         <div class="filter-item">
             <label for="estado" class="label">Estado</label>
             <select id="estado" name="estado" class="select">
@@ -33,7 +34,7 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Aplicar</button>
+        <button type="submit" class="btn btn-secondary">Aplicar</button>
         <a href="{{ route('participantes.historial', $participante) }}" class="btn btn-secondary">Limpiar</a>
     </form>
 

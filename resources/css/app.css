@@ -321,6 +321,11 @@
   .filter-search      { @apply min-w-0 flex-[1_1_15rem]; }  /* Buscar: el más ancho */
   .filter-item        { @apply min-w-0 flex-[1_1_40%] sm:flex-[0_1_11rem]; }  /* select de catálogo, fecha */
   .filter-item-sm     { @apply min-w-0 flex-[1_1_40%] sm:flex-[0_1_7rem]; }   /* Por página */
+  .mas-filtros        { @apply sm:hidden; }
+  .mas-filtros[open]  { flex-basis: 100%; }
+  @media (width < 40rem) {
+    .list-filters:has(> .mas-filtros:not([open])) > :is(.filter-item, .filter-item-sm) { display: none; }
+  }
 
   /* ---------------------------------------------------------------- Tabla (dentro de _tabla.blade.php) */
   /* relative: sin esto, el .sr-only de la columna Acciones escapa del scroll y ensancha la página en móvil */

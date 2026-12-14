@@ -57,12 +57,14 @@ test('por sexo y por edad a la fecha del evento, sin canceladas ni lista de espe
 });
 
 test('llegan dibujadas, con la cifra escrita y sin estilos en línea', function () {
+    // Dos días: con uno solo no hay línea que trazar.
+    ($this->inscribir)('2027-05-04');
     ($this->inscribir)('2027-05-05');
     $admin = User::factory()->deOrganizacion($this->org)->conRol(Rol::AdministradorOrganizacion)->create();
 
     // /inicio dibuja barras por día; el panel de un evento, la línea.
     foreach (['/inicio' => 'class="barra', "/eventos/{$this->evento->id_evento}/dashboard" => '<polyline'] as $ruta => $marca) {
-        $html = $this->actingAs($admin)->get($ruta)->assertOk()->assertSee($marca, false)->assertSee('1 inscripciones')->getContent();
+        $html = $this->actingAs($admin)->get($ruta)->assertOk()->assertSee($marca, false)->assertSee('2 inscripciones')->getContent();
         expect($html)->not->toContain(' style="');
     }
 });
