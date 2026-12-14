@@ -7,21 +7,21 @@
         @yield('cabecera')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-canvas text-ink">
-        <header class="border-b border-border bg-surface">
-            <div class="mx-auto flex w-full max-w-form items-center gap-3 px-4 py-4">
-                <x-ui.org-logo :path="$organizacion->logo_path" :nombre="$organizacion->nombre_organizacion" :size="44" />
-                <a href="{{ route('portal.cartelera', $organizacion->slug) }}" class="inline-flex min-h-control items-center text-lg font-bold">{{ $organizacion->nombre_organizacion }}</a>
+    <body class="portal">
+        <header class="portal-barra">
+            <div class="portal-ancho @yield('ancho', 'max-w-form') flex items-center gap-3 py-2.5">
+                <x-ui.org-logo :path="$organizacion->logo_path" :nombre="$organizacion->nombre_organizacion" :size="40" />
+                <a href="{{ route('portal.cartelera', $organizacion->slug) }}" class="portal-nombre">{{ $organizacion->nombre_organizacion }}</a>
             </div>
         </header>
 
-        <main class="mx-auto flex w-full max-w-form flex-col gap-6 px-4 py-8">
+        <main class="portal-ancho @yield('ancho', 'max-w-form') flex flex-1 flex-col gap-6 py-8 sm:py-10">
             <x-ui.flash />
             @yield('contenido')
         </main>
 
-        <footer class="mx-auto w-full max-w-form px-4 pb-8 text-meta text-ink-muted">
-            Inscripciones gestionadas con {{ config('app.name') }}.
+        <footer class="portal-ancho @yield('ancho', 'max-w-form') pb-4 text-meta text-ink-muted">
+            <p class="border-t border-border pt-4">Inscripciones gestionadas con {{ config('app.name') }}.</p>
         </footer>
     </body>
 </html>

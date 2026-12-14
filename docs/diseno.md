@@ -439,6 +439,10 @@ Molde **P1**. Arriba el nombre (de la organización o «Plataforma») y la fecha
 
 ---
 
+### 4.13 Portal público
+
+Barra fina `primary` con el logo y el nombre de la organización. La cartelera (`max-w-5xl`) es una tabla de salidas en filas: día y mes, nombre, datos, precio y «Inscribirme», que va directo al formulario; el nombre lleva a la presentación. La presentación del evento es de dos columnas desde `lg`: descripción y lugar a la izquierda, y la `salida` fija a la derecha con fecha, lugar, costo, cupo y el botón. **No muestra la agenda** (pedido de Victor, 14 dic 2026, sobre RF-M6-02); la API pública la sigue entregando. El enlace que se comparte desde el detalle interno del evento es el del formulario.
+
 ### 4.12 Acceso: el gafete
 
 La pantalla de Iniciar sesión usa `layouts/acceso` (las páginas de error siguen en `layouts/minimal`). Fondo `primary`; a la izquierda, el sello, el titular y una línea que dice qué se hace en Convoca; a la derecha, el formulario como gafete: cinta amarilla con la ranura del cordón, cuerpo blanco y talón perforado. En menos de `lg` se apila. Es la única pantalla donde el amarillo identifica la marca en vez de señalar lo actual, y la única tarjeta con sombra además del diálogo. Clases `.acceso-*` y `.gafete*` en `app.css`.

@@ -28,8 +28,8 @@ beforeEach(function () {
     $this->actingAs($this->admin);
 });
 
-test('en Borrador ofrece abrirlo; abierto, el enlace público para compartir', function () {
-    $enlace = route('portal.evento', [$this->org->slug, $this->evento]);
+test('en Borrador ofrece abrirlo; abierto, el enlace al formulario para compartir', function () {
+    $enlace = 'value="'.route('portal.inscripcion.create', [$this->org->slug, $this->evento]).'"';
 
     $this->get(route('eventos.show', $this->evento))->assertSee('Todavía no recibe inscripciones')->assertDontSee($enlace, false);
 

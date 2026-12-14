@@ -19,7 +19,6 @@ class PublicoEventoController extends Controller
 
         return view('portal.evento', [
             'evento' => $evento,
-            'actividades' => $evento->actividades()->orderBy('fecha_hora_inicio')->orderBy('id_actividad')->get(),
             'cuposDisponibles' => $cupo->disponibles($evento),
         ]);
     }
