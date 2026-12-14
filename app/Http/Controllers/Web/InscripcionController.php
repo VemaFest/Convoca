@@ -18,6 +18,7 @@ use App\Queries\ParticipanteQuery;
 use App\Services\CupoService;
 use App\Services\EstadoInscripcionService;
 use App\Services\InscripcionService;
+use App\Services\PagoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -35,7 +36,7 @@ class InscripcionController extends Controller
         // Petición AJAX del listado dinámico: solo la parcial.
         return $request->ajax()
             ? view('inscripciones._tabla', $datos)
-            : view('inscripciones.index', $datos + ['confirmados' => $cupo->confirmados($evento), 'estados' => EstadoInscripcion::orderBy('id_estado_inscripcion')->pluck('nombre_estado_inscripcion', 'id_estado_inscripcion')]);
+            : view('inscripciones.index', $datos + ['confirmados' => $cupo->confirmados($evento), 'enEspera' => $evento->inscripciones()->where('id_estado_inscripcion', EstadoInscripcion::LISTA_ESPERA)->count(), 'estados' => EstadoInscripcion::orderBy('id_estado_inscripcion')->pluck('nombre_estado_inscripcion', 'id_estado_inscripcion')]);
     }
 
     /**
@@ -71,12 +72,12 @@ class InscripcionController extends Controller
             : $respuesta;
     }
 
-    public function show(Inscripcion $inscripcion, InscripcionQuery $consulta, EstadoInscripcionService $estados): View
+    public function show(Inscripcion $inscripcion, InscripcionQuery $consulta, EstadoInscripcionService $estados, PagoService $pagos): View
     {
         Gate::authorize('view', $inscripcion);
         $inscripcion = $consulta->conSaldo($inscripcion)->load(['evento.estado', 'participante', 'estado']);
 
-        return view('inscripciones.show', ['inscripcion' => $inscripcion, 'acciones' => $estados->acciones($inscripcion)]);
+        return view('inscripciones.show', ['inscripcion' => $inscripcion, 'acciones' => $estados->acciones($inscripcion), 'cobrable' => $pagos->admiteCobro($inscripcion, $inscripcion->evento)]);
     }
 
     public function estado(CambiarEstadoInscripcionRequest $request, Inscripcion $inscripcion, EstadoInscripcionService $estados): RedirectResponse

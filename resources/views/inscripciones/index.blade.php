@@ -9,10 +9,15 @@
             <h2 class="text-xl font-bold">Inscripciones</h2>
             <p class="mt-1 text-meta text-ink-muted">
                 {{ $confirmados }} {{ $confirmados === 1 ? 'confirmada' : 'confirmadas' }} · {{ $evento->cupo === null ? 'sin límite de cupo' : 'cupo de '.$evento->cupo }}
+                @if (! $evento->admiteInscripciones())
+                    · solo se inscribe con el evento Abierto
+                @endif
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('eventos.inscripciones.index', ['evento' => $evento, 'estado' => App\Models\EstadoInscripcion::LISTA_ESPERA]) }}" class="btn btn-secondary">Lista de espera</a>
+            @if ($enEspera > 0)
+                <a href="{{ route('eventos.inscripciones.index', ['evento' => $evento, 'estado' => App\Models\EstadoInscripcion::LISTA_ESPERA]) }}" class="btn btn-secondary">Lista de espera ({{ $enEspera }})</a>
+            @endif
             <a href="{{ route('eventos.asistencia', $evento) }}" class="btn btn-secondary">Asistencia</a>
             @can('viewTrash', App\Models\Inscripcion::class)
                 <a href="{{ route('eventos.inscripciones.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>

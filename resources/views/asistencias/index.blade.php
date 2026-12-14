@@ -3,13 +3,22 @@
 @section('titulo', 'Asistencia de '.$evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('registro-entrada.index') }}">Registro de entrada</a> / <span aria-current="page">Asistencia</span>
-    </nav>
+    {{-- Quien solo registra entradas no ve el evento: para esa persona quedan las migas de siempre. --}}
+    @can('view', $evento)
+        @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'inscripciones'])
+        @php($titulo = 'h2')
+    @else
+        <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
+            <a href="{{ route('registro-entrada.index') }}">Registro de entrada</a> / <span aria-current="page">Asistencia</span>
+        </nav>
+        @php($titulo = 'h1')
+    @endcan
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">Asistencia</h1>
-            <p class="mt-1 text-meta text-ink-muted">{{ $evento->nombre_evento }}</p>
+            <{{ $titulo }} class="{{ $titulo === 'h1' ? 'text-2xl' : 'text-xl' }} font-bold">Asistencia</{{ $titulo }}>
+            @cannot('view', $evento)
+                <p class="mt-1 text-meta text-ink-muted">{{ $evento->nombre_evento }}</p>
+            @endcannot
             <p class="mt-1 text-meta text-ink-muted">
                 Presentes: {{ $totales['presentes'] }} · Ausentes: {{ $totales['confirmadas'] - $totales['presentes'] }} · Confirmadas: {{ $totales['confirmadas'] }}
             </p>

@@ -37,7 +37,7 @@
                     <form method="POST" action="{{ route('registro-entrada.store', $evento) }}" data-lector-formulario>
                         @csrf
                         <label for="codigo_qr" class="label">Código del gafete</label>
-                        <input id="codigo_qr" name="codigo_qr" class="input" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false" data-lector-codigo>
+                        <input id="codigo_qr" name="codigo_qr" class="input" maxlength="64" required autofocus autocomplete="off" autocapitalize="off" spellcheck="false" data-lector-codigo>
                         @error('codigo_qr')
                             <p class="help text-danger-fg">{{ $message }}</p>
                         @enderror

@@ -8,6 +8,7 @@ use App\Http\Requests\Participante\StoreParticipanteRequest;
 use App\Http\Requests\Participante\UpdateParticipanteRequest;
 use App\Models\EstadoEvento;
 use App\Models\EstadoInscripcion;
+use App\Models\Evento;
 use App\Models\Participante;
 use App\Models\Sexo;
 use App\Queries\ParticipanteQuery;
@@ -51,6 +52,14 @@ class ParticipanteController extends Controller
 
         // Falta el contacto de emergencia: el alta continúa en la persona (también desde el diálogo).
         $request->session()->flash(Dialogo::NAVEGAR, true);
+
+        // Vino desde «Inscribir»: sigue en la confirmación, que autoriza por su cuenta. El evento se busca con el scope.
+        $evento = $request->integer('inscribir_en') > 0 ? Evento::query()->find($request->integer('inscribir_en')) : null;
+
+        if ($evento !== null) {
+            return redirect()->route('eventos.inscripciones.create', ['evento' => $evento, 'participante' => $participante->getKey()])
+                ->with('ok', "Participante «{$participante->nombreCompleto()}» registrado. Falta confirmar la inscripción.");
+        }
 
         return redirect()->route('participantes.show', $participante)->with('ok', "Participante «{$participante->nombreCompleto()}» registrado.");
     }

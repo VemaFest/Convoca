@@ -26,7 +26,7 @@
             <tbody>
                 @foreach ($inscripciones as $inscripcion)
                     <tr>
-                        <td><div class="cell-title">{{ $inscripcion->participante->nombreCompleto() }}</div></td>
+                        <td><div class="cell-title"><a href="{{ route('inscripciones.show', $inscripcion) }}" class="inline-flex min-h-control items-center">{{ $inscripcion->participante->nombreCompleto() }}</a></div></td>
                         <td data-label="Estado"><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></td>
                         <td data-label="Pago"><x-ui.badge :tono="config('convoca.tonos.estado_pago.'.$inscripcion->estado_pago, 'neutral')">{{ $inscripcion->estado_pago }}</x-ui.badge></td>
                         <td class="num hidden md:table-cell">L {{ number_format((float) $inscripcion->saldo, 2) }}</td>
@@ -42,7 +42,6 @@
                                     </form>
                                 @endif
                             @endcan
-                            <a href="{{ route('inscripciones.show', $inscripcion) }}" class="btn-link">Ver</a>
                         </td>
                     </tr>
                 @endforeach

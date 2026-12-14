@@ -6,6 +6,11 @@
     @endif
 </div>
 
+{{-- Quien viene de «Inscribir» vuelve ahí después de guardar. --}}
+@if (old('inscribir_en', request()->query('inscribir_en')))
+    <input type="hidden" name="inscribir_en" value="{{ old('inscribir_en', request()->query('inscribir_en')) }}">
+@endif
+
 <div class="field-grid">
     <h2 class="section-title field-wide mb-0">Quién es</h2>
 
