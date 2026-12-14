@@ -25,13 +25,13 @@
 
         <div class="flex min-h-control items-center gap-3">
             <input id="incluye_gafetes" type="checkbox" name="incluye_gafetes" value="1" class="checkbox"
-                   @checked(old('incluye_gafetes', $plan->incluye_gafetes))>
+                   @checked(session()->hasOldInput() ? old('incluye_gafetes') : $plan->incluye_gafetes)>
             <label for="incluye_gafetes" class="text-sm">Gafetes con código QR</label>
         </div>
 
         <div class="flex min-h-control items-center gap-3">
             <input id="incluye_informes" type="checkbox" name="incluye_informes" value="1" class="checkbox"
-                   @checked(old('incluye_informes', $plan->incluye_informes))>
+                   @checked(session()->hasOldInput() ? old('incluye_informes') : $plan->incluye_informes)>
             <label for="incluye_informes" class="text-sm">Informes y exportaciones</label>
         </div>
     </fieldset>

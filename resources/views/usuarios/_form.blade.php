@@ -47,7 +47,7 @@
             @foreach ($rolesAsignables as $rol)
                 <label class="flex items-center gap-3">
                     <input type="checkbox" name="roles[]" value="{{ $rol->value }}" class="checkbox"
-                           @checked(in_array($rol->value, old('roles', $rolesDelUsuario), true))>
+                           @checked(in_array($rol->value, session()->hasOldInput() ? (array) old('roles') : $rolesDelUsuario, true))>
                     <span>{{ $rol->value }}</span>
                 </label>
             @endforeach

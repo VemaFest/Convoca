@@ -79,7 +79,7 @@ async function crear(lienzo, formulario) {
         const esta = ++marca;
         try {
             const lugar = await consultar('reverse', { lat: lat.toFixed(6), lon: lng.toFixed(6) });
-            if (esta === marca) proponer(formulario.querySelector('#direccion'), lugar.display_name);
+            if (esta === marca) proponer(formulario.querySelector('[name="direccion"]'), lugar.display_name);
         } catch {
             // Sin dirección.
         }
@@ -129,9 +129,9 @@ async function buscar(zona) {
             opcion.addEventListener('click', async () => {
                 const formulario = boton.form;
                 lista.replaceChildren();
-                proponer(formulario.querySelector('#direccion'), lugar.display_name, true);
+                proponer(formulario.querySelector('[name="direccion"]'), lugar.display_name, true);
                 // Un resultado sin nombre propio (una dirección) usa su primer tramo.
-                proponer(formulario.querySelector('#nombre_sede'), lugar.name || lugar.display_name.split(',')[0], true);
+                proponer(formulario.querySelector('[name="nombre_sede"]'), lugar.name || lugar.display_name.split(',')[0], true);
                 (await abrirMapa(zona))?.irA(Number(lugar.lat), Number(lugar.lon));
                 estado.textContent = 'Listo: quedaron el nombre, la dirección y el punto. Si hace falta, tocá el mapa para ajustarlo.';
             });
@@ -185,13 +185,13 @@ function completarLoPegado(campo) {
     clearTimeout(esperaDePegado);
     if (!punto) return;
 
-    proponer(formulario.querySelector('#nombre_sede'), nombreDeEnlace(campo.value), true);
+    proponer(formulario.querySelector('[name="nombre_sede"]'), nombreDeEnlace(campo.value), true);
     esperaDePegado = setTimeout(async () => {
         // Si las coordenadas se tocaron a mano, lo pegado ya no manda.
         if (campoDe(formulario, 'latitud').value !== punto.latitud || campoDe(formulario, 'longitud').value !== punto.longitud) return;
         try {
             const lugar = await consultar('reverse', { lat: punto.latitud, lon: punto.longitud });
-            if (partir(campo.value)?.latitud === punto.latitud) proponer(formulario.querySelector('#direccion'), lugar.display_name);
+            if (partir(campo.value)?.latitud === punto.latitud) proponer(formulario.querySelector('[name="direccion"]'), lugar.display_name);
         } catch {
             // Sin dirección.
         }

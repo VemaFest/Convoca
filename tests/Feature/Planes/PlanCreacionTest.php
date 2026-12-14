@@ -141,3 +141,13 @@ test('la política deja crear al Superadministrador', function () {
     expect($this->superadmin->can('create', Plan::class))->toBeTrue()
         ->and($this->superadmin->can('viewAny', Plan::class))->toBeTrue();
 });
+
+test('al editar, lo desmarcado sigue desmarcado cuando el formulario vuelve con un error', function () {
+    $plan = Plan::factory()->create(['incluye_gafetes' => true]);
+
+    $this->from(route('planes.edit', $plan))
+        ->followingRedirects()
+        ->put(route('planes.update', $plan), ['nombre_plan' => ''])
+        ->assertOk()
+        ->assertDontSee('checked', false);
+});
