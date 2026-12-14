@@ -35,6 +35,29 @@
         @endcan
     </div>
 
+    @can('gafete', $inscripcion)
+        @if (app(App\Services\GafetePdfService::class)->incluidosEnElPlan() && app(App\Services\GafetePdfService::class)->disponible($inscripcion))
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                <a href="{{ route('inscripciones.gafete-recepcion', $inscripcion) }}" class="btn btn-secondary">Gafete de recepción</a>
+                <a href="{{ route('inscripciones.gafete', $inscripcion) }}" class="btn btn-secondary">Entrada con QR</a>
+                @if (app(App\Services\EnviarGafeteService::class)->puedeEnviar($inscripcion))
+                    <form method="POST" action="{{ route('inscripciones.enviar-gafete', $inscripcion) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-secondary">Enviar entrada por correo</button>
+                    </form>
+                @elseif (blank($inscripcion->participante->correo_electronico))
+                    <span class="help">Sin correo registrado: no se le puede enviar la entrada.</span>
+                @endif
+            </div>
+        @endif
+    @endcan
+
+    @can('regenerarQr', $inscripcion)
+        @if (app(App\Services\GafetePdfService::class)->incluidosEnElPlan() && $inscripcion->id_estado_inscripcion !== App\Models\EstadoInscripcion::CANCELADA && $inscripcion->evento->id_estado_evento !== App\Models\EstadoEvento::CANCELADO)
+            <p class="mb-4"><a href="{{ route('inscripciones.confirmar-qr', $inscripcion) }}" class="btn-link" data-dialogo>¿Se perdió el gafete? Regenerar el código</a></p>
+        @endif
+    @endcan
+
     @can('viewAny', App\Models\Pago::class)
         <p class="mb-4"><a href="{{ route('inscripciones.pagos.index', $inscripcion) }}" class="btn btn-primary">Pagos</a></p>
     @endcan

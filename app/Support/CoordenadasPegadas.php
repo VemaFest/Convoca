@@ -53,6 +53,27 @@ final class CoordenadasPegadas
         return null;
     }
 
+    /**
+     * El nombre del lugar que trae un enlace de Google Maps (`/maps/place/El+Nombre/…`), o null si no trae uno: el
+     * par suelto, un enlace sin lugar, o un «lugar» que solo son coordenadas en grados.
+     */
+    public static function nombre(string $texto): ?string
+    {
+        $url = self::enlaceDeMaps(trim($texto));
+
+        if ($url === null || ! preg_match('#^/maps/place/([^/@]+)#', $url['path'] ?? '', $lugar)) {
+            return null;
+        }
+
+        $nombre = trim(urldecode($lugar[1]));
+
+        if ($nombre === '' || str_contains($nombre, '°') || preg_match('/^'.self::NUMERO.'\s*,\s*'.self::NUMERO.'$/', $nombre)) {
+            return null;
+        }
+
+        return mb_substr($nombre, 0, 150);
+    }
+
     /** El enlace del botón «Compartir»: no trae las coordenadas. */
     public static function esEnlaceCorto(string $texto): bool
     {

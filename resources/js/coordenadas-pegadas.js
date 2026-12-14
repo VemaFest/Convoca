@@ -37,6 +37,22 @@ export function partir(entrada) {
     return par(ruta.match(new RegExp(`/@${NUMERO},${NUMERO}(?=[,/]|$)`)));
 }
 
+/** El nombre del lugar que trae un enlace de Google Maps, o null. La regla es `CoordenadasPegadas::nombre`. */
+export function nombreDeEnlace(entrada) {
+    const texto = entrada.trim();
+    try {
+        const url = new URL(/^https?:\/\//i.test(texto) ? texto : `https://${texto}`);
+        const lugar = url.pathname.match(/^\/maps\/place\/([^/@]+)/);
+        if (!HOST_DE_MAPS.test(url.hostname) || !lugar) return null;
+
+        const nombre = decodeURIComponent(lugar[1].replace(/\+/g, ' ')).trim();
+
+        return !nombre || nombre.includes('°') || PAR_SUELTO.test(nombre) ? null : nombre;
+    } catch {
+        return null;
+    }
+}
+
 export function iniciarCoordenadasPegadas() {
     document.addEventListener('input', evento => {
         const campo = evento.target;

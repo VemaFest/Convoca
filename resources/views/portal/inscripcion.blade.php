@@ -64,7 +64,7 @@
             </p>
 
             <div class="mt-4 flex flex-wrap items-center gap-3">
-                <button type="submit" class="btn btn-primary">{{ $lleno ? 'Anotarme en la lista de espera' : 'Inscribirme' }}</button>
+                <button type="submit" class="btn btn-cta">{{ $lleno ? 'Anotarme en la lista de espera' : 'Inscribirme' }}</button>
                 <a href="{{ route('portal.evento', [$organizacion->slug, $evento->id_evento]) }}" class="btn btn-secondary">Volver al evento</a>
             </div>
         </form>

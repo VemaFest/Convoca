@@ -24,7 +24,7 @@ class EstadoInscripcionService
         EstadoInscripcion::CANCELADA => [EstadoInscripcion::PENDIENTE],
     ];
 
-    public function __construct(private CupoService $cupo) {}
+    public function __construct(private CupoService $cupo, private EnviarGafeteService $envio) {}
 
     /**
      * Los estados a los que puede pasar, con el nombre de la acción. Vacío si el evento ya no deja cambiarla.
@@ -63,7 +63,7 @@ class EstadoInscripcionService
         // Fuera de la transacción: la primera lectura de adentro tiene que ser el bloqueo del evento.
         $evento = $inscripcion->evento;
 
-        return DB::transaction(function () use ($inscripcion, $evento, $destino): ?string {
+        $aviso = DB::transaction(function () use ($inscripcion, $evento, $destino): ?string {
             $this->cupo->bloquear($evento);
             $evento->refresh();
             // Con la fila bloqueada: dos peticiones a la vez no deciden sobre el mismo estado viejo.
@@ -103,6 +103,11 @@ class EstadoInscripcionService
 
             return $aviso;
         });
+
+        // Ya confirmada y guardada, le llega su entrada (RF-M7-09). Si quedó en otro estado, no sale nada.
+        $this->envio->alConfirmar($inscripcion);
+
+        return $aviso;
     }
 
     /**

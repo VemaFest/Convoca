@@ -276,7 +276,7 @@ Lo que no se negocia al escribir una vista:
 - **Sin estilos en línea y sin valores arbitrarios** (`text-[15px]`, `p-[13px]`, `#hex`). Si falta un token, se agrega a `:root` en `app.css`; nunca se escribe el valor en la vista.
 - **Las clases de badge se escriben completas** (`badge-success`), nunca armadas (`badge-{$tono}`): Tailwind purga lo que no encuentra escrito. El tono sale de PHP, no de la vista.
 - **El contrato de listado de `isc305` es estructura, no estilo.** El diseño solo agrega clases: no renombrar, mover ni envolver `[data-list-form]`, `[data-list-region]` ni `_tabla.blade.php`.
-- **Primario = tinta `#0F172A`.** El índigo `#4F46E5` señala (enlaces, foco, ítem activo, cifra de KPI), no decora: máximo 10 % de la pantalla y un solo KPI destacado por pantalla.
+- **Primario = azul `#2563EB`** (rediseño del 13 dic 2026, «Azul confianza»). Enlaces `#1D4ED8`. El naranja `#C2410C` (`btn-cta`) es solo para la acción pública de inscribirse. Barra lateral blanca, letra Plus Jakarta Sans. Un solo KPI destacado por pantalla.
 - **`--control-h` no baja de 44 px**, aunque una referencia sea más compacta: el registro de entrada se usa en teléfono.
 - **Todo funciona sin JS**: filtrar, paginar, guardar, borrar, contraer el riel y registrar entrada escribiendo el código.
 - Antes de dar por terminada una pantalla, pasá la lista de revisión de la **sección 10** de `docs/diseno.md`.

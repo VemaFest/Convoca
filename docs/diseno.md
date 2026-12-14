@@ -16,7 +16,7 @@ Este documento manda sobre el mockup. Donde difieren, la sección 9 explica por 
 ## 1. Principios
 
 1. **Se diseña la pantalla número 25, no la primera.** Toda decisión se toma pensando en 25 listados y 25 formularios iguales. Si un detalle obliga a pensar cada vez («¿aquí va con sombra?»), sobra.
-2. **El color lo pone la organización con su logo.** La interfaz es tinta sobre blanco. El índigo de Convoca ocupa entre el 5 y el 10 % de la pantalla: señala (enlaces, foco, selección, el dato destacado), no decora.
+2. **Un azul sereno y un solo acento.** Desde el rediseño del 13 dic 2026 («Azul confianza», hecho con la skill ui-ux-pro-max) la interfaz es blanco y gris claro con azul para actuar y señalar. El logo de la organización sigue siendo su marca; el naranja queda solo para «Inscribirme» en lo público.
 3. **El contrato de `isc305` es estructura, no estilo.** `[data-list-form]`, `[data-list-region]`, `_tabla.blade.php` y los atributos `data-*` no se mueven, no se renombran y no se envuelven para lograr un efecto visual. El diseño solo agrega clases.
 4. **Sin JS, todo funciona.** Cada filtro tiene botón de envío, cada paginación es un enlace, cada borrado tiene una página de confirmación. El JS acelera; no habilita.
 5. **El color nunca es la única señal.** Todo badge lleva texto y todo error lleva mensaje. Contraste mínimo de 4.5:1 en texto y 3:1 en bordes de control (sección 2.1).
@@ -34,7 +34,7 @@ Los nombres de las variables y de las clases no cambian (sección 8). La calibra
 
 ### 2.1 Paleta
 
-Base: escala `slate` de Tailwind, tomada de la referencia de paleta (regla 60-30-10, ajustada; sección 8). Color de Convoca: índigo `#4F46E5`. Botón primario: **tinta**.
+Base: escala `slate`. Color de Convoca: azul `#2563EB`; enlaces `#1D4ED8`; acción pública naranja `#C2410C`.
 
 **Neutros**
 
@@ -56,15 +56,16 @@ Base: escala `slate` de Tailwind, tomada de la referencia de paleta (regla 60-30
 
 | Token | Valor | Uso | Contraste |
 |---|---|---|---|
-| `primary` | `#0F172A` (tinta) | Botón primario, página actual de la paginación, **riel de navegación**, KPI destacado | 17.85:1 con blanco |
-| `primary-hover` | `#334155` | Hover del primario | 10.35:1 |
+| `primary` | `#2563EB` | Botón primario, página actual de la paginación, casillas | 5.17:1 con blanco |
+| `cta` | `#C2410C` | Solo la acción pública (inscribirse), una por pantalla. Hover `#9A3412`. El `#EA580C` que proponía la skill no alcanza con texto blanco | 5.18:1 con blanco |
+| `primary-hover` | `#1D4ED8` | Hover del primario | 6.70:1 |
 | `on-primary` | `#FFFFFF` | Texto sobre primario y destructivo | — |
-| `accent` | `#4F46E5` (índigo) | Enlaces, ítem activo del riel, cifra de KPI, línea del gráfico, día actual, barra de progreso | 6.29:1 (texto sobre blanco y blanco sobre índigo) |
-| `accent-soft` | `#E0E7FF` | Fondo del ítem activo en el menú claro (móvil), avatar | — |
-| `accent-strong` | `#4338CA` | Texto sobre `accent-soft` | 6.41:1 |
-| `focus` | `#4F46E5` | Anillo de foco (2 px, separación de 2 px) | 6.01:1 sobre canvas |
+| `accent` | `#1D4ED8` | Enlaces, pestaña activa, barra de progreso, KPI destacado | 6.70:1 |
+| `accent-soft` | `#DBEAFE` | Fondo del ítem activo del menú (barra lateral y móvil) | — |
+| `accent-strong` | `#1E40AF` | Texto sobre `accent-soft` | 7.15:1 |
+| `focus` | `#2563EB` | Anillo de foco (2 px, separación de 2 px) | 4.9:1 sobre canvas |
 
-Sobre el riel (tinta): texto de enlace en blanco al 72 % → **9.60:1**; subtítulos del KPI destacado en blanco al 75 % → 10.34:1.
+En la barra lateral (blanca): texto en `ink-muted`; el ítem activo en `accent-strong` sobre `accent-soft`. En el KPI destacado (fondo `accent`): subtítulos en blanco al 88 %.
 
 **Semánticos** (badge = texto 800 sobre fondo 100)
 
@@ -81,16 +82,16 @@ Los contrastes se calcularon con la fórmula de WCAG 2.1. Si se cambia un valor,
 
 ### 2.2 Reglas de color
 
-- **Botón primario = tinta, no índigo.** Se comparó en vivo con logos rojo y verde: el índigo en los botones compite con el color de la organización; la tinta no.
-- **El índigo señala, no decora.** Va en enlaces, foco, ítem activo del riel, cifras de KPI, la serie de un gráfico, el día actual y las barras de progreso. No va en fondos de sección, encabezados ni ilustraciones. Presupuesto: 5–10 % de la pantalla.
-- **Un único KPI destacado por pantalla**, en tinta (`card-featured`).
+- **Botón primario = azul.** Uno por pantalla; el resto, secundario o fantasma.
+- **El azul actúa y señala**: botones primarios, enlaces, foco, ítem activo y progreso. No va de fondo de sección.
+- **Un único KPI destacado por pantalla**, en azul (`card-featured`).
 - **Un tono semántico significa lo mismo en toda la app** (tabla de la sección 4.3), también en gráficos: las barras de estado de inscripción usan los mismos verde, ámbar y azul que los badges.
 - **Estados nunca en pastilla sólida con texto blanco.** La referencia los traía así y no pasa contraste (verde 2.5:1, ámbar 2.2:1, rojo 3.8:1).
 - **No se agrega una columna de color por organización.** El esquema solo guarda `logo_path`. Si en el futuro se agrega, el punto de entrada es `--c-accent`, sobrescrito en el `<html>` del layout; ningún componente cambia.
 
 ### 2.3 Tipografía
 
-**Familia:** Inter (400, 500, 600, 700), autohospedada con `@fontsource/inter` o servida por `fonts.bunny.net` (lo que Laravel trae por defecto). Respaldo: `system-ui`. Se escogió Inter por legibilidad a 13–14 px y por sus números tabulares.
+**Familia:** Plus Jakarta Sans (400, 500, 600, 700, 800), servida desde el propio proyecto por `bunny()` en `vite.config.js`. Respaldo: `system-ui`.
 
 **Escala cerrada.** `text-4xl` o `text-[15px]` no existen a propósito. En Tailwind 4 `@theme` es **aditivo**, así que la escala se cierra con `--text-*: initial;` antes de redefinirla; sin esa línea las clases de Tailwind seguirían existiendo y se perdería la garantía.
 
@@ -150,7 +151,7 @@ La densidad de la tabla se ajusta con `--row-py`. `--control-h` **no baja de 44 
 
 ### 2.7 Elevación
 
-- Las tarjetas se separan del fondo con **sombra suave** (`--shadow-card`), no con borde: `0 1px 2px` al 4 % más `0 8px 24px -12px` al 14 %, ambas en tinta. Llevan además un borde transparente, que conserva el tamaño y se vuelve visible en el modo de alto contraste del sistema.
+- Las tarjetas llevan **borde** `border` y una sombra corta (`--shadow-card`), con `--radius-card` de 12 px.
 - Dentro de una tarjeta, las divisiones siguen siendo borde (`border`): filas de tabla, separadores, bloques de agenda.
 - `shadow-overlay` solo en lo que flota: tooltips del riel contraído, menú de usuario y `<dialog>` de confirmación.
 - Sin degradados, salvo el relleno bajo la línea de un gráfico (índigo del 12 % al 0 %). Sin bordes de color a la izquierda en tarjetas.
@@ -190,7 +191,7 @@ Riel de navegación oscuro y contraíble, más el contenido. Tomado de la segund
 **Aviso de «actuando como» (`partials/actuando-como`).** Vive en el **layout**, no en una vista: aparece en todas las pantallas mientras el Superadministrador actúa dentro de una organización, y se perdería si estuviera en una. Va **dentro de la columna de contenido**, anclado a su tope con `.alert-pegado` (`sticky top-4`, mismo margen que el riel). Los `alert` son translúcidos (`bg-…/50`); pegado, el texto que pasa por debajo se vería a través, así que `.alert-pegado` pone un fondo opaco debajo del tono. Lleva el botón «Salir de esta organización». **Entrar no muestra mensaje propio**: el aviso permanente es la confirmación. **Salir sí**, porque ahí el aviso desaparece y no queda nada que confirme la acción.
 
 **Riel (`.rail`)**
-- Fondo tinta, `rounded-card`, fijo con `sticky` y alto de pantalla menos 2 rem. Arriba, el logo de la organización en un `org-logo` de 44 px **con fondo blanco**: así cualquier logo se ve sobre el riel oscuro, sea oscuro, claro o transparente. Esto resuelve el motivo por el que la v0.1 había descartado la barra oscura.
+- Fondo blanco con borde, `rounded-card`, fija con `sticky` y alto de pantalla menos 2 rem. Arriba, el logo de la organización en un `org-logo` de 44 px y su nombre, separados por una línea.
 - Enlaces `.rail-link` con ícono (trazo de 1.8 px, 20 px) y nombre (`.rail-label`). Activo: `aria-current="page"`, fondo índigo y texto blanco.
 - Abajo: notificaciones, usuario y el botón «Contraer menú».
 - **Dos estados**, que decide el servidor con `data-collapsed="true|false"` en el `<nav>`:

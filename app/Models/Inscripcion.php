@@ -74,6 +74,12 @@ class Inscripcion extends ModelBase
         return $token;
     }
 
+    /** El token nunca llega de afuera: ni al crear ni al regenerar (RN-45). Lo guarda quien llama. */
+    public function regenerarCodigo(): void
+    {
+        $this->codigo_qr = self::tokenUnico();
+    }
+
     /**
      * @return array<string, string>
      */

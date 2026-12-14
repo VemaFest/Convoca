@@ -1,5 +1,29 @@
 {{-- Campos de la sede, compartidos por create y edit. Molde F1. --}}
 <div class="field-grid">
+    {{-- Solo con JavaScript (resources/js/selector-mapa.js): sin él quedan los campos de abajo. Va primero: elegir un
+         lugar llena el nombre, la dirección y el punto. --}}
+    <div class="field-wide noscript:hidden" data-mapa-zona>
+        {{-- Sin `name`: no se envía con la sede. --}}
+        <label for="buscar_lugar" class="label">Buscá el lugar por su nombre</label>
+        <div class="flex flex-wrap gap-2">
+            <input id="buscar_lugar" type="search" class="input flex-1" maxlength="200" autocomplete="off"
+                   placeholder="Parque central de Choluteca" data-mapa-busqueda>
+            <button type="button" class="btn btn-secondary" data-mapa-buscar>Buscar</button>
+        </div>
+        <p class="help" role="status" data-mapa-estado></p>
+        <ul class="mt-2 flex flex-col gap-1" data-mapa-resultados></ul>
+        <p class="help">
+            ¿No aparece? <a href="https://www.google.com/maps/search/?api=1&amp;query=Honduras" target="_blank" rel="noopener noreferrer" data-mapa-google>Buscalo en Google Maps</a>,
+            copiá el enlace de la barra de direcciones y pegalo más abajo: el punto, el nombre y la dirección se llenan solos.
+        </p>
+        <button type="button" class="btn btn-secondary mt-3" data-mapa-abrir aria-expanded="false">Elegir en el mapa</button>
+        <div class="mt-3" data-mapa-panel hidden>
+            <div class="isolate h-80 w-full rounded-control border border-border" data-mapa-lienzo></div>
+            <p class="help">Tocá el punto para marcarlo. Con teclado, mové el mapa con las flechas y apretá Enter para marcar el centro.</p>
+        </div>
+        <p class="mt-2 text-meta text-danger-fg" role="alert" data-mapa-aviso></p>
+    </div>
+
     <x-ui.field name="nombre_sede" label="Nombre" required help="Único dentro de tu organización." class="field-wide">
         <input id="nombre_sede" name="nombre_sede" type="text" class="input" maxlength="150" required
                value="{{ old('nombre_sede', $sede->nombre_sede) }}"
@@ -14,7 +38,7 @@
     </x-ui.field>
 
     <x-ui.field name="coordenadas_pegadas" label="Pegá las coordenadas o el enlace de Google Maps" class="field-wide"
-                help="En Google Maps, hacé clic derecho sobre el lugar y copiá las coordenadas que aparecen arriba del menú. Los enlaces cortos del botón Compartir no sirven.">
+                help="De Google Maps, pegá el enlace de la barra de direcciones (trae el nombre) o las coordenadas. Los enlaces cortos del botón Compartir no sirven.">
         <input id="coordenadas_pegadas" name="coordenadas_pegadas" type="text" class="input" maxlength="4000" autocomplete="off" spellcheck="false" data-coordenadas-pegadas
                value="{{ old('coordenadas_pegadas') }}"
                aria-describedby="coordenadas_pegadas-ayuda @error('coordenadas_pegadas') coordenadas_pegadas-error @enderror"
@@ -34,14 +58,4 @@
                aria-describedby="longitud-ayuda @error('longitud') longitud-error @enderror"
                @error('longitud') aria-invalid="true" @enderror>
     </x-ui.field>
-
-    {{-- Solo con JavaScript (resources/js/selector-mapa.js): sin él quedan los campos de arriba. --}}
-    <div class="field-wide noscript:hidden" data-mapa-zona>
-        <button type="button" class="btn btn-secondary" data-mapa-abrir aria-expanded="false">Elegir en el mapa</button>
-        <div class="mt-3" data-mapa-panel hidden>
-            <p class="mb-2 text-meta text-ink-muted">Tocá el lugar para marcarlo. Con teclado, mové el mapa con las flechas y apretá Enter para marcar el centro.</p>
-            <div class="isolate h-80 w-full rounded-control border border-border" data-mapa-lienzo></div>
-        </div>
-        <p class="mt-2 text-meta text-danger-fg" role="alert" data-mapa-aviso></p>
-    </div>
 </div>

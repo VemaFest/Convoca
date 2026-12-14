@@ -4,6 +4,7 @@ use App\Enums\Rol;
 use App\Models\Organizacion;
 use App\Models\Sede;
 use App\Models\User;
+use App\Support\CoordenadasPegadas;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -106,11 +107,40 @@ test('la API no tiene el auxiliar: el campo se ignora', function () {
 });
 
 // El mapa lo dibuja el JavaScript; acá se comprueba lo que el servidor le deja para engancharse, en la página y en el diálogo.
-test('el formulario ofrece elegir en el mapa solo con JavaScript, sin enviar el formulario', function (array $cabeceras) {
+test('el formulario ofrece buscar en el mapa solo con JavaScript, sin enviar el formulario', function (array $cabeceras) {
     $html = $this->get('/sedes/create', $cabeceras)->assertOk()->getContent();
 
     expect($html)->toContain('class="field-wide noscript:hidden" data-mapa-zona')
-        ->toContain('<button type="button" class="btn btn-secondary" data-mapa-abrir aria-expanded="false">')
+        ->toContain('<button type="button" class="btn btn-secondary mt-3" data-mapa-abrir aria-expanded="false">')
         ->toContain('data-mapa-panel hidden')
-        ->toContain('data-mapa-lienzo');
+        ->toContain('data-mapa-lienzo')
+        ->toContain('data-mapa-google>Buscalo en Google Maps</a>')
+        ->toContain('<button type="button" class="btn btn-secondary" data-mapa-buscar>')
+        // El buscador no tiene `name`: lo que se escribe ahí no viaja con la sede.
+        ->toMatch('/<input id="buscar_lugar" type="search"(?![^>]*\sname=)[^>]*data-mapa-busqueda>/');
 })->with(['página' => [[]], 'diálogo' => [['X-Dialogo' => '/sedes/create', 'X-Requested-With' => 'XMLHttpRequest']]]);
+
+test('sin nombre escrito, la sede toma el del lugar que trae el enlace de Google Maps', function () {
+    $this->post('/sedes', ['nombre_sede' => '', 'coordenadas_pegadas' => 'https://www.google.com/maps/place/Catedral+de+la+Inmaculada/@13.30,-87.19,17z'])
+        ->assertSessionHasNoErrors();
+
+    expect(coordenadasDe('Catedral de la Inmaculada'))->toBe(['13.300000', '-87.190000']);
+});
+
+test('el nombre escrito manda sobre el del enlace', function () {
+    $this->post('/sedes', ['nombre_sede' => 'La de siempre', 'coordenadas_pegadas' => 'https://www.google.com/maps/place/Catedral/@13.30,-87.19,17z'])
+        ->assertSessionHasNoErrors();
+
+    expect(DB::table('sedes')->where('nombre_sede', 'La de siempre')->exists())->toBeTrue()
+        ->and(DB::table('sedes')->where('nombre_sede', 'Catedral')->exists())->toBeFalse();
+});
+
+test('lo que no trae nombre de lugar no inventa uno', function (string $pegado) {
+    expect(CoordenadasPegadas::nombre($pegado))->toBeNull();
+})->with([
+    'par suelto' => '13.30, -87.19',
+    'sin lugar' => 'https://www.google.com/maps/@13.30,-87.19,17z',
+    'lugar en grados' => 'https://www.google.com/maps/place/13%C2%B018\'06.0%22N+87%C2%B011\'00.0%22W/@13.30,-87.19',
+    'lugar en coordenadas' => 'https://www.google.com/maps/place/13.30,-87.19/@13.30,-87.19',
+    'otro sitio' => 'https://ejemplo.test/maps/place/Catedral/@13.30,-87.19',
+]);

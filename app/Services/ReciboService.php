@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Models\Inscripcion;
 use App\Models\Organizacion;
 use App\Models\Pago;
+use App\Support\ImagenIncrustada;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as Documento;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * El recibo de un pago (RF-M3-20), compartido por la web y la API.
@@ -31,7 +31,7 @@ class ReciboService
             'pago' => $pago->load('metodo'),
             'inscripcion' => $inscripcion,
             'organizacion' => $organizacion,
-            'logo' => $this->logo($organizacion),
+            'logo' => ImagenIncrustada::dePublico($organizacion->logo_path),
             'saldo' => $this->saldoDespuesDe($pago),
         ];
     }
@@ -47,17 +47,5 @@ class ReciboService
             ->selectRaw('inscripciones.monto - (select coalesce(sum(p.monto), 0) from pagos as p where p.id_inscripcion = inscripciones.id_inscripcion and p.deleted_at is null and p.id_pago <= ?) as saldo', [$pago->getKey()])
             ->firstOrFail()
             ->getAttribute('saldo');
-    }
-
-    /** El logo va incrustado: el generador de PDF no sale a buscar archivos por la red. */
-    private function logo(Organizacion $organizacion): ?string
-    {
-        $disco = Storage::disk('public');
-
-        if ($organizacion->logo_path === null || ! $disco->exists($organizacion->logo_path)) {
-            return null;
-        }
-
-        return 'data:'.$disco->mimeType($organizacion->logo_path).';base64,'.base64_encode($disco->get($organizacion->logo_path));
     }
 }

@@ -48,18 +48,20 @@
   --c-surface-sunken: 241 245 249;  /* #F1F5F9 prefijos de input. Sin texto ink-subtle encima */
   --c-border: 226 232 240;          /* #E2E8F0 bordes decorativos (filas, separadores) */
   --c-border-control: 125 136 154;  /* #7D889A borde de input/select: ≥3:1 sobre blanco y canvas */
-  --c-ink: 15 23 42;                /* #0F172A texto principal («tinta») */
+  --c-ink: 15 23 42;                /* #0F172A texto principal */
   --c-ink-muted: 71 85 105;         /* #475569 texto secundario, etiquetas: 7.6:1 */
   --c-ink-subtle: 100 116 139;      /* #64748B metadatos, placeholder: 4.76:1, solo sobre blanco o canvas */
 
   /* --- Acción y marca --- */
-  --c-primary: 15 23 42;            /* #0F172A botón primario, riel, KPI destacado: tinta */
-  --c-primary-hover: 51 65 85;      /* #334155 */
+  --c-primary: 37 99 235;            /* #2563EB azul: botón primario, selección: blanco encima 5.2:1 */
+  --c-primary-hover: 29 78 216;      /* #1D4ED8 */
   --c-on-primary: 255 255 255;
-  --c-accent: 79 70 229;            /* #4F46E5 índigo Convoca: enlaces, foco, selección: 6.3:1 */
-  --c-accent-soft: 224 231 255;     /* #E0E7FF fondo del ítem activo del menú móvil */
-  --c-accent-strong: 67 56 202;     /* #4338CA texto sobre accent-soft: 6.4:1 */
-  --c-focus: 79 70 229;             /* #4F46E5 anillo de foco: 6.0:1 sobre canvas */
+  --c-cta: 194 65 12;               /* #C2410C naranja de la acción pública (inscribirse): blanco 5.2:1 */
+  --c-cta-hover: 154 52 18;         /* #9A3412 */
+  --c-accent: 29 78 216;             /* #1D4ED8 enlaces: 6.7:1 sobre blanco */
+  --c-accent-soft: 219 234 254;     /* #DBEAFE fondo del ítem activo del menú */
+  --c-accent-strong: 30 64 175;     /* #1E40AF texto sobre accent-soft: 7.1:1 */
+  --c-focus: 37 99 235;             /* #2563EB anillo de foco: 4.9:1 sobre canvas */
 
   /* --- Semánticos: fondo / texto / borde --- */
   --c-success-bg: 220 252 231;  --c-success-fg: 22 101 52;   --c-success-border: 187 247 208;
@@ -94,6 +96,8 @@
   --color-primary: rgb(var(--c-primary));
   --color-primary-hover: rgb(var(--c-primary-hover));
   --color-on-primary: rgb(var(--c-on-primary));
+  --color-cta: rgb(var(--c-cta));
+  --color-cta-hover: rgb(var(--c-cta-hover));
   --color-accent: rgb(var(--c-accent));
   --color-accent-soft: rgb(var(--c-accent-soft));
   --color-accent-strong: rgb(var(--c-accent-strong));
@@ -125,7 +129,7 @@
    3. Forma, tipografía y medidas. Estos SÍ se calibran acá (ver diseno.md §8).
    -------------------------------------------------------------------------- */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Escala cerrada: `initial` borra la de Tailwind antes de redefinirla.
      Sin esta línea text-4xl seguiría existiendo. Ver diseno.md §2.3. */
@@ -142,9 +146,9 @@
   --text-3xl--letter-spacing: -0.02em;
 
   --radius-control: 0.5rem;   /* 8px botones, inputs, paginación, chips */
-  --radius-card: 1rem;        /* 16px tarjetas, región de tabla, formulario, riel */
+  --radius-card: 0.75rem;     /* 12px tarjetas, región de tabla, formulario, riel */
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.14);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
   --shadow-overlay: 0 10px 30px -10px rgb(0 0 0 / 0.20), 0 0 0 1px rgb(0 0 0 / 0.05);
 
   --container-page: 72rem;    /* 1152px contenido de listados */
@@ -162,7 +166,6 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
   }
 
@@ -183,6 +186,19 @@
     @apply text-ink;
   }
 
+  h1 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   /* Montos, cupos, fechas: alineados en columnas */
   .num, td.num, th.num {
     font-variant-numeric: tabular-nums;
@@ -194,11 +210,13 @@
 @layer components {
   /* ---------------------------------------------------------------- Botones */
   .btn {
-    @apply inline-flex min-h-control items-center justify-center gap-2 whitespace-nowrap rounded-control
-           border border-transparent px-4 text-sm font-medium no-underline transition-colors
+    @apply inline-flex min-h-control cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-control
+           border border-transparent px-4 text-sm font-semibold no-underline transition-colors duration-200
            hover:no-underline disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-primary   { @apply bg-primary text-on-primary hover:bg-primary-hover; }
+  .btn-primary   { @apply bg-primary text-on-primary shadow-card hover:bg-primary-hover; }
+  /* Solo en lo público y una por pantalla: la acción que se le pide a la persona. */
+  .btn-cta       { @apply bg-cta text-on-primary shadow-card hover:bg-cta-hover; }
   .btn-secondary { @apply border-border-control bg-surface text-ink hover:bg-surface-muted; }
   .btn-ghost     { @apply text-ink-muted hover:bg-surface-sunken hover:text-ink; }
   .btn-danger    { @apply bg-danger-solid text-on-primary hover:opacity-90; }
@@ -263,9 +281,15 @@
   .input-group .addon    { @apply flex items-center rounded-l-control border border-r-0 border-border-control bg-surface-sunken px-3 text-sm text-ink-muted; }
   .input-group .input    { @apply rounded-l-none; }
 
+  /* Resultado de la búsqueda de un lugar (selector-mapa.js): el texto es largo y baja de línea. */
+  .resultado-lugar {
+    @apply flex min-h-control w-full cursor-pointer items-center rounded-control border border-border bg-surface px-3 py-2
+           text-left text-sm text-ink hover:border-accent hover:bg-accent-soft;
+  }
+
   /* ---------------------------------------------------------------- Superficies */
   /* Sombra suave en lugar de borde. El borde transparente conserva el tamaño y aparece en modo de alto contraste */
-  .card         { @apply rounded-card border border-transparent bg-surface shadow-card; }
+  .card         { @apply rounded-card border border-border bg-surface shadow-card; }
   .card-body    { @apply p-6; }
 
   /* Diálogo de formularios y confirmaciones (resources/js/dialogo.js). Un <dialog> nativo con su propio ancho, del orden
@@ -279,7 +303,7 @@
   /* Con el diálogo abierto la página de atrás no se desplaza. */
   body:has(dialog.dialogo[open]) { @apply overflow-hidden; }
   .section-title {
-    @apply mb-5 border-b border-border pb-3 text-xs font-semibold uppercase tracking-wider text-ink-muted;
+    @apply mb-5 border-b border-border pb-3 text-base font-bold text-ink;
   }
 
   /* ---------------------------------------------------------------- Pestañas de detalle (molde D1) */
@@ -292,10 +316,10 @@
   .tab[aria-current='page'] { @apply border-accent font-semibold text-ink; }
 
   /* ---------------------------------------------------------------- Formulario de filtros [data-list-form] */
-  .list-filters       { @apply mb-5 flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-4; }
+  .list-filters       { @apply mb-5 flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-4 shadow-card; }
   .filter-search      { @apply min-w-0 flex-[1_1_15rem]; }  /* Buscar: el más ancho */
-  .filter-item        { @apply min-w-0 flex-[0_1_11rem]; }  /* select de catálogo, fecha */
-  .filter-item-sm     { @apply min-w-0 flex-[0_1_7rem]; }   /* Por página */
+  .filter-item        { @apply min-w-0 flex-[1_1_40%] sm:flex-[0_1_11rem]; }  /* select de catálogo, fecha */
+  .filter-item-sm     { @apply min-w-0 flex-[1_1_40%] sm:flex-[0_1_7rem]; }   /* Por página */
 
   /* ---------------------------------------------------------------- Tabla (dentro de _tabla.blade.php) */
   /* relative: sin esto, el .sr-only de la columna Acciones escapa del scroll y ensancha la página en móvil */
@@ -315,7 +339,7 @@
   .table .cell-title       { @apply font-semibold text-ink; }
   .table .cell-sub         { @apply text-meta text-ink-muted; }
   .table .cell-empty       { @apply text-ink-subtle; }   /* "Sede por definir", "Sin límite" */
-  .table .cell-actions     { @apply whitespace-nowrap text-right; }
+  .table .cell-actions     { @apply text-right sm:whitespace-nowrap; } /* en teléfono las acciones bajan de línea */
 
   .list-footer {
     @apply flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-muted px-4 py-3;
@@ -367,12 +391,12 @@
   /* ---------------------------------------------------------------- Panel (molde P1) */
   /* KPI: uno destacado por pantalla, en tinta */
   .kpi-label { @apply text-meta text-ink-muted; }
-  .kpi-value { @apply text-xl font-semibold text-ink; }
+  .kpi-value { @apply text-2xl font-extrabold text-ink; }
   .kpi-sub   { @apply text-meta text-ink-subtle; }
-  .card-featured { @apply bg-primary text-on-primary; }
+  .card-featured { @apply border-accent bg-accent text-on-primary; }
   .card-featured .kpi-value { @apply text-on-primary; }
   .card-featured .kpi-label,
-  .card-featured .kpi-sub { color: rgb(var(--c-on-primary) / 0.75); }
+  .card-featured .kpi-sub { color: rgb(var(--c-on-primary) / 0.88); }
 
   /* Barra de progreso */
   .progress        { @apply h-2 overflow-hidden rounded-full bg-surface-sunken; }
@@ -392,26 +416,26 @@
   .slot-now  { @apply border-accent ring-1 ring-accent; }
 
   /* ---------------------------------------------------------------- Riel de navegación (≥ lg) */
-  /* Fondo tinta. Dos estados: expandido = ícono + nombre; contraído = solo ícono
+  /* Fondo blanco con borde. Dos estados: expandido = ícono + nombre; contraído = solo ícono
      con tooltip. El estado lo decide el servidor (data-collapsed en <nav>), así
      funciona sin JS. */
   .rail {
-    @apply sticky top-4 z-20 flex flex-col gap-1 rounded-card bg-primary px-3 py-4;
+    @apply sticky top-4 z-20 flex flex-col gap-1 rounded-card border border-border bg-surface px-3 py-4 shadow-card;
     width: 15rem;
     height: calc(100vh - 2rem);
     transition: width 0.2s;
   }
   .rail[data-collapsed='true'] { @apply items-center; width: 5.5rem; }
   .rail-link {
-    @apply relative flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-sm no-underline;
-    color: rgb(var(--c-on-primary) / 0.72);   /* 9.6:1 sobre tinta */
+    @apply relative flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-sm font-medium
+           text-ink-muted no-underline transition-colors duration-200;
   }
-  .rail-link:hover { @apply no-underline; background: rgb(var(--c-on-primary) / 0.08); color: rgb(var(--c-on-primary)); }
-  .rail-link[aria-current='page'] { @apply bg-accent text-white; }
+  .rail-link:hover { @apply bg-surface-sunken text-ink no-underline; }
+  .rail-link[aria-current='page'] { @apply bg-accent-soft font-bold text-accent-strong; }
   .rail-link svg { @apply h-5 w-5 shrink-0; }
   .rail-label { @apply truncate; }
-  .rail-head  { @apply mb-3 flex items-center gap-3 px-1; }
-  .rail-org   { @apply line-clamp-2 text-sm font-semibold leading-tight text-white; }
+  .rail-head  { @apply mb-3 flex w-full items-center gap-3 border-b border-border px-1 pb-4; }
+  .rail-org   { @apply line-clamp-2 text-sm font-bold leading-tight text-ink; }
 
   .rail[data-collapsed='true'] .rail-link { @apply justify-center px-0; }
   .rail[data-collapsed='true'] .rail-label,
@@ -421,7 +445,7 @@
   .rail[data-collapsed='true'] .rail-link::after {
     content: attr(data-tip);
     @apply pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-y-1/2 whitespace-nowrap
-           rounded-control bg-primary px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-overlay;
+           rounded-control bg-ink px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-overlay;
   }
   .rail[data-collapsed='true'] .rail-link:hover::after,
   .rail[data-collapsed='true'] .rail-link:focus-visible::after { @apply opacity-100; }

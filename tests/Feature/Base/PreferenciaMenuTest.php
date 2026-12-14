@@ -36,9 +36,9 @@ test('las dos plantillas declaran el idioma español', function () {
         ->get('/inicio')->assertSee('<html lang="es">', false);
 });
 
-test('las plantillas cargan Inter en el login y en el inicio', function () {
-    $this->get('/login')->assertSee('font-family: "Inter"', false);
+test('las plantillas cargan Plus Jakarta Sans en el login y en el inicio', function () {
+    $this->get('/login')->assertSee('font-family: "Plus Jakarta Sans"', false);
 
     $this->actingAs(User::factory()->superadministrador()->create())
-        ->get('/inicio')->assertSee('font-family: "Inter"', false);
+        ->get('/inicio')->assertSee('font-family: "Plus Jakarta Sans"', false);
 });
