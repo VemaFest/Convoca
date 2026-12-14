@@ -17,6 +17,8 @@
 
     @if ($eventoCancelado)
         <p class="alert alert-danger">Este evento fue cancelado. No hagás ningún pago.</p>
+    @elseif ($inscripcion->id_estado_inscripcion === App\Models\EstadoInscripcion::PENDIENTE)
+        <p class="alert alert-info">{{ $organizacion->nombre_organizacion }} tiene que confirmar tu inscripción. Cuando lo haga, volvé a este enlace: acá aparece tu código de entrada.</p>
     @endif
 
     {{-- Sin correo todavía, este enlace es lo único que une a la persona con su inscripción: va arriba de todo. --}}
@@ -39,6 +41,21 @@
             <p>Mostralo en la puerta, desde el teléfono o impreso.</p>
             <img class="mx-auto mt-3 w-full max-w-64" src="{{ $qr }}" width="480" height="480" alt="Código QR de tu inscripción">
             <p class="mt-3"><a href="{{ route('portal.gafete', [$organizacion->slug, $inscripcion->codigo_qr]) }}" class="btn btn-primary">Descargar mi gafete</a></p>
+        </section>
+    @endif
+
+    @if ($enEspera && ! $eventoCancelado)
+        <p class="alert alert-info">Estás en la lista de espera: todavía no tenés un lugar y no tenés que pagar nada. La organización te avisa si se libera uno.</p>
+    @elseif ($porPagar)
+        <section class="card card-body" aria-labelledby="como-pagar">
+            <h2 id="como-pagar" class="section-title">Cómo pagar</h2>
+            <p>Coordiná el pago de <strong>L {{ number_format((float) $inscripcion->saldo, 2) }}</strong> con {{ $organizacion->nombre_organizacion }}. Decí tu nombre y el evento.</p>
+            <ul class="mt-2">
+                <li>Correo: <a href="mailto:{{ $organizacion->correo_contacto }}" class="btn-link">{{ $organizacion->correo_contacto }}</a></li>
+                @if ($organizacion->telefono !== null)
+                    <li>Teléfono: <a href="tel:{{ $organizacion->telefono }}" class="btn-link">{{ $organizacion->telefono }}</a></li>
+                @endif
+            </ul>
         </section>
     @endif
 
@@ -77,19 +94,4 @@
             </div>
         </dl>
     </section>
-
-    @if ($enEspera && ! $eventoCancelado)
-        <p class="alert alert-info">Estás en la lista de espera: todavía no tenés un lugar y no tenés que pagar nada. La organización te avisa si se libera uno.</p>
-    @elseif ($porPagar)
-        <section class="card card-body" aria-labelledby="como-pagar">
-            <h2 id="como-pagar" class="section-title">Cómo pagar</h2>
-            <p>Coordiná el pago de <strong>L {{ number_format((float) $inscripcion->saldo, 2) }}</strong> con {{ $organizacion->nombre_organizacion }}. Decí tu nombre y el evento.</p>
-            <ul class="mt-2">
-                <li>Correo: <a href="mailto:{{ $organizacion->correo_contacto }}" class="btn-link">{{ $organizacion->correo_contacto }}</a></li>
-                @if ($organizacion->telefono !== null)
-                    <li>Teléfono: <a href="tel:{{ $organizacion->telefono }}" class="btn-link">{{ $organizacion->telefono }}</a></li>
-                @endif
-            </ul>
-        </section>
-    @endif
 @endsection

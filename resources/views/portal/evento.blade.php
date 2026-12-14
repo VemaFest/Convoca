@@ -15,45 +15,30 @@
         </div>
     </div>
 
-    <p><a href="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="btn btn-cta">{{ $cuposDisponibles === 0 ? 'Anotarme en la lista de espera' : 'Inscribirme' }}</a></p>
+    {{-- Lo que decide si alguien se inscribe, junto al botón. --}}
+    <section class="salida" aria-label="Fecha, costo y cupo">
+        <div class="min-w-0 flex-[1_1_16rem]">
+            <p class="titulo-salida">{{ $evento->fecha_inicio->format('d/m/Y H:i') }} a {{ $evento->fecha_fin->format($evento->fecha_inicio->isSameDay($evento->fecha_fin) ? 'H:i' : 'd/m/Y H:i') }}</p>
+            <p class="mt-1">
+                {{ $evento->sede?->nombre_sede ?? 'Lugar por definir' }} · {{ $evento->costoParaMostrar() }} ·
+                @if ($cuposDisponibles === null)
+                    Sin límite de cupo
+                @elseif ($cuposDisponibles > 0)
+                    Quedan {{ $cuposDisponibles }} {{ $cuposDisponibles === 1 ? 'lugar' : 'lugares' }}
+                @else
+                    Cupo lleno. Todavía podés anotarte en la lista de espera.
+                @endif
+            </p>
+        </div>
+        <a href="{{ route('portal.inscripcion.create', [$organizacion->slug, $evento->id_evento]) }}" class="btn btn-cta w-full sm:w-auto">{{ $cuposDisponibles === 0 ? 'Anotarme en la lista de espera' : 'Inscribirme' }}</a>
+    </section>
 
     <section class="card card-body" aria-labelledby="datos-evento">
-        <h2 id="datos-evento" class="section-title">Datos del evento</h2>
-
-        <dl class="field-grid">
-            @if ($evento->descripcion !== null)
-                <div class="field-wide">
-                    <dt class="label">Descripción</dt>
-                    <dd class="whitespace-pre-line">{{ $evento->descripcion }}</dd>
-                </div>
-            @endif
-            <div>
-                <dt class="label">Tipo de evento</dt>
-                <dd>{{ $evento->tipoEvento->nombre_tipo_evento }}</dd>
-            </div>
-            <div>
-                <dt class="label">Costo</dt>
-                <dd>{{ $evento->costoParaMostrar() }}</dd>
-            </div>
-            <div>
-                <dt class="label">Inicio</dt>
-                <dd>{{ $evento->fecha_inicio->format('d/m/Y H:i') }}</dd>
-            </div>
-            <div>
-                <dt class="label">Fin</dt>
-                <dd>{{ $evento->fecha_fin->format('d/m/Y H:i') }}</dd>
-            </div>
-            <div class="field-wide">
-                <dt class="label">Cupos</dt>
-                @if ($cuposDisponibles === null)
-                    <dd>Sin límite de cupo</dd>
-                @elseif ($cuposDisponibles > 0)
-                    <dd>Quedan {{ $cuposDisponibles }} {{ $cuposDisponibles === 1 ? 'lugar' : 'lugares' }}</dd>
-                @else
-                    <dd>Cupo lleno. Todavía podés anotarte en la lista de espera.</dd>
-                @endif
-            </div>
-        </dl>
+        <h2 id="datos-evento" class="section-title">De qué se trata</h2>
+        <p class="text-meta text-ink-muted">{{ $evento->tipoEvento->nombre_tipo_evento }}</p>
+        @if ($evento->descripcion !== null)
+            <p class="mt-2 whitespace-pre-line">{{ $evento->descripcion }}</p>
+        @endif
     </section>
 
     <section class="card card-body" aria-labelledby="lugar-evento">

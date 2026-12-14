@@ -17,7 +17,7 @@
                     <x-ui.org-logo :path="$evento->logo_path" :nombre="$evento->nombre_evento" :size="64" />
                 @endif
                 <div class="min-w-0 flex-1">
-                    <h2 class="text-base font-semibold"><a href="{{ route('portal.evento', [$organizacion->slug, $evento->id_evento]) }}" class="btn-link">{{ $evento->nombre_evento }}</a></h2>
+                    <h2 class="text-base font-semibold"><a href="{{ route('portal.evento', [$organizacion->slug, $evento->id_evento]) }}" class="btn-link -ml-2">{{ $evento->nombre_evento }}</a></h2>
                     <p class="text-meta text-ink-muted">
                         {{ $evento->tipoEvento->nombre_tipo_evento }} · {{ $evento->fecha_inicio->format('d/m/Y H:i') }}
                         @if ($evento->sede)
