@@ -12,8 +12,10 @@ use App\Models\Organizacion;
 use App\Models\Participante;
 use App\Models\TareaComite;
 use App\Queries\AsistenciaQuery;
+use App\Queries\EstadisticaQuery;
 use App\Support\Inquilino;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +27,7 @@ class DashboardService
     /** Los eventos que están pasando o por pasar: ni borradores ni terminados. */
     private const VIGENTES = [EstadoEvento::ABIERTO, EstadoEvento::CERRADO];
 
-    public function __construct(private AsistenciaQuery $asistencia) {}
+    public function __construct(private AsistenciaQuery $asistencia, private EstadisticaQuery $estadisticas) {}
 
     /**
      * El panel de la organización (RF-M8-01).
@@ -64,6 +66,8 @@ class DashboardService
             'actividades' => $elegido === null ? collect() : ActividadEvento::query()->where('id_evento', $elegido->getKey())
                 ->orderBy('fecha_hora_inicio')->orderBy('id_actividad')->get(),
             'tareas' => $elegido === null ? $this->tareasAbiertas() : collect(),
+            'porDia' => $this->estadisticas->porDia(null, today()->subDays(29), today()),
+            'estados' => $this->estadisticas->porEstado(null),
         ];
     }
 
@@ -87,6 +91,10 @@ class DashboardService
             'entradas' => $entradas,
             // Sin confirmados no hay porcentaje: no es lo mismo que 0 %.
             'asistencia' => $entradas['confirmadas'] === 0 ? null : (int) round($entradas['presentes'] * 100 / $entradas['confirmadas']),
+            'porDia' => $this->porDiaDelEvento($evento),
+            'estados' => $this->estadisticas->porEstado($evento),
+            'porSexo' => $this->estadisticas->porSexo($evento),
+            'porEdad' => $this->estadisticas->porEdad($evento),
         ];
     }
 
@@ -110,6 +118,26 @@ class DashboardService
                 'participantes' => (int) $organizaciones->sum('participantes_count'),
             ];
         });
+    }
+
+    /**
+     * Desde la primera inscripción hasta la última, 90 días como máximo: más no se lee en la gráfica.
+     *
+     * @return array<string, int>
+     */
+    private function porDiaDelEvento(Evento $evento): array
+    {
+        $puntas = Inscripcion::query()->where('id_evento', $evento->getKey())
+            ->where('id_estado_inscripcion', '!=', EstadoInscripcion::CANCELADA)
+            ->toBase()->selectRaw('MIN(fecha_inscripcion) as desde, MAX(fecha_inscripcion) as hasta')->first();
+
+        if ($puntas->desde === null) {
+            return [];
+        }
+
+        $hasta = Carbon::parse($puntas->hasta);
+
+        return $this->estadisticas->porDia($evento, Carbon::parse($puntas->desde)->max($hasta->copy()->subDays(89)), $hasta);
     }
 
     /**

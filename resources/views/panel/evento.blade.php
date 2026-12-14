@@ -25,4 +25,14 @@
             <p class="kpi-sub">{{ $entradas['presentes'] }} de {{ $entradas['confirmadas'] }} confirmados</p>
         </div>
     </div>
+
+    <div class="grid gap-5 lg:grid-cols-2">
+        <div class="lg:col-span-2">
+            <x-grafica.linea :serie="$porDia" titulo="Inscripciones por fecha" id="por-dia" />
+        </div>
+        <x-grafica.estados :estados="$estados" />
+        <x-grafica.barras :filas="['Entraron' => $entradas['presentes'], 'Faltan' => $entradas['confirmadas'] - $entradas['presentes']]" titulo="Asistencia de los confirmados" id="asistencia" />
+        <x-grafica.barras :filas="$porSexo" titulo="Por sexo" id="por-sexo" />
+        <x-grafica.barras :filas="$porEdad" titulo="Por edad" id="por-edad" />
+    </div>
 @endsection

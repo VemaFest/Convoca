@@ -61,6 +61,9 @@
                 </a>
             </div>
 
+            <x-grafica.linea :serie="$porDia" titulo="Inscripciones de los últimos 30 días" id="por-dia" />
+            <x-grafica.estados :estados="$estados" />
+
             <section class="card card-body" aria-labelledby="resumen">
                 <h2 id="resumen" class="section-title">Resumen</h2>
                 <dl class="field-grid">
