@@ -22108,7 +22108,7 @@
                 "inscripcion"
               ]
             },
-            "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+            "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). El correo es obligatorio; el contacto de emergencia es opcional (nombre y teléfono van juntos). Guarda el código en codigo.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
@@ -22145,7 +22145,7 @@
                     "inscripcion"
                   ]
                 },
-                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). El correo es obligatorio; el contacto de emergencia es opcional (nombre y teléfono van juntos). Guarda el código en codigo.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
@@ -22192,7 +22192,7 @@
                     "inscripcion"
                   ]
                 },
-                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). El correo es obligatorio; el contacto de emergencia es opcional (nombre y teléfono van juntos). Guarda el código en codigo.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
@@ -22207,7 +22207,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"message\": \"Escribí tu identidad o tu correo.\",\n  \"errors\": {\n    \"identidad\": [\n      \"Escribí tu identidad o tu correo.\"\n    ]\n  }\n}"
+              "body": "{\n  \"message\": \"El campo correo electrónico es obligatorio.\",\n  \"errors\": {\n    \"correo_electronico\": [\n      \"El campo correo electrónico es obligatorio.\"\n    ]\n  }\n}"
             },
             {
               "name": "422: ya inscrito",
@@ -22239,7 +22239,7 @@
                     "inscripcion"
                   ]
                 },
-                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). El correo es obligatorio; el contacto de emergencia es opcional (nombre y teléfono van juntos). Guarda el código en codigo.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"
@@ -22286,7 +22286,7 @@
                     "inscripcion"
                   ]
                 },
-                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). Hace falta identidad o correo. Guarda el código en codigo.",
+                "description": "Crea o reutiliza al participante y lo inscribe como Pendiente (o en Lista de espera). El correo es obligatorio; el contacto de emergencia es opcional (nombre y teléfono van juntos). Guarda el código en codigo.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Mejía\",\n  \"id_sexo\": 2,\n  \"identidad\": \"0601199500777\",\n  \"correo_electronico\": \"visitante.portal@ejemplo.test\",\n  \"telefono\": \"9999-0000\",\n  \"fecha_nacimiento\": \"1990-05-02\",\n  \"nombre_contacto\": \"Luis Mejía\",\n  \"parentesco\": \"Hermano\",\n  \"telefono_contacto\": \"8888-0000\"\n}"

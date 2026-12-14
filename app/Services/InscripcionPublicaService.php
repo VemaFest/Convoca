@@ -94,7 +94,7 @@ class InscripcionPublicaService
         }
 
         // El contacto es un dato faltante como los demás: el que ya está no se toca.
-        if (! $participante->contactos()->exists()) {
+        if (filled($datos['nombre_contacto'] ?? null) && ! $participante->contactos()->exists()) {
             $participante->contactos()->create([
                 'nombre_contacto' => $datos['nombre_contacto'],
                 'parentesco' => $datos['parentesco'] ?? null,

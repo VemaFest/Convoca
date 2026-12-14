@@ -26,13 +26,15 @@ class InscripcionPublicaRequest extends FormRequest
             'nombres' => ['required', 'string', 'max:100'],
             'apellidos' => ['required', 'string', 'max:100'],
             'id_sexo' => ['bail', 'required', 'integer', $this->sexoDelCatalogo(...)],
-            'identidad' => ['nullable', 'required_without:correo_electronico', 'string', 'max:20'],
-            'correo_electronico' => ['nullable', 'required_without:identidad', 'string', 'email', 'max:100'],
+            'identidad' => ['nullable', 'string', 'max:20'],
+            // Obligatorio: ahí llega la entrada con el QR al confirmarse la inscripción.
+            'correo_electronico' => ['required', 'string', 'email', 'max:100'],
             'telefono' => ['required', 'string', 'max:20'],
             'fecha_nacimiento' => ['nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before_or_equal:today'],
-            'nombre_contacto' => ['required', 'string', 'max:150'],
+            // El contacto de emergencia es opcional, pero a medias no sirve: nombre y teléfono van juntos.
+            'nombre_contacto' => ['nullable', 'required_with:telefono_contacto,parentesco', 'string', 'max:150'],
             'parentesco' => ['nullable', 'string', 'max:50'],
-            'telefono_contacto' => ['required', 'string', 'max:20'],
+            'telefono_contacto' => ['nullable', 'required_with:nombre_contacto', 'string', 'max:20'],
             // Campo trampa (RF-M6-09): está oculto, así que solo lo llena un programa.
             'sitio_web' => ['prohibited'],
         ];
@@ -45,8 +47,8 @@ class InscripcionPublicaRequest extends FormRequest
     {
         return [
             'sitio_web.prohibited' => 'No pudimos procesar el envío. Recargá la página y volvé a intentarlo.',
-            'identidad.required_without' => 'Escribí tu identidad o tu correo.',
-            'correo_electronico.required_without' => 'Escribí tu correo o tu identidad.',
+            'nombre_contacto.required_with' => 'Escribí el nombre de tu contacto de emergencia, o dejá vacío todo el contacto.',
+            'telefono_contacto.required_with' => 'Escribí el teléfono de tu contacto de emergencia, o dejá vacío todo el contacto.',
             'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
             'fecha_nacimiento.after' => 'Revisá el año de la fecha de nacimiento.',
         ];
