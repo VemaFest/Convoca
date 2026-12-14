@@ -566,3 +566,31 @@
   .serie-pendiente { fill: #d97706; }
   .serie-espera { fill: #2563eb; }
 }
+
+/* =============================================================================
+   Acceso: «el gafete» (docs/diseno.md §4.12). Fondo del riel, el formulario es la credencial: cinta amarilla con la
+   ranura del cordón, cuerpo blanco y talón perforado. Solo lo usa layouts/acceso.
+   ============================================================================= */
+@layer components {
+  .acceso        { @apply flex min-h-dvh flex-col justify-center bg-primary px-4 py-6 text-on-primary sm:py-8; }
+  .acceso-escena { @apply mx-auto grid w-full max-w-md gap-6 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-center lg:gap-18; }
+  .acceso-marca  { @apply flex items-center gap-3 text-xl font-bold; }
+  .acceso-sello  { @apply flex h-11 w-11 items-center justify-center rounded-control text-2xl font-bold text-ink;
+                   background: rgb(var(--c-senal)); font-family: 'Barlow Semi Condensed', sans-serif; }
+  .acceso-titular { @apply mt-5 text-balance font-bold lg:mt-10; font-family: 'Barlow Semi Condensed', sans-serif;
+                    font-size: clamp(1.875rem, 1rem + 3.2vw, 3.5rem); line-height: 1.06; max-width: 14ch; }
+  .acceso-texto  { @apply mt-3 text-base lg:mt-5 lg:text-lg; max-width: 44ch; color: rgb(var(--c-on-primary) / 0.82); }
+
+  .gafete        { @apply rounded-card bg-surface text-ink shadow-overlay; }
+  .gafete-cinta  { @apply flex h-10 items-center justify-center rounded-t-card sm:h-14; background: rgb(var(--c-senal)); }
+  .gafete-cinta::after { content: ''; @apply h-3 w-16 rounded-full bg-primary; }
+  .gafete-cuerpo { @apply p-6 sm:px-7; }
+  h1.gafete-titulo { @apply mb-5 border-b-2 border-ink pb-3; font-size: 1.75rem; line-height: 2rem; }
+  /* La perforación: la línea punteada y los dos mordiscos, del color del fondo. */
+  .gafete-talon  { @apply relative flex items-center justify-between gap-4 border-t-2 border-dashed border-border-control px-6 py-4 text-meta text-ink-muted sm:px-7; }
+  .gafete-talon::before,
+  .gafete-talon::after { content: ''; top: -0.6875rem; @apply absolute h-5 w-5 rounded-full bg-primary; }
+  .gafete-talon::before { left: -0.625rem; }
+  .gafete-talon::after  { right: -0.625rem; }
+  .gafete-tipo   { @apply whitespace-nowrap text-base font-bold text-ink sm:text-xl; font-family: 'Barlow Semi Condensed', sans-serif; }
+}

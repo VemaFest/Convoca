@@ -434,10 +434,14 @@ Molde **P1**. Arriba el nombre (de la organización o «Plataforma») y la fecha
 | **Registro de entrada (QR)** | Pensada primero para teléfono, en una columna y con el menú plegado. En computadora (≥ lg) lleva el riel y dos columnas: a la izquierda el resultado, la cámara y el código; a la derecha la búsqueda por nombre (13 dic 2026: se usaba sin riel a cualquier ancho y en computadora quedaba como un teléfono). Resultado de la lectura en un bloque grande `alert` de ancho completo (`success` «Entrada registrada», `warning` «Ya registró entrada a las 8:12 a. m.», `danger` «Código no válido»), nombre en `text-2xl`. Siempre existe la entrada manual del código como formulario normal: la cámara es la mejora progresiva. |
 | **Portal público** | Sin riel. Encabezado blanco con `org-logo` de 96 px y nombre de la organización. Cuerpo en `text-base`, `max-w-3xl`. Mismos componentes de formulario. |
 | **Gafete PDF** | DomPDF no ejecuta Tailwind. Plantilla propia con CSS en línea que **copia los valores** de los tokens (tinta `#0F172A`, índigo `#4F46E5`, borde `#E2E8F0`, Inter o DejaVu Sans). Si cambia un token, se actualiza aquí a mano. |
-| **Inicio de sesión** | Tarjeta `max-w-sm` centrada sobre `canvas`, con el logo de Convoca, no el de una organización. |
+| **Inicio de sesión** | El gafete (§4.12), con la marca de Convoca, no la de una organización. |
 | **Auditoría** | Listado estándar de solo lectura: sin acción primaria ni acciones de fila, con el filtro de rango de fechas obligatorio. |
 
 ---
+
+### 4.12 Acceso: el gafete
+
+La pantalla de Iniciar sesión usa `layouts/acceso` (las páginas de error siguen en `layouts/minimal`). Fondo `primary`; a la izquierda, el sello, el titular y una línea que dice qué se hace en Convoca; a la derecha, el formulario como gafete: cinta amarilla con la ranura del cordón, cuerpo blanco y talón perforado. En menos de `lg` se apila. Es la única pantalla donde el amarillo identifica la marca en vez de señalar lo actual, y la única tarjeta con sombra además del diálogo. Clases `.acceso-*` y `.gafete*` en `app.css`.
 
 ## 5. Plantillas de pantalla
 

@@ -1,11 +1,11 @@
-@extends('layouts.minimal')
+@extends('layouts.acceso')
 
 @section('titulo', 'Iniciar sesión')
 
 @section('contenido')
-    <form method="POST" action="{{ route('login.store') }}" class="card card-body w-full" novalidate>
+    <form method="POST" action="{{ route('login.store') }}" class="gafete-cuerpo" novalidate>
         @csrf
-        <h1 class="mb-6 text-2xl font-bold">Iniciar sesión</h1>
+        <h1 class="gafete-titulo">Iniciar sesión</h1>
 
         <x-ui.field name="username" label="Usuario" class="mb-4">
             <input id="username" name="username" type="text" class="input" value="{{ old('username') }}"
@@ -20,5 +20,7 @@
         </x-ui.field>
 
         <button type="submit" class="btn btn-primary w-full">Entrar</button>
+
+        <p class="help mt-4">¿Olvidaste tu contraseña? Pedile a quien administra tu organización que la restablezca.</p>
     </form>
 @endsection
