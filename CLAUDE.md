@@ -162,6 +162,7 @@ Reglas que valen desde ahora:
 | Una librería de PDF | módulos 3 y 7 | Recibos de pago y gafetes |
 | `maatwebsite/excel` | ERS §6.10, módulo 8 | Exportación de informes |
 | `@tailwindcss/forms` | diseño | Estilos de formulario. Ya instalada |
+| `leaflet` | RF-M1-03, RF-M6-02 | Selector de ubicación de la sede. Ya instalada |
 
 Cualquier otra dependencia se pregunta antes de instalarla. La versión se fija al instalar y no se actualiza después.
 

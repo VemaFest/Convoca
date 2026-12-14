@@ -34,4 +34,14 @@
                aria-describedby="longitud-ayuda @error('longitud') longitud-error @enderror"
                @error('longitud') aria-invalid="true" @enderror>
     </x-ui.field>
+
+    {{-- Solo con JavaScript (resources/js/selector-mapa.js): sin él quedan los campos de arriba. --}}
+    <div class="field-wide noscript:hidden" data-mapa-zona>
+        <button type="button" class="btn btn-secondary" data-mapa-abrir aria-expanded="false">Elegir en el mapa</button>
+        <div class="mt-3" data-mapa-panel hidden>
+            <p class="mb-2 text-meta text-ink-muted">Tocá el lugar para marcarlo. Con teclado, mové el mapa con las flechas y apretá Enter para marcar el centro.</p>
+            <div class="isolate h-80 w-full rounded-control border border-border" data-mapa-lienzo></div>
+        </div>
+        <p class="mt-2 text-meta text-danger-fg" role="alert" data-mapa-aviso></p>
+    </div>
 </div>

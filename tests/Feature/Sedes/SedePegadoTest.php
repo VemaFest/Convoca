@@ -104,3 +104,13 @@ test('la API no tiene el auxiliar: el campo se ignora', function () {
     Sanctum::actingAs($this->admin);
     $this->postJson('/api/sedes', ['nombre_sede' => 'Por API', 'coordenadas_pegadas' => '14.0818, -87.2068'])->assertCreated()->assertJsonPath('data.latitud', null);
 });
+
+// El mapa lo dibuja el JavaScript; acá se comprueba lo que el servidor le deja para engancharse, en la página y en el diálogo.
+test('el formulario ofrece elegir en el mapa solo con JavaScript, sin enviar el formulario', function (array $cabeceras) {
+    $html = $this->get('/sedes/create', $cabeceras)->assertOk()->getContent();
+
+    expect($html)->toContain('class="field-wide noscript:hidden" data-mapa-zona')
+        ->toContain('<button type="button" class="btn btn-secondary" data-mapa-abrir aria-expanded="false">')
+        ->toContain('data-mapa-panel hidden')
+        ->toContain('data-mapa-lienzo');
+})->with(['página' => [[]], 'diálogo' => [['X-Dialogo' => '/sedes/create', 'X-Requested-With' => 'XMLHttpRequest']]]);

@@ -427,3 +427,10 @@
   .rail[data-collapsed='true'] .rail-link:focus-visible::after { @apply opacity-100; }
   .rail[data-collapsed='true'] .rail-toggle svg { transform: rotate(180deg); }
 }
+
+/* El marcador del selector de ubicación (resources/js/selector-mapa.js): un círculo de Leaflet con nuestros colores. */
+.marcador-sede {
+  stroke: var(--color-accent);
+  fill: var(--color-accent);
+  fill-opacity: 0.45;
+}
