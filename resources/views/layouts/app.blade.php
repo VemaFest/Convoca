@@ -33,7 +33,7 @@
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\TipoEvento::class)) {
         $navegacion[] = ['nombre' => 'Tipos de evento', 'icono' => 'tags', 'ruta' => 'tipos-evento.index', 'activa' => 'tipos-evento.*'];
     }
-    if (! $esDeLaPlataforma && auth()->user()->can('ver-panel')) {
+    if (! $esDeLaPlataforma && auth()->user()->can('ver-panel') && App\Http\Middleware\PlanConInformes::incluidos()) {
         $navegacion[] = ['nombre' => 'Informes', 'icono' => 'check', 'ruta' => 'informes.inscripciones', 'activa' => 'informes.*'];
     }
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\AsistenciaEvento::class)) {

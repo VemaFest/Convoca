@@ -257,7 +257,7 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.regenerar-qr');
         // Los informes (RF-M8). La descarga es la misma dirección con `formato`.
         foreach (array_keys(Informes::CLASES) as $informe) {
-            Route::get("informes/{$informe}", InformeController::class)->defaults('informe', $informe)->name("informes.{$informe}");
+            Route::get("informes/{$informe}", InformeController::class)->defaults('informe', $informe)->middleware('plan.informes')->name("informes.{$informe}");
         }
         Route::get('eventos/{evento}/dashboard', DashboardEventoController::class)
             ->whereNumber('evento')->name('eventos.dashboard');

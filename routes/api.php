@@ -202,7 +202,7 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
     Route::get('/dashboard', [DashboardController::class, 'organizacion'])->middleware('inquilino')->name('api.dashboard');
     Route::get('/eventos/{evento}/dashboard', [DashboardController::class, 'evento'])->whereNumber('evento')->middleware('inquilino')->name('api.eventos.dashboard');
     foreach (array_keys(Informes::CLASES) as $informe) {
-        Route::get("/informes/{$informe}", InformeController::class)->defaults('informe', $informe)->middleware('inquilino')->name("api.informes.{$informe}");
+        Route::get("/informes/{$informe}", InformeController::class)->defaults('informe', $informe)->middleware(['inquilino', 'plan.informes'])->name("api.informes.{$informe}");
     }
     Route::get('/plataforma/dashboard', [DashboardController::class, 'plataforma'])->name('api.plataforma.dashboard');
 
