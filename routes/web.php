@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\GafeteController;
 use App\Http\Controllers\Web\GafeteLoteController;
+use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
@@ -57,7 +58,7 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(function (): void {
-    Route::view('/inicio', 'inicio')->name('inicio');
+    Route::get('/inicio', InicioController::class)->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
     Route::post('/logout', [AuthController::class, 'logout'])->withoutMiddleware('password.cambiada')->name('logout');
     // Cuenta propia (RF-MT-14): sin inquilino ni policy, cualquier usuario autenticado sobre sí mismo.

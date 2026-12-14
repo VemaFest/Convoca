@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\Rol;
 use App\Models\User;
 use App\Support\Inquilino;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -32,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Portal público (RNF-09): por IP. Holgado, porque en una red compartida muchas personas salen por la misma.
         // Cada envío es un correo a una persona: su propia cuenta, aparte del límite general de la API.
+        // Los paneles y los informes (RF-M8). Gate::before ya se los concede al Superadministrador.
+        Gate::define('ver-panel', fn (User $usuario) => $usuario->hasAnyRole([Rol::AdministradorOrganizacion->value, Rol::Organizador->value]));
         RateLimiter::for('envio-gafete', fn (Request $request) => Limit::perMinute(20)->by('envio-gafete|'.$request->user()?->getKey()));
         RateLimiter::for('portal', fn (Request $request) => Limit::perMinute(120)->by('portal|'.$request->ip()));
         // El envío del formulario es lo que escribe en la base (RF-M6-09): mucho más estricto.

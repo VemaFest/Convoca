@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComiteController;
 use App\Http\Controllers\Api\ComiteMiembroController;
 use App\Http\Controllers\Api\ContactoController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\GafeteController;
 use App\Http\Controllers\Api\InscripcionController;
@@ -194,6 +195,10 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::post('/inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
             ->whereNumber('inscripcion')->withTrashed()->name('api.inscripciones.restaurar');
     });
+
+    // Paneles (ERS §6.10). El de la plataforma no lleva inquilino: cuenta entre organizaciones.
+    Route::get('/dashboard', [DashboardController::class, 'organizacion'])->middleware('inquilino')->name('api.dashboard');
+    Route::get('/plataforma/dashboard', [DashboardController::class, 'plataforma'])->name('api.plataforma.dashboard');
 
     // Gafetes (ERS §6.9): solo si el plan de la organización los incluye.
     Route::middleware(['inquilino', 'plan.gafetes'])->group(function (): void {
