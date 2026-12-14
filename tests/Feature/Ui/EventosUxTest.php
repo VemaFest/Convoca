@@ -71,3 +71,24 @@ test('al crear un evento se continúa en él, también desde el diálogo', funct
     $creado = Inquilino::como($this->org->id_organizacion, fn () => Evento::query()->where('nombre_evento', 'Nuevo')->sole());
     $respuesta->assertNoContent()->assertHeader('X-Dialogo-Destino', route('eventos.show', $creado));
 });
+
+test('el menú del evento lleva directo a registrar su entrada, solo cuando admite entradas', function () {
+    $enlace = 'href="'.route('registro-entrada.show', $this->evento).'"';
+
+    // En Borrador no se registran entradas.
+    $this->get(route('eventos.show', $this->evento))->assertDontSee($enlace, false);
+
+    $this->evento->forceFill(['id_estado_evento' => EstadoEvento::ABIERTO])->saveQuietly();
+
+    $this->get(route('eventos.show', $this->evento))->assertSee($enlace, false)->assertSee('Registrar entrada');
+});
+
+test('la pantalla de registrar entrada conserva el menú del evento, con su pestaña marcada', function () {
+    $this->evento->forceFill(['id_estado_evento' => EstadoEvento::ABIERTO])->saveQuietly();
+
+    $this->get(route('registro-entrada.show', $this->evento))->assertOk()
+        ->assertSee('aria-label="Secciones del evento"', false)
+        ->assertSee('href="'.route('eventos.show', $this->evento).'" class="tab"', false)
+        ->assertSee('href="'.route('eventos.inscripciones.index', $this->evento).'"', false)
+        ->assertSeeInOrder([route('registro-entrada.show', $this->evento), 'aria-current="page"', 'Registrar entrada'], false);
+});
