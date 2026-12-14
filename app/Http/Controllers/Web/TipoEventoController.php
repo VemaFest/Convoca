@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TipoEvento\IndexTipoEventoRequest;
 use App\Http\Requests\TipoEvento\StoreTipoEventoRequest;
 use App\Http\Requests\TipoEvento\UpdateTipoEventoRequest;
+use App\Models\EstadoEvento;
 use App\Models\TipoEvento;
 use App\Queries\TipoEventoQuery;
 use App\Services\TipoEventoService;
@@ -22,6 +23,7 @@ class TipoEventoController extends Controller
     public function index(IndexTipoEventoRequest $request, TipoEventoQuery $consulta): View
     {
         $tipos = $consulta->paginar($request->filtros(), $request->porPagina());
+        $tipos->getCollection()->loadCount('eventos');
 
         // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
         if ($request->ajax()) {
@@ -76,7 +78,8 @@ class TipoEventoController extends Controller
     {
         Gate::authorize('delete', $tipo_evento);
 
-        return view('tipos-evento.eliminar', ['tipo' => $tipo_evento]);
+        // Solo para avisar antes de confirmar: quien hace cumplir la regla es el servicio, bajo su bloqueo.
+        return view('tipos-evento.eliminar', ['tipo' => $tipo_evento, 'enUso' => $tipo_evento->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count()]);
     }
 
     public function destroy(TipoEvento $tipo_evento, TipoEventoService $tipos): RedirectResponse

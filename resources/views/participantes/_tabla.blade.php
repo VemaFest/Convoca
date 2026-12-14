@@ -29,7 +29,13 @@
                 @foreach ($participantes as $participante)
                     <tr>
                         <td>
-                            <div class="cell-title">{{ $participante->apellidos }}, {{ $participante->nombres }}</div>
+                            <div class="cell-title">
+                                @can('view', $participante)
+                                    <a href="{{ route('participantes.show', $participante) }}" class="inline-flex min-h-control items-center">{{ $participante->apellidos }}, {{ $participante->nombres }}</a>
+                                @else
+                                    {{ $participante->apellidos }}, {{ $participante->nombres }}
+                                @endcan
+                            </div>
                             @if ($participante->correo_electronico !== null)
                                 <div class="text-meta text-ink-muted">{{ $participante->correo_electronico }}</div>
                             @endif
@@ -38,14 +44,8 @@
                         <td class="hidden md:table-cell {{ $participante->telefono === null ? 'cell-empty' : '' }}">{{ $participante->telefono ?? 'Sin teléfono' }}</td>
                         <td class="num hidden lg:table-cell {{ $participante->edad() === null ? 'cell-empty' : '' }}">{{ $participante->edad() ?? '—' }}</td>
                         <td class="cell-actions">
-                            @can('view', $participante)
-                                <a href="{{ route('participantes.show', $participante) }}" class="btn-link">Ver</a>
-                            @endcan
                             @can('update', $participante)
                                 <a href="{{ route('participantes.edit', $participante) }}" class="btn-link" data-dialogo>Editar</a>
-                            @endcan
-                            @can('delete', $participante)
-                                <a href="{{ route('participantes.eliminar', $participante) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

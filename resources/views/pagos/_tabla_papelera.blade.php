@@ -9,7 +9,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Pagos anulados de la inscripción</caption>
             <thead>
                 <tr>
@@ -23,7 +23,7 @@
                 @foreach ($pagos as $pago)
                     <tr>
                         <td><div class="cell-title">{{ $pago->fecha_pago->format('d/m/Y') }}</div></td>
-                        <td class="num">L {{ number_format((float) $pago->monto, 2) }}</td>
+                        <td class="num" data-label="Monto">L {{ number_format((float) $pago->monto, 2) }}</td>
                         <td class="hidden md:table-cell">{{ $pago->deleted_at->format('d/m/Y H:i') }}</td>
                         <td class="cell-actions">
                             @if ($pago->comprobante_path !== null)

@@ -22,6 +22,7 @@ class ComiteQuery
     public function paginar(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
         return $this->filtrar($evento->comites(), $filtros, 'created_at')
+            ->withCount(['miembros', 'tareas'])
             ->orderBy('id_comite')
             ->paginate($porPagina)
             ->withQueryString();

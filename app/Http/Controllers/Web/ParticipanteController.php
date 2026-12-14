@@ -6,11 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Participante\IndexParticipanteRequest;
 use App\Http\Requests\Participante\StoreParticipanteRequest;
 use App\Http\Requests\Participante\UpdateParticipanteRequest;
+use App\Models\EstadoEvento;
+use App\Models\EstadoInscripcion;
+use App\Models\Evento;
 use App\Models\Participante;
 use App\Models\Sexo;
 use App\Queries\ParticipanteQuery;
 use App\Services\LimiteDelPlan;
 use App\Services\ParticipanteService;
+use App\Support\Dialogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -46,14 +50,25 @@ class ParticipanteController extends Controller
     {
         $participante = $participantes->crear($request->validated());
 
-        return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» registrado.");
+        // Falta el contacto de emergencia: el alta continúa en la persona (también desde el diálogo).
+        $request->session()->flash(Dialogo::NAVEGAR, true);
+
+        // Vino desde «Inscribir»: sigue en la confirmación, que autoriza por su cuenta. El evento se busca con el scope.
+        $evento = $request->integer('inscribir_en') > 0 ? Evento::query()->find($request->integer('inscribir_en')) : null;
+
+        if ($evento !== null) {
+            return redirect()->route('eventos.inscripciones.create', ['evento' => $evento, 'participante' => $participante->getKey()])
+                ->with('ok', "Participante «{$participante->nombreCompleto()}» registrado. Falta confirmar la inscripción.");
+        }
+
+        return redirect()->route('participantes.show', $participante)->with('ok', "Participante «{$participante->nombreCompleto()}» registrado.");
     }
 
     public function show(Participante $participante): View
     {
         Gate::authorize('view', $participante);
 
-        return view('participantes.show', ['participante' => $participante->load('sexo')]);
+        return view('participantes.show', ['participante' => $participante->load(['sexo', 'contactos' => fn ($consulta) => $consulta->orderBy('id_contacto')])]);
     }
 
     public function edit(Participante $participante): View
@@ -67,14 +82,21 @@ class ParticipanteController extends Controller
     {
         $participantes->actualizar($participante, $request->validated());
 
-        return redirect()->route('participantes.index')->with('ok', "Participante «{$participante->nombreCompleto()}» actualizado.");
+        return redirect()->route('participantes.show', $participante)->with('ok', "Participante «{$participante->nombreCompleto()}» actualizado.");
     }
 
     public function eliminar(Participante $participante): View
     {
         Gate::authorize('delete', $participante);
 
-        return view('participantes.eliminar', ['participante' => $participante]);
+        // Solo para avisar antes de confirmar: quien hace cumplir la regla es el servicio, bajo su bloqueo.
+        return view('participantes.eliminar', [
+            'participante' => $participante,
+            'activas' => $participante->inscripciones()->where('id_estado_inscripcion', '!=', EstadoInscripcion::CANCELADA)
+                ->whereHas('evento', fn ($evento) => $evento->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES))->count(),
+            'comites' => $participante->membresias()
+                ->whereHas('comite.evento', fn ($evento) => $evento->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES))->count(),
+        ]);
     }
 
     public function destroy(Participante $participante, ParticipanteService $participantes): RedirectResponse

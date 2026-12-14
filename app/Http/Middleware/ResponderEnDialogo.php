@@ -49,7 +49,10 @@ class ResponderEnDialogo
         $mensaje = (string) $request->session()->get($tipo);
         $request->session()->forget($tipo);
 
-        return response()->noContent()->withHeaders([
+        // El alta que continúa en otra pantalla (plan → sus tarifas) lo pide con Dialogo::NAVEGAR.
+        $destino = $request->session()->pull(Dialogo::NAVEGAR) ? ['X-Dialogo-Destino' => $respuesta->getTargetUrl()] : [];
+
+        return response()->noContent()->withHeaders($destino + [
             'X-Dialogo-Tipo' => $tipo,
             'X-Dialogo-Mensaje' => rawurlencode($mensaje),
             'Vary' => 'X-Dialogo',

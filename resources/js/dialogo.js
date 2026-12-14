@@ -33,8 +33,32 @@ function enfocarPrimero() {
     if (invalido) invalido.scrollIntoView({ block: 'center' });
 }
 
+// El formulario del diálogo y los filtros de la lista de atrás usan los mismos nombres de campo. Con el `id` repetido, la
+// etiqueta, las anclas y los `aria-*` apuntan al primero de la página: el filtro. Se renombra solo lo que choca.
+function separarIds() {
+    const nuevos = new Map();
+    dialogo.querySelectorAll('[id]').forEach(elemento => {
+        const repetido = [...document.querySelectorAll(`[id="${CSS.escape(elemento.id)}"]`)].some(otro => !dialogo.contains(otro));
+        if (!repetido) return;
+        nuevos.set(elemento.id, `dialogo-${elemento.id}`);
+        elemento.id = `dialogo-${elemento.id}`;
+    });
+    if (nuevos.size === 0) return;
+
+    ['for', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'data-copiar', 'list'].forEach(atributo => {
+        dialogo.querySelectorAll(`[${atributo}]`).forEach(elemento => {
+            elemento.setAttribute(atributo, elemento.getAttribute(atributo).split(' ').map(id => nuevos.get(id) ?? id).join(' '));
+        });
+    });
+    dialogo.querySelectorAll('a[href^="#"]').forEach(enlace => {
+        const nuevo = nuevos.get(enlace.getAttribute('href').slice(1));
+        if (nuevo) enlace.setAttribute('href', `#${nuevo}`);
+    });
+}
+
 function montar(html) {
     dialogo.querySelector('[data-dialogo-cuerpo]').innerHTML = html; // Parcial Blade de confianza del mismo origen.
+    separarIds();
     dialogo.querySelector('[data-dialogo-aviso]')?.remove();
     enfocarPrimero();
 }

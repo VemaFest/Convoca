@@ -28,7 +28,7 @@
                             <div class="text-meta text-ink-muted">{{ $evento->fecha_inicio->format('d/m/Y H:i') }}</div>
                         </td>
                         <td class="hidden sm:table-cell">{{ $evento->estado->nombre_estado_evento }}</td>
-                        <td class="cell-actions"><a href="{{ route('registro-entrada.show', $evento) }}" class="btn btn-primary">Registrar</a></td>
+                        <td class="cell-actions"><a href="{{ route('registro-entrada.show', $evento) }}" class="btn btn-secondary">Registrar<span class="sr-only"> en {{ $evento->nombre_evento }}</span></a></td>
                     </tr>
                 @endforeach
             </tbody>

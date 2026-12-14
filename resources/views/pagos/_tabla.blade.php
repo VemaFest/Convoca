@@ -10,7 +10,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Pagos de la inscripción</caption>
             <thead>
                 <tr>
@@ -25,13 +25,13 @@
                 @foreach ($pagos as $pago)
                     <tr>
                         <td><div class="cell-title">{{ $pago->fecha_pago->format('d/m/Y') }}</div></td>
-                        <td class="num">L {{ number_format((float) $pago->monto, 2) }}</td>
+                        <td class="num" data-label="Monto">L {{ number_format((float) $pago->monto, 2) }}</td>
                         <td class="hidden md:table-cell">{{ $pago->metodo->nombre_metodo_pago }}</td>
                         <td class="hidden lg:table-cell {{ $pago->referencia === null ? 'cell-empty' : '' }}">{{ $pago->referencia ?? 'Sin referencia' }}</td>
                         <td class="cell-actions">
                             <a href="{{ route('pagos.recibo', $pago) }}" class="btn-link">Recibo</a>
                             @can('delete', $pago)
-                                <a href="{{ route('pagos.anular', $pago) }}" class="btn-link" data-dialogo>Anular</a>
+                                <a href="{{ route('pagos.anular', $pago) }}" class="btn-link" data-dialogo>Anular<span class="sr-only"> el pago del {{ $pago->fecha_pago->format('d/m/Y') }}</span></a>
                             @endcan
                             @if ($pago->comprobante_path !== null)
                                 <a href="{{ route('pagos.comprobante', $pago) }}" class="btn-link">Comprobante</a>

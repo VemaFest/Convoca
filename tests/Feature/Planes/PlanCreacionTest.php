@@ -40,7 +40,7 @@ test('un visitante no puede ver ni enviar el formulario', function () {
 
 test('un plan válido se crea, se atribuye al actor y se avisa', function () {
     $this->post(route('planes.store'), datosDePlan())
-        ->assertRedirect(route('planes.index'))
+        ->assertRedirect(route('planes.tarifas.index', Plan::sole()))
         ->assertSessionHas('ok');
 
     $plan = Plan::firstOrFail();
@@ -140,4 +140,21 @@ test('con datos inválidos el formulario vuelve con los errores y lo escrito', f
 test('la política deja crear al Superadministrador', function () {
     expect($this->superadmin->can('create', Plan::class))->toBeTrue()
         ->and($this->superadmin->can('viewAny', Plan::class))->toBeTrue();
+});
+
+test('al crear desde el diálogo, navega a las tarifas aunque detrás haya una lista', function () {
+    $respuesta = $this->post(route('planes.store'), datosDePlan(), ['X-Dialogo' => '/planes/create'])
+        ->assertNoContent();
+
+    expect($respuesta->headers->get('X-Dialogo-Destino'))->toBe(route('planes.tarifas.index', Plan::sole()));
+});
+
+test('al editar, lo desmarcado sigue desmarcado cuando el formulario vuelve con un error', function () {
+    $plan = Plan::factory()->create(['incluye_gafetes' => true]);
+
+    $this->from(route('planes.edit', $plan))
+        ->followingRedirects()
+        ->put(route('planes.update', $plan), ['nombre_plan' => ''])
+        ->assertOk()
+        ->assertDontSee('checked', false);
 });

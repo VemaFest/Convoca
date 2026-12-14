@@ -3,18 +3,21 @@
 @section('titulo', 'Inscripciones de '.$evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $evento) }}">{{ $evento->nombre_evento }}</a> / <span aria-current="page">Inscripciones</span>
-    </nav>
+    @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'inscripciones'])
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">Inscripciones</h1>
+            <h2 class="text-xl font-bold">Inscripciones</h2>
             <p class="mt-1 text-meta text-ink-muted">
                 {{ $confirmados }} {{ $confirmados === 1 ? 'confirmada' : 'confirmadas' }} · {{ $evento->cupo === null ? 'sin límite de cupo' : 'cupo de '.$evento->cupo }}
+                @if (! $evento->admiteInscripciones())
+                    · solo se inscribe con el evento Abierto
+                @endif
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('eventos.inscripciones.index', ['evento' => $evento, 'estado' => App\Models\EstadoInscripcion::LISTA_ESPERA]) }}" class="btn btn-secondary">Lista de espera</a>
+            @if ($enEspera > 0)
+                <a href="{{ route('eventos.inscripciones.index', ['evento' => $evento, 'estado' => App\Models\EstadoInscripcion::LISTA_ESPERA]) }}" class="btn btn-secondary">Lista de espera ({{ $enEspera }})</a>
+            @endif
             <a href="{{ route('eventos.asistencia', $evento) }}" class="btn btn-secondary">Asistencia</a>
             @can('viewTrash', App\Models\Inscripcion::class)
                 <a href="{{ route('eventos.inscripciones.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>
@@ -32,6 +35,7 @@
             <label for="q" class="label">Buscar</label>
             <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100" placeholder="Nombre, identidad o correo">
         </div>
+        <x-ui.mas-filtros />
         <div class="filter-item">
             <label for="estado" class="label">Estado</label>
             <select id="estado" name="estado" class="select">
@@ -67,7 +71,7 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Aplicar</button>
+        <button type="submit" class="btn btn-secondary">Aplicar</button>
         <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="btn btn-secondary">Limpiar</a>
     </form>
 

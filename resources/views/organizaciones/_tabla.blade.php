@@ -14,7 +14,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Organizaciones</caption>
             <thead>
                 <tr>
@@ -43,7 +43,7 @@
                             {{ $organizacion->plan->nombre_plan }}
                             <span class="text-meta text-ink-muted">· {{ $organizacion->modalidad->nombre_modalidad }}</span>
                         </td>
-                        <td>
+                        <td data-label="Estado">
                             <x-ui.badge :tono="$organizacion->tonoEstado()">{{ $organizacion->estado() }}</x-ui.badge>
                             @if ($organizacion->limitesSuperados() !== [])
                                 <x-ui.badge tono="warning">Supera el límite de {{ implode(' y ', $organizacion->limitesSuperados()) }}</x-ui.badge>
@@ -55,17 +55,14 @@
                             {{ $organizacion->fecha_vencimiento?->format('d/m/Y') ?? 'No vence' }}
                         </td>
                         <td class="cell-actions">
-                            @can('update', $organizacion)
-                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link" data-dialogo>Editar</a>
-                            @endcan
                             @can('entrar', $organizacion)
                                 <form method="POST" action="{{ route('inquilino.entrar', $organizacion) }}" class="inline">
                                     @csrf
                                     <button type="submit" class="btn-link">Entrar</button>
                                 </form>
                             @endcan
-                            @can('delete', $organizacion)
-                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link" data-dialogo>Eliminar</a>
+                            @can('update', $organizacion)
+                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('cambiarEstado', $organizacion)
                                 @if ($organizacion->activa)
@@ -78,6 +75,9 @@
                                         <button type="submit" class="btn-link">Activar</button>
                                     </form>
                                 @endif
+                            @endcan
+                            @can('delete', $organizacion)
+                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

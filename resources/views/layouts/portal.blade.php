@@ -5,14 +5,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('titulo') · {{ $organizacion->nombre_organizacion }}</title>
         @yield('cabecera')
-        @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-canvas text-ink">
         <header class="border-b border-border bg-surface">
             <div class="mx-auto flex w-full max-w-form items-center gap-3 px-4 py-4">
                 <x-ui.org-logo :path="$organizacion->logo_path" :nombre="$organizacion->nombre_organizacion" :size="44" />
-                <a href="{{ route('portal.cartelera', $organizacion->slug) }}" class="text-lg font-bold">{{ $organizacion->nombre_organizacion }}</a>
+                <a href="{{ route('portal.cartelera', $organizacion->slug) }}" class="inline-flex min-h-control items-center text-lg font-bold">{{ $organizacion->nombre_organizacion }}</a>
             </div>
         </header>
 

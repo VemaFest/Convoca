@@ -15,16 +15,21 @@
             <caption class="sr-only">Actividades de la agenda</caption>
             <thead>
                 <tr>
+                    <th scope="col">Horario</th>
                     <th scope="col">Actividad</th>
-                    <th scope="col">Inicio</th>
-                    <th scope="col" class="hidden md:table-cell">Fin</th>
                     <th scope="col" class="hidden md:table-cell">Lugar</th>
                     <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
+            {{-- Un grupo por día: la consulta ya las trae en orden cronológico. --}}
+            @foreach ($actividades->getCollection()->groupBy(fn ($actividad) => $actividad->fecha_hora_inicio->format('d/m/Y')) as $dia => $grupo)
             <tbody>
-                @foreach ($actividades as $actividad)
+                <tr>
+                    <th scope="rowgroup" colspan="4">{{ $dia }}</th>
+                </tr>
+                @foreach ($grupo as $actividad)
                     <tr>
+                        <td class="whitespace-nowrap">{{ $actividad->fecha_hora_inicio->format('H:i') }}–{{ $actividad->fecha_hora_fin->format($actividad->fecha_hora_fin->isSameDay($actividad->fecha_hora_inicio) ? 'H:i' : 'd/m H:i') }}</td>
                         <td>
                             <div class="cell-title">{{ $actividad->titulo }}</div>
                             @if ($actividad->expositor !== null)
@@ -34,8 +39,6 @@
                                 <x-ui.badge tono="warning">Fuera de las fechas del evento</x-ui.badge>
                             @endif
                         </td>
-                        <td>{{ $actividad->fecha_hora_inicio->format('d/m/Y H:i') }}</td>
-                        <td class="hidden md:table-cell">{{ $actividad->fecha_hora_fin->format('d/m/Y H:i') }}</td>
                         <td class="hidden md:table-cell {{ $actividad->lugar === null ? 'cell-empty' : '' }}">{{ $actividad->lugar ?? 'Sin definir' }}</td>
                         <td class="cell-actions">
                             @unless ($evento->esSoloLectura())
@@ -50,6 +53,7 @@
                     </tr>
                 @endforeach
             </tbody>
+            @endforeach
         </table>
     </div>
     <div class="list-footer">

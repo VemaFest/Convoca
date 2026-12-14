@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Sede\IndexSedeRequest;
 use App\Http\Requests\Sede\StoreSedeRequest;
 use App\Http\Requests\Sede\UpdateSedeRequest;
+use App\Models\EstadoEvento;
 use App\Models\Sede;
 use App\Queries\SedeQuery;
 use App\Services\SedeService;
@@ -76,14 +77,15 @@ class SedeController extends Controller
     {
         $sedes->actualizar($sede, $request->datos());
 
-        return redirect()->route('sedes.index')->with('ok', "Sede «{$sede->nombre_sede}» actualizada.");
+        return redirect()->route('sedes.show', $sede)->with('ok', "Sede «{$sede->nombre_sede}» actualizada.");
     }
 
     public function eliminar(Sede $sede): View
     {
         Gate::authorize('delete', $sede);
 
-        return view('sedes.eliminar', ['sede' => $sede]);
+        // Solo para avisar antes de confirmar: quien hace cumplir la regla es el servicio, bajo su bloqueo.
+        return view('sedes.eliminar', ['sede' => $sede, 'enUso' => $sede->eventos()->whereNotIn('id_estado_evento', EstadoEvento::TERMINALES)->count()]);
     }
 
     public function destroy(Sede $sede, SedeService $sedes): RedirectResponse

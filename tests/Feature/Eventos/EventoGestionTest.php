@@ -324,7 +324,7 @@ describe('editar', function () {
 
     it('guarda los cambios y quién los hizo, sin mover el evento de organización ni de estado', function () {
         $this->put(route('eventos.update', $this->evento), eventoValido(['id_organizacion' => $this->orgB->id_organizacion, 'id_estado_evento' => 4]))
-            ->assertRedirect(route('eventos.index'))->assertSessionHas('ok');
+            ->assertRedirect(route('eventos.show', $this->evento))->assertSessionHas('ok');
 
         $fila = filaDeEvento();
         expect($fila->id_organizacion)->toBe($this->orgA->id_organizacion)
@@ -532,7 +532,7 @@ describe('eliminar y papelera', function () {
         $cerrado = Evento::factory()->deOrganizacion($this->orgA)->enEstado(EstadoEvento::FINALIZADO)->create();
         $this->actingAs($this->adminA);
 
-        assertEnLista($this->get(route('eventos.index')), route('eventos.eliminar', $cerrado));
+        $this->get(route('eventos.show', $cerrado))->assertSee(route('eventos.eliminar', $cerrado), false);
         eliminarEvento($cerrado);
         expect(DB::table('eventos')->where('id_evento', $cerrado->getKey())->value('deleted_at'))->not->toBeNull();
     });

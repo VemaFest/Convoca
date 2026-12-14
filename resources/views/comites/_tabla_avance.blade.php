@@ -10,7 +10,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Avance de cada comité</caption>
             <thead>
                 <tr>
@@ -30,8 +30,8 @@
                         </td>
                         <td class="hidden md:table-cell">{{ $comite->total }}</td>
                         <td class="hidden md:table-cell">{{ $comite->completadas }}</td>
-                        <td>{{ $comite->pendientes }}</td>
-                        <td>
+                        <td data-label="Pendientes">{{ $comite->pendientes }}</td>
+                        <td data-label="Vencidas">
                             @if ($comite->vencidas > 0)
                                 <x-ui.badge tono="danger">{{ $comite->vencidas }} {{ $comite->vencidas === 1 ? 'vencida' : 'vencidas' }}</x-ui.badge>
                             @else

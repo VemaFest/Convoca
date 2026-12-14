@@ -13,6 +13,18 @@ enum Rol: string
     case RegistroEntrada = 'Registro de entrada';
     case Participante = 'Participante';
 
+    /** La ayuda que acompaña al rol al asignarlo. Describe lo que las policies ya conceden; no concede nada. */
+    public function queHace(): string
+    {
+        return match ($this) {
+            self::Superadministrador => 'Administra la plataforma.',
+            self::AdministradorOrganizacion => 'Todo en su organización, incluidos usuarios y borrados.',
+            self::Organizador => 'Eventos, inscripciones y participantes. No administra usuarios.',
+            self::RegistroEntrada => 'Registra quién llega.',
+            self::Participante => 'Ve sus tareas de comité.',
+        };
+    }
+
     /**
      * Qué tan arriba está el rol. Nadie otorga un rol por encima del suyo.
      */

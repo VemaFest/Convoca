@@ -4,6 +4,7 @@
         <label for="q" class="label">Buscar</label>
         <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="80" placeholder="Referencia">
     </div>
+    <x-ui.mas-filtros />
     <div class="filter-item">
         <label for="metodo" class="label">Método</label>
         <select id="metodo" name="metodo" class="select">
@@ -29,6 +30,6 @@
             @endforeach
         </select>
     </div>
-    <button type="submit" class="btn btn-primary">Aplicar</button>
+    <button type="submit" class="btn btn-secondary">Aplicar</button>
     <a href="{{ $limpiar }}" class="btn btn-secondary">Limpiar</a>
 </form>

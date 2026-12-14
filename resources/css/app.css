@@ -41,27 +41,28 @@
    rgb(var(--c-x) / 0.72) a mano en el riel.
    -------------------------------------------------------------------------- */
 :root {
+  --c-senal: 255 204 0;
   /* --- Neutros (slate, de la referencia) --- */
-  --c-canvas: 248 250 252;          /* #F8FAFC fondo de página */
+  --c-canvas: 238 241 244;          /* #F8FAFC fondo de página */
   --c-surface: 255 255 255;         /* #FFFFFF tarjetas, tabla, formulario */
-  --c-surface-muted: 248 250 252;   /* #F8FAFC encabezado y pie de tabla, fila hover */
-  --c-surface-sunken: 241 245 249;  /* #F1F5F9 prefijos de input. Sin texto ink-subtle encima */
-  --c-border: 226 232 240;          /* #E2E8F0 bordes decorativos (filas, separadores) */
-  --c-border-control: 125 136 154;  /* #7D889A borde de input/select: ≥3:1 sobre blanco y canvas */
-  --c-ink: 15 23 42;                /* #0F172A texto principal */
-  --c-ink-muted: 71 85 105;         /* #475569 texto secundario, etiquetas: 7.6:1 */
-  --c-ink-subtle: 100 116 139;      /* #64748B metadatos, placeholder: 4.76:1, solo sobre blanco o canvas */
+  --c-surface-muted: 247 248 250;   /* #F8FAFC encabezado y pie de tabla, fila hover */
+  --c-surface-sunken: 232 236 241;  /* #F1F5F9 prefijos de input. Sin texto ink-subtle encima */
+  --c-border: 213 219 227;          /* #E2E8F0 bordes decorativos (filas, separadores) */
+  --c-border-control: 107 119 137;  /* #7D889A borde de input/select: ≥3:1 sobre blanco y canvas */
+  --c-ink: 14 23 38;                /* #0F172A texto principal */
+  --c-ink-muted: 61 74 92;         /* #475569 texto secundario, etiquetas: 7.6:1 */
+  --c-ink-subtle: 86 98 116;      /* #64748B metadatos, placeholder: 4.76:1, solo sobre blanco o canvas */
 
   /* --- Acción y marca --- */
-  --c-primary: 37 99 235;            /* #2563EB azul: botón primario, selección: blanco encima 5.2:1 */
-  --c-primary-hover: 29 78 216;      /* #1D4ED8 */
+  --c-primary: 11 42 74;            /* #2563EB azul: botón primario, selección: blanco encima 5.2:1 */
+  --c-primary-hover: 24 70 116;      /* #1D4ED8 */
   --c-on-primary: 255 255 255;
   --c-cta: 194 65 12;               /* #C2410C naranja de la acción pública (inscribirse): blanco 5.2:1 */
   --c-cta-hover: 154 52 18;         /* #9A3412 */
-  --c-accent: 29 78 216;             /* #1D4ED8 enlaces: 6.7:1 sobre blanco */
-  --c-accent-soft: 219 234 254;     /* #DBEAFE fondo del ítem activo del menú */
-  --c-accent-strong: 30 64 175;     /* #1E40AF texto sobre accent-soft: 7.1:1 */
-  --c-focus: 37 99 235;             /* #2563EB anillo de foco: 4.9:1 sobre canvas */
+  --c-accent: 27 79 138;             /* #1D4ED8 enlaces: 6.7:1 sobre blanco */
+  --c-accent-soft: 227 235 245;     /* #DBEAFE fondo del ítem activo del menú */
+  --c-accent-strong: 11 42 74;     /* #1E40AF texto sobre accent-soft: 7.1:1 */
+  --c-focus: 27 79 138;             /* #2563EB anillo de foco: 4.9:1 sobre canvas */
 
   /* --- Semánticos: fondo / texto / borde --- */
   --c-success-bg: 220 252 231;  --c-success-fg: 22 101 52;   --c-success-border: 187 247 208;
@@ -129,7 +130,7 @@
    3. Forma, tipografía y medidas. Estos SÍ se calibran acá (ver diseno.md §8).
    -------------------------------------------------------------------------- */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
 
   /* Escala cerrada: `initial` borra la de Tailwind antes de redefinirla.
      Sin esta línea text-4xl seguiría existiendo. Ver diseno.md §2.3. */
@@ -145,10 +146,10 @@
   --text-3xl: 2.25rem;         --text-3xl--line-height: 2.5rem;    /* 36 portada del portal */
   --text-3xl--letter-spacing: -0.02em;
 
-  --radius-control: 0.5rem;   /* 8px botones, inputs, paginación, chips */
-  --radius-card: 0.75rem;     /* 12px tarjetas, región de tabla, formulario, riel */
+  --radius-control: 0.25rem;   /* 8px botones, inputs, paginación, chips */
+  --radius-card: 0.375rem;     /* 12px tarjetas, región de tabla, formulario, riel */
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+  --shadow-card: none;
   --shadow-overlay: 0 10px 30px -10px rgb(0 0 0 / 0.20), 0 0 0 1px rgb(0 0 0 / 0.05);
 
   --container-page: 72rem;    /* 1152px contenido de listados */
@@ -220,9 +221,9 @@
   .btn-secondary { @apply border-border-control bg-surface text-ink hover:bg-surface-muted; }
   .btn-ghost     { @apply text-ink-muted hover:bg-surface-sunken hover:text-ink; }
   .btn-danger    { @apply bg-danger-solid text-on-primary hover:opacity-90; }
-  .btn-sm        { @apply min-h-9 px-3 text-meta; }
+  .btn-sm        { @apply px-3 text-meta; }
   /* Acción de fila: texto, no botón lleno. Sigue teniendo área táctil vía padding */
-  .btn-link      { @apply inline-flex min-h-9 items-center rounded-control px-2 text-sm font-medium text-accent hover:bg-surface-sunken hover:no-underline; }
+  .btn-link      { @apply inline-flex min-h-control items-center rounded-control px-2 text-sm font-medium text-accent hover:bg-surface-sunken hover:no-underline; }
 
   /* ---------------------------------------------------------------- Campos */
   .label    { @apply mb-1.5 block text-meta font-semibold text-ink-muted; }
@@ -320,6 +321,11 @@
   .filter-search      { @apply min-w-0 flex-[1_1_15rem]; }  /* Buscar: el más ancho */
   .filter-item        { @apply min-w-0 flex-[1_1_40%] sm:flex-[0_1_11rem]; }  /* select de catálogo, fecha */
   .filter-item-sm     { @apply min-w-0 flex-[1_1_40%] sm:flex-[0_1_7rem]; }   /* Por página */
+  .mas-filtros        { @apply sm:hidden; }
+  .mas-filtros[open]  { flex-basis: 100%; }
+  @media (width < 40rem) {
+    .list-filters:has(> .mas-filtros:not([open])) > :is(.filter-item, .filter-item-sm) { display: none; }
+  }
 
   /* ---------------------------------------------------------------- Tabla (dentro de _tabla.blade.php) */
   /* relative: sin esto, el .sr-only de la columna Acciones escapa del scroll y ensancha la página en móvil */
@@ -341,6 +347,18 @@
   .table .cell-empty       { @apply text-ink-subtle; }   /* "Sede por definir", "Sin límite" */
   .table .cell-actions     { @apply text-right sm:whitespace-nowrap; } /* en teléfono las acciones bajan de línea */
 
+  /* En teléfono, las tablas que no caben se apilan: cada fila es un bloque y cada dato lleva su etiqueta (data-label).
+     Los encabezados siguen ahí para el lector de pantalla. */
+  @media (width < 40rem) {
+    .table-apilada thead { @apply sr-only; }
+    .table-apilada, .table-apilada tbody, .table-apilada tr, .table-apilada td { display: block; }
+    .table-apilada tr { @apply border-b border-border py-2 last:border-b-0; }
+    .table-apilada td { border: 0; padding: 0.25rem var(--cell-px); }
+    .table-apilada td[data-label] { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: 0.5rem; text-align: right; }
+    .table-apilada td[data-label]::before { content: attr(data-label); margin-right: auto; @apply text-left text-meta text-ink-muted; }
+    .table-apilada td.cell-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  }
+
   .list-footer {
     @apply flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-muted px-4 py-3;
   }
@@ -351,7 +369,7 @@
   /* ---------------------------------------------------------------- Paginación */
   .pagination        { @apply flex flex-wrap items-center gap-1.5; }
   /* v4: `border` sin color usa currentColor, así que cada hijo fija el suyo abajo */
-  .pagination > *    { @apply inline-flex min-h-9 min-w-9 items-center justify-center rounded-control border px-3 text-meta no-underline; }
+  .pagination > *    { @apply inline-flex min-h-control min-w-control items-center justify-center rounded-control border px-3 text-meta no-underline; }
   .pagination a      { @apply border-border-control bg-surface text-ink hover:bg-surface-sunken hover:no-underline; }
   .pagination [aria-current='page'] { @apply border-primary bg-primary font-semibold text-on-primary; }
   .pagination [aria-disabled='true'] { @apply border-border bg-surface text-ink-subtle; }
@@ -385,7 +403,7 @@
 
   /* ---------------------------------------------------------------- Menú móvil (< lg) */
   .nav-group  { @apply px-3 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-ink-subtle; }
-  .nav-link   { @apply flex min-h-10 items-center gap-3 rounded-control px-3 text-sm text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink hover:no-underline; }
+  .nav-link   { @apply flex min-h-control items-center gap-3 rounded-control px-3 text-sm text-ink-muted no-underline hover:bg-surface-sunken hover:text-ink hover:no-underline; }
   .nav-link[aria-current='page'] { @apply bg-accent-soft font-semibold text-accent-strong; }
 
   /* ---------------------------------------------------------------- Panel (molde P1) */
@@ -410,7 +428,7 @@
   .date-chip[aria-current='date'] { @apply border-accent bg-accent text-white; }
 
   /* Bloque de agenda o tarea */
-  .slot      { @apply flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta text-ink no-underline; }
+  .slot      { @apply flex min-h-control items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-meta text-ink no-underline; }
   .slot:hover { @apply bg-surface-muted no-underline; }
   .slot-past { @apply bg-surface-muted text-ink-subtle line-through; }
   .slot-now  { @apply border-accent ring-1 ring-accent; }
@@ -457,4 +475,94 @@
   stroke: var(--color-accent);
   fill: var(--color-accent);
   fill-opacity: 0.45;
+}
+
+/* =============================================================================
+   «HORARIO DE ANDÉN» (docs/diseno.md): letras y ajustes propios del sistema. Los colores, radios y la familia base
+   viven arriba, en :root y @theme.
+   ============================================================================= */
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/barlow-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/barlow-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/barlow-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/barlow-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2'); }
+
+@layer base {
+  body { font-size: 0.9375rem; line-height: 1.375rem; }
+}
+
+@layer components {
+  :is(h1, .cifra, .hora, .titulo-salida) { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; }
+  h1 { font-size: 2.125rem; line-height: 2.375rem; letter-spacing: 0; }
+
+  /* Riel azul; el ítem actual lleva la señal amarilla. */
+  .rail { @apply border-primary bg-primary; --c-focus: 255 204 0; }
+  .rail-head { border-color: rgb(255 255 255 / 0.18); }
+  .rail-org { @apply text-base text-white; font-family: 'Barlow Semi Condensed', sans-serif; }
+  .rail-link { color: #c9d6e8; }
+  @media (hover: hover) {
+    .rail-link:hover { background: rgb(255 255 255 / 0.1); @apply text-white; }
+  }
+  .rail-link[aria-current='page'] { background: rgb(var(--c-senal)); @apply font-bold text-ink; }
+  details.card > summary { @apply rounded-card bg-primary text-white; }
+
+  .table th {
+    @apply border-b-2 border-ink bg-surface text-meta normal-case tracking-normal text-ink-muted;
+  }
+  .table .cell-title a { @apply text-ink underline-offset-4 hover:text-accent; }
+  .tab { @apply border-b-4; }
+  .tab[aria-current='page'] { border-color: rgb(var(--c-senal)); @apply bg-surface text-ink; }
+  .section-title { @apply border-b-2 border-ink; }
+  .dialogo { @apply border-2 border-primary; }
+  .dialogo h2 { font-family: 'Barlow Semi Condensed', sans-serif; }
+
+  /* La «salida»: la banda de lo que está pasando o viene. Una por pantalla. */
+  .salida { @apply flex flex-wrap items-center gap-x-8 gap-y-4 rounded-card p-5 sm:p-6; background: rgb(var(--c-senal)); color: #0e1726; }
+  .salida a:not(.btn) { @apply text-ink underline; }
+  .salida :focus-visible { outline-color: #0b2a4a; }
+  .salida-quieta { @apply border border-border bg-surface; }
+  .hora { @apply font-bold tabular-nums; font-size: 3.25rem; line-height: 1; }
+  .titulo-salida { @apply font-bold text-2xl; }
+  .cifra { @apply text-xl font-bold tabular-nums text-ink; }
+
+  /* Fila «etiqueta … valor» de resúmenes. */
+  .dato { @apply flex items-baseline justify-between gap-4 border-b border-border py-2.5 last:border-b-0; }
+  .dato > dt { @apply text-ink-muted; }
+  .dato > dd { @apply text-right font-semibold tabular-nums; }
+
+  /* Opción con casilla: toda la fila se toca. */
+  .opcion { @apply flex min-h-control cursor-pointer items-start gap-3 rounded-control border border-border p-3 hover:bg-surface-muted; }
+  .opcion:has(input:checked) { @apply border-primary bg-accent-soft; }
+
+  .zona-peligro .btn { @apply text-danger-fg; }
+
+  ::selection { background: rgb(var(--c-senal)); color: #0e1726; }
+  :is(input, textarea) { caret-color: rgb(var(--c-primary)); }
+  .table { @apply tabular-nums; }
+  td .cell-title, .slot, .titulo-salida { overflow-wrap: break-word; }
+  /* Un nombre de 150 caracteres no puede llevarse media pantalla del teléfono. */
+  @media (width < 40rem) {
+    h1 { font-size: 1.625rem; line-height: 1.875rem; }
+    .titulo-salida { font-size: 1.25rem; line-height: 1.5rem; }
+  }
+
+  /* Teléfono: sin destello gris al tocar ni espera de doble toque; a 16px iOS no amplía al enfocar un campo. */
+  :is(a, button, summary, label) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  @media (pointer: coarse) {
+    :is(input, select, textarea) { font-size: 1rem; }
+  }
+
+  /* Movimiento: solo respuesta al toque y entrada del diálogo. La regla global de reduced-motion lo anula. */
+  .btn { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .btn:active { transform: scale(0.97); }
+  .dialogo[open] {
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    @starting-style { opacity: 0; transform: scale(0.97); }
+  }
+
+  .barra { @apply fill-primary; }
+  .barra-hoy { fill: #a67c00; }
+  .serie-pendiente { fill: #d97706; }
+  .serie-espera { fill: #2563eb; }
 }

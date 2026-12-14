@@ -8,17 +8,15 @@
     </nav>
     <h1 class="mb-6 text-2xl font-bold">Registrar pago de {{ $inscripcion->participante->nombreCompleto() }}</h1>
 
-    <p class="mb-4 text-ink-muted">Saldo pendiente: L {{ number_format((float) $saldo, 2) }}</p>
-
     <x-ui.error-summary />
 
     <div class="card card-body w-full max-w-form">
         <form method="POST" action="{{ route('inscripciones.pagos.store', $inscripcion) }}" enctype="multipart/form-data" novalidate>
             @csrf
             <div class="field-grid">
-                <x-ui.field name="monto" label="Monto (L)" required>
+                <x-ui.field name="monto" label="Monto (L)" required :help="'Saldo pendiente: L '.number_format((float) $saldo, 2)">
                     <input id="monto" name="monto" type="number" step="0.01" min="0.01" inputmode="decimal" class="input" required value="{{ old('monto') }}"
-                           @error('monto') aria-invalid="true" aria-describedby="monto-error" @enderror>
+                           aria-describedby="monto-ayuda @error('monto') monto-error @enderror" @error('monto') aria-invalid="true" @enderror>
                 </x-ui.field>
 
                 <x-ui.field name="fecha_pago" label="Fecha del pago" required>
@@ -41,7 +39,7 @@
                 </x-ui.field>
 
                 <x-ui.field name="comprobante" label="Comprobante (JPG, PNG o PDF, hasta 4 MB)" class="field-wide">
-                    <input id="comprobante" name="comprobante" type="file" class="input" accept=".jpg,.jpeg,.png,.pdf"
+                    <input id="comprobante" name="comprobante" type="file" class="input-file" accept=".jpg,.jpeg,.png,.pdf"
                            @error('comprobante') aria-invalid="true" aria-describedby="comprobante-error" @enderror>
                 </x-ui.field>
             </div>

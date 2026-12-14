@@ -9,6 +9,7 @@ use App\Http\Requests\Plan\UpdatePlanRequest;
 use App\Models\Plan;
 use App\Queries\PlanQuery;
 use App\Services\PlanService;
+use App\Support\Dialogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -18,6 +19,9 @@ class PlanController extends Controller
     public function index(IndexPlanRequest $request, PlanQuery $consulta): View
     {
         $planes = $consulta->paginar($request->filtros(), $request->porPagina());
+
+        // Lo que el listado muestra además de la fila: precios por modalidad y cuántas organizaciones lo usan.
+        $planes->getCollection()->load('tarifas.modalidad')->loadCount('organizaciones');
 
         // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
         if ($request->ajax()) {
@@ -44,7 +48,10 @@ class PlanController extends Controller
     {
         Gate::authorize('view', $plan);
 
-        return view('planes.show', ['plan' => $plan]);
+        return view('planes.show', [
+            'plan' => $plan->load('tarifas.modalidad'),
+            'organizaciones' => $plan->organizaciones()->orderBy('nombre_organizacion')->get(),
+        ]);
     }
 
     public function create(): View
@@ -58,7 +65,7 @@ class PlanController extends Controller
     {
         Gate::authorize('update', $plan);
 
-        return view('planes.edit', ['plan' => $plan]);
+        return view('planes.edit', ['plan' => $plan, 'usan' => $plan->organizaciones()->count()]);
     }
 
     public function update(UpdatePlanRequest $request, Plan $plan, PlanService $planes): RedirectResponse
@@ -74,16 +81,18 @@ class PlanController extends Controller
     {
         $plan = $planes->crear($request->validated());
 
+        // Sin tarifa el plan no se puede asignar: el alta continúa en sus tarifas.
         return redirect()
-            ->route('planes.index')
-            ->with('ok', "Plan «{$plan->nombre_plan}» creado.");
+            ->route('planes.tarifas.index', $plan)
+            ->with('ok', "Plan «{$plan->nombre_plan}» creado.")
+            ->with(Dialogo::NAVEGAR, true);
     }
 
     public function eliminar(Plan $plan): View
     {
         Gate::authorize('delete', $plan);
 
-        return view('planes.eliminar', ['plan' => $plan, 'usan' => $plan->organizaciones()->count()]);
+        return view('planes.eliminar', ['plan' => $plan, 'organizaciones' => $plan->organizaciones()->orderBy('nombre_organizacion')->get()]);
     }
 
     public function destroy(Plan $plan, PlanService $planes): RedirectResponse

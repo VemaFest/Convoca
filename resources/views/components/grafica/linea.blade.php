@@ -14,13 +14,13 @@
     }
     $resumen = $total === 0
         ? 'Sin inscripciones en el periodo.'
-        : sprintf('Entre %s y %s: %d inscripciones, máximo %d en un día, promedio %.1f por día.', reset($fechas), end($fechas), $total, max($valores), $total / count($valores));
+        : (count($valores) === 1 ? sprintf($total === 1 ? '%d inscripción, el %s.' : '%d inscripciones, todas el %s.', $total, reset($fechas)).' La gráfica aparece cuando haya más de un día.' : sprintf('Entre %s y %s: %d inscripciones, máximo %d en un día, promedio %.1f por día.', reset($fechas), end($fechas), $total, max($valores), $total / count($valores)));
 @endphp
 
 <section class="card card-body" aria-labelledby="{{ $id }}">
     <h2 id="{{ $id }}" class="section-title">{{ $titulo }}</h2>
     <p class="mb-2 text-meta text-ink-muted">{{ $resumen }}</p>
-    @if ($total > 0)
+    @if ($total > 0 && count($valores) > 1)
         <svg viewBox="0 0 600 200" class="h-auto w-full" role="img" aria-label="{{ $resumen }}">
             <g class="stroke-border" stroke-dasharray="4 4">
                 <line x1="10" y1="10" x2="590" y2="10" /><line x1="10" y1="100" x2="590" y2="100" /><line x1="10" y1="190" x2="590" y2="190" />

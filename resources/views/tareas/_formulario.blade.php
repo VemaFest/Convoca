@@ -11,7 +11,7 @@
                    @error('titulo') aria-invalid="true" aria-describedby="titulo-error" @enderror>
         </x-ui.field>
 
-        <x-ui.field name="id_miembro" label="Responsable" help="Solo el equipo de este comité.">
+        <x-ui.field name="id_miembro" label="Responsable" :help="count($equipo) > 0 ? 'Solo el equipo de este comité.' : 'El comité todavía no tiene equipo: sumá personas para poder asignar.'">
             <select id="id_miembro" name="id_miembro" class="select" aria-describedby="id_miembro-ayuda @error('id_miembro') id_miembro-error @enderror"
                     @error('id_miembro') aria-invalid="true" @enderror>
                 <option value="">Sin asignar</option>

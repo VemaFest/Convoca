@@ -47,6 +47,8 @@ class DashboardService
         $proximos = Evento::query()->whereIn('id_estado_evento', self::VIGENTES)
             ->whereDate('fecha_inicio', '>', $hoy)
             ->orderBy('fecha_inicio')->orderBy('id_evento')->limit(5)->get();
+        $proximos->load('sede');
+        $elegido?->load('sede');
 
         return [
             'enCurso' => $enCurso,
@@ -54,6 +56,8 @@ class DashboardService
             'entradas' => $elegido === null ? null : $this->asistencia->totales($elegido),
             'proximos' => $proximos,
             'proximo' => $elegido === null ? $this->conCupo($proximos->first()) : null,
+            'confirmadosPorEvento' => $this->conResumen(Evento::query()->whereKey($proximos->modelKeys()))
+                ->toBase()->pluck('r.inscritos_confirmados', 'eventos.id_evento'),
             'eventosPorEstado' => $this->eventosPorEstado(),
             'participantes' => Participante::query()->count(),
             'inscripcionesDelMes' => Inscripcion::query()
@@ -113,6 +117,8 @@ class DashboardService
                 'organizaciones' => $organizaciones,
                 'activas' => $organizaciones->filter(fn (Organizacion $o): bool => $o->permiteAcceso())->count(),
                 'porVencer' => $organizaciones->filter(fn (Organizacion $o): bool => $o->estado() === 'Plan por vencer')
+                    ->sortBy('fecha_vencimiento')->values(),
+                'vencidas' => $organizaciones->filter(fn (Organizacion $o): bool => $o->estado() === 'Vencida')
                     ->sortBy('fecha_vencimiento')->values(),
                 'eventos' => (int) $organizaciones->sum('eventos_count'),
                 'participantes' => (int) $organizaciones->sum('participantes_count'),

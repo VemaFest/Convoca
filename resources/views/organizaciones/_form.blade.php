@@ -90,7 +90,7 @@
         {{-- Al editar no se cambia: activar y suspender es una acción aparte. --}}
         <div class="field-row flex min-h-control items-center gap-3">
             <input id="activa" type="checkbox" name="activa" value="1" class="checkbox"
-                   @checked(old('activa', $organizacion->activa))>
+                   @checked(session()->hasOldInput() ? old('activa') : $organizacion->activa)>
             <label for="activa" class="text-sm">Organización activa</label>
         </div>
 

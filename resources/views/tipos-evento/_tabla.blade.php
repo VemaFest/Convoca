@@ -19,6 +19,7 @@
             <thead>
                 <tr>
                     <th scope="col">Tipo de evento</th>
+                    <th scope="col" class="num">Eventos</th>
                     <th scope="col" class="hidden md:table-cell">Creado</th>
                     <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
@@ -29,6 +30,7 @@
                         <td>
                             <div class="cell-title">{{ $tipo->nombre_tipo_evento }}</div>
                         </td>
+                        <td class="num">{{ $tipo->eventos_count }}</td>
                         <td class="hidden md:table-cell">{{ $tipo->created_at->format('d/m/Y') }}</td>
                         <td class="cell-actions">
                             @can('update', $tipo)

@@ -14,13 +14,13 @@
         .celda { position: absolute; width: 192pt; height: 252pt; border: 0.5pt dashed #94A3B8; text-align: center; overflow: hidden; }
         .c0 { left: 18pt; } .c1 { left: 210pt; } .c2 { left: 402pt; }
         .f0 { top: 18pt; } .f1 { top: 270pt; } .f2 { top: 522pt; }
-        .barra { height: 8pt; margin: 6pt 6pt 0; background: #2563EB; }
+        .barra { height: 8pt; margin: 6pt 6pt 0; background: #0B2A4A; }
         .contenido { padding: 6pt 10pt 0; }
         .logo { max-height: 34pt; max-width: 80pt; margin: 0 2pt; }
         .organizacion { margin: 3pt 0 0; font-size: 8pt; color: #475569; }
         .evento { margin: 3pt 0 0; font-size: 9pt; font-weight: bold; }
         .nombre { margin: 14pt 0 10pt; font-size: 17pt; font-weight: bold; line-height: 1.05; }
-        .comite { margin: 3pt 0 0; padding: 3pt 4pt; font-size: 8.5pt; background: #EFF6FF; color: #1D4ED8; font-weight: bold; }
+        .comite { margin: 3pt 0 0; padding: 3pt 4pt; font-size: 8.5pt; background: #EFF6FF; color: #1B4F8A; font-weight: bold; }
     </style>
 </head>
 <body>

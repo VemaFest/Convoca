@@ -10,7 +10,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Equipo del comité</caption>
             <thead>
                 <tr>
@@ -28,7 +28,7 @@
                                 <div class="text-meta text-ink-muted">{{ $miembro->participante->identidad }}</div>
                             @endif
                         </td>
-                        <td>{{ $miembro->rol->nombre_rol_comite }}</td>
+                        <td data-label="Rol">{{ $miembro->rol->nombre_rol_comite }}</td>
                         <td class="cell-actions">
                             @unless ($comite->evento->esSoloLectura())
                                 @can('update', $miembro)

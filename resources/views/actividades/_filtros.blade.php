@@ -4,6 +4,7 @@
         <label for="q" class="label">Buscar</label>
         <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100" placeholder="Título, expositor o lugar">
     </div>
+    <x-ui.mas-filtros />
     <div class="filter-item">
         <label for="desde" class="label">{{ $papelera ? 'Eliminada desde' : 'Fecha desde' }}</label>
         <input id="desde" type="date" name="desde" value="{{ request('desde') }}" class="input">
@@ -20,6 +21,6 @@
             @endforeach
         </select>
     </div>
-    <button type="submit" class="btn btn-primary">Aplicar</button>
+    <button type="submit" class="btn btn-secondary">Aplicar</button>
     <a href="{{ $limpiar }}" class="btn btn-secondary">Limpiar</a>
 </form>

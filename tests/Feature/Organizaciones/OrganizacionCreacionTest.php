@@ -358,3 +358,13 @@ test('la lista de planes del formulario no incluye los borrados', function () {
 
     $this->get(route('organizaciones.create'))->assertDontSee('Plan Fantasma');
 });
+
+test('«activa» desmarcada sigue desmarcada cuando el alta vuelve con un error', function () {
+    $this->actingAs(User::factory()->superadministrador()->create());
+
+    $html = $this->from(route('organizaciones.create'))->followingRedirects()
+        ->post(route('organizaciones.store'), ['nombre_organizacion' => ''])
+        ->assertOk()->getContent();
+
+    expect($html)->toContain('name="activa"')->not->toMatch('#name="activa"[^>]*checked#');
+});

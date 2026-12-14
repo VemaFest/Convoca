@@ -11,22 +11,25 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Comités del evento</caption>
             <thead>
                 <tr>
                     <th scope="col">Comité</th>
                     <th scope="col" class="hidden md:table-cell">Descripción</th>
+                    <th scope="col" class="num">Equipo</th>
+                    <th scope="col" class="num">Tareas</th>
                     <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($comites as $comite)
                     <tr>
-                        <td><a href="{{ route('comites.show', $comite) }}" class="cell-title">{{ $comite->nombre_comite }}</a></td>
+                        <td><a href="{{ route('comites.show', $comite) }}" class="cell-title inline-flex min-h-control items-center">{{ $comite->nombre_comite }}</a></td>
                         <td class="hidden md:table-cell {{ $comite->descripcion === null ? 'cell-empty' : '' }}">{{ $comite->descripcion ?? 'Sin descripción' }}</td>
+                        <td class="num" data-label="Equipo">{{ $comite->miembros_count }}</td>
+                        <td class="num" data-label="Tareas">{{ $comite->tareas_count }}</td>
                         <td class="cell-actions">
-                            <a href="{{ route('comites.show', $comite) }}" class="btn-link">Ver</a>
                             @unless ($evento->esSoloLectura())
                                 @can('update', $comite)
                                     <a href="{{ route('comites.edit', $comite) }}" class="btn-link" data-dialogo>Editar</a>

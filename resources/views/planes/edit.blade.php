@@ -15,6 +15,7 @@
     <h1 class="text-2xl font-bold">Editar plan</h1>
     <p class="mb-6 mt-1 text-meta text-ink-muted">Los campos con <span class="text-danger-fg" aria-hidden="true">*</span> son obligatorios.</p>
 
+    @include('planes._aviso_uso')
     <x-ui.error-summary />
 
     <div class="card card-body w-full max-w-form">
@@ -24,6 +25,7 @@
 
 @section('dialogo')
     <x-ui.dialogo titulo="Editar plan">
+        @include('planes._aviso_uso')
         @include('planes._formulario', $formulario)
     </x-ui.dialogo>
 @endsection

@@ -25,7 +25,7 @@
         $navegacion[] = ['nombre' => 'Eventos', 'icono' => 'calendar', 'ruta' => 'eventos.index', 'activa' => 'eventos.*'];
     }
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Participante::class)) {
-        $navegacion[] = ['nombre' => 'Participantes', 'icono' => 'users', 'ruta' => 'participantes.index', 'activa' => 'participantes.*'];
+        $navegacion[] = ['nombre' => 'Participantes', 'icono' => 'attendee', 'ruta' => 'participantes.index', 'activa' => 'participantes.*'];
     }
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Sede::class)) {
         $navegacion[] = ['nombre' => 'Sedes', 'icono' => 'pin', 'ruta' => 'sedes.index', 'activa' => 'sedes.*'];
@@ -51,7 +51,6 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>@yield('titulo') · {{ config('app.name') }}</title>
-        @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-canvas text-ink">

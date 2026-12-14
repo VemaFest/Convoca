@@ -11,6 +11,7 @@ use App\Models\Evento;
 use App\Queries\ActividadQuery;
 use App\Services\ActividadService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -33,7 +34,14 @@ class ActividadController extends Controller
         Gate::authorize('create', ActividadEvento::class);
         $actividades->exigirEditable($evento);
 
-        return view('actividades.create', ['evento' => $evento, 'actividad' => new ActividadEvento]);
+        // Se propone a continuación de la última, o al inicio del evento: casi siempre es lo que se iba a escribir.
+        $inicio = $evento->actividades()->max('fecha_hora_fin');
+        $inicio = $inicio === null ? $evento->fecha_inicio : Carbon::parse($inicio);
+
+        return view('actividades.create', [
+            'evento' => $evento,
+            'actividad' => new ActividadEvento(['fecha_hora_inicio' => $inicio, 'fecha_hora_fin' => $inicio->copy()->addHour()]),
+        ]);
     }
 
     public function store(StoreActividadRequest $request, Evento $evento, ActividadService $actividades): RedirectResponse

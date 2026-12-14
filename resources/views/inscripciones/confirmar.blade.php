@@ -20,17 +20,21 @@
             @csrf
             <input type="hidden" name="id_participante" value="{{ $participante->getKey() }}">
 
-            <div class="field-grid">
-                <x-ui.field name="fecha_inscripcion" label="Fecha de inscripción">
-                    <input id="fecha_inscripcion" name="fecha_inscripcion" type="date" class="input" value="{{ old('fecha_inscripcion', now()->toDateString()) }}"
-                           @error('fecha_inscripcion') aria-invalid="true" aria-describedby="fecha_inscripcion-error" @enderror>
-                </x-ui.field>
+            {{-- La fecha ya se sabe (hoy) y la observación es la excepción: van plegadas. --}}
+            <details @if ($errors->hasAny(['fecha_inscripcion', 'observaciones']) || old('observaciones')) open @endif>
+                <summary class="btn-link -ml-2">Cambiar la fecha o anotar algo</summary>
+                <div class="field-grid mt-3">
+                    <x-ui.field name="fecha_inscripcion" label="Fecha de inscripción">
+                        <input id="fecha_inscripcion" name="fecha_inscripcion" type="date" class="input" value="{{ old('fecha_inscripcion', now()->toDateString()) }}"
+                               @error('fecha_inscripcion') aria-invalid="true" aria-describedby="fecha_inscripcion-error" @enderror>
+                    </x-ui.field>
 
-                <x-ui.field name="observaciones" label="Observaciones" class="field-wide">
-                    <input id="observaciones" name="observaciones" type="text" class="input" maxlength="255" value="{{ old('observaciones') }}"
-                           @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>
-                </x-ui.field>
-            </div>
+                    <x-ui.field name="observaciones" label="Observaciones" class="field-wide">
+                        <input id="observaciones" name="observaciones" type="text" class="input" maxlength="255" value="{{ old('observaciones') }}"
+                               @error('observaciones') aria-invalid="true" aria-describedby="observaciones-error" @enderror>
+                    </x-ui.field>
+                </div>
+            </details>
 
             <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
                 <a href="{{ route('eventos.inscripciones.create', $evento) }}" class="btn btn-ghost">Elegir a otra persona</a>

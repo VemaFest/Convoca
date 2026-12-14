@@ -11,7 +11,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Inscripciones del evento</caption>
             <thead>
                 <tr>
@@ -26,9 +26,9 @@
             <tbody>
                 @foreach ($inscripciones as $inscripcion)
                     <tr>
-                        <td><div class="cell-title">{{ $inscripcion->participante->nombreCompleto() }}</div></td>
-                        <td><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></td>
-                        <td><x-ui.badge :tono="config('convoca.tonos.estado_pago.'.$inscripcion->estado_pago, 'neutral')">{{ $inscripcion->estado_pago }}</x-ui.badge></td>
+                        <td><div class="cell-title"><a href="{{ route('inscripciones.show', $inscripcion) }}" class="inline-flex min-h-control items-center">{{ $inscripcion->participante->nombreCompleto() }}</a></div></td>
+                        <td data-label="Estado"><x-ui.badge :tono="$inscripcion->estado->tono()">{{ $inscripcion->estado->nombre_estado_inscripcion }}</x-ui.badge></td>
+                        <td data-label="Pago"><x-ui.badge :tono="config('convoca.tonos.estado_pago.'.$inscripcion->estado_pago, 'neutral')">{{ $inscripcion->estado_pago }}</x-ui.badge></td>
                         <td class="num hidden md:table-cell">L {{ number_format((float) $inscripcion->saldo, 2) }}</td>
                         <td class="hidden lg:table-cell">{{ $inscripcion->fecha_inscripcion->format('d/m/Y') }}</td>
                         <td class="cell-actions">
@@ -42,7 +42,6 @@
                                     </form>
                                 @endif
                             @endcan
-                            <a href="{{ route('inscripciones.show', $inscripcion) }}" class="btn-link">Ver</a>
                         </td>
                     </tr>
                 @endforeach

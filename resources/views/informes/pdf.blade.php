@@ -12,7 +12,7 @@
         .organizacion { margin: 0; font-size: 10pt; font-weight: bold; }
         .meta { margin: 0; color: #475569; }
         table { width: 100%; margin-top: 10pt; border-collapse: collapse; }
-        th { text-align: left; border-bottom: 1.5pt solid #2563EB; padding: 3pt; }
+        th { text-align: left; border-bottom: 1.5pt solid #0B2A4A; padding: 3pt; }
         td { border-bottom: 0.5pt solid #E2E8F0; padding: 3pt; vertical-align: top; }
         thead { display: table-header-group; }
         tr { page-break-inside: avoid; }

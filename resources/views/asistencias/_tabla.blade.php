@@ -2,7 +2,7 @@
     @include('asistencias._vacio')
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">Asistencia del evento</caption>
             <thead>
                 <tr>
@@ -17,7 +17,7 @@
                 @foreach ($inscripciones as $inscripcion)
                     <tr>
                         <td><div class="cell-title">{{ $inscripcion->participante->nombreCompleto() }}</div></td>
-                        <td><x-ui.badge :tono="config('convoca.tonos.asistencia.'.$inscripcion->getAttribute('asistencia_texto'), 'neutral')">{{ $inscripcion->getAttribute('asistencia_texto') }}</x-ui.badge></td>
+                        <td data-label="Asistencia"><x-ui.badge :tono="config('convoca.tonos.asistencia.'.$inscripcion->getAttribute('asistencia_texto'), 'neutral')">{{ $inscripcion->getAttribute('asistencia_texto') }}</x-ui.badge></td>
                         <td class="hidden md:table-cell">{{ $inscripcion->asistencia?->fecha_hora_entrada->format('d/m/Y H:i') ?? '—' }}</td>
                         <td class="hidden lg:table-cell">{{ $inscripcion->asistencia?->registrador?->name ?? '—' }}</td>
                         <td class="cell-actions">

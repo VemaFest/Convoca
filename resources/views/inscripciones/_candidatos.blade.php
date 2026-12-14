@@ -21,7 +21,7 @@
                         <td><div class="cell-title">{{ $participante->nombreCompleto() }}</div></td>
                         <td class="hidden md:table-cell {{ $participante->identidad === null ? 'cell-empty' : '' }}">{{ $participante->identidad ?? 'Sin dato' }}</td>
                         <td class="cell-actions">
-                            <a href="{{ route('eventos.inscripciones.create', ['evento' => $evento, 'participante' => $participante->getKey()]) }}" class="btn-link">Elegir</a>
+                            <a href="{{ route('eventos.inscripciones.create', ['evento' => $evento, 'participante' => $participante->getKey()]) }}" class="btn-link">Elegir<span class="sr-only"> a {{ $participante->nombreCompleto() }}</span></a>
                         </td>
                     </tr>
                 @endforeach

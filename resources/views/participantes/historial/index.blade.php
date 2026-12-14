@@ -3,12 +3,9 @@
 @section('titulo', 'Historial de '.$participante->nombreCompleto())
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('participantes.index') }}">Participantes</a> / <a href="{{ route('participantes.show', $participante) }}">{{ $participante->nombreCompleto() }}</a> / <span aria-current="page">Historial</span>
-    </nav>
+    @include('participantes._encabezado', ['participante' => $participante, 'pestana' => 'historial'])
     <div class="mb-6">
-        <h1 class="text-2xl font-bold">Historial de eventos</h1>
-        <p class="mt-1 text-meta text-ink-muted">{{ $participante->nombreCompleto() }}</p>
+        <h2 class="text-xl font-bold">Historial de eventos</h2>
     </div>
 
     <form data-list-form data-region="lista-historial" method="get" class="list-filters">
@@ -16,6 +13,7 @@
             <label for="q" class="label">Buscar</label>
             <input id="q" type="search" name="q" value="{{ request('q') }}" class="input" maxlength="100" placeholder="Nombre del evento">
         </div>
+        <x-ui.mas-filtros />
         <div class="filter-item">
             <label for="estado" class="label">Estado</label>
             <select id="estado" name="estado" class="select">
@@ -33,7 +31,7 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Aplicar</button>
+        <button type="submit" class="btn btn-secondary">Aplicar</button>
         <a href="{{ route('participantes.historial', $participante) }}" class="btn btn-secondary">Limpiar</a>
     </form>
 

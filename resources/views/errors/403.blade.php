@@ -1,0 +1,1 @@
+@include('errors._pagina', ['codigo' => '403', 'titulo' => 'No tenés permiso', 'mensaje' => 'Tu usuario no puede ver esta página. Si creés que es un error, pedíselo al administrador de tu organización.'])
