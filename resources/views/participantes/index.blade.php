@@ -9,6 +9,9 @@
             @can('viewTrash', App\Models\Participante::class)
                 <a href="{{ route('participantes.papelera') }}" class="btn btn-secondary">Papelera</a>
             @endcan
+            @can('importar', App\Models\Participante::class)
+                <a href="{{ route('participantes.importar') }}" class="btn btn-secondary">Importar</a>
+            @endcan
             @can('create', App\Models\Participante::class)
                 <a href="{{ route('participantes.create') }}" class="btn btn-primary" data-dialogo>Nuevo participante</a>
             @endcan

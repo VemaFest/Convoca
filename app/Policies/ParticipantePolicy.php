@@ -47,6 +47,12 @@ class ParticipantePolicy
         return $this->viewTrash($user);
     }
 
+    /** Importar desde un archivo (RF-M2-08): solo el Administrador. */
+    public function importar(User $user): bool
+    {
+        return $user->hasRole(Rol::AdministradorOrganizacion->value);
+    }
+
     /** Saldos y estados de sus inscripciones (RF-M2-06): quien gestiona participantes, no el Registro de entrada. */
     public function verHistorial(User $user, Participante $participante): bool
     {

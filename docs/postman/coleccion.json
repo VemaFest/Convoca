@@ -12547,6 +12547,157 @@
               "body": "{\n    \"data\": {\n        \"id_participante\": 3,\n        \"id_organizacion\": 1,\n        \"nombres\": \"María José\",\n        \"apellidos\": \"Cruz\",\n        \"identidad\": \"0601200000001\",\n        \"correo_electronico\": \"maria@ejemplo.test\",\n        \"telefono\": \"8888-0000\",\n        \"fecha_nacimiento\": \"2000-04-15\",\n        \"edad\": 26,\n        \"id_sexo\": 1,\n        \"sexo\": \"Masculino\",\n        \"created_at\": \"2026-12-13T01:31:42-06:00\",\n        \"updated_at\": \"2026-12-13T01:31:42-06:00\",\n        \"deleted_at\": null\n    }\n}"
             }
           ]
+        },
+        {
+          "name": "Importar participantes",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/participantes/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "participantes",
+                "importar"
+              ]
+            },
+            "description": "CSV o XLSX, hasta 1000 filas y 2 MB. Primera fila con los títulos: nombres, apellidos y sexo (obligatorios), identidad, correo, telefono, fecha_nacimiento. Solo el Administrador."
+          },
+          "response": [
+            {
+              "name": "200 — informe de filas",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/participantes/importar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "participantes",
+                    "importar"
+                  ]
+                },
+                "description": "CSV o XLSX, hasta 1000 filas y 2 MB. Primera fila con los títulos: nombres, apellidos y sexo (obligatorios), identidad, correo, telefono, fecha_nacimiento. Solo el Administrador."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"aceptadas\": 1,\n  \"rechazadas\": []\n}"
+            },
+            {
+              "name": "422: faltan columnas",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/participantes/importar",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "participantes",
+                    "importar"
+                  ]
+                },
+                "description": "CSV o XLSX, hasta 1000 filas y 2 MB. Primera fila con los títulos: nombres, apellidos y sexo (obligatorios), identidad, correo, telefono, fecha_nacimiento. Solo el Administrador."
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"La primera fila tiene que llevar los títulos de las columnas. Faltan: sexo.\"\n}"
+            }
+          ]
         }
       ]
     },

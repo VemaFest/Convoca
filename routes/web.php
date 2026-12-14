@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\GafeteController;
 use App\Http\Controllers\Web\GafeteLoteController;
+use App\Http\Controllers\Web\ImportarParticipantesController;
 use App\Http\Controllers\Web\InformeController;
 use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\InquilinoController;
@@ -113,6 +114,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     Route::middleware('inquilino')->group(function (): void {
         // «papelera» va antes del resource para no caer en participantes/{participante}.
         Route::get('participantes/papelera', [ParticipanteController::class, 'papelera'])->name('participantes.papelera');
+        Route::get('participantes/importar', [ImportarParticipantesController::class, 'create'])->name('participantes.importar');
+        Route::post('participantes/importar', [ImportarParticipantesController::class, 'store'])->name('participantes.importar.store');
         Route::get('participantes/{participante}/eliminar', [ParticipanteController::class, 'eliminar'])
             ->whereNumber('participante')->name('participantes.eliminar');
         Route::post('participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])

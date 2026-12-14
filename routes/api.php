@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\GafeteController;
+use App\Http\Controllers\Api\ImportarParticipantesController;
 use App\Http\Controllers\Api\InformeController;
 use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
@@ -161,6 +162,7 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
     // Participantes de la organización del token (RF-M2-01). «papelera» y «buscar» van antes del resource.
     Route::middleware('inquilino')->group(function (): void {
         Route::get('/participantes/papelera', [ParticipanteController::class, 'papelera'])->name('api.participantes.papelera');
+        Route::post('/participantes/importar', ImportarParticipantesController::class)->name('api.participantes.importar');
         Route::get('/participantes/buscar', [ParticipanteController::class, 'index'])->name('api.participantes.buscar');
         Route::post('/participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
             ->whereNumber('participante')->withTrashed()->name('api.participantes.restaurar');
