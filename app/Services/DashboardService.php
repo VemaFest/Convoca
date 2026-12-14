@@ -68,6 +68,29 @@ class DashboardService
     }
 
     /**
+     * El panel de un evento (RF-M8-02).
+     *
+     * @return array<string, mixed>
+     */
+    public function evento(Evento $evento): array
+    {
+        $resumen = $this->conResumen(Evento::query()->whereKey($evento->getKey()))
+            ->toBase()->first(['r.inscritos_confirmados', 'r.cupos_disponibles', 'r.total_pagado']);
+        $entradas = $this->asistencia->totales($evento);
+
+        return [
+            'evento' => $evento,
+            'confirmadas' => (int) $resumen->inscritos_confirmados,
+            'disponibles' => $resumen->cupos_disponibles === null ? null : (int) $resumen->cupos_disponibles,
+            'pagado' => (string) $resumen->total_pagado,
+            'pagos' => $this->pagos($evento),
+            'entradas' => $entradas,
+            // Sin confirmados no hay porcentaje: no es lo mismo que 0 %.
+            'asistencia' => $entradas['confirmadas'] === 0 ? null : (int) round($entradas['presentes'] * 100 / $entradas['confirmadas']),
+        ];
+    }
+
+    /**
      * El panel de la plataforma (RF-M8-11). Cuenta a través de las organizaciones: solo lo abre un Superadministrador.
      *
      * @return array<string, mixed>
@@ -120,16 +143,18 @@ class DashboardService
     }
 
     /**
-     * El estado de pago de las inscripciones vivas, sin las de eventos cancelados.
+     * El estado de pago de las inscripciones vivas: de un evento, o de todos menos los cancelados.
      *
      * @return array{total: int, al_dia: int, con_saldo: int, por_cobrar: string}
      */
-    private function pagos(): array
+    private function pagos(?Evento $deEvento = null): array
     {
         $fila = Inscripcion::query()
             ->join('vista_inscripciones_saldo as s', 's.id_inscripcion', '=', 'inscripciones.id_inscripcion')
             ->whereIn('id_estado_inscripcion', [EstadoInscripcion::PENDIENTE, EstadoInscripcion::CONFIRMADA])
-            ->whereHas('evento', fn (Builder $evento) => $evento->where('id_estado_evento', '!=', EstadoEvento::CANCELADO))
+            ->when($deEvento === null,
+                fn (Builder $consulta) => $consulta->whereHas('evento', fn (Builder $evento) => $evento->where('id_estado_evento', '!=', EstadoEvento::CANCELADO)),
+                fn (Builder $consulta) => $consulta->where('inscripciones.id_evento', $deEvento->getKey()))
             ->toBase()
             ->selectRaw("COUNT(*) as total, SUM(s.estado_pago IN ('Pagado', 'Sin costo')) as al_dia, SUM(s.saldo > 0) as con_saldo, COALESCE(SUM(GREATEST(s.saldo, 0)), 0) as por_cobrar")
             ->first();

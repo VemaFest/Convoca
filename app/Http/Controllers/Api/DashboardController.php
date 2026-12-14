@@ -37,6 +37,24 @@ class DashboardController extends Controller
         ]]);
     }
 
+    public function evento(Evento $evento): JsonResponse
+    {
+        Gate::authorize('ver-panel');
+        $datos = $this->panel->evento($evento);
+
+        return response()->json(['data' => [
+            'id_evento' => $evento->getKey(),
+            'nombre_evento' => $evento->nombre_evento,
+            'cupo' => $evento->cupo,
+            'inscripciones_confirmadas' => $datos['confirmadas'],
+            'cupos_disponibles' => $datos['disponibles'],
+            'total_pagado' => $datos['pagado'],
+            'saldo_por_cobrar' => $datos['pagos']['por_cobrar'],
+            'presentes' => $datos['entradas']['presentes'],
+            'porcentaje_asistencia' => $datos['asistencia'],
+        ]]);
+    }
+
     public function plataforma(Request $request): JsonResponse
     {
         abort_unless($request->user()->esSuperadministrador(), 403);

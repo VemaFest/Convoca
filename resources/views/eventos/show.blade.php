@@ -17,6 +17,9 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
+            @can('ver-panel')
+                <a href="{{ route('eventos.dashboard', $evento) }}" class="btn btn-secondary">Panel</a>
+            @endcan
             @can('viewAny', App\Models\Inscripcion::class)
                 <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="btn btn-secondary">Inscripciones</a>
             @endcan

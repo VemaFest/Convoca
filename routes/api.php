@@ -198,6 +198,7 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
 
     // Paneles (ERS §6.10). El de la plataforma no lleva inquilino: cuenta entre organizaciones.
     Route::get('/dashboard', [DashboardController::class, 'organizacion'])->middleware('inquilino')->name('api.dashboard');
+    Route::get('/eventos/{evento}/dashboard', [DashboardController::class, 'evento'])->whereNumber('evento')->middleware('inquilino')->name('api.eventos.dashboard');
     Route::get('/plataforma/dashboard', [DashboardController::class, 'plataforma'])->name('api.plataforma.dashboard');
 
     // Gafetes (ERS §6.9): solo si el plan de la organización los incluye.

@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ComiteController;
 use App\Http\Controllers\Web\ComiteMiembroController;
 use App\Http\Controllers\Web\ContactoController;
+use App\Http\Controllers\Web\DashboardEventoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\GafeteController;
@@ -252,6 +253,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.confirmar-qr');
         Route::post('inscripciones/{inscripcion}/regenerar-qr', [GafeteController::class, 'regenerar'])
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.regenerar-qr');
+        Route::get('eventos/{evento}/dashboard', DashboardEventoController::class)
+            ->whereNumber('evento')->name('eventos.dashboard');
         Route::get('eventos/{evento}/gafetes/recepcion', [GafeteLoteController::class, 'recepcion'])
             ->whereNumber('evento')->middleware('plan.gafetes')->name('eventos.gafetes.recepcion');
         Route::get('inscripciones/{inscripcion}/gafete-recepcion', [GafeteController::class, 'recepcion'])
