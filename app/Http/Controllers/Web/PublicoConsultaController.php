@@ -26,7 +26,7 @@ class PublicoConsultaController extends Controller
         'X-Robots-Tag' => 'noindex, nofollow',
     ];
 
-    public function show(string $slug, string $codigo, ConsultaInscripcionQuery $consulta, QrService $qr): Response
+    public function show(string $slug, string $codigo, ConsultaInscripcionQuery $consulta, QrService $qr, GafetePdfService $gafetes): Response
     {
         $inscripcion = $consulta->porCodigo($codigo);
         $cancelado = $inscripcion->evento->id_estado_evento === EstadoEvento::CANCELADO;
@@ -35,7 +35,8 @@ class PublicoConsultaController extends Controller
             'inscripcion' => $inscripcion,
             'eventoCancelado' => $cancelado,
             // Solo quien puede entrar ve su código: Confirmada y con el evento en pie.
-            'qr' => $this->puedeEntrar($inscripcion) ? $qr->png($inscripcion->codigo_qr) : null,
+            // El gafete, impreso o en pantalla, depende del plan (RN-20).
+            'qr' => $this->puedeEntrar($inscripcion) && $gafetes->incluidosEnElPlan() ? $qr->png($inscripcion->codigo_qr) : null,
             'enEspera' => $inscripcion->id_estado_inscripcion === EstadoInscripcion::LISTA_ESPERA,
             // RN-46: cuándo se puede cobrar. El saldo ya viene calculado por la base.
             'porPagar' => ! $cancelado && (float) $inscripcion->saldo > 0

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ExigeCambioDePassword;
 use App\Http\Middleware\OrganizacionActiva;
+use App\Http\Middleware\PlanConGafetes;
 use App\Http\Middleware\PortalDeOrganizacion;
 use App\Http\Middleware\RequiereInquilino;
 use App\Http\Middleware\ResponderEnDialogo;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'organizacion.activa' => OrganizacionActiva::class,
             'password.cambiada' => ExigeCambioDePassword::class,
             'portal' => PortalDeOrganizacion::class,
+            'plan.gafetes' => PlanConGafetes::class,
         ]);
 
         // Servidor del diálogo: `Vary`, y el éxito de un envío del diálogo como 204 (ver App\Support\Dialogo).

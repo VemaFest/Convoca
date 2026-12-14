@@ -46,7 +46,7 @@ Route::prefix('org/{slug}')->where(['slug' => '[a-z0-9-]+'])->middleware(['throt
     // El código es la credencial (RN-45): 64 alfanuméricos.
     Route::get('inscripcion/{codigo}', [PublicoConsultaController::class, 'show'])->where('codigo', '[A-Za-z0-9]{64}')->name('portal.consulta');
     Route::get('inscripcion/{codigo}/gafete', [PublicoConsultaController::class, 'gafete'])
-        ->where('codigo', '[A-Za-z0-9]{64}')->name('portal.gafete');
+        ->where('codigo', '[A-Za-z0-9]{64}')->middleware('plan.gafetes')->name('portal.gafete');
 });
 
 Route::middleware('guest')->group(function (): void {
@@ -244,11 +244,11 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.show');
         Route::get('eventos/{evento}/gafetes', [GafeteLoteController::class, 'index'])
-            ->whereNumber('evento')->name('eventos.gafetes');
+            ->whereNumber('evento')->middleware('plan.gafetes')->name('eventos.gafetes');
         Route::get('eventos/{evento}/gafetes/descargar', [GafeteLoteController::class, 'descargar'])
-            ->whereNumber('evento')->name('eventos.gafetes.descargar');
+            ->whereNumber('evento')->middleware('plan.gafetes')->name('eventos.gafetes.descargar');
         Route::get('inscripciones/{inscripcion}/gafete', [GafeteController::class, 'show'])
-            ->whereNumber('inscripcion')->name('inscripciones.gafete');
+            ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.gafete');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])
             ->whereNumber('inscripcion')->name('inscripciones.estado');
         Route::get('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'formularioExonerar'])

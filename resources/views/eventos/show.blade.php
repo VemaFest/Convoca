@@ -21,7 +21,7 @@
                 <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="btn btn-secondary">Inscripciones</a>
             @endcan
             @can('generarGafetes', App\Models\Inscripcion::class)
-                @unless ($evento->id_estado_evento === App\Models\EstadoEvento::CANCELADO || $evento->id_estado_evento === App\Models\EstadoEvento::BORRADOR)
+                @unless (! app(App\Services\GafetePdfService::class)->incluidosEnElPlan() || $evento->id_estado_evento === App\Models\EstadoEvento::CANCELADO || $evento->id_estado_evento === App\Models\EstadoEvento::BORRADOR)
                     <a href="{{ route('eventos.gafetes', $evento) }}" class="btn btn-secondary">Gafetes</a>
                 @endunless
             @endcan

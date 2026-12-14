@@ -10,6 +10,7 @@ use App\Models\Inscripcion;
 use App\Models\Organizacion;
 use App\Queries\GafeteQuery;
 use App\Support\ImagenIncrustada;
+use App\Support\Inquilino;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as Documento;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -34,6 +35,12 @@ class GafetePdfService
     public const POR_ARCHIVO = 100;
 
     public function __construct(private QrService $qr, private GafeteQuery $consulta) {}
+
+    /** El plan de la organización en la que se actúa (RN-20). */
+    public function incluidosEnElPlan(): bool
+    {
+        return (bool) Organizacion::find(Inquilino::id())?->plan->incluye_gafetes;
+    }
 
     public function disponible(Inscripcion $inscripcion): bool
     {

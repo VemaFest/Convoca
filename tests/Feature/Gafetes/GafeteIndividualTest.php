@@ -24,9 +24,10 @@ beforeEach(function () {
     $this->seed(CatalogosSeeder::class);
     $this->actingAs($this->super);
 
-    DB::table('planes')->update(['max_participantes' => null, 'incluye_gafetes' => true]);
+    DB::table('planes')->update(['max_participantes' => null]);
     $this->org = Organizacion::factory()->create(['slug' => 'alfa', 'nombre_organizacion' => 'Club Alfa']);
     $this->otra = Organizacion::factory()->create(['slug' => 'beta']);
+    DB::table('planes')->update(['incluye_gafetes' => true]); // después: cada organización trae su plan
     $this->evento = Evento::factory()->deOrganizacion($this->org)->create(['nombre_evento' => 'Retiro', 'id_estado_evento' => EstadoEvento::ABIERTO]);
     $this->inscripcion = Inquilino::como($this->org, fn () => Inscripcion::factory()
         ->deEvento($this->evento)

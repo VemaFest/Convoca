@@ -18,6 +18,7 @@ beforeEach(function () {
     $this->seed(CatalogosSeeder::class);
     $this->actingAs($superadmin);
     $this->org = Organizacion::factory()->create(['slug' => 'alfa']);
+    DB::table('planes')->update(['incluye_gafetes' => true]); // después: cada organización trae su plan
     DB::table('planes')->update(['max_participantes' => null]);
     $this->evento = Evento::factory()->deOrganizacion($this->org)->create(['id_estado_evento' => EstadoEvento::ABIERTO]);
     $this->inscripcion = Inquilino::como($this->org, fn () => Inscripcion::factory()->deEvento($this->evento)->create());

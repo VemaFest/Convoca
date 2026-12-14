@@ -36,7 +36,7 @@
     </div>
 
     @can('gafete', $inscripcion)
-        @if (app(App\Services\GafetePdfService::class)->disponible($inscripcion))
+        @if (app(App\Services\GafetePdfService::class)->incluidosEnElPlan() && app(App\Services\GafetePdfService::class)->disponible($inscripcion))
             <p class="mb-4 flex flex-wrap items-center gap-3">
                 <a href="{{ route('inscripciones.gafete', $inscripcion) }}" class="btn btn-secondary">Gafete</a>
                 <a href="{{ route('inscripciones.gafete', [$inscripcion, 'formato' => 'media_carta']) }}" class="btn-link">En media carta</a>
