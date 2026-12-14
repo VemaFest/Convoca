@@ -439,6 +439,10 @@ Molde **P1**. Arriba el nombre (de la organización o «Plataforma») y la fecha
 
 ---
 
+### 4.15 Pago
+
+No hay pasarela (decisión de alcance): el pago se registra a mano. La lista de inscripciones ofrece «Registrar pago» en cada fila cobrable. En el enlace de consulta del portal hay una **simulación** (pedido de Victor, 14 dic 2026): tarjeta de muestra de solo lectura, sin formulario ni `name`, que no envía nada ni cambia el saldo, y se anuncia como demostración. Sin JS no aparece.
+
 ### 4.14 Gafetes e informes
 
 La entrada con QR y el gafete de recepción repiten el gafete del acceso: cabecera `primary` con la ranura del cordón, franja amarilla, cuerpo blanco y talón punteado («Participante» o «Equipo»). Recepción muestra hasta dos comités y «y N más»; un nombre de más de 24 caracteres baja de tamaño. El informe en PDF lleva la misma cabecera, un resumen (filas y totales), la tabla con filas alternas, las cifras a la derecha y el pie con fecha, quién lo generó y número de página. En pantalla, el conteo, los totales y las descargas van en una barra arriba de la tabla.

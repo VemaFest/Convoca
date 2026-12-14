@@ -32,6 +32,12 @@
                         <td class="num hidden md:table-cell">L {{ number_format((float) $inscripcion->saldo, 2) }}</td>
                         <td class="hidden lg:table-cell">{{ $inscripcion->fecha_inscripcion->format('d/m/Y') }}</td>
                         <td class="cell-actions">
+                            {{-- RN-46: se cobra una Pendiente o Confirmada con saldo, en un evento que no se canceló. --}}
+                            @can('create', App\Models\Pago::class)
+                                @if ((float) $inscripcion->saldo > 0 && $evento->id_estado_evento !== App\Models\EstadoEvento::CANCELADO && in_array($inscripcion->id_estado_inscripcion, [App\Models\EstadoInscripcion::PENDIENTE, App\Models\EstadoInscripcion::CONFIRMADA], true))
+                                    <a href="{{ route('inscripciones.pagos.create', $inscripcion) }}" class="btn-link" aria-label="Registrar pago de {{ $inscripcion->participante->nombreCompleto() }}">Registrar pago</a>
+                                @endif
+                            @endcan
                             @can('cambiarEstado', $inscripcion)
                                 @if ($evento->permiteCambiarInscripciones() && in_array($inscripcion->id_estado_inscripcion, [App\Models\EstadoInscripcion::PENDIENTE, App\Models\EstadoInscripcion::LISTA_ESPERA], true))
                                     <form method="POST" action="{{ route('inscripciones.estado', $inscripcion) }}" class="inline">

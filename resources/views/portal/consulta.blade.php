@@ -56,6 +56,29 @@
                     <li>Teléfono: <a href="tel:{{ $organizacion->telefono }}" class="btn-link">{{ $organizacion->telefono }}</a></li>
                 @endif
             </ul>
+
+            {{-- Simulación, sin pasarela: no hay formulario ni `name`, los datos son de muestra y no se pueden escribir,
+                 así nadie entrega una tarjeta de verdad. No registra ningún pago. --}}
+            <div class="mt-6 border-t border-border pt-4" data-pago-demo hidden>
+                <h3 class="text-base font-semibold">Pago en línea (demostración)</h3>
+                <p class="alert alert-warning mt-2">Es una muestra: no se cobra nada y tu saldo no cambia.</p>
+                <div class="field-grid mt-4">
+                    <div class="field-wide">
+                        <label for="demo-tarjeta" class="label">Número de tarjeta de muestra</label>
+                        <input id="demo-tarjeta" class="input" value="4242 4242 4242 4242" readonly autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="demo-vence" class="label">Vence</label>
+                        <input id="demo-vence" class="input" value="12/30" readonly autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="demo-cvv" class="label">Código</label>
+                        <input id="demo-cvv" class="input" value="123" readonly autocomplete="off">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary mt-4">Simular pago de L {{ number_format((float) $inscripcion->saldo, 2) }}</button>
+                <p class="mt-3" aria-live="polite" data-pago-aviso="Pago simulado. No se cobró nada: coordiná el pago con {{ $organizacion->nombre_organizacion }}."></p>
+            </div>
         </section>
     @endif
 

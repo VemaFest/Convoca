@@ -107,3 +107,15 @@ test('con la organización suspendida el enlace deja de responder', function () 
 
     $this->get($this->url)->assertNotFound();
 });
+
+test('la simulación de pago no envía nada ni registra un pago', function () {
+    Auth::forgetGuards();
+
+    $html = $this->get($this->url)->assertOk()->assertSee('Simular pago de L 300.00')->assertSee('no se cobra nada')->getContent();
+    $bloque = substr($html, strpos($html, 'data-pago-demo'), strpos($html, 'data-pago-aviso') - strpos($html, 'data-pago-demo'));
+
+    // Sin `name` ni formulario no hay forma de que el número llegue al servidor.
+    expect($bloque)->not->toContain('name=')->not->toContain('<form')
+        ->and(substr_count($bloque, 'readonly'))->toBe(3)
+        ->and(DB::table('pagos')->count())->toBe(0);
+});

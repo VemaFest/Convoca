@@ -3,6 +3,7 @@ import { iniciarCopiar } from './copiar';
 import { iniciarDialogo } from './dialogo';
 import { iniciarLectorQr } from './lector-qr';
 import { iniciarListado } from './listado-dinamico';
+import { iniciarPagoDemo } from './pago-demo';
 import { iniciarSelectorMapa } from './selector-mapa';
 import { iniciarUsuarioDerivado } from './usuario-derivado';
 
@@ -14,3 +15,4 @@ iniciarCoordenadasPegadas();
 iniciarSelectorMapa(); // Después: sigue lo que la anterior llena.
 iniciarLectorQr();
 iniciarCopiar();
+iniciarPagoDemo();
