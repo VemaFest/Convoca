@@ -108,7 +108,7 @@
     @endphp
     @if ($puedeCancelar || $puedeEliminar)
         <div class="zona-peligro mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <p class="text-ink-muted">Si desistió, cancelala: queda en el listado. Eliminar es para una cargada por error.</p>
+            <p class="text-ink-muted">{{ $puedeEliminar ? 'Si desistió, cancelala: queda en el listado. Eliminar es para una cargada por error.' : 'Si desistió, cancelala: queda en el listado.' }}</p>
             <div class="flex flex-wrap items-center gap-3">
                 @if ($puedeCancelar)
                     <form method="POST" action="{{ route('inscripciones.estado', $inscripcion) }}">
