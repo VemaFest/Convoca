@@ -14,6 +14,7 @@ use App\Support\Inquilino;
 use Database\Seeders\CatalogosSeeder;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Support\Facades\DB;
+use Laravel\Sanctum\Sanctum;
 
 /** El informe de pagos por método y fechas (RF-M8-06). */
 beforeEach(function () {
@@ -70,4 +71,15 @@ test('solo el Administrador, y el Organizador no ve ni la pestaña', function ()
     $this->actingAs(($this->usuario)(Rol::Organizador))->get('/informes/pagos')->assertForbidden();
     $this->actingAs(($this->usuario)(Rol::Organizador))->get('/informes/pagos?formato=pdf')->assertForbidden();
     $this->actingAs(($this->usuario)(Rol::Organizador))->get('/informes/inscripciones')->assertOk()->assertDontSee(route('informes.pagos'));
+});
+
+test('por la API, los mismos roles', function () {
+    auth()->forgetGuards();
+
+    Sanctum::actingAs(($this->usuario)(Rol::Organizador));
+    $this->getJson('/api/informes/pagos')->assertForbidden();
+    $this->get('/api/informes/pagos?formato=xlsx', ['Accept' => 'application/json'])->assertForbidden();
+
+    Sanctum::actingAs(($this->usuario)(Rol::AdministradorOrganizacion));
+    $this->getJson('/api/informes/pagos')->assertOk();
 });
