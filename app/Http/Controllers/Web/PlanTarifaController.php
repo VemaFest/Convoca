@@ -74,7 +74,7 @@ class PlanTarifaController extends Controller
     {
         Gate::authorize('update', $tarifa);
 
-        return view('planes.tarifas.edit', ['plan' => $plan, 'tarifa' => $tarifa->load('modalidad')]);
+        return view('planes.tarifas.edit', ['plan' => $plan, 'tarifa' => $tarifa->load('modalidad'), 'usan' => $tarifa->organizacionesQueLaUsan()->count()]);
     }
 
     public function update(UpdatePlanTarifaRequest $request, Plan $plan, PlanTarifa $tarifa, PlanTarifaService $tarifas): RedirectResponse

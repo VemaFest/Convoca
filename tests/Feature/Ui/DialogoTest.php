@@ -97,7 +97,7 @@ describe('guardar desde el diálogo', function () {
 
     it('sin la cabecera, la redirección con mensaje flash de siempre', function () {
         $this->post(route('planes.store'), ['nombre_plan' => 'Básico'])
-            ->assertRedirect(route('planes.index'))
+            ->assertRedirect(route('planes.tarifas.index', Plan::sole()))
             ->assertSessionHas('ok', 'Plan «Básico» creado.');
     });
 

@@ -2,163 +2,80 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.4 (puerto a Tailwind 4; calibración de la v0.3 intacta) |
-| Fecha | 11 de diciembre de 2026 |
-| Stack | **Laravel 13.46** · Blade SSR · **Tailwind 4** · `@tailwindcss/forms` · Vite 8 |
-| Archivos | `resources/css/app.css` (tokens + `@theme` + componentes). **No hay `tailwind.config.js`**: Tailwind 4 no lo lee |
-| Mockup base | Canvas «Convoca» — artboards *Listado de eventos* y *Formulario de evento* |
-| Vista previa | Artifact «Convoca: panel estilo referencia» (panel con riel, armado solo con `app.css` v0.3) |
+| Versión | 0.5 «Horario de andén», **etapa 1, pendiente de aprobación** |
+| Fecha | 13 de diciembre de 2026 |
+| Stack | Laravel 13 · Blade SSR · Tailwind 4 · `@tailwindcss/forms` · Vite 8 |
+| Archivos | `resources/css/app.css` · `resources/fonts/` · sin `tailwind.config.js` |
+| Superficie | Panel interno (modo *Operate*). El portal público se decide aparte |
 
-Este documento manda sobre el mockup. Donde difieren, la sección 9 explica por qué.
+> **Dos temas conviven hasta la aprobación.** «Horario de andén» se aplica solo a `planes` (con sus tarifas, confirmaciones y papelera), a los paneles de organización y plataforma y a `inicio`: esas vistas declaran `@section('tema', 'anden')`, el layout lo pone en `<body data-tema>` y todo el tema cuelga de `[data-tema='anden']` en `app.css`. El resto sigue con «Azul confianza» (los valores de `:root`). Al aprobarse, los valores del tema pasan a `:root` y `@theme`, se quita el atributo y esta nota.
 
 ---
 
 ## 1. Principios
 
-1. **Se diseña la pantalla número 25, no la primera.** Toda decisión se toma pensando en 25 listados y 25 formularios iguales. Si un detalle obliga a pensar cada vez («¿aquí va con sombra?»), sobra.
-2. **Un azul sereno y un solo acento.** Desde el rediseño del 13 dic 2026 («Azul confianza», hecho con la skill ui-ux-pro-max) la interfaz es blanco y gris claro con azul para actuar y señalar. El logo de la organización sigue siendo su marca; el naranja queda solo para «Inscribirme» en lo público.
-3. **El contrato de `isc305` es estructura, no estilo.** `[data-list-form]`, `[data-list-region]`, `_tabla.blade.php` y los atributos `data-*` no se mueven, no se renombran y no se envuelven para lograr un efecto visual. El diseño solo agrega clases.
-4. **Sin JS, todo funciona.** Cada filtro tiene botón de envío, cada paginación es un enlace, cada borrado tiene una página de confirmación. El JS acelera; no habilita.
-5. **El color nunca es la única señal.** Todo badge lleva texto y todo error lleva mensaje. Contraste mínimo de 4.5:1 en texto y 3:1 en bordes de control (sección 2.1).
+La idea es la de un tablero de salidas: **primero lo que está pasando o viene, después todo lo demás en filas que se leen de un vistazo.**
+
+1. **Una salida por pantalla.** La banda amarilla (`.salida`) dice qué pasa ahora o qué viene: evento en curso, próximo evento o plan por vencer. No se usa para nada más.
+2. **El amarillo señala, no decora.** Solo lo actual o lo que viene: la banda, el ítem activo del riel, la pestaña actual y la selección de texto.
+3. **Una acción primaria por pantalla**, en azul ferroviario. Si la banda la tiene, el botón del encabezado pasa a secundario.
+4. **La cifra manda, la etiqueta acompaña.** Fechas, conteos y dinero en Barlow Semi Condensed y números tabulares.
+5. **Lo que se va a hacer se dice antes.** A quién afecta un cambio, por qué no se puede borrar y qué hacer en su lugar, qué sigue después de guardar.
+6. **No pedir lo que ya se sabe.** Con una sola modalidad libre, viene elegida.
+7. **El contrato de `isc305` es estructura**, no estilo, y **sin JS todo funciona**.
+8. **El color nunca es la única señal.** Contraste AA.
 
 ---
 
-## 2. Tokens
-
-Todo vive en `resources/css/app.css`. Hay dos superficies de calibración y ninguna otra:
-
-- **Colores → `:root`**, como variables `--c-*` en canales RGB. Un bloque `@theme inline` las traduce a utilidades (`--color-canvas`, `--color-ink`…), así que editar `:root` se propaga sin tocar el puente.
-- **Forma, tipografía y medidas → `@theme`**: `--text-*`, `--radius-*`, `--shadow-*`, `--container-*`, `--spacing-*`. En Tailwind 4 esos son espacios de nombre del propio framework, así que son a la vez el token y la variable CSS.
-
-Los nombres de las variables y de las clases no cambian (sección 8). La calibración con las referencias es la de la v0.3 y se conserva íntegra: el puerto a Tailwind 4 no cambió ni un valor.
+## 2. Tokens del tema
 
 ### 2.1 Paleta
 
-Base: escala `slate`. Color de Convoca: azul `#2563EB`; enlaces `#1D4ED8`; acción pública naranja `#C2410C`.
+| Token | Valor | Uso |
+|---|---|---|
+| `canvas` | `#EEF1F4` | Andén: fondo de página |
+| `surface` | `#FFFFFF` | Tarjetas, tablas, formularios |
+| `surface-muted` / `sunken` | `#F7F8FA` / `#E8ECF1` | Fila en hover, pie de lista / pistas |
+| `border` / `border-control` | `#D5DBE3` / `#6B7789` | Decorativo / controles (3:1 o más) |
+| `ink` / `muted` / `subtle` | `#0E1726` / `#3D4A5C` / `#566274` | Texto |
+| `primary` (= riel) / hover | `#0B2A4A` / `#184674` | Riel, botón primario, serie diaria |
+| `accent` / `accent-soft` | `#1B4F8A` / `#E3EBF5` | Enlaces / opción marcada |
+| `señal` (`--c-senal`) | `#FFCC00` | Lo actual o lo que viene. Texto encima siempre en `#0E1726` |
+| Semánticos | los de siempre | `badge-success`, `-warning`, `-danger`, `-info`, `-neutral` |
 
-**Neutros**
+El foco es `accent`; sobre el riel, amarillo.
 
-| Token (clase) | Valor | Uso | Contraste |
-|---|---|---|---|
-| `canvas` | `#F8FAFC` | Fondo de página | — |
-| `surface` | `#FFFFFF` | Tarjetas, región de tabla, formulario | — |
-| `surface-muted` | `#F8FAFC` | Encabezado y pie de tabla, fila en hover, bloque de agenda pasado | — |
-| `surface-sunken` | `#F1F5F9` | Prefijo de input, fondo de input deshabilitado, pista de la barra de progreso | — |
-| `border` | `#E2E8F0` | Bordes decorativos: filas, separadores, chips | decorativo |
-| `border-control` | `#7D889A` | Borde de input, select y botón secundario | **3.58:1** blanco · 3.42:1 canvas |
-| `ink` | `#0F172A` | Texto principal, títulos. Es la «tinta» | 17.85:1 · 17.06:1 canvas |
-| `ink-muted` | `#475569` | Etiquetas, texto secundario, subtítulo de celda | 7.58:1 |
-| `ink-subtle` | `#64748B` | Metadatos, placeholder, valores vacíos («Sin límite»), actividad pasada | 4.76:1 blanco · 4.55:1 canvas |
+### 2.2 Series de gráficos
 
-> `ink-subtle` **no va sobre `surface-sunken`** (4.34:1, falla). Por eso la fila en hover y el bloque pasado usan `surface-muted`.
+| Serie | Valor |
+|---|---|
+| Confirmadas | `#166534` |
+| Pendientes | `#D97706` |
+| Lista de espera | `#2563EB` |
+| Serie diaria / hoy | `primary` / `#A67C00`, con la etiqueta «hoy» |
 
-**Acción y marca**
-
-| Token | Valor | Uso | Contraste |
-|---|---|---|---|
-| `primary` | `#2563EB` | Botón primario, página actual de la paginación, casillas | 5.17:1 con blanco |
-| `cta` | `#C2410C` | Solo la acción pública (inscribirse), una por pantalla. Hover `#9A3412`. El `#EA580C` que proponía la skill no alcanza con texto blanco | 5.18:1 con blanco |
-| `primary-hover` | `#1D4ED8` | Hover del primario | 6.70:1 |
-| `on-primary` | `#FFFFFF` | Texto sobre primario y destructivo | — |
-| `accent` | `#1D4ED8` | Enlaces, pestaña activa, barra de progreso, KPI destacado | 6.70:1 |
-| `accent-soft` | `#DBEAFE` | Fondo del ítem activo del menú (barra lateral y móvil) | — |
-| `accent-strong` | `#1E40AF` | Texto sobre `accent-soft` | 7.15:1 |
-| `focus` | `#2563EB` | Anillo de foco (2 px, separación de 2 px) | 4.9:1 sobre canvas |
-
-En la barra lateral (blanca): texto en `ink-muted`; el ítem activo en `accent-strong` sobre `accent-soft`. En el KPI destacado (fondo `accent`): subtítulos en blanco al 88 %.
-
-**Semánticos** (badge = texto 800 sobre fondo 100)
-
-| Tono | Fondo | Texto | Borde | Contraste del badge |
-|---|---|---|---|---|
-| `neutral` | `#F1F5F9` | `#334155` | `#E2E8F0` | 9.45:1 |
-| `success` | `#DCFCE7` | `#166534` | `#BBF7D0` | 6.49:1 |
-| `warning` | `#FEF3C7` | `#92400E` | `#FDE68A` | 6.37:1 |
-| `danger` | `#FEE2E2` | `#991B1B` | `#FECACA` | 6.80:1 |
-| `info` | `#DBEAFE` | `#1E40AF` | `#BFDBFE` | 7.15:1 |
-| `danger-solid` | `#B91C1C` | — | — | 6.47:1 con blanco (botón «Eliminar», borde de error) |
-
-Los contrastes se calcularon con la fórmula de WCAG 2.1. Si se cambia un valor, se recalcula antes de aceptarlo.
-
-### 2.2 Reglas de color
-
-- **Botón primario = azul.** Uno por pantalla; el resto, secundario o fantasma.
-- **El azul actúa y señala**: botones primarios, enlaces, foco, ítem activo y progreso. No va de fondo de sección.
-- **Un único KPI destacado por pantalla**, en azul (`card-featured`).
-- **Un tono semántico significa lo mismo en toda la app** (tabla de la sección 4.3), también en gráficos: las barras de estado de inscripción usan los mismos verde, ámbar y azul que los badges.
-- **Estados nunca en pastilla sólida con texto blanco.** La referencia los traía así y no pasa contraste (verde 2.5:1, ámbar 2.2:1, rojo 3.8:1).
-- **No se agrega una columna de color por organización.** El esquema solo guarda `logo_path`. Si en el futuro se agrega, el punto de entrada es `--c-accent`, sobrescrito en el `<html>` del layout; ningún componente cambia.
+Las tres de estado van con leyenda y cantidad, y con un hueco entre tramos: ninguna depende del color. Validadas como conjunto (separación para daltonismo ΔE 14.7, contraste ≥ 3:1). El azul del riel no sirve de serie: se lee casi gris.
 
 ### 2.3 Tipografía
 
-**Familia:** Plus Jakarta Sans (400, 500, 600, 700, 800), servida desde el propio proyecto por `bunny()` en `vite.config.js`. Respaldo: `system-ui`.
+**Barlow** (400, 500, 600, 700) para todo y **Barlow Semi Condensed** (600, 700) para `h1`, fechas y cifras. Se sirven desde `resources/fonts/` con `@font-face` y `font-display: swap`.
 
-**Escala cerrada.** `text-4xl` o `text-[15px]` no existen a propósito. En Tailwind 4 `@theme` es **aditivo**, así que la escala se cierra con `--text-*: initial;` antes de redefinirla; sin esa línea las clases de Tailwind seguirían existiendo y se perdería la garantía.
-
-| Clase | Tamaño / interlineado | Uso |
+| Clase o rol | Tamaño | Uso |
 |---|---|---|
-| `text-xs` | 12 / 16 | Badges, ayudas, mensajes de error, encabezados de tabla (mayúsculas) |
-| `text-meta` | 13 / 18 | Etiquetas de campo, subtítulo de celda, paginación, migas |
-| `text-sm` | 14 / 20 | **Cuerpo de la app**: celdas, inputs, botones, párrafos |
-| `text-base` | 16 / 24 | Título de tarjeta, cuerpo del portal público |
-| `text-lg` | 18 / 28 | Título de sección dentro de una página de detalle |
-| `text-xl` | 22 / 28 | Cifra de KPI en el panel |
-| `text-2xl` | 28 / 34 | `h1` de toda pantalla interna |
-| `text-3xl` | 36 / 40 | Solo la portada del portal público |
+| Cuerpo | 15 / 22 | Texto de pantalla. En teléfono los campos van a 16 px |
+| `h1` | 34 / 38 (26 / 30 en teléfono) | Uno por pantalla |
+| `.hora` | 52 | La cifra grande: la salida, el dinero por cobrar, los límites de un plan |
+| `.titulo-salida` | 28 (20 en teléfono) | Nombre de lo que viene |
+| `.cifra` | 22 | Fechas en tablas y listas, totales |
 
-**Pesos:** 400 texto · 500 botones y navegación · 600 etiquetas, título de celda, badges · 700 solo `h1`.
+La escala cerrada de Tailwind del proyecto sigue valiendo en las vistas.
 
-**Reglas**
-- Montos, cupos, fechas y cantidades llevan la clase `num` (números tabulares, alineados a la derecha).
-- Moneda: `L 209,000.00`. Fecha: `dd/mm/aaaa`. Hora: 12 h (`8:00 a. m.`), según RNF-15 de la ERS.
-- Mayúsculas solo en encabezados de tabla, títulos de grupo de la navegación y `section-title`. Siempre con `tracking-wide` o `tracking-wider`.
+### 2.4 Forma, densidad y movimiento
 
-### 2.4 Espaciado
-
-Escala de 4 px de Tailwind, pero **solo estos pasos**: `1` `1.5` `2` `3` `4` `5` `6` `8` `12` (4, 6, 8, 12, 16, 20, 24, 32, 48 px).
-
-| Ritmo fijo | Valor | Clase |
-|---|---|---|
-| Relleno del área de contenido | 32 px (16 px en móvil) | `p-4 md:p-8` |
-| Separación `h1` → filtros / formulario | 24 px | `mb-6` |
-| Formulario de filtros → región de tabla | 20 px | `mb-5` |
-| Relleno de tarjeta y formulario | 24 px | `card-body` (`p-6`) |
-| Relleno del formulario de filtros | 16 px | `p-4` |
-| Separación entre controles de filtro | 12 px | `gap-3` |
-| Separación vertical entre campos | 20 px | `space-y-5` |
-| Separación entre campos en la misma fila | 16 px | `gap-4` |
-| Entre botones de una barra de acciones | 12 px | `gap-3` |
-
-### 2.5 Radios
-
-| Token | Valor | Uso |
-|---|---|---|
-| `rounded-control` | 8 px | Botones, inputs, selects, paginación, caja del logo, enlaces del riel, chips de fecha, bloques de agenda |
-| `rounded-card` | 16 px | Tarjetas, región de tabla, formulario de filtros, avisos, riel |
-| `rounded-full` | — | Badges, avatar, barras de progreso |
-
-Ningún otro radio. Un elemento anidado nunca tiene un radio mayor que su contenedor.
-
-### 2.6 Densidad
-
-| Variable | Valor | Efecto |
-|---|---|---|
-| `--control-h` | 44 px | Alto mínimo de input, select y botón (objetivo táctil) |
-| `--row-py` | 12 px | Relleno vertical de celda. Fila de una línea ≈ 45 px; con subtítulo ≈ 62 px |
-| `--cell-px` | 16 px | Relleno horizontal de celda |
-
-La densidad de la tabla se ajusta con `--row-py`. `--control-h` **no baja de 44 px**, aunque la referencia sea más compacta: el registro de entrada se usa en teléfono.
-
-### 2.7 Elevación
-
-- Las tarjetas llevan **borde** `border` y una sombra corta (`--shadow-card`), con `--radius-card` de 12 px.
-- Dentro de una tarjeta, las divisiones siguen siendo borde (`border`): filas de tabla, separadores, bloques de agenda.
-- `shadow-overlay` solo en lo que flota: tooltips del riel contraído, menú de usuario y `<dialog>` de confirmación.
-- Sin degradados, salvo el relleno bajo la línea de un gráfico (índigo del 12 % al 0 %). Sin bordes de color a la izquierda en tarjetas.
-
-### 2.8 Foco
-
-`:focus-visible` global: contorno de 2 px en `focus` con separación de 2 px. No se quita en ningún componente. En inputs se suma `ring-1` del mismo color.
+- Radios: 4 px en controles, 6 px en tarjetas. **Sin sombras**: separan el borde y el fondo.
+- Encabezados de tabla y títulos de sección: línea de 2 px en `ink`, sin mayúsculas.
+- `--control-h` 44 px. Espaciado y densidad como en el resto del sistema.
+- Movimiento, y nada más que esto: el botón se hunde al tocarlo (`scale(0.97)`, 140 ms) y el diálogo entra con opacidad y escala (200 ms). El panel no anima: se mira muchas veces al día. `prefers-reduced-motion` anula las transiciones con la regla global.
 
 ---
 
@@ -497,38 +414,18 @@ Evento, participante y comité tienen página de detalle con pestañas que son *
 
 ### 4.10 Panel (dashboard)
 
-Molde **P1**, tomado de la segunda referencia y adaptado a Convoca. Todo sale de tablas y vistas que ya existen en `convoca_db` v2.
+Molde **P1**. Arriba el nombre (de la organización o «Plataforma») y la fecha; debajo la **salida**; después dos columnas (`minmax(0,1fr)` y 22 rem, desde `xl`).
 
-```
-┌ riel ┐ ┌ centro ───────────────────────────────┐ ┌ columna derecha (w-aside) ┐
-│      │ │ Buenos días, Victor        [Nuevo evento]│ │ @if ($eventoEnCurso)      │
-│      │ │ subtítulo condicional                    │ │   Agenda del evento       │
-│      │ │ [KPI destacado] [KPI] [KPI]              │ │ @else                     │
-│      │ │ [Gráfico: inscripciones diarias, 30 días]│ │   Tareas de comités       │
-│      │ │ [Estado de las inscripciones]            │ │ @endif                    │
-└──────┘ └──────────────────────────────────────────┘ └───────────────────────────┘
-```
+| Bloque | Panel de la organización | Panel de la plataforma |
+|---|---|---|
+| Salida | Evento en curso: entradas registradas y **Registrar entradas**. Si no, próximo evento: fecha, sede, hora, confirmados/cupo. Si no, qué hacer | El plan más urgente: primero el que todavía se puede renovar a tiempo, después el vencido más reciente |
+| Izquierda | Próximos eventos (tabla) con los estados de evento debajo; inscripciones de 30 días | Tabla por organización |
+| Derecha | Resumen (por cobrar en grande), inscripciones por estado, agenda o tareas | Totales; planes por renovar (6 y el enlace al resto) |
 
-Debajo de `xl`, la columna derecha baja debajo del centro; debajo de `lg`, todo va en una sola columna.
-
-**Evento en curso.** `$eventoEnCurso` = evento de la organización con estado Abierto o Cerrado y con la fecha de hoy entre `fecha_inicio` y `fecha_fin`. Si hay dos, se muestra el que empezó primero, con un selector para cambiar (decisión pendiente de implementación).
-
-| Bloque | Con evento en curso | Sin evento en curso | Fuente |
-|---|---|---|---|
-| Subtítulo del saludo | «Evento en curso: *nombre* · fechas» | «Próximo evento: *nombre* · fecha» | `eventos` |
-| KPI destacado (tinta) | **Entradas registradas**: 71 / 96 confirmados | **Próximo evento · en N días**: inscritos / cupo | `vista_asistencia_evento` · `vista_eventos_resumen` |
-| KPI 2 | Inscritos del mes / suma de cupos | igual | `inscripciones.fecha_inscripcion`, `eventos.cupo` |
-| KPI 3 | Pagos al día (% Pagado o Sin costo) y cuántos con saldo | igual | `vista_inscripciones_saldo` |
-| Gráfico | Inscripciones diarias, últimos 30 días, promedio arriba a la derecha | igual | `inscripciones.fecha_inscripcion` |
-| Estado de las inscripciones | Barra segmentada Confirmadas / Pendientes / Lista de espera con cantidades en la leyenda | igual | `inscripciones` + catálogo de estados |
-| Columna derecha | **Agenda**: chips por día del evento, bloques por actividad; pasadas tachadas, la actual con «Ahora» | **Tareas de comités** abiertas (sin Completada ni Cancelada), agrupadas en *Vencidas* (rojo), *Esta semana* y *Más adelante*; responsable o «Sin asignar» | `actividades_evento` · `tareas_comite` |
-
-**Reglas del panel**
-- **Las tres clases del KPI existen para los dos casos.** `.kpi-label` (`text-meta text-ink-muted`), `.kpi-value` (`text-xl font-semibold`) y `.kpi-sub` (`text-meta text-ink-subtle`), con sus variantes dentro de `.card-featured`. La cifra es **`text-xl` (22 px)**, como dice la §2.3: `text-2xl` es el tamaño del `h1` y un KPI no compite con el título de la pantalla.
-- **Nunca «entradas de hoy».** `asistencias_evento` tiene `UNIQUE (id_inscripcion)`: una entrada por inscripción y por evento, no por día.
-- **No existen «pagos por revisar».** Los pagos los registra el personal y quedan aplicados; lo que se muestra es saldo pendiente.
-- **Gráfico de línea:** una sola serie en `accent`, puntos en tinta, el valor máximo marcado con una etiqueta en tinta, y cuadrícula punteada en `border`. El SVG lo calcula PHP (coordenadas a partir de los 30 valores) y llega dibujado: sin JS. Cada punto lleva `<title>` con su valor (tooltip nativo) y el `<svg>` lleva `role="img"` con un `aria-label` que resume mínimo, máximo y promedio.
-- Todo KPI y todo bloque de agenda o tarea es un enlace a su listado o detalle.
+- **La serie diaria son barras** (`x-grafica.dias`), una por día, con hoy resaltado. La línea (`x-grafica.linea`) queda en el panel de un evento.
+- El SVG lo calcula PHP y llega dibujado, sin JS. Los textos del gráfico van en HTML para no encogerse en el teléfono, y una frase resume la serie.
+- Un bloque vacío dice cómo se llena.
+- **Nunca «entradas de hoy»** (una asistencia por inscripción) ni «pagos por revisar» (no existen).
 
 ### 4.11 Pantallas fuera del molde
 
@@ -554,7 +451,7 @@ Las ~50 pantallas salen de 7 moldes. Una pantalla nueva **elige un molde**; no i
 | **F1 · Formulario estándar** | encabezado a la izquierda + tarjeta `max-w-form` a la izquierda (nunca `mx-auto`) con una `.field-grid` dentro (dos columnas desde `sm`, una en teléfono) + `aside` opcional. Los campos llenan las columnas en orden y un campo que pertenece a otra idea empieza fila nueva; un hueco a la derecha es deliberado (`perfil/password`) | Evento, participante, inscripción, pago, comité |
 | **F2 · Formulario de catálogo** | igual que F1 (tarjeta `max-w-form`, `.field-grid` dentro), 1 a 3 campos, sin `aside` | Tipo de evento, método de pago, rol de comité |
 | **D1 · Detalle** | encabezado a la izquierda con estado + pestañas + tarjeta `max-w-form` a la izquierda con el `dl` en una `.field-grid` (misma regla y mismo tope que F1) | Evento, participante, comité, organización |
-| **P1 · Panel** | saludo + 3 KPI + gráfico + estado + columna condicional (sección 4.10) | Panel de la organización |
+| **P1 · Panel** | encabezado + salida + dos columnas (sección 4.10) | Panel de la organización |
 
 **Implementación de referencia.** Los moldes L1 y F1 se copian de las pantallas reales de `planes`: `resources/views/planes/` (`index`, `_tabla`, `_filtros`, `create`, `edit`, `_form`) y su `PlanQuery`. L3 sale de la papelera de planes (`papelera`, `_tabla_papelera`). Quien construya sedes en el módulo 1 parte de ahí, no de este documento.
 
@@ -608,68 +505,19 @@ Es el mismo patrón de mejora progresiva que la skill ya usa en los listados: **
 
 ---
 
-## 8. Calibración con las referencias
+## 8. De dónde sale
 
-Se usaron dos referencias, el 11 de diciembre de 2026. La regla: de una referencia se toma lo que cae en variables y componentes; lo que contradice una restricción dura se adapta o se descarta.
+Dirección elegida por Victor el 13 de diciembre de 2026 entre tres bocetos (`.impeccable/mocks/decision/`). La auditoría que la motivó está en `docs/auditoria-ux-etapa-1.md`. Para recalibrar: se editan los valores del bloque `[data-tema='anden']`, se recalculan los contrastes y se revisan un listado, un formulario y los dos paneles a 1920, 1280 y 375.
 
-**Referencia 1: paleta «60-30-10» para SaaS de eventos**
+## 9. Cambios de flujo de la etapa 1
 
-| Se tomó | Cómo quedó |
+| Antes | Ahora |
 |---|---|
-| Neutros slate (`#F8FAFC`, `#FFFFFF`, `#0F172A`) | Tokens neutros de la sección 2.1 |
-| Índigo `#4F46E5` como color de marca | `accent`, limitado al 5–10 % (la referencia proponía 30 %) |
-| `#E0E7FF` como índigo suave | `accent-soft` |
-| Familias de color de los estados | Badges con fondo 100 y texto 800 |
-
-| Se descartó | Motivo |
-|---|---|
-| Índigo al 30 % de la pantalla | Compite con el logo de cada organización |
-| Coral `#F97316` como color de llamada a la acción | Texto blanco a 2.8:1; segundo color de acción; se confunde con el ámbar de «Pendiente» |
-| Estados en pastilla sólida con texto blanco | 2.2 a 3.8:1, no pasan |
-
-**Referencia 2: dashboard «doc track»**
-
-| Se tomó | Cómo quedó |
-|---|---|
-| Riel oscuro contraíble | `.rail`, en tinta, con logo en recuadro blanco (sección 3) |
-| Tarjetas con sombra suave y radio grande | `--shadow-card`, `--radius-card` 16 px |
-| KPI destacado en color sólido | `card-featured` en **tinta**, no en índigo |
-| KPI con barra de progreso | `.progress` |
-| Gráfico de línea con pico marcado | SVG del servidor (sección 4.10) |
-| Columna derecha con agenda | Agenda condicional / tareas de comités (sección 4.10) |
-| Barras segmentadas por fase | Estado de las inscripciones, con colores semánticos |
-
-| Se adaptó | Motivo |
-|---|---|
-| El riel abre **expandido** (con nombres) y se puede contraer | Convoca tiene unos 10 módulos y quien entra por primera vez no conoce los íconos |
-| Agenda solo con evento en curso | El resto del año la columna quedaría vacía |
-
-**Tipografía y densidad:** ambas referencias usan una sans geométrica tipo Inter y tablas compactas; se mantienen Inter y la densidad de la sección 2.6.
-
-**Para calibrar de nuevo:** se editan los valores de `:root`, se recalculan los contrastes de la sección 2.1, se compila y se revisa con una pantalla L1, una F1 y la P1.
-
-## 9. Cambios respecto al mockup
-
-| Mockup | Ahora (v0.3) | Motivo |
-|---|---|---|
-| Barra lateral azul marino `#0F172A` con logo directo sobre el fondo | Riel tinta `#0F172A` contraíble, logo en recuadro blanco | El recuadro blanco hace visible cualquier logo; el riel se toma de la referencia 2 |
-| Barra superior blanca con migas y usuario | Sin barra superior: usuario y notificaciones en el riel, migas encima del `h1` | Más alto útil; se toma de la referencia 2 |
-| Botón primario azul `#1D4ED8` | Tinta `#0F172A` | Neutro frente a cualquier logo (comparado en vivo) |
-| Enlaces y selección en azul | Índigo `#4F46E5` | Color de Convoca (referencia 1) |
-| Tarjetas con borde y radio de 12 px | Sombra suave y radio de 16 px | Referencia 2 |
-| Borde de input `#CBD5E1` (1.5:1) | `#7D889A` (3.58:1) | WCAG 1.4.11: el borde que identifica un control necesita 3:1 |
-| Texto deshabilitado `#94A3B8` | `ink-subtle` `#64748B` o `aria-disabled` | `#94A3B8` sobre blanco da 2.6:1 |
-| Badges con texto 700 (verde 4.6:1) | Texto 800 (≥ 6.4:1) | Margen de contraste |
-| «Limpiar» como `type="reset"` | Enlace a la ruta sin parámetros | `reset` no vuelve a pedir la lista |
-| Contador «Mostrando…» fuera de la región | Dentro del pie de `_tabla` | Se actualiza con la región (a verificar con la skill) |
-| Estado vacío mostrado fuera de la región | Dentro de `_tabla`, con dos variantes | Es la misma parcial |
-| — | `.num` con `white-space: nowrap` | «L 209,000.00» se partía en dos líneas (hallado en la vista previa) |
-| — | `.table-wrap` con `position: relative` | El `sr-only` de «Acciones» escapaba del scroll y ensanchaba la página en móvil (hallado en la vista previa) |
-| «Restaurar» en la fila de un evento cancelado | Solo en la papelera | Cancelado es un estado; borrado es otra cosa |
-| Estilos en línea | Clases `@layer components` | Lo que se repite 50 veces se define una vez |
-| Formulario angosto y centrado (`max-w-form` + `mx-auto`) | Tarjeta `max-w-form` a la izquierda, con su encabezado, y una rejilla de campos dentro | El centrado dejaba el encabezado y la tarjeta desalineados; llenar la columna dejaba un vacío blanco dentro de la tarjeta a 1920 px (§4.5) |
-| Armazón centrado con ancho máximo (riel y contenido juntos) | Armazón a todo el ancho con el riel a la izquierda; columna de contenido sin tope | En pantallas anchas el riel se corría hacia el centro; el espacio sobrante se aprovecha con listados más anchos (§3) |
-| Aviso de «actuando como» a todo el ancho, sobre el riel | Aviso dentro de la columna de contenido, pegado a su tope | Que empiece donde empiezan los avisos flash (§3) |
+| Crear un plan volvía al listado | Lleva a sus tarifas: sin precio no se puede asignar |
+| El listado no mostraba precios ni uso | Precio por modalidad, organizaciones que lo usan y aviso «Sin tarifas» |
+| Editar un plan o una tarifa no avisaba | Dice cuántas organizaciones lo reciben de inmediato |
+| Borrado bloqueado sin salida | Lista las organizaciones con «Cambiar plan» |
+| Gráfico de línea para 30 días | Barras, con hoy resaltado |
 
 ## 10. Archivos y verificación
 

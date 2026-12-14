@@ -41,6 +41,9 @@ final class Dialogo
     /** Marca la respuesta de un éxito que trae un panel que mostrar, en lugar de cerrar el diálogo (ver panel()). */
     public const CABECERA_PANEL = 'X-Dialogo-Panel';
 
+    /** Clave de sesión (flash): tras guardar hay que ir a la página de destino aunque haya una lista detrás. */
+    public const NAVEGAR = 'dialogo_navegar';
+
     /** Clave de sesión (flash) con los campos de contraseña que se vaciaron; la lee `<x-ui.field>`. */
     public const VACIADOS = 'campos_vaciados';
 

@@ -60,8 +60,9 @@ test('llegan dibujadas, con la cifra escrita y sin estilos en línea', function 
     ($this->inscribir)('2027-05-05');
     $admin = User::factory()->deOrganizacion($this->org)->conRol(Rol::AdministradorOrganizacion)->create();
 
-    foreach (['/inicio', "/eventos/{$this->evento->id_evento}/dashboard"] as $ruta) {
-        $html = $this->actingAs($admin)->get($ruta)->assertOk()->assertSee('<polyline', false)->assertSee('1 inscripciones')->getContent();
+    // /inicio dibuja barras por día; el panel de un evento, la línea.
+    foreach (['/inicio' => 'class="barra', "/eventos/{$this->evento->id_evento}/dashboard" => '<polyline'] as $ruta => $marca) {
+        $html = $this->actingAs($admin)->get($ruta)->assertOk()->assertSee($marca, false)->assertSee('1 inscripciones')->getContent();
         expect($html)->not->toContain(' style="');
     }
 });

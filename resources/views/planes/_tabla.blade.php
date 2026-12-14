@@ -19,27 +19,50 @@
             <thead>
                 <tr>
                     <th scope="col">Plan</th>
+                    <th scope="col" class="hidden md:table-cell">Precio</th>
                     <th scope="col" class="num hidden md:table-cell">Eventos</th>
-                    <th scope="col" class="num hidden md:table-cell">Participantes</th>
-                    <th scope="col" class="hidden lg:table-cell">Incluye</th>
+                    <th scope="col" class="num hidden lg:table-cell">Participantes</th>
+                    <th scope="col" class="hidden xl:table-cell">Incluye</th>
+                    <th scope="col" class="num hidden sm:table-cell">Organizaciones</th>
                     <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($planes as $plan)
+                    @php($tarifas = $plan->tarifas->sortBy('id_modalidad'))
                     <tr>
                         <td>
-                            <div class="cell-title">{{ $plan->nombre_plan }}</div>
+                            <div class="cell-title"><a href="{{ route('planes.show', $plan) }}">{{ $plan->nombre_plan }}</a></div>
+                            @if ($tarifas->isEmpty())
+                                <a href="{{ route('planes.tarifas.index', $plan) }}" class="badge badge-warning">Sin tarifas: no se puede asignar</a>
+                            @else
+                                <div class="cell-sub md:hidden">
+                                    @foreach ($tarifas as $tarifa)
+                                        <div>{{ $tarifa->modalidad->nombre_modalidad }}: {{ $tarifa->precioParaMostrar() ?? 'por definir' }}</div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </td>
+                        <td class="hidden whitespace-nowrap md:table-cell">
+                            @forelse ($tarifas as $tarifa)
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-ink-muted">{{ $tarifa->modalidad->nombre_modalidad }}</span>
+                                    <span class="tabular-nums {{ $tarifa->precio === null ? 'cell-empty' : 'font-semibold' }}">{{ $tarifa->precioParaMostrar() ?? 'Por definir' }}</span>
+                                </div>
+                            @empty
+                                <span class="cell-empty">—</span>
+                            @endforelse
                         </td>
                         <td class="num hidden md:table-cell {{ $plan->max_eventos === null ? 'cell-empty' : '' }}">
                             {{ $plan->max_eventos ?? 'Sin límite' }}
                         </td>
-                        <td class="num hidden md:table-cell {{ $plan->max_participantes === null ? 'cell-empty' : '' }}">
+                        <td class="num hidden lg:table-cell {{ $plan->max_participantes === null ? 'cell-empty' : '' }}">
                             {{ $plan->max_participantes ?? 'Sin límite' }}
                         </td>
-                        <td class="hidden lg:table-cell {{ $plan->inclusiones() === [] ? 'cell-empty' : '' }}">
+                        <td class="hidden xl:table-cell {{ $plan->inclusiones() === [] ? 'cell-empty' : '' }}">
                             {{ $plan->inclusiones() === [] ? 'Nada adicional' : implode(', ', $plan->inclusiones()) }}
                         </td>
+                        <td class="num hidden sm:table-cell {{ $plan->organizaciones_count === 0 ? 'cell-empty' : '' }}">{{ $plan->organizaciones_count }}</td>
                         <td class="cell-actions">
                             <a href="{{ route('planes.show', $plan) }}" class="btn-link">Ver</a>
                             @can('update', $plan)

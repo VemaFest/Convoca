@@ -6,7 +6,10 @@
             <a href="{{ route('planes.tarifas.index', $plan) }}" class="btn btn-secondary mt-4">Limpiar filtros</a>
         @else
             <p class="text-base font-semibold">Este plan todavía no tiene tarifas</p>
-            <p class="mt-1 text-ink-muted">Agregá una por cada modalidad de cobro en que se pueda contratar.</p>
+            <p class="mt-1 text-ink-muted">Mientras no tenga precio, no se puede asignar a ninguna organización. Agregá una por cada modalidad de cobro en que se pueda contratar.</p>
+            @can('create', App\Models\PlanTarifa::class)
+                <a href="{{ route('planes.tarifas.create', $plan) }}" class="btn btn-primary mt-4" data-dialogo>Agregar tarifa</a>
+            @endcan
         @endif
     </div>
 @else

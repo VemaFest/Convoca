@@ -22,6 +22,9 @@
         @case('users')
             <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8" /><path d="M18 14a6.5 6.5 0 0 1 3.5 6" />
             @break
+        @case('attendee')
+            <rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="11" r="2.5" /><path d="M8.5 17.5a3.5 3.5 0 0 1 7 0" /><path d="M10 6h4" />
+            @break
         @case('calendar')
             <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18" /><path d="M8 3v4" /><path d="M16 3v4" />
             @break

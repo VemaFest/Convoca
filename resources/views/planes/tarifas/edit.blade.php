@@ -5,6 +5,7 @@
 @endphp
 
 @section('titulo', 'Editar tarifa de '.$plan->nombre_plan)
+@section('tema', 'anden')
 
 @section('contenido')
     <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
@@ -16,6 +17,7 @@
     <h1 class="text-2xl font-bold">Editar tarifa</h1>
     <p class="mb-6 mt-1 text-meta text-ink-muted">Plan «{{ $plan->nombre_plan }}».</p>
 
+    @include('planes.tarifas._aviso_uso')
     <x-ui.error-summary />
 
     <div class="card card-body w-full max-w-form">
@@ -25,6 +27,7 @@
 
 @section('dialogo')
     <x-ui.dialogo titulo="Editar tarifa" :subtitulo="'Plan «'.$plan->nombre_plan.'».'">
+        @include('planes.tarifas._aviso_uso')
         @include('planes.tarifas._formulario', $formulario)
     </x-ui.dialogo>
 @endsection

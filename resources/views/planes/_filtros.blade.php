@@ -29,6 +29,6 @@
             @endforeach
         </select>
     </div>
-    <button type="submit" class="btn btn-primary">Aplicar</button>
+    <button type="submit" class="btn btn-secondary">Aplicar</button>
     <a href="{{ $limpiar }}" class="btn btn-secondary">Limpiar</a>
 </form>

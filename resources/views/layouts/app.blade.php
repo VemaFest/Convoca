@@ -25,7 +25,7 @@
         $navegacion[] = ['nombre' => 'Eventos', 'icono' => 'calendar', 'ruta' => 'eventos.index', 'activa' => 'eventos.*'];
     }
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Participante::class)) {
-        $navegacion[] = ['nombre' => 'Participantes', 'icono' => 'users', 'ruta' => 'participantes.index', 'activa' => 'participantes.*'];
+        $navegacion[] = ['nombre' => 'Participantes', 'icono' => 'attendee', 'ruta' => 'participantes.index', 'activa' => 'participantes.*'];
     }
     if (! $esDeLaPlataforma && auth()->user()->can('viewAny', App\Models\Sede::class)) {
         $navegacion[] = ['nombre' => 'Sedes', 'icono' => 'pin', 'ruta' => 'sedes.index', 'activa' => 'sedes.*'];
@@ -54,7 +54,7 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-canvas text-ink">
+    <body class="bg-canvas text-ink" data-tema="@yield('tema')">
         <a href="#contenido" class="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">Saltar al contenido</a>
 
         {{-- Armazón a todo el ancho con el riel fijo a la izquierda. El ancho máximo vive en la columna de contenido. --}}

@@ -10,7 +10,10 @@
         <x-ui.field name="id_modalidad" label="Modalidad de cobro" required>
             <select id="id_modalidad" name="id_modalidad" class="select" required
                     @error('id_modalidad') aria-invalid="true" aria-describedby="id_modalidad-error" @enderror>
-                <option value="">Elegí una modalidad</option>
+                {{-- Si queda una sola libre, no hay nada que elegir: ya viene puesta. --}}
+                @if ($modalidades->count() > 1)
+                    <option value="">Elegí una modalidad</option>
+                @endif
                 @foreach ($modalidades as $modalidad)
                     <option value="{{ $modalidad->id_modalidad }}" @selected((string) old('id_modalidad') === (string) $modalidad->id_modalidad)>{{ $modalidad->nombre_modalidad }}</option>
                 @endforeach
