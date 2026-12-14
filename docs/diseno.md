@@ -439,6 +439,10 @@ Molde **P1**. Arriba el nombre (de la organización o «Plataforma») y la fecha
 
 ---
 
+### 4.14 Gafetes e informes
+
+La entrada con QR y el gafete de recepción repiten el gafete del acceso: cabecera `primary` con la ranura del cordón, franja amarilla, cuerpo blanco y talón punteado («Participante» o «Equipo»). Recepción muestra hasta dos comités y «y N más»; un nombre de más de 24 caracteres baja de tamaño. El informe en PDF lleva la misma cabecera, un resumen (filas y totales), la tabla con filas alternas, las cifras a la derecha y el pie con fecha, quién lo generó y número de página. En pantalla, el conteo, los totales y las descargas van en una barra arriba de la tabla.
+
 ### 4.13 Portal público
 
 Barra fina `primary` con el logo y el nombre de la organización. La cartelera (`max-w-5xl`) es una tabla de salidas en filas: día y mes, nombre, datos, precio y «Inscribirme», que va directo al formulario; el nombre lleva a la presentación. La presentación del evento es de dos columnas desde `lg`: descripción y lugar a la izquierda, y la `salida` fija a la derecha con fecha, lugar, costo, cupo y el botón. **No muestra la agenda** (pedido de Victor, 14 dic 2026, sobre RF-M6-02); la API pública la sigue entregando. El enlace que se comparte desde el detalle interno del evento es el del formulario.

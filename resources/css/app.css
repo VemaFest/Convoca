@@ -615,3 +615,9 @@
   .portal-detalle > .salida { @apply content-start lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1; }
   .portal-detalle > .salida + div { @apply lg:col-start-1 lg:row-start-1; }
 }
+
+/* Informes: el resumen y las descargas en una sola barra, arriba de la tabla. */
+@layer components {
+  .informe-barra { @apply flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-border px-4 py-4 sm:px-6; }
+  .informe-total { @apply flex items-baseline gap-2; }
+}
