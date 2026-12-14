@@ -46,6 +46,10 @@ test('comité, tarea, responsable, fecha y estado, filtrables por comité', func
     $this->get($this->url.'&formato=xlsx')->assertOk()->assertDownload();
 });
 
+test('los comités están en la lista antes de elegir evento: sin recargar solo se redibuja la tabla', function () {
+    $this->actingAs($this->admin)->get('/informes/tareas')->assertOk()->assertSee('Logística ('.$this->evento->nombre_evento.')');
+});
+
 test('otra organización no las ve', function () {
     $ajeno = User::factory()->deOrganizacion($this->otra)->conRol(Rol::AdministradorOrganizacion)->create();
 

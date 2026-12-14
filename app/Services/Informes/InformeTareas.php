@@ -23,9 +23,11 @@ class InformeTareas extends Informe
 
     public function campos(array $filtros): array
     {
-        $evento = $this->evento($filtros);
-        $comites = $evento === null ? [] : ComiteEvento::query()->where('id_evento', $evento->getKey())
-            ->orderBy('nombre_comite')->orderBy('id_comite')->pluck('nombre_comite', 'id_comite')->all();
+        // Todos los comités, con su evento: al filtrar sin recargar solo se redibuja la tabla, así que una lista que
+        // dependiera del evento elegido se quedaría vacía.
+        $comites = ComiteEvento::query()->with('evento')->orderBy('nombre_comite')->orderBy('id_comite')->get()
+            ->mapWithKeys(fn (ComiteEvento $comite): array => [$comite->getKey() => $comite->nombre_comite.' ('.$comite->evento?->nombre_evento.')'])
+            ->all();
         $estados = EstadoTarea::query()->orderBy('id_estado_tarea')->pluck('nombre_estado_tarea', 'id_estado_tarea')->all();
 
         return [
