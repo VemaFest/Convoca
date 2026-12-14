@@ -25,7 +25,7 @@
         <p>Es la única forma de volver a esta página. Copialo y guardalo, o marcá esta página como favorita. No lo compartás: quien lo tenga puede ver tu inscripción.</p>
 
         <label for="enlace" class="label mt-4">Tu enlace de consulta</label>
-        <textarea id="enlace" class="textarea break-all" rows="3" readonly>{{ $enlace }}</textarea>
+        <textarea id="enlace" class="textarea break-all" rows="5" readonly>{{ $enlace }}</textarea>
         <div class="mt-3 flex flex-wrap items-center gap-3">
             {{-- Sin JS no aparece: el texto se puede seleccionar y copiar a mano. --}}
             <button type="button" class="btn btn-primary" data-copiar="enlace" hidden>Copiar enlace</button>
