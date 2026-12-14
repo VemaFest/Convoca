@@ -38,6 +38,7 @@
             <h2 id="tu-codigo" class="section-title">Tu código de entrada</h2>
             <p>Mostralo en la puerta, desde el teléfono o impreso.</p>
             <img class="mx-auto mt-3 w-full max-w-64" src="{{ $qr }}" width="480" height="480" alt="Código QR de tu inscripción">
+            <p class="mt-3"><a href="{{ route('portal.gafete', [$organizacion->slug, $inscripcion->codigo_qr]) }}" class="btn btn-primary">Descargar mi gafete</a></p>
         </section>
     @endif
 

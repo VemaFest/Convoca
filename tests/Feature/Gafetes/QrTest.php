@@ -25,7 +25,7 @@ beforeEach(function () {
     Auth::forgetGuards();
 });
 
-function estadoDe(Inscripcion $inscripcion, int $estado): void
+function ponerEstadoQr(Inscripcion $inscripcion, int $estado): void
 {
     DB::table('inscripciones')->where('id_inscripcion', $inscripcion->id_inscripcion)->update(['id_estado_inscripcion' => $estado]);
 }
@@ -42,13 +42,13 @@ test('el QR es una imagen PNG y cambia con el código', function () {
 test('la página de consulta muestra el QR de su código solo cuando está confirmada', function () {
     $this->get($this->url)->assertOk()->assertDontSee('data:image/png', false);
 
-    estadoDe($this->inscripcion, EstadoInscripcion::CONFIRMADA);
+    ponerEstadoQr($this->inscripcion, EstadoInscripcion::CONFIRMADA);
 
     $this->get($this->url)->assertOk()->assertSee('src="'.app(QrService::class)->png($this->inscripcion->codigo_qr).'"', false);
 });
 
 test('en un evento cancelado no se muestra el QR', function () {
-    estadoDe($this->inscripcion, EstadoInscripcion::CONFIRMADA);
+    ponerEstadoQr($this->inscripcion, EstadoInscripcion::CONFIRMADA);
     DB::table('eventos')->update(['id_estado_evento' => EstadoEvento::CANCELADO]);
 
     $this->get($this->url)->assertOk()->assertDontSee('data:image/png', false);

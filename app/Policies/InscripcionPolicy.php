@@ -57,4 +57,10 @@ class InscripcionPolicy
     {
         return $this->create($user);
     }
+
+    /** RF-M7-01: lo emiten el Administrador y el Organizador. */
+    public function gafete(User $user, Inscripcion $inscripcion): bool
+    {
+        return $this->create($user);
+    }
 }

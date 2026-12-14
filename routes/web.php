@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\ComiteMiembroController;
 use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
+use App\Http\Controllers\Web\GafeteController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
@@ -43,6 +44,8 @@ Route::prefix('org/{slug}')->where(['slug' => '[a-z0-9-]+'])->middleware(['throt
     Route::post('eventos/{evento}/inscribirse', [PublicoInscripcionController::class, 'store'])->whereNumber('evento')->middleware('throttle:inscripcion-publica')->name('portal.inscripcion.store');
     // El código es la credencial (RN-45): 64 alfanuméricos.
     Route::get('inscripcion/{codigo}', [PublicoConsultaController::class, 'show'])->where('codigo', '[A-Za-z0-9]{64}')->name('portal.consulta');
+    Route::get('inscripcion/{codigo}/gafete', [PublicoConsultaController::class, 'gafete'])
+        ->where('codigo', '[A-Za-z0-9]{64}')->name('portal.gafete');
 });
 
 Route::middleware('guest')->group(function (): void {
@@ -239,6 +242,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('pago')->withTrashed()->name('pagos.restaurar');
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.show');
+        Route::get('inscripciones/{inscripcion}/gafete', [GafeteController::class, 'show'])
+            ->whereNumber('inscripcion')->name('inscripciones.gafete');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])
             ->whereNumber('inscripcion')->name('inscripciones.estado');
         Route::get('inscripciones/{inscripcion}/exonerar', [InscripcionController::class, 'formularioExonerar'])
