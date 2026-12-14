@@ -209,7 +209,7 @@ describe('editar', function () {
         $this->actingAs($this->organizadorA);
 
         $this->get(route('sedes.edit', $this->salonA))->assertOk()->assertSee('value="14.081700"', false);
-        $this->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Salón renovado']))->assertRedirect(route('sedes.index'));
+        $this->put(route('sedes.update', $this->salonA), sedeValida(['nombre_sede' => 'Salón renovado']))->assertRedirect(route('sedes.show', $this->salonA));
 
         $fila = filaDeSede('Salón renovado');
         expect($fila->id_sede)->toBe($this->salonA->id_sede)->and($fila->updated_by)->toBe($this->organizadorA->id);

@@ -14,6 +14,7 @@ use App\Queries\EventoQuery;
 use App\Services\EventoEstadoService;
 use App\Services\EventoService;
 use App\Services\LimiteDelPlan;
+use App\Support\Dialogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -29,12 +30,15 @@ class EventoController extends Controller
         $eventos = $consulta->paginar($request->filtros(), $request->porPagina());
 
         // Petición AJAX del listado dinámico: solo la parcial. Sin JS, la página completa.
+        $confirmados = $this->confirmados($eventos->pluck('id_evento')->all());
+
         if ($request->ajax()) {
-            return view('eventos._tabla', ['eventos' => $eventos]);
+            return view('eventos._tabla', ['eventos' => $eventos, 'confirmados' => $confirmados]);
         }
 
         return view('eventos.index', [
             'eventos' => $eventos,
+            'confirmados' => $confirmados,
             'estados' => EstadoEvento::query()->orderBy('id_estado_evento')->pluck('nombre_estado_evento', 'id_estado_evento'),
             'tipos' => $this->opciones()['tipos'],
         ]);
@@ -73,7 +77,11 @@ class EventoController extends Controller
     {
         Gate::authorize('view', $evento);
 
-        return view('eventos.show', ['evento' => $evento->load(['tipoEvento', 'sede', 'estado']), 'siguientes' => $estados->siguientes($evento)]);
+        return view('eventos.show', [
+            'evento' => $evento->load(['tipoEvento', 'sede', 'estado', 'organizacion']),
+            'siguientes' => $estados->siguientes($evento),
+            'confirmados' => $this->confirmados([$evento->getKey()])[$evento->getKey()] ?? 0,
+        ]);
     }
 
     public function create(LimiteDelPlan $limite): View
@@ -88,7 +96,10 @@ class EventoController extends Controller
     {
         $evento = $eventos->crear($request->datos(), $request->file('logo'));
 
-        return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» creado en Borrador.");
+        // El paso siguiente es abrirlo, así que el alta continúa en el evento (también desde el diálogo).
+        $request->session()->flash(Dialogo::NAVEGAR, true);
+
+        return redirect()->route('eventos.show', $evento)->with('ok', "Evento «{$evento->nombre_evento}» creado en Borrador.");
     }
 
     public function edit(Evento $evento, EventoService $eventos): View
@@ -103,14 +114,14 @@ class EventoController extends Controller
     {
         $eventos->actualizar($evento, $request->datos(), $request->file('logo'), $request->boolean('quitar_logo'));
 
-        return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» actualizado.");
+        return redirect()->route('eventos.show', $evento)->with('ok', "Evento «{$evento->nombre_evento}» actualizado.");
     }
 
     public function eliminar(Evento $evento): View
     {
         Gate::authorize('delete', $evento);
 
-        return view('eventos.eliminar', ['evento' => $evento]);
+        return view('eventos.eliminar', ['evento' => $evento, 'confirmados' => $this->confirmados([$evento->getKey()])[$evento->getKey()] ?? 0]);
     }
 
     public function destroy(Evento $evento, EventoService $eventos): RedirectResponse
@@ -134,6 +145,20 @@ class EventoController extends Controller
         $eventos->restaurar($evento);
 
         return redirect()->route('eventos.index')->with('ok', "Evento «{$evento->nombre_evento}» restaurado.");
+    }
+
+    /**
+     * Cuántos confirmados tiene cada evento, leído de la vista (CLAUDE.md §3.2). Los ids llegan ya filtrados por
+     * organización.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, int>
+     */
+    private function confirmados(array $ids): array
+    {
+        return Evento::query()->join('vista_eventos_resumen as r', 'r.id_evento', '=', 'eventos.id_evento')
+            ->whereIn('eventos.id_evento', $ids)->pluck('r.inscritos_confirmados', 'eventos.id_evento')
+            ->map(fn (mixed $cantidad): int => (int) $cantidad)->all();
     }
 
     /**

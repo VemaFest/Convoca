@@ -107,7 +107,7 @@ describe('listado', function () {
 
     it('muestra la agenda del evento en orden cronológico, con desempate por id', function () {
         expect(actividadesListadas())->toBe(['Apertura 100%', 'Taller 0', 'Clausura']);
-        assertEnLista($this->get(route('eventos.actividades.index', $this->eventoA)), 'Pastora Ruiz', 'Cancha', '11/03/2027 16:00', 'Sin definir')
+        assertEnLista($this->get(route('eventos.actividades.index', $this->eventoA)), 'Pastora Ruiz', 'Cancha', '11/03/2027', '16:00', 'Sin definir')
             ->assertSee('Mostrando 1–3 de 3')->assertDontSee('De B')->assertDontSee('De otro evento')->assertDontSee('Fuera de las fechas');
     });
 

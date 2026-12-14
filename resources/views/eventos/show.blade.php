@@ -3,32 +3,46 @@
 @section('titulo', $evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('eventos.index') }}">Eventos</a> / <span aria-current="page">Detalle</span>
-    </nav>
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div class="flex items-center gap-4">
-            @if ($evento->logo_path)
-                <x-ui.org-logo :path="$evento->logo_path" :nombre="$evento->nombre_evento" :size="64" />
-            @endif
-            <div>
-                <h1 class="text-2xl font-bold">{{ $evento->nombre_evento }}</h1>
-                <p class="mt-1"><x-ui.badge :tono="$evento->estado->tono()">{{ $evento->estado->nombre_estado_evento }}</x-ui.badge></p>
+    @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'datos'])
+
+    @php
+        $puedeCambiar = auth()->user()->can('cambiarEstado', $evento);
+        $porAbrir = $puedeCambiar && $evento->id_estado_evento === App\Models\EstadoEvento::BORRADOR && in_array(App\Models\EstadoEvento::ABIERTO, $siguientes, true);
+    @endphp
+
+    {{-- Qué sigue: en Borrador, abrirlo; abierto, el enlace que se comparte. --}}
+    @if ($porAbrir)
+        <div class="salida mb-6 justify-between">
+            <p><span class="titulo-salida block">Todavía no recibe inscripciones</span>Está en Borrador: no aparece en el portal público.</p>
+            <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => App\Models\EstadoEvento::ABIERTO]) }}" class="btn btn-primary" data-dialogo>Abrir</a>
+        </div>
+    @elseif ($evento->admiteInscripciones())
+        <div class="salida mb-6 justify-between">
+            <p><span class="titulo-salida block">Inscripciones abiertas</span>{{ $confirmados }} {{ $evento->cupo === null ? 'confirmados, sin límite de cupo' : 'de '.$evento->cupo.' confirmados' }}</p>
+            <div class="min-w-0 flex-1 basis-72">
+                <label for="enlace-publico" class="label">Enlace para inscribirse</label>
+                <div class="flex flex-wrap gap-2">
+                    <input id="enlace-publico" class="input min-w-0 flex-1" readonly value="{{ route('portal.evento', [$evento->organizacion->slug, $evento]) }}">
+                    <button type="button" class="btn btn-secondary" data-copiar="enlace-publico" hidden>Copiar enlace</button>
+                </div>
+                <p class="text-meta" data-copiar-aviso="enlace-publico" aria-live="polite"></p>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
+    @endif
+
+    <div class="mb-6 flex flex-wrap items-center gap-3">
             @can('create', App\Models\Inscripcion::class)
                 @if ($evento->admiteInscripciones())
                     <a href="{{ route('eventos.inscripciones.create', $evento) }}" class="btn btn-primary">Inscribir participante</a>
                 @endif
             @endcan
-            @can('cambiarEstado', $evento)
+            @if ($puedeCambiar)
                 @foreach ($siguientes as $estado)
-                    @if ($estado !== App\Models\EstadoEvento::CANCELADO)
+                    @unless ($estado === App\Models\EstadoEvento::CANCELADO || ($porAbrir && $estado === App\Models\EstadoEvento::ABIERTO))
                         <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => $estado]) }}" class="btn btn-secondary" data-dialogo>{{ config('convoca.cambios_de_estado_evento.'.$estado.'.accion') }}</a>
-                    @endif
+                    @endunless
                 @endforeach
-            @endcan
+            @endif
             @can('update', $evento)
                 @unless ($evento->esSoloLectura())
                     <a href="{{ route('eventos.edit', $evento) }}" class="btn btn-secondary" data-dialogo>Editar</a>
@@ -42,24 +56,7 @@
                     <a href="{{ route('eventos.gafetes', $evento) }}" class="btn btn-secondary">Gafetes</a>
                 @endunless
             @endcan
-        </div>
     </div>
-
-    <nav class="tabs" aria-label="Secciones del evento">
-        <a href="{{ route('eventos.show', $evento) }}" class="tab" aria-current="page">Datos</a>
-        @can('ver-panel')
-            <a href="{{ route('eventos.dashboard', $evento) }}" class="tab">Panel</a>
-        @endcan
-        @can('viewAny', App\Models\Inscripcion::class)
-            <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="tab">Inscripciones</a>
-        @endcan
-        @can('viewAny', App\Models\ActividadEvento::class)
-            <a href="{{ route('eventos.actividades.index', $evento) }}" class="tab">Agenda</a>
-        @endcan
-        @can('viewAny', App\Models\ComiteEvento::class)
-            <a href="{{ route('eventos.comites.index', $evento) }}" class="tab">Comités</a>
-        @endcan
-    </nav>
 
     <section class="card card-body w-full max-w-form" aria-labelledby="datos-evento">
         <h2 id="datos-evento" class="section-title">Datos del evento</h2>
@@ -103,12 +100,21 @@
         </dl>
     </section>
 
-    @can('cambiarEstado', $evento)
-        @if (collect($siguientes)->contains(App\Models\EstadoEvento::CANCELADO))
-            <div class="zona-peligro mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <p class="text-ink-muted">Cancelarlo lo deja de solo lectura. No se puede deshacer.</p>
-                <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => App\Models\EstadoEvento::CANCELADO]) }}" class="btn btn-secondary" data-dialogo>Cancelar evento</a>
-            </div>
-        @endif
-    @endcan
+    @php($cancelable = $puedeCambiar && in_array(App\Models\EstadoEvento::CANCELADO, $siguientes, true))
+    @if ($cancelable || auth()->user()->can('delete', $evento))
+        <div class="zona-peligro mt-8 flex flex-col gap-3 border-t border-border pt-4">
+            @if ($cancelable)
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-ink-muted">Cancelarlo lo deja de solo lectura. No se puede deshacer.</p>
+                    <a href="{{ route('eventos.estado', ['evento' => $evento, 'estado' => App\Models\EstadoEvento::CANCELADO]) }}" class="btn btn-secondary" data-dialogo>Cancelar evento</a>
+                </div>
+            @endif
+            @can('delete', $evento)
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-ink-muted">Eliminarlo lo manda a la papelera.</p>
+                    <a href="{{ route('eventos.eliminar', $evento) }}" class="btn btn-secondary" data-dialogo>Eliminar evento</a>
+                </div>
+            @endcan
+        </div>
+    @endif
 @endsection

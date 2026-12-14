@@ -21,7 +21,7 @@
                     <th scope="col">Evento</th>
                     <th scope="col" class="hidden md:table-cell">Inicio</th>
                     <th scope="col">Estado</th>
-                    <th scope="col" class="num hidden lg:table-cell">Cupo</th>
+                    <th scope="col" class="num hidden sm:table-cell">Confirmados</th>
                     <th scope="col" class="num hidden md:table-cell">Costo</th>
                     <th scope="col"><span class="sr-only">Acciones</span></th>
                 </tr>
@@ -30,24 +30,24 @@
                 @foreach ($eventos as $evento)
                     <tr>
                         <td>
-                            <div class="cell-title">{{ $evento->nombre_evento }}</div>
+                            <div class="cell-title">
+                                @can('view', $evento)
+                                    <a href="{{ route('eventos.show', $evento) }}" class="inline-flex min-h-control items-center">{{ $evento->nombre_evento }}</a>
+                                @else
+                                    {{ $evento->nombre_evento }}
+                                @endcan
+                            </div>
                             <div class="text-meta text-ink-muted">{{ $evento->tipoEvento->nombre_tipo_evento }}{{ $evento->tipoEvento->trashed() ? ' (eliminado)' : '' }}</div>
                         </td>
                         <td class="hidden md:table-cell">{{ $evento->fecha_inicio->format('d/m/Y H:i') }}</td>
                         <td><x-ui.badge :tono="$evento->estado->tono()">{{ $evento->estado->nombre_estado_evento }}</x-ui.badge></td>
-                        <td class="num hidden lg:table-cell {{ $evento->cupo === null ? 'cell-empty' : '' }}">{{ $evento->cupo ?? 'Sin límite' }}</td>
+                        <td class="num hidden sm:table-cell">{{ $confirmados[$evento->id_evento] ?? 0 }} <span class="text-ink-muted">/ {{ $evento->cupo ?? 'Sin límite' }}</span></td>
                         <td class="num hidden md:table-cell">{{ $evento->costoParaMostrar() }}</td>
                         <td class="cell-actions">
-                            @can('view', $evento)
-                                <a href="{{ route('eventos.show', $evento) }}" class="btn-link">Ver</a>
-                            @endcan
                             @can('update', $evento)
                                 @unless ($evento->esSoloLectura())
                                     <a href="{{ route('eventos.edit', $evento) }}" class="btn-link" data-dialogo>Editar</a>
                                 @endunless
-                            @endcan
-                            @can('delete', $evento)
-                                <a href="{{ route('eventos.eliminar', $evento) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

@@ -31,7 +31,13 @@
                             <div class="cell-title">{{ $sede->nombre_sede }}</div>
                         </td>
                         <td class="hidden md:table-cell {{ $sede->direccion === null ? 'cell-empty' : '' }}">{{ $sede->direccion ?? 'Sin dirección' }}</td>
-                        <td class="hidden md:table-cell {{ $sede->urlDelMapa() === null ? 'cell-empty' : '' }}">{{ $sede->urlDelMapa() === null ? 'Sin coordenadas' : 'Con coordenadas' }}</td>
+                        <td class="hidden md:table-cell {{ $sede->urlDelMapa() === null ? 'cell-empty' : '' }}">
+                            @if ($sede->urlDelMapa() === null)
+                                Sin coordenadas
+                            @else
+                                <a href="{{ $sede->urlDelMapa() }}" class="btn-link" target="_blank" rel="noopener">Ver en el mapa<span class="sr-only"> (se abre en otra pestaña)</span></a>
+                            @endif
+                        </td>
                         <td class="cell-actions">
                             @can('view', $sede)
                                 <a href="{{ route('sedes.show', $sede) }}" class="btn-link">Ver</a>

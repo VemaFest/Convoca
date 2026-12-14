@@ -3,11 +3,9 @@
 @section('titulo', 'Agenda de '.$evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $evento) }}">{{ $evento->nombre_evento }}</a> / <span aria-current="page">Agenda</span>
-    </nav>
+    @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'agenda'])
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <h1 class="text-2xl font-bold">Agenda</h1>
+        <h2 class="text-xl font-bold">Agenda</h2>
         <div class="flex flex-wrap items-center gap-3">
             @can('viewTrash', App\Models\ActividadEvento::class)
                 <a href="{{ route('eventos.actividades.papelera', $evento) }}" class="btn btn-secondary">Papelera</a>

@@ -3,12 +3,10 @@
 @section('titulo', 'Inscripciones de '.$evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $evento) }}">{{ $evento->nombre_evento }}</a> / <span aria-current="page">Inscripciones</span>
-    </nav>
+    @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'inscripciones'])
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">Inscripciones</h1>
+            <h2 class="text-xl font-bold">Inscripciones</h2>
             <p class="mt-1 text-meta text-ink-muted">
                 {{ $confirmados }} {{ $confirmados === 1 ? 'confirmada' : 'confirmadas' }} · {{ $evento->cupo === null ? 'sin límite de cupo' : 'cupo de '.$evento->cupo }}
             </p>

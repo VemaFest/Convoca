@@ -3,11 +3,9 @@
 @section('titulo', 'Comités de '.$evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $evento) }}">{{ $evento->nombre_evento }}</a> / <span aria-current="page">Comités</span>
-    </nav>
+    @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'comites'])
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <h1 class="text-2xl font-bold">Comités</h1>
+        <h2 class="text-xl font-bold">Comités</h2>
         <div class="flex flex-wrap items-center gap-3">
             <a href="{{ route('eventos.comites.avance', $evento) }}" class="btn btn-secondary">Avance</a>
             @can('viewTrash', App\Models\ComiteEvento::class)

@@ -612,3 +612,10 @@ El puente inverso, por si el proyecto se mueve a una versión anterior de Larave
 ```
 
 Esta versión del documento asume **Tailwind 4 con Laravel 13.46** (RD-01 de la ERS).
+
+## Patrones agregados el 14 de diciembre de 2026
+
+- **Tabla apilada** (`.table-apilada` más `data-label` en cada celda): en teléfono cada fila es un bloque. Para las tablas que no caben.
+- **Filtros plegados** (`<x-ui.mas-filtros />` después de `.filter-search`): en teléfono quedan la búsqueda y el botón «Filtros».
+- **Encabezado de evento** (`eventos/_encabezado`): nombre, estado y pestañas en todas las pantallas de un evento.
+- **Confirmación bloqueada**: si la regla va a rechazar el borrado, la pantalla lo dice antes y ofrece solo «Entendido».

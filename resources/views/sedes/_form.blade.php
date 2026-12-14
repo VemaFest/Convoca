@@ -45,6 +45,10 @@
                @error('coordenadas_pegadas') aria-invalid="true" @enderror>
     </x-ui.field>
 
+    {{-- Plegadas: casi siempre las llena el mapa o el enlace pegado. Abiertas si ya hay un valor o un error. --}}
+    <details class="field-wide" {{ filled(old('latitud', $sede->latitud)) || filled(old('longitud', $sede->longitud)) || $errors->has('latitud') || $errors->has('longitud') ? 'open' : '' }}>
+        <summary class="flex min-h-control cursor-pointer items-center text-sm font-semibold text-accent">Latitud y longitud</summary>
+        <div class="field-grid mt-2">
     <x-ui.field name="latitud" label="Latitud" help="Opcional. Entre -90 y 90, con punto decimal. Va junto con la longitud.">
         <input id="latitud" name="latitud" type="text" class="input" data-coordenada="latitud" data-guardado="{{ $sede->latitud }}"
                value="{{ old('latitud', $sede->latitud) }}"
@@ -58,4 +62,6 @@
                aria-describedby="longitud-ayuda @error('longitud') longitud-error @enderror"
                @error('longitud') aria-invalid="true" @enderror>
     </x-ui.field>
+        </div>
+    </details>
 </div>

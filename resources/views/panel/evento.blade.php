@@ -3,10 +3,8 @@
 @section('titulo', 'Panel · '.$evento->nombre_evento)
 
 @section('contenido')
-    <nav aria-label="Migas" class="mb-2 text-meta text-ink-muted">
-        <a href="{{ route('eventos.index') }}">Eventos</a> / <a href="{{ route('eventos.show', $evento) }}">{{ $evento->nombre_evento }}</a> / <span aria-current="page">Panel</span>
-    </nav>
-    <h1 class="mb-6 text-2xl font-bold">Panel de {{ $evento->nombre_evento }}</h1>
+    @include('eventos._encabezado', ['evento' => $evento, 'pestana' => 'panel'])
+    <h2 class="sr-only">Panel de {{ $evento->nombre_evento }}</h2>
 
     <div class="mb-5 grid gap-5 sm:grid-cols-3">
         <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="card card-body card-featured no-underline">
