@@ -8,10 +8,12 @@ final class Informes
     /** @var array<string, class-string<Informe>> */
     public const CLASES = [
         'inscripciones' => InformeInscripciones::class,
+        'asistencia' => InformeAsistencia::class,
     ];
 
     /** Cómo se llama cada pestaña. */
     public const PESTANAS = [
         'inscripciones' => 'Inscripciones',
+        'asistencia' => 'Asistencia',
     ];
 }

@@ -5,6 +5,7 @@ namespace App\Queries;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -23,6 +24,17 @@ class AsistenciaQuery
      */
     public function paginar(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
+        return $this->delEvento($evento, $filtros)->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * La misma consulta, sin paginar: la usa también el informe exportable.
+     *
+     * @param  array{q?: ?string, asistencia?: ?string}  $filtros
+     * @return Builder<Inscripcion>
+     */
+    public function delEvento(Evento $evento, array $filtros): Builder
+    {
         $consulta = $evento->inscripciones()->getQuery()
             ->join('vista_asistencia_evento as v', 'v.id_inscripcion', '=', 'inscripciones.id_inscripcion')
             ->select('inscripciones.*', 'v.asistencia as asistencia_texto');
@@ -30,9 +42,7 @@ class AsistenciaQuery
         return $this->inscripciones->porParticipante($consulta, $filtros['q'] ?? null)
             ->when(filled($filtros['asistencia'] ?? null), fn ($consulta) => $consulta->where('v.asistencia', $filtros['asistencia']))
             ->with(['participante', 'asistencia.registrador'])
-            ->orderBy('inscripciones.id_inscripcion')
-            ->paginate($porPagina)
-            ->withQueryString();
+            ->orderBy('inscripciones.id_inscripcion');
     }
 
     /**
