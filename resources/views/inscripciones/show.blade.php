@@ -44,6 +44,12 @@
         @endif
     @endcan
 
+    @can('regenerarQr', $inscripcion)
+        @if (app(App\Services\GafetePdfService::class)->incluidosEnElPlan() && $inscripcion->id_estado_inscripcion !== App\Models\EstadoInscripcion::CANCELADA && $inscripcion->evento->id_estado_evento !== App\Models\EstadoEvento::CANCELADO)
+            <p class="mb-4"><a href="{{ route('inscripciones.confirmar-qr', $inscripcion) }}" class="btn-link" data-dialogo>¿Se perdió el gafete? Regenerar el código</a></p>
+        @endif
+    @endcan
+
     @can('viewAny', App\Models\Pago::class)
         <p class="mb-4"><a href="{{ route('inscripciones.pagos.index', $inscripcion) }}" class="btn btn-primary">Pagos</a></p>
     @endcan

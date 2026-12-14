@@ -28,6 +28,7 @@ beforeEach(function () {
         "/inscripciones/{$this->inscripcion->id_inscripcion}/gafete",
         "/eventos/{$this->evento->id_evento}/gafetes",
         "/eventos/{$this->evento->id_evento}/gafetes/descargar",
+        "/inscripciones/{$this->inscripcion->id_inscripcion}/regenerar-qr",
     ];
     $this->consulta = '/org/alfa/inscripcion/'.$this->inscripcion->codigo_qr;
 });

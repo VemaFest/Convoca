@@ -58,6 +58,12 @@ class InscripcionPolicy
         return $this->create($user);
     }
 
+    /** RF-M7-07: invalida un gafete ya entregado, así que es solo del Administrador. */
+    public function regenerarQr(User $user, Inscripcion $inscripcion): bool
+    {
+        return $this->viewTrash($user);
+    }
+
     /** RF-M7-03: los de todo un evento. */
     public function generarGafetes(User $user): bool
     {
