@@ -5,6 +5,7 @@ namespace App\Services\Informes;
 use App\Models\Evento;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Un informe (RF-M8-04 a 07): qué filtros tiene, qué filas trae y con qué columnas. La pantalla, el PDF, el Excel y la
@@ -72,7 +73,9 @@ abstract class Informe
         foreach ($this->campos($filtros) as $nombre => $campo) {
             $valor = $filtros[$nombre] ?? null;
             if (filled($valor)) {
-                $puestos[$campo['etiqueta']] = (string) ($campo['opciones'][$valor] ?? $valor);
+                $puestos[$campo['etiqueta']] = $campo['tipo'] === 'fecha'
+                    ? Carbon::parse($valor)->format('d/m/Y')
+                    : (string) ($campo['opciones'][$valor] ?? $valor);
             }
         }
 

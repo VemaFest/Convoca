@@ -9,11 +9,13 @@ final class Informes
     public const CLASES = [
         'inscripciones' => InformeInscripciones::class,
         'asistencia' => InformeAsistencia::class,
+        'pagos' => InformePagos::class,
     ];
 
     /** Cómo se llama cada pestaña. */
     public const PESTANAS = [
         'inscripciones' => 'Inscripciones',
         'asistencia' => 'Asistencia',
+        'pagos' => 'Pagos',
     ];
 }
