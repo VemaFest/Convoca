@@ -7,10 +7,14 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\ComiteController;
 use App\Http\Controllers\Web\ComiteMiembroController;
 use App\Http\Controllers\Web\ContactoController;
+use App\Http\Controllers\Web\DashboardEventoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\GafeteController;
 use App\Http\Controllers\Web\GafeteLoteController;
+use App\Http\Controllers\Web\ImportarParticipantesController;
+use App\Http\Controllers\Web\InformeController;
+use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
@@ -32,6 +36,7 @@ use App\Http\Controllers\Web\TareaComiteController;
 use App\Http\Controllers\Web\TareaEstadoController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
+use App\Services\Informes\Informes;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/inicio');
@@ -57,7 +62,7 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(function (): void {
-    Route::view('/inicio', 'inicio')->name('inicio');
+    Route::get('/inicio', InicioController::class)->name('inicio');
     Route::post('/preferencias/menu', [PreferenciaController::class, 'menu'])->name('preferencias.menu');
     Route::post('/logout', [AuthController::class, 'logout'])->withoutMiddleware('password.cambiada')->name('logout');
     // Cuenta propia (RF-MT-14): sin inquilino ni policy, cualquier usuario autenticado sobre sí mismo.
@@ -109,6 +114,8 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
     Route::middleware('inquilino')->group(function (): void {
         // «papelera» va antes del resource para no caer en participantes/{participante}.
         Route::get('participantes/papelera', [ParticipanteController::class, 'papelera'])->name('participantes.papelera');
+        Route::get('participantes/importar', [ImportarParticipantesController::class, 'create'])->name('participantes.importar');
+        Route::post('participantes/importar', [ImportarParticipantesController::class, 'store'])->name('participantes.importar.store');
         Route::get('participantes/{participante}/eliminar', [ParticipanteController::class, 'eliminar'])
             ->whereNumber('participante')->name('participantes.eliminar');
         Route::post('participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
@@ -251,6 +258,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.confirmar-qr');
         Route::post('inscripciones/{inscripcion}/regenerar-qr', [GafeteController::class, 'regenerar'])
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.regenerar-qr');
+        // Los informes (RF-M8). La descarga es la misma dirección con `formato`.
+        foreach (array_keys(Informes::CLASES) as $informe) {
+            Route::get("informes/{$informe}", InformeController::class)->defaults('informe', $informe)->middleware('plan.informes')->name("informes.{$informe}");
+        }
+        Route::get('eventos/{evento}/dashboard', DashboardEventoController::class)
+            ->whereNumber('evento')->name('eventos.dashboard');
         Route::get('eventos/{evento}/gafetes/recepcion', [GafeteLoteController::class, 'recepcion'])
             ->whereNumber('evento')->middleware('plan.gafetes')->name('eventos.gafetes.recepcion');
         Route::get('inscripciones/{inscripcion}/gafete-recepcion', [GafeteController::class, 'recepcion'])

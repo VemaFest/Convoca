@@ -6,8 +6,11 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ComiteController;
 use App\Http\Controllers\Api\ComiteMiembroController;
 use App\Http\Controllers\Api\ContactoController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\GafeteController;
+use App\Http\Controllers\Api\ImportarParticipantesController;
+use App\Http\Controllers\Api\InformeController;
 use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PagoController;
@@ -22,6 +25,7 @@ use App\Http\Controllers\Api\TableroComiteController;
 use App\Http\Controllers\Api\TareaComiteController;
 use App\Http\Controllers\Api\TipoEventoController;
 use App\Http\Controllers\Api\UsuarioController;
+use App\Services\Informes\Informes;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -158,6 +162,7 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
     // Participantes de la organización del token (RF-M2-01). «papelera» y «buscar» van antes del resource.
     Route::middleware('inquilino')->group(function (): void {
         Route::get('/participantes/papelera', [ParticipanteController::class, 'papelera'])->name('api.participantes.papelera');
+        Route::post('/participantes/importar', ImportarParticipantesController::class)->name('api.participantes.importar');
         Route::get('/participantes/buscar', [ParticipanteController::class, 'index'])->name('api.participantes.buscar');
         Route::post('/participantes/{participante}/restaurar', [ParticipanteController::class, 'restaurar'])
             ->whereNumber('participante')->withTrashed()->name('api.participantes.restaurar');
@@ -194,6 +199,14 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::post('/inscripciones/{inscripcion}/restaurar', [InscripcionController::class, 'restaurar'])
             ->whereNumber('inscripcion')->withTrashed()->name('api.inscripciones.restaurar');
     });
+
+    // Paneles (ERS §6.10). El de la plataforma no lleva inquilino: cuenta entre organizaciones.
+    Route::get('/dashboard', [DashboardController::class, 'organizacion'])->middleware('inquilino')->name('api.dashboard');
+    Route::get('/eventos/{evento}/dashboard', [DashboardController::class, 'evento'])->whereNumber('evento')->middleware('inquilino')->name('api.eventos.dashboard');
+    foreach (array_keys(Informes::CLASES) as $informe) {
+        Route::get("/informes/{$informe}", InformeController::class)->defaults('informe', $informe)->middleware(['inquilino', 'plan.informes'])->name("api.informes.{$informe}");
+    }
+    Route::get('/plataforma/dashboard', [DashboardController::class, 'plataforma'])->name('api.plataforma.dashboard');
 
     // Gafetes (ERS §6.9): solo si el plan de la organización los incluye.
     Route::middleware(['inquilino', 'plan.gafetes'])->group(function (): void {

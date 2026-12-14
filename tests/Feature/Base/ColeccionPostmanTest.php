@@ -124,6 +124,10 @@ it('cada petición de la colección responde como dice su ejemplo', function () 
             $datos['comprobante'] = UploadedFile::fake()->create('comprobante.pdf', 5, 'application/pdf');
         }
 
+        if ($modo === 'formdata' && collect($solicitud['body']['formdata'])->contains('key', 'archivo')) {
+            $datos['archivo'] = UploadedFile::fake()->createWithContent('participantes.csv', "nombres,apellidos,sexo\nCarla,Importada,F\n");
+        }
+
         $respuesta = $modo === 'formdata'
             ? $this->post($url, $datos, $cabeceras)
             : $this->json($solicitud['method'], $url, $datos, $cabeceras);
