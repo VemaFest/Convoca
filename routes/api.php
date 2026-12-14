@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ContactoController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EventoController;
 use App\Http\Controllers\Api\GafeteController;
+use App\Http\Controllers\Api\InformeController;
 use App\Http\Controllers\Api\InscripcionController;
 use App\Http\Controllers\Api\OrganizacionController;
 use App\Http\Controllers\Api\PagoController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Api\TableroComiteController;
 use App\Http\Controllers\Api\TareaComiteController;
 use App\Http\Controllers\Api\TipoEventoController;
 use App\Http\Controllers\Api\UsuarioController;
+use App\Services\Informes\Informes;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -199,6 +201,9 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
     // Paneles (ERS §6.10). El de la plataforma no lleva inquilino: cuenta entre organizaciones.
     Route::get('/dashboard', [DashboardController::class, 'organizacion'])->middleware('inquilino')->name('api.dashboard');
     Route::get('/eventos/{evento}/dashboard', [DashboardController::class, 'evento'])->whereNumber('evento')->middleware('inquilino')->name('api.eventos.dashboard');
+    foreach (array_keys(Informes::CLASES) as $informe) {
+        Route::get("/informes/{$informe}", InformeController::class)->defaults('informe', $informe)->middleware('inquilino')->name("api.informes.{$informe}");
+    }
     Route::get('/plataforma/dashboard', [DashboardController::class, 'plataforma'])->name('api.plataforma.dashboard');
 
     // Gafetes (ERS §6.9): solo si el plan de la organización los incluye.

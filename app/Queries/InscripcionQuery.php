@@ -26,6 +26,17 @@ class InscripcionQuery
      */
     public function paginar(Evento $evento, array $filtros, int $porPagina = 15): LengthAwarePaginator
     {
+        return $this->delEvento($evento, $filtros)->paginate($porPagina)->withQueryString();
+    }
+
+    /**
+     * La misma consulta, sin paginar: la usa también el informe exportable.
+     *
+     * @param  array{q?: ?string, estado?: ?string, pago?: ?string, asistencia?: ?string}  $filtros
+     * @return Builder<Inscripcion>
+     */
+    public function delEvento(Evento $evento, array $filtros): Builder
+    {
         return $this->filtrar($this->unirSaldo($evento->inscripciones()->getQuery()), $filtros)
             ->when(filled($filtros['pago'] ?? null), fn ($consulta) => $consulta->where('v.estado_pago', $filtros['pago']))
             // La vista de asistencia solo tiene Confirmadas: «Ausente» no incluye a quien no podía entrar.
@@ -34,9 +45,7 @@ class InscripcionQuery
                 ->where('va.asistencia', $filtros['asistencia'])))
             ->with(['participante', 'estado'])
             ->orderBy('fecha_inscripcion')
-            ->orderBy('inscripciones.id_inscripcion')
-            ->paginate($porPagina)
-            ->withQueryString();
+            ->orderBy('inscripciones.id_inscripcion');
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\GafeteController;
 use App\Http\Controllers\Web\GafeteLoteController;
+use App\Http\Controllers\Web\InformeController;
 use App\Http\Controllers\Web\InicioController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\InscripcionController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Web\TareaComiteController;
 use App\Http\Controllers\Web\TareaEstadoController;
 use App\Http\Controllers\Web\TipoEventoController;
 use App\Http\Controllers\Web\UsuarioController;
+use App\Services\Informes\Informes;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/inicio');
@@ -253,6 +255,10 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.confirmar-qr');
         Route::post('inscripciones/{inscripcion}/regenerar-qr', [GafeteController::class, 'regenerar'])
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.regenerar-qr');
+        // Los informes (RF-M8). La descarga es la misma dirección con `formato`.
+        foreach (array_keys(Informes::CLASES) as $informe) {
+            Route::get("informes/{$informe}", InformeController::class)->defaults('informe', $informe)->name("informes.{$informe}");
+        }
         Route::get('eventos/{evento}/dashboard', DashboardEventoController::class)
             ->whereNumber('evento')->name('eventos.dashboard');
         Route::get('eventos/{evento}/gafetes/recepcion', [GafeteLoteController::class, 'recepcion'])
