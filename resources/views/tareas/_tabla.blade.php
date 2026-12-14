@@ -15,7 +15,7 @@
     </div>
 @else
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table-apilada">
             <caption class="sr-only">{{ $propias ? 'Mis tareas' : 'Tareas del comité' }}</caption>
             <thead>
                 <tr>
@@ -54,7 +54,7 @@
                         <td class="hidden md:table-cell {{ $tarea->fecha_limite === null ? 'cell-empty' : '' }}">{{ $tarea->fecha_limite?->format('d/m/Y') ?? 'Sin fecha' }}</td>
                         <td class="cell-actions">
                             @unless ($tarea->comite->evento->esSoloLectura())
-                                <div class="flex flex-col items-end gap-2 md:flex-row md:items-center md:justify-end md:gap-3">
+                                <div class="flex flex-wrap items-center justify-end gap-3">
                                     @can('cambiarEstado', $tarea)
                                         @include('tareas._acciones')
                                     @endcan
