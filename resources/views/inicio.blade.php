@@ -10,4 +10,7 @@
             <a href="{{ route('registro-entrada.index') }}" class="btn btn-primary w-full sm:w-auto">Registrar entradas</a>
         </section>
     @endcan
+    @if (auth()->user()->id_participante)
+        <p class="mt-4"><a href="{{ route('mis-tareas') }}" class="btn btn-secondary">Ver mis tareas</a></p>
+    @endif
 @endsection

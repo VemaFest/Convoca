@@ -55,17 +55,14 @@
                             {{ $organizacion->fecha_vencimiento?->format('d/m/Y') ?? 'No vence' }}
                         </td>
                         <td class="cell-actions">
-                            @can('update', $organizacion)
-                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link" data-dialogo>Editar</a>
-                            @endcan
                             @can('entrar', $organizacion)
                                 <form method="POST" action="{{ route('inquilino.entrar', $organizacion) }}" class="inline">
                                     @csrf
                                     <button type="submit" class="btn-link">Entrar</button>
                                 </form>
                             @endcan
-                            @can('delete', $organizacion)
-                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link" data-dialogo>Eliminar</a>
+                            @can('update', $organizacion)
+                                <a href="{{ route('organizaciones.edit', $organizacion) }}" class="btn-link" data-dialogo>Editar</a>
                             @endcan
                             @can('cambiarEstado', $organizacion)
                                 @if ($organizacion->activa)
@@ -78,6 +75,9 @@
                                         <button type="submit" class="btn-link">Activar</button>
                                     </form>
                                 @endif
+                            @endcan
+                            @can('delete', $organizacion)
+                                <a href="{{ route('organizaciones.eliminar', $organizacion) }}" class="btn-link" data-dialogo>Eliminar</a>
                             @endcan
                         </td>
                     </tr>

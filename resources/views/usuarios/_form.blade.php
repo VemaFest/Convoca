@@ -48,7 +48,7 @@
                 <label class="flex min-h-control items-center gap-3">
                     <input type="checkbox" name="roles[]" value="{{ $rol->value }}" class="checkbox"
                            @checked(in_array($rol->value, session()->hasOldInput() ? (array) old('roles') : $rolesDelUsuario, true))>
-                    <span>{{ $rol->value }}</span>
+                    <span>{{ $rol->value }}<span class="block text-meta text-ink-muted">{{ $rol->queHace() }}</span></span>
                 </label>
             @endforeach
         </div>

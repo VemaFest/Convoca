@@ -17,7 +17,7 @@
         .lote .credencial.segundo { left: 452pt; }
         .credencial { width: 283pt; font-size: 9pt; }
         .media_carta { width: 396pt; font-size: 12pt; }
-        .marco { margin: 12pt; border: 1pt solid #E2E8F0; border-top: 8pt solid #2563EB; padding: 10pt; }
+        .marco { margin: 12pt; border: 1pt solid #E2E8F0; border-top: 8pt solid #0B2A4A; padding: 10pt; }
         .credencial .marco { height: 344pt; }
         .media_carta .marco { height: 556pt; }
         .logo-organizacion { max-height: 40pt; max-width: 160pt; }
