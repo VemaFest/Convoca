@@ -591,6 +591,8 @@ feat(gafetes): agregar regeneración del token QR con registro en auditoría
 feat(gafetes): exponer API de gafetes y documentar en Postman
 ```
 
+> **Lotes grandes (RNF-05, 13 dic 2026):** sin cola. `dompdf` tarda 47 s y 108 MB con 300 gafetes; el lote se parte en archivos de 100 (unos 16 s cada uno). Pendiente de visto bueno: el ERS §6.9 habla de despachar a cola.
+>
 > **Notificación por correo (ERS §2.7):** bloque propio **después de este módulo**; SMTP de Gmail con contraseña de
 > aplicación solo en el `.env` de Victor, `MAIL_MAILER=log` en desarrollo, y cola o sincrónico se decide al empezarlo.
 >

@@ -20,6 +20,11 @@
             @can('viewAny', App\Models\Inscripcion::class)
                 <a href="{{ route('eventos.inscripciones.index', $evento) }}" class="btn btn-secondary">Inscripciones</a>
             @endcan
+            @can('generarGafetes', App\Models\Inscripcion::class)
+                @unless ($evento->id_estado_evento === App\Models\EstadoEvento::CANCELADO || $evento->id_estado_evento === App\Models\EstadoEvento::BORRADOR)
+                    <a href="{{ route('eventos.gafetes', $evento) }}" class="btn btn-secondary">Gafetes</a>
+                @endunless
+            @endcan
             @can('viewAny', App\Models\ActividadEvento::class)
                 <a href="{{ route('eventos.actividades.index', $evento) }}" class="btn btn-secondary">Agenda</a>
             @endcan

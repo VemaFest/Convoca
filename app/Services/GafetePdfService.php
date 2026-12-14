@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Exceptions\ReglaDeNegocio;
 use App\Models\EstadoEvento;
 use App\Models\EstadoInscripcion;
+use App\Models\Evento;
 use App\Models\Inscripcion;
 use App\Models\Organizacion;
+use App\Queries\GafeteQuery;
 use App\Support\ImagenIncrustada;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as Documento;
@@ -25,7 +27,13 @@ class GafetePdfService
     /** Quién puede llevar gafete: los que ocupan o piden un lugar en un evento que no se canceló. */
     public const ESTADOS = [EstadoInscripcion::PENDIENTE, EstadoInscripcion::CONFIRMADA];
 
-    public function __construct(private QrService $qr) {}
+    /**
+     * Gafetes por archivo. `dompdf` tarda unos 16 s y usa menos de 100 MB con 100; con 300 pasaba de 45 s y el
+     * servidor web lo cortaba. Un lote mayor se baja en partes, sin cola ni proceso aparte (RNF-05).
+     */
+    public const POR_ARCHIVO = 100;
+
+    public function __construct(private QrService $qr, private GafeteQuery $consulta) {}
 
     public function disponible(Inscripcion $inscripcion): bool
     {
@@ -47,6 +55,32 @@ class GafetePdfService
 
         return Pdf::loadView('gafetes.pdf', ['hojas' => $this->datos(collect([$inscripcion]))->chunk(1), 'formato' => $formato])
             ->setPaper([0, 0, $ancho, $alto])
+            ->setOption('isFontSubsettingEnabled', true);
+    }
+
+    public function exigirEvento(Evento $evento): void
+    {
+        if ($evento->id_estado_evento === EstadoEvento::CANCELADO) {
+            throw new ReglaDeNegocio('El evento está cancelado: no se imprimen gafetes.');
+        }
+    }
+
+    /** Dos por hoja carta horizontal. */
+    public function lote(Evento $evento, string $filtro, string $formato, int $parte): Documento
+    {
+        $this->exigirEvento($evento);
+
+        $inscripciones = $this->consulta->delEvento($evento, $filtro)
+            ->forPage($parte, self::POR_ARCHIVO)->get();
+
+        if ($inscripciones->isEmpty()) {
+            throw new ReglaDeNegocio('No hay ninguna inscripción con ese filtro.');
+        }
+
+        set_time_limit(90);
+
+        return Pdf::loadView('gafetes.pdf', ['hojas' => $this->datos($inscripciones)->chunk(2), 'formato' => $formato, 'lote' => true])
+            ->setPaper('letter', 'landscape')
             ->setOption('isFontSubsettingEnabled', true);
     }
 

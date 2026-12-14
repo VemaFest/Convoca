@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\ContactoController;
 use App\Http\Controllers\Web\EventoController;
 use App\Http\Controllers\Web\EventoEstadoController;
 use App\Http\Controllers\Web\GafeteController;
+use App\Http\Controllers\Web\GafeteLoteController;
 use App\Http\Controllers\Web\InquilinoController;
 use App\Http\Controllers\Web\InscripcionController;
 use App\Http\Controllers\Web\OrganizacionController;
@@ -242,6 +243,10 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('pago')->withTrashed()->name('pagos.restaurar');
         Route::get('inscripciones/{inscripcion}', [InscripcionController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.show');
+        Route::get('eventos/{evento}/gafetes', [GafeteLoteController::class, 'index'])
+            ->whereNumber('evento')->name('eventos.gafetes');
+        Route::get('eventos/{evento}/gafetes/descargar', [GafeteLoteController::class, 'descargar'])
+            ->whereNumber('evento')->name('eventos.gafetes.descargar');
         Route::get('inscripciones/{inscripcion}/gafete', [GafeteController::class, 'show'])
             ->whereNumber('inscripcion')->name('inscripciones.gafete');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])

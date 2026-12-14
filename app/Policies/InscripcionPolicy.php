@@ -58,6 +58,12 @@ class InscripcionPolicy
         return $this->create($user);
     }
 
+    /** RF-M7-03: los de todo un evento. */
+    public function generarGafetes(User $user): bool
+    {
+        return $this->create($user);
+    }
+
     /** RF-M7-01: lo emiten el Administrador y el Organizador. */
     public function gafete(User $user, Inscripcion $inscripcion): bool
     {

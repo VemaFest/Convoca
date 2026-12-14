@@ -12,6 +12,9 @@
         .hoja:last-child { page-break-after: auto; }
         .gafete { position: absolute; top: 0; text-align: center; }
         .segundo { left: 396pt; }
+        /* En el lote, la credencial va centrada en su media hoja. */
+        .lote .credencial { left: 56pt; top: 108pt; }
+        .lote .credencial.segundo { left: 452pt; }
         .credencial { width: 283pt; font-size: 9pt; }
         .media_carta { width: 396pt; font-size: 12pt; }
         .marco { margin: 12pt; border: 1pt solid #E2E8F0; border-top: 8pt solid #2563EB; padding: 10pt; }
@@ -31,7 +34,7 @@
 </head>
 <body>
     @foreach ($hojas as $hoja)
-        <div class="hoja">
+        <div class="hoja {{ ($lote ?? false) ? 'lote' : '' }}">
             @foreach ($hoja->values() as $gafete)
                 <div class="gafete {{ $formato }} {{ $loop->first ? '' : 'segundo' }}">
                     <div class="marco">
