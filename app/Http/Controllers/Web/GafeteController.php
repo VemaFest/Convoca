@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Gafete\FormatoGafeteRequest;
 use App\Models\Inscripcion;
+use App\Services\EnviarGafeteService;
 use App\Services\GafetePdfService;
 use App\Services\RegenerarQrService;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +24,23 @@ class GafeteController extends Controller
         return $gafetes->individual($inscripcion, $request->formato())->stream("gafete-{$inscripcion->getKey()}.pdf");
     }
 
+    public function recepcion(Inscripcion $inscripcion, GafetePdfService $gafetes): Response
+    {
+        Gate::authorize('gafete', $inscripcion);
+        $gafetes->exigirDisponible($inscripcion);
+
+        return $gafetes->recepcionDe($inscripcion)->stream("gafete-recepcion-{$inscripcion->getKey()}.pdf");
+    }
+
+    public function enviar(Inscripcion $inscripcion, EnviarGafeteService $envio): RedirectResponse
+    {
+        Gate::authorize('gafete', $inscripcion);
+        $envio->enviar($inscripcion);
+
+        return redirect()->route('inscripciones.show', $inscripcion)
+            ->with('ok', "Se envió la entrada a {$inscripcion->participante->correo_electronico}.");
+    }
+
     public function confirmarRegeneracion(Inscripcion $inscripcion, RegenerarQrService $regeneracion): View
     {
         Gate::authorize('regenerarQr', $inscripcion);
@@ -37,6 +55,6 @@ class GafeteController extends Controller
         $regeneracion->regenerar($inscripcion);
 
         return redirect()->route('inscripciones.show', $inscripcion)
-            ->with('ok', 'Se generó un código nuevo. Entregá el gafete otra vez: el anterior ya no sirve.');
+            ->with('ok', 'Se generó un código nuevo: el anterior ya no sirve. Volvé a enviar la entrada por correo.');
     }
 }

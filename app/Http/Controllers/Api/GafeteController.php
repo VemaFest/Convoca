@@ -7,6 +7,7 @@ use App\Http\Requests\Gafete\FormatoGafeteRequest;
 use App\Http\Requests\Gafete\GenerarGafetesRequest;
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use App\Services\EnviarGafeteService;
 use App\Services\GafetePdfService;
 use App\Services\RegenerarQrService;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,28 @@ class GafeteController extends Controller
     {
         return $gafetes->lote($evento, $request->filtro(), $request->formato(), $request->parte())
             ->download("gafetes-{$evento->getKey()}-{$request->parte()}.pdf");
+    }
+
+    public function recepcion(Inscripcion $inscripcion, GafetePdfService $gafetes): Response
+    {
+        Gate::authorize('gafete', $inscripcion);
+        $gafetes->exigirDisponible($inscripcion);
+
+        return $gafetes->recepcionDe($inscripcion)->download("gafete-recepcion-{$inscripcion->getKey()}.pdf");
+    }
+
+    public function loteRecepcion(GenerarGafetesRequest $request, Evento $evento, GafetePdfService $gafetes): Response
+    {
+        return $gafetes->recepcion($evento, $request->filtro(), $request->parte())
+            ->download("gafetes-recepcion-{$evento->getKey()}-{$request->parte()}.pdf");
+    }
+
+    public function enviar(Inscripcion $inscripcion, EnviarGafeteService $envio): JsonResponse
+    {
+        Gate::authorize('gafete', $inscripcion);
+        $envio->enviar($inscripcion);
+
+        return response()->json(['message' => 'Se envió la entrada por correo.']);
     }
 
     public function regenerar(Inscripcion $inscripcion, RegenerarQrService $regeneracion): JsonResponse

@@ -14959,7 +14959,7 @@
             "description": "Otra persona, para tener una inscripción con saldo: la de la carpeta anterior quedó exonerada.",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nombres\": \"Luis\",\n    \"apellidos\": \"Mejía\",\n    \"id_sexo\": 1,\n    \"identidad\": \"0601199900002\"\n}",
+              "raw": "{\n    \"nombres\": \"Luis\",\n    \"apellidos\": \"Mejía\",\n    \"id_sexo\": 1,\n    \"identidad\": \"0601199900002\",\n    \"correo_electronico\": \"luis.mejia@example.com\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17652,6 +17652,254 @@
               "mode": "raw",
               "raw": "{\n  \"filtro\": \"confirmadas\",\n  \"formato\": \"media_carta\",\n  \"parte\": 1\n}"
             }
+          },
+          "response": [
+            {
+              "name": "200 El PDF",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pagos/{{pago_id}}/recibo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pagos",
+                    "{{pago_id}}",
+                    "recibo"
+                  ]
+                },
+                "description": "PDF con el saldo que quedó después de ese pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "(el recibo en PDF)"
+            }
+          ]
+        },
+        {
+          "name": "Gafete de recepción de una inscripción",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{pago_inscripcion_id}}/gafete-recepcion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{pago_inscripcion_id}}",
+                "gafete-recepcion"
+              ]
+            },
+            "description": "Devuelve un PDF sin QR, con el comité de la persona si tiene."
+          },
+          "response": [
+            {
+              "name": "200 El PDF",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pagos/{{pago_id}}/recibo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pagos",
+                    "{{pago_id}}",
+                    "recibo"
+                  ]
+                },
+                "description": "PDF con el saldo que quedó después de ese pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "(el recibo en PDF)"
+            }
+          ]
+        },
+        {
+          "name": "Gafetes de recepción de un evento",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eventos/{{evento_id}}/gafetes-recepcion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eventos",
+                "{{evento_id}}",
+                "gafetes-recepcion"
+              ]
+            },
+            "description": "PDF sin QR, nueve por hoja: inscritos según el filtro y miembros de comités.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filtro\": \"confirmadas\",\n  \"parte\": 1\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200 El PDF",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pagos/{{pago_id}}/recibo",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pagos",
+                    "{{pago_id}}",
+                    "recibo"
+                  ]
+                },
+                "description": "PDF con el saldo que quedó después de ese pago."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "(el recibo en PDF)"
+            }
+          ]
+        },
+        {
+          "name": "Enviar la entrada por correo",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inscripciones/{{pago_inscripcion_id}}/enviar-gafete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inscripciones",
+                "{{pago_inscripcion_id}}",
+                "enviar-gafete"
+              ]
+            },
+            "description": "Envía de verdad un correo a la persona: exige inscripción Confirmada y correo registrado."
           },
           "response": [
             {

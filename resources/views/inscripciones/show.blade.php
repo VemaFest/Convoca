@@ -37,10 +37,18 @@
 
     @can('gafete', $inscripcion)
         @if (app(App\Services\GafetePdfService::class)->incluidosEnElPlan() && app(App\Services\GafetePdfService::class)->disponible($inscripcion))
-            <p class="mb-4 flex flex-wrap items-center gap-3">
-                <a href="{{ route('inscripciones.gafete', $inscripcion) }}" class="btn btn-secondary">Gafete</a>
-                <a href="{{ route('inscripciones.gafete', [$inscripcion, 'formato' => 'media_carta']) }}" class="btn-link">En media carta</a>
-            </p>
+            <div class="mb-4 flex flex-wrap items-center gap-3">
+                <a href="{{ route('inscripciones.gafete-recepcion', $inscripcion) }}" class="btn btn-secondary">Gafete de recepción</a>
+                <a href="{{ route('inscripciones.gafete', $inscripcion) }}" class="btn btn-secondary">Entrada con QR</a>
+                @if (app(App\Services\EnviarGafeteService::class)->puedeEnviar($inscripcion))
+                    <form method="POST" action="{{ route('inscripciones.enviar-gafete', $inscripcion) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-secondary">Enviar entrada por correo</button>
+                    </form>
+                @elseif (blank($inscripcion->participante->correo_electronico))
+                    <span class="help">Sin correo registrado: no se le puede enviar la entrada.</span>
+                @endif
+            </div>
         @endif
     @endcan
 

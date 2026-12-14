@@ -251,6 +251,12 @@ Route::middleware(['auth', 'organizacion.activa', 'password.cambiada'])->group(f
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.confirmar-qr');
         Route::post('inscripciones/{inscripcion}/regenerar-qr', [GafeteController::class, 'regenerar'])
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.regenerar-qr');
+        Route::get('eventos/{evento}/gafetes/recepcion', [GafeteLoteController::class, 'recepcion'])
+            ->whereNumber('evento')->middleware('plan.gafetes')->name('eventos.gafetes.recepcion');
+        Route::get('inscripciones/{inscripcion}/gafete-recepcion', [GafeteController::class, 'recepcion'])
+            ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.gafete-recepcion');
+        Route::post('inscripciones/{inscripcion}/enviar-gafete', [GafeteController::class, 'enviar'])
+            ->whereNumber('inscripcion')->middleware(['plan.gafetes', 'throttle:envio-gafete'])->name('inscripciones.enviar-gafete');
         Route::get('inscripciones/{inscripcion}/gafete', [GafeteController::class, 'show'])
             ->whereNumber('inscripcion')->middleware('plan.gafetes')->name('inscripciones.gafete');
         Route::patch('inscripciones/{inscripcion}/estado', [InscripcionController::class, 'estado'])

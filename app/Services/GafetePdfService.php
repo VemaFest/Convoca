@@ -3,11 +3,13 @@
 namespace App\Services;
 
 use App\Exceptions\ReglaDeNegocio;
+use App\Models\ComiteMiembro;
 use App\Models\EstadoEvento;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
 use App\Models\Organizacion;
+use App\Models\Participante;
 use App\Queries\GafeteQuery;
 use App\Support\ImagenIncrustada;
 use App\Support\Inquilino;
@@ -33,6 +35,9 @@ class GafetePdfService
      * servidor web lo cortaba. Un lote mayor se baja en partes, sin cola ni proceso aparte (RNF-05).
      */
     public const POR_ARCHIVO = 100;
+
+    /** Los de recepción no llevan QR y entran 9 por hoja: 20 hojas por archivo. */
+    public const POR_ARCHIVO_RECEPCION = 180;
 
     public function __construct(private QrService $qr, private GafeteQuery $consulta) {}
 
@@ -84,10 +89,75 @@ class GafetePdfService
             throw new ReglaDeNegocio('No hay ninguna inscripción con ese filtro.');
         }
 
-        set_time_limit(90);
+        $this->darTiempo();
 
         return Pdf::loadView('gafetes.pdf', ['hojas' => $this->datos($inscripciones)->chunk(2), 'formato' => $formato, 'lote' => true])
             ->setPaper('letter', 'landscape')
+            ->setOption('isFontSubsettingEnabled', true);
+    }
+
+    /** El lote para entregar en recepción: sin QR, nueve por hoja carta vertical (RF-M7-10). */
+    public function recepcion(Evento $evento, string $filtro, int $parte): Documento
+    {
+        $this->exigirEvento($evento);
+
+        $personas = $this->consulta->personas($evento, $filtro)->forPage($parte, self::POR_ARCHIVO_RECEPCION)->get();
+
+        if ($personas->isEmpty()) {
+            throw new ReglaDeNegocio('No hay nadie a quien imprimirle gafete con ese filtro.');
+        }
+
+        $this->darTiempo();
+
+        return $this->hojasDeRecepcion($evento, $personas);
+    }
+
+    /** El de una sola persona, del mismo tamaño, para quien llega sin que se lo hayan impreso. */
+    public function recepcionDe(Inscripcion $inscripcion): Documento
+    {
+        return $this->hojasDeRecepcion($inscripcion->evento, collect([$inscripcion->participante]));
+    }
+
+    /**
+     * @param  Collection<int, Participante>  $personas
+     * @return Collection<int, array{nombre: string, evento: string, organizacion: string, logoOrganizacion: ?string, logoEvento: ?string, comites: array<int, string>}>
+     */
+    public function datosRecepcion(Evento $evento, Collection $personas): Collection
+    {
+        $organizacion = Organizacion::findOrFail($evento->id_organizacion);
+        $comites = $this->consulta->miembros($evento)->with(['comite', 'rol'])->get()
+            ->sortBy('comite.nombre_comite')
+            ->groupBy('id_participante');
+        $comun = [
+            'evento' => $evento->nombre_evento,
+            'organizacion' => $organizacion->nombre_organizacion,
+            'logoOrganizacion' => ImagenIncrustada::dePublico($organizacion->logo_path),
+            'logoEvento' => ImagenIncrustada::dePublico($evento->logo_path),
+        ];
+
+        return $personas->values()->toBase()->map(fn (Participante $persona): array => $comun + [
+            'nombre' => $persona->nombreCompleto(),
+            'comites' => $comites->get($persona->getKey(), collect())
+                ->map(fn (ComiteMiembro $miembro): string => $miembro->comite->nombre_comite.' · '.$miembro->rol->nombre_rol_comite)
+                ->values()->all(),
+        ]);
+    }
+
+    /** Un lote grande pasa de los 30 s del servidor web. Donde no hay límite (la consola) no se pone uno. */
+    private function darTiempo(): void
+    {
+        if ((int) ini_get('max_execution_time') > 0) {
+            set_time_limit(90);
+        }
+    }
+
+    /**
+     * @param  Collection<int, Participante>  $personas
+     */
+    private function hojasDeRecepcion(Evento $evento, Collection $personas): Documento
+    {
+        return Pdf::loadView('gafetes.recepcion', ['hojas' => $this->datosRecepcion($evento, $personas)->chunk(9)])
+            ->setPaper('letter', 'portrait')
             ->setOption('isFontSubsettingEnabled', true);
     }
 

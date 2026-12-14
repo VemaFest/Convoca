@@ -2,9 +2,11 @@
 
 namespace App\Queries;
 
+use App\Models\ComiteMiembro;
 use App\Models\EstadoInscripcion;
 use App\Models\Evento;
 use App\Models\Inscripcion;
+use App\Models\Participante;
 use App\Services\GafetePdfService;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -20,6 +22,33 @@ class GafeteQuery
         'todas' => 'Confirmadas y pendientes',
         'sin_saldo' => 'Sin saldo pendiente',
     ];
+
+    /**
+     * A quiénes se les imprime el gafete de recepción (RF-M7-10): los inscritos que dice el filtro y, aunque no
+     * estén inscritos, todos los de un comité del evento.
+     *
+     * @return Builder<Participante>
+     */
+    public function personas(Evento $evento, string $filtro): Builder
+    {
+        return Participante::query()
+            ->where(fn (Builder $quienes) => $quienes
+                ->whereIn('id_participante', $this->delEvento($evento, $filtro)->reorder()->select('inscripciones.id_participante'))
+                ->orWhereIn('id_participante', $this->miembros($evento)->select('id_participante')))
+            ->orderBy('apellidos')
+            ->orderBy('nombres')
+            ->orderBy('id_participante');
+    }
+
+    /**
+     * Las membresías vigentes en los comités del evento.
+     *
+     * @return Builder<ComiteMiembro>
+     */
+    public function miembros(Evento $evento): Builder
+    {
+        return ComiteMiembro::query()->whereHas('comite', fn (Builder $comite) => $comite->where('id_evento', $evento->getKey()));
+    }
 
     /**
      * @return Builder<Inscripcion>

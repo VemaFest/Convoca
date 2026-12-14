@@ -200,6 +200,9 @@ Route::middleware(['auth:sanctum', 'organizacion.activa', 'password.cambiada', '
         Route::get('/inscripciones/{inscripcion}/gafete', [GafeteController::class, 'show'])->whereNumber('inscripcion')->name('api.inscripciones.gafete');
         Route::post('/inscripciones/{inscripcion}/regenerar-qr', [GafeteController::class, 'regenerar'])->whereNumber('inscripcion')->name('api.inscripciones.regenerar-qr');
         Route::post('/eventos/{evento}/gafetes', [GafeteController::class, 'lote'])->whereNumber('evento')->name('api.eventos.gafetes');
+        Route::post('/eventos/{evento}/gafetes-recepcion', [GafeteController::class, 'loteRecepcion'])->whereNumber('evento')->name('api.eventos.gafetes-recepcion');
+        Route::get('/inscripciones/{inscripcion}/gafete-recepcion', [GafeteController::class, 'recepcion'])->whereNumber('inscripcion')->name('api.inscripciones.gafete-recepcion');
+        Route::post('/inscripciones/{inscripcion}/enviar-gafete', [GafeteController::class, 'enviar'])->whereNumber('inscripcion')->middleware('throttle:envio-gafete')->name('api.inscripciones.enviar-gafete');
     });
 
     // Asistencia (ERS §6.6): escanear, buscar en la puerta, listar y anular.

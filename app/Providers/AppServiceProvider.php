@@ -31,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.convoca');
 
         // Portal público (RNF-09): por IP. Holgado, porque en una red compartida muchas personas salen por la misma.
+        // Cada envío es un correo a una persona: su propia cuenta, aparte del límite general de la API.
+        RateLimiter::for('envio-gafete', fn (Request $request) => Limit::perMinute(20)->by('envio-gafete|'.$request->user()?->getKey()));
         RateLimiter::for('portal', fn (Request $request) => Limit::perMinute(120)->by('portal|'.$request->ip()));
         // El envío del formulario es lo que escribe en la base (RF-M6-09): mucho más estricto.
         RateLimiter::for('inscripcion-publica', fn (Request $request) => [

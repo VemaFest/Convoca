@@ -24,7 +24,15 @@ class GafeteLoteController extends Controller
             'formato' => $request->formato(),
             'total' => $total,
             'partes' => (int) ceil($total / GafetePdfService::POR_ARCHIVO),
+            'personas' => $personas = $consulta->personas($evento, $request->filtro())->count(),
+            'partesRecepcion' => (int) ceil($personas / GafetePdfService::POR_ARCHIVO_RECEPCION),
         ]);
+    }
+
+    public function recepcion(GenerarGafetesRequest $request, Evento $evento, GafetePdfService $gafetes): Response
+    {
+        return $gafetes->recepcion($evento, $request->filtro(), $request->parte())
+            ->download("gafetes-recepcion-{$evento->getKey()}-{$request->parte()}.pdf");
     }
 
     public function descargar(GenerarGafetesRequest $request, Evento $evento, GafetePdfService $gafetes): Response

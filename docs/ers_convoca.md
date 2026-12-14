@@ -366,6 +366,8 @@ Aprobado por Victor el 13 de diciembre de 2026; deja de ser un requerimiento fut
 | RF-M7-06 | El sistema permitirá al participante descargar su propio gafete desde su panel o desde el enlace público de consulta. | Media | Participante, Público |
 | RF-M7-07 | El sistema permitirá **regenerar el token QR** de una inscripción cuando el gafete se haya perdido o filtrado, invalidando el anterior y dejando constancia en la auditoría. | Media | Admin org |
 | RF-M7-08 | El sistema permitirá elegir el tamaño del gafete entre al menos dos formatos predefinidos (por ejemplo, credencial de 10×14 cm y media carta). | Baja | Admin org, Organizador |
+| RF-M7-09 | El sistema **enviará por correo** el gafete con QR (la «entrada») cuando la inscripción quede Confirmada, y permitirá reenviarlo. La persona lo muestra en recepción. Una falla de envío no impide la confirmación. | Alta | Admin org, Organizador |
+| RF-M7-10 | El sistema imprimirá un **gafete de recepción**, sin QR, con organización, evento, nombre y los comités de la persona, **nueve por hoja carta vertical**; en el lote van los inscritos y los miembros de comités del evento. | Alta | Admin org, Organizador |
 
 **Criterios de aceptación del módulo.** El PDF masivo de un evento con 50 inscripciones confirmadas contiene 50 gafetes, cada uno con un QR distinto, y cada QR escaneado en el módulo 4 identifica a su participante correcto.
 

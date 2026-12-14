@@ -28,9 +28,9 @@ beforeEach(function () {
     $this->otra = Organizacion::factory()->create(['slug' => 'beta']);
     DB::table('planes')->update(['incluye_gafetes' => true]); // después: cada organización trae su plan
     $this->evento = Evento::factory()->deOrganizacion($this->org)->create(['costo' => 100, 'cupo' => 100, 'id_estado_evento' => EstadoEvento::ABIERTO]);
-    $this->inscribir = fn (string $apellidos, int $estado = EstadoInscripcion::CONFIRMADA, ?Evento $evento = null) => Inquilino::como($this->org, fn () => Inscripcion::factory()
+    $this->inscribir = fn (string $apellidos, int $estado = EstadoInscripcion::CONFIRMADA, ?Evento $evento = null, string $nombres = 'Ana') => Inquilino::como($this->org, fn () => Inscripcion::factory()
         ->deEvento($evento ?? $this->evento)
-        ->deParticipante(Participante::factory()->deOrganizacion($this->org)->create(['apellidos' => $apellidos]))
+        ->deParticipante(Participante::factory()->deOrganizacion($this->org)->create(['apellidos' => $apellidos, 'nombres' => $nombres]))
         ->create(['id_estado_inscripcion' => $estado, 'monto' => 100]));
     $this->usuario = fn (Rol $rol, ?Organizacion $org = null) => User::factory()->deOrganizacion($org ?? $this->org)->conRol($rol)->create();
     $this->url = "/eventos/{$this->evento->id_evento}/gafetes";
@@ -49,6 +49,17 @@ test('cada filtro elige a quiénes, por apellido, sin canceladas ni lista de esp
     expect(($this->nombres)('confirmadas'))->toBe(['Zelaya'])
         ->and(($this->nombres)('todas'))->toBe(['Andino', 'Zelaya'])
         ->and(($this->nombres)('sin_saldo'))->toBe(['Andino']);
+});
+
+test('se ordena por apellido, luego nombre, y no por llegada', function () {
+    ($this->inscribir)('Zelaya', nombres: 'Ana');
+    ($this->inscribir)('Andino', nombres: 'Zoe');
+    ($this->inscribir)('Andino', nombres: 'Beto');
+
+    $orden = Inquilino::como($this->org, fn () => app(GafeteQuery::class)->delEvento($this->evento, 'todas')->with('participante')->get()
+        ->map(fn (Inscripcion $i) => $i->participante->apellidos.' '.$i->participante->nombres)->all());
+
+    expect($orden)->toBe(['Andino Beto', 'Andino Zoe', 'Zelaya Ana']);
 });
 
 test('cincuenta confirmadas dan cincuenta gafetes con QR distintos, dos por hoja', function () {
@@ -71,7 +82,7 @@ test('la pantalla dice cuántos son y parte los lotes grandes', function () {
     $admin = ($this->usuario)(Rol::AdministradorOrganizacion);
 
     $this->actingAs($admin)->get($this->url)->assertOk()
-        ->assertSee('<strong>101</strong>', false)->assertSee('Parte 1')->assertSee('Parte 2')->assertDontSee('Parte 3');
+        ->assertSee('<strong>101</strong>', false)->assertSee('Entradas, parte 1')->assertSee('Entradas, parte 2')->assertDontSee('parte 3');
     // La segunda parte trae solo el que sobra: una hoja.
     expect(preg_match_all('#/Type /Page\b#', $this->actingAs($admin)->get($this->url.'/descargar?parte=2')->getContent()))->toBe(1);
 });
